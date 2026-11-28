@@ -12,10 +12,12 @@ from datetime import date, datetime, timedelta
 
 from app.services.layer_probability import CellClimate, forecast_limit
 from app.services.layer_rain import usable_days
+from app.services.layer_temperature import Temperatures, usable_temperatures
 
 BAR_WEEKS_BACK = 26
 
 Combine = Callable[[list[float]], float]
+Part = Callable[[list], dict]  # the days of one part of a week -> what the answer says of them
 
 
 def week_start(day: date) -> date:
@@ -31,8 +33,22 @@ def mean(values: list[float]) -> float:
     return sum(values) / len(values)
 
 
-def _part(values: list[float], combine: Combine) -> dict:
-    return {"days": len(values), "value": round(combine(values), 1) if values else None}
+def _one_figure(combine: Combine) -> Part:
+    return lambda values: {
+        "days": len(values), "value": round(combine(values), 1) if values else None}
+
+
+def _temperature_part(days: list[Temperatures]) -> dict:
+    """The band of a part of a week: from its coldest day's minimum to its warmest day's
+    maximum, with the mean of the averages as its line."""
+    if not days:
+        return {"days": 0, "value": None, "low": None, "high": None}
+    return {
+        "days": len(days),
+        "value": round(mean([d.tavg for d in days]), 1),
+        "low": round(min(d.tmin for d in days), 1),
+        "high": round(max(d.tmax for d in days), 1),
+    }
 
 
 def weekly(
@@ -41,6 +57,10 @@ def weekly(
     """The weeks from `first_bar_day` to `end`, the last one cut there. `daily` holds one figure
     per day (missing or None = no figure); `combine` turns a part's days into its value (`sum`
     for rain, `mean` for conditions)."""
+    return _weeks(daily, today, end, _one_figure(combine))
+
+
+def _weeks(daily: Mapping, today: date, end: date, part: Part) -> list[dict]:
     out = []
     start = first_bar_day(today)
     while start <= end:
@@ -52,8 +72,8 @@ def weekly(
         out.append({
             "from": start.isoformat(),
             "to": last.isoformat(),
-            "real": _part(real, combine),
-            "forecast": _part(ahead, combine),
+            "real": part(real),
+            "forecast": part(ahead),
         })
         start += timedelta(days=7)
     return out
@@ -62,6 +82,16 @@ def weekly(
 def weeks_answer(daily: Mapping[date, float | None], today: date, combine: Combine) -> dict:
     """What the endpoint says about a series: its range and its weeks. `max_date` is the last day
     with a figure inside the range (null with none); the weeks always reach today."""
+    return _answer(daily, today, _one_figure(combine))
+
+
+def temperature_weeks_answer(daily: Mapping[date, Temperatures], today: date) -> dict:
+    """`weeks_answer` for the temperature: each part has `value` (mean of the daily averages),
+    `low` and `high` (the lowest daily minimum and the highest daily maximum)."""
+    return _answer(daily, today, _temperature_part)
+
+
+def _answer(daily: Mapping, today: date, part: Part) -> dict:
     first, limit = first_bar_day(today), forecast_limit(today)
     known = [d for d, v in daily.items() if v is not None and first <= d <= limit]
     reach = max(known, default=None)
@@ -69,7 +99,7 @@ def weeks_answer(daily: Mapping[date, float | None], today: date, combine: Combi
         "first_date": first.isoformat(),
         "forecast_from": today.isoformat(),
         "max_date": reach.isoformat() if reach else None,
-        "weeks": weekly(daily, today, max(reach or today, today), combine),
+        "weeks": _weeks(daily, today, max(reach or today, today), part),
     }
 
 
@@ -87,3 +117,23 @@ def rain_daily(
             entry[0] += mm
             entry[1] += 1
     return {day: total / count for day, (total, count) in totals.items()}
+
+
+def temperature_daily(
+    cells: Sequence[CellClimate], today: date, fresh_since: datetime | None
+) -> dict[date, Temperatures]:
+    """{day: temperatures of all Catalonia}: the mean over the cells that have the day of each
+    of the three, at their mean elevations, with the temperature layer's own rules for what
+    counts as a day and no estimate. A day no cell has is absent."""
+    totals: dict[date, list] = {}
+    for c in cells:
+        days = usable_temperatures(c.rows, today, fresh_since)
+        for day, temps in (days.past | days.ahead).items():
+            entry = totals.setdefault(day, [0.0, 0.0, 0.0, 0])
+            for i, value in enumerate(temps):
+                entry[i] += value
+            entry[3] += 1
+    return {
+        day: Temperatures(*(total / count for total in sums))
+        for day, (*sums, count) in totals.items()
+    }

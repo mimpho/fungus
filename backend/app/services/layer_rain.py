@@ -14,15 +14,15 @@ A cell with a day missing never shows its partial sum: it is estimated from the 
 when enough of them have the whole window, and has no data otherwise.
 Product rules: memory/observatory-meteo-plan.md.
 """
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from app.services.cell_discovery import Grid, build_grid
+from app.services.layer_days import MIN_NEIGHBOURS as MIN_NEIGHBOURS  # part of the rain rules too
+from app.services.layer_days import near_cells, past_day
 from app.services.layer_probability import (
-    FORECAST_MAX_AGE_DAYS,
     CellClimate,
     cell_dict,
     forecast_limit,
@@ -33,12 +33,6 @@ from app.services.point_series import forecast_chain
 RAIN_WINDOWS = {"24h": 1, "7d": 7, "14d": 14, "21d": 21}
 DEFAULT_RAIN_WINDOW = "7d"
 
-# How many cells with the whole window are needed around a gap to estimate it
-MIN_NEIGHBOURS = 3
-# Neighbour reach, in half-cells (1 = from a centre to its own edge): the ring around a cell,
-# whose sides are 2 away and whose diagonals are 2.83 away
-NEIGHBOUR_REACH = 3.0
-
 # Days read before the longest window, so that the last day with data is still found, with its
 # whole window, when the daily refresh has not run for weeks
 HISTORY_MARGIN_DAYS = 30
@@ -48,16 +42,6 @@ def history_since(today: date, on: date | None) -> date:
     """First day of history worth reading to answer `on` (default: the last day with data)."""
     longest = max(RAIN_WINDOWS.values())
     return min(on or today, today) - timedelta(days=longest + HISTORY_MARGIN_DAYS)
-
-
-def _downloaded_ahead(row: Any) -> int | None:
-    """For a past row: None if it says what happened (the archive, or a forecast-API row
-    downloaded once its day was over, in UTC), else how many days before the end of its day it
-    was downloaded (0 = during the day itself)."""
-    if row.source != "forecast" or row.fetched_at is None:
-        return None
-    ahead = (row.date - row.fetched_at.astimezone(UTC).date()).days
-    return None if ahead < 0 else ahead
 
 
 @dataclass(frozen=True)
@@ -75,10 +59,10 @@ def usable_days(rows: Sequence[Any], today: date, fresh_since: datetime | None) 
     for r in rows:
         if r.date >= today:
             continue
-        before = _downloaded_ahead(r)
-        if before is not None:
-            if before > FORECAST_MAX_AGE_DAYS:
-                continue
+        usable, as_forecast = past_day(r)
+        if not usable:
+            continue
+        if as_forecast:
             provisional.add(r.date)
         past[r.date] = float(r.precipitation_mm)
     ahead = {
@@ -97,20 +81,11 @@ def _total(days: dict[date, float], end: date, length: int) -> float | None:
 def _estimate(
     target: CellClimate, measured: Sequence[tuple[CellClimate, float]], grid: Grid
 ) -> float | None:
-    """Mean of the measured cells around `target`, each weighted by 1 / distance². None with
-    fewer than MIN_NEIGHBOURS. Only measured cells are passed in: an estimate never feeds
-    another one, so the middle of a large hole stays empty."""
-    half_lon = grid.half_lon(target.lat)
-    near = []
-    for cell, mm in measured:
-        distance = math.hypot(
-            (cell.lat - target.lat) / grid.half_lat, (cell.lon - target.lon) / half_lon
-        )
-        if 0 < distance <= NEIGHBOUR_REACH:
-            near.append((1 / distance**2, mm))
-    if len(near) < MIN_NEIGHBOURS:
+    """Weighted mean of the measured cells around `target` (see `near_cells`)."""
+    near = near_cells(target, measured, grid)
+    if near is None:
         return None
-    return sum(w * mm for w, mm in near) / sum(w for w, _ in near)
+    return sum(w * mm for w, _, mm in near) / sum(w for w, _, _ in near)
 
 
 def rain_layer(

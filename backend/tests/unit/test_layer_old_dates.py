@@ -14,7 +14,7 @@ from tests.unit.test_layer_probability import _cell, _Db, _row, _sp
 from tests.unit.test_point_series import TODAY, _rows
 
 OLD = TODAY - timedelta(days=150)
-URLS = ["probability-excellent", "probability?species=esp-1", "rain?window=21d"]
+URLS = ["probability-excellent", "probability?species=esp-1", "rain?window=21d", "temperature"]
 
 
 def _history():
