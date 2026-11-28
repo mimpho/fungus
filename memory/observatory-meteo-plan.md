@@ -581,14 +581,14 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 
 ## One branch
 
-`feat/observatory-meteo-temperature` holds the whole task: specification and plan, development and the way to `main`, as subtasks. It continues from the commits first made on `docs/observatory-meteo-temperature`, which gets no PR of its own. Each stage gets its own commits (code, then docs). Whether it reaches `main` through the epic, as `system/workflows.spec.md` says, or by a PR straight into `main`, is settled before stage 3 ends.
+`feat/observatory-meteo-temperature` holds the whole task: specification and plan, development and the way to `main`, as subtasks. It continues from the commits first made on `docs/observatory-meteo-temperature`, which gets no PR of its own. Each stage gets its own commits (code, then docs). It reaches `main` **through the epic**, as `system/workflows.spec.md` says (Marcos, 2026-11-28): squash into the epic, then the epic's PR into `main` with a merge commit.
 
 | Stage | State |
 |---|---|
 | 0 · Specification and plan | ✅ 2026-11-28 |
 | 1 · Back end (TDD) | ✅ 2026-11-28 (see «As built — stage 1») |
 | 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ✅ 2026-11-28: built, Marcos's QA passed, turned on (see «As built — stage 2») |
-| 3 · Release (version, QA, docs, into `main`) | ⬜ |
+| 3 · Release (version, QA, docs, into `main`) | 🟡 2026-11-28: the layer is in `main` (PRs #214 and #215) without the version and these docs, which follow in `chore/observatory-meteo-temperature-release`; then the tag and the checks after the deploy (see «How it reached `main`») |
 
 ### 1. Back end: scenarios
 
@@ -646,7 +646,19 @@ The front end has no tests: pure pieces (the pixel formula, the figure at a poin
 
 ## Release
 
-No migration, variable, bucket or Open-Meteo load. Back end before or with the front end. The version is the next free MINOR when the epic is merged. Rollback: revert the merge commit. Checks after the deploy: PRD, «Deployment readiness (cut 2)».
+No migration, variable, bucket or Open-Meteo load. Back end before or with the front end: Render and Vercel deploy at once, and until the API is up the new front end gets errors from the temperature layer and its band. **v7.7.0** (Marcos, 2026-11-28), the next free MINOR; the backend carries the number. **No retrospective at this merge:** one at the epic's close. Rollback: revert the merge commit. Checks after the deploy: PRD, «Deployment readiness (cut 2)».
+
+### How it reached `main` (2026-11-28)
+
+- The branch was pushed and merged before the release commit existed: PR #214 into the epic (`94e2a33`, one parent) and PR #215, epic → `main` (`1c319ca`, a merge commit with two parents). `main` held exactly the tree of the last pushed commit (`a8801f7`). Both PRs kept GitHub's default «Merge pull request #214…» title; history is not rewritten.
+- **Read right after (public, no session):** the deployed API answered `/health` ok, rasters ok, **version 7.6.0**, and `/observatory/layer/temperature` answered 401, so the route is deployed. The web and the layer with a session were not checked by Claude.
+- **To close (Marcos chose it):** the release commit goes to the epic from `chore/observatory-meteo-temperature-release`, cut from the epic, and from there to `main` by a second PR with a merge commit. **`v7.7.0` is tagged on that second merge**, not on `1c319ca`. **Discarded:** a PR straight into `main` (leaves the epic behind) and tagging `1c319ca` (the tag would say 7.7.0 and the API 7.6.0).
+
+### Release checks (2026-11-28, on the branch, before the PRs)
+
+- Unit tests, `ruff check app/` and `npm run build` with the version bumped (results in the PR's checklist).
+- The browser checks are those of «As built — stage 2», plus Marcos's QA.
+- **Not checked before the merge:** the deployed API; a real phone, unless Marcos's QA covered it (not itemised); time and memory on Render.
 
 ## Risks
 
