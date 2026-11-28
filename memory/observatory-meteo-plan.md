@@ -479,16 +479,16 @@ Built-in browser, emulated sizes, the dev server and a local API with the cell r
 
 # Cut 2 — Temperature
 
-> Written 2026-11-28 from the PRD's answers T1–T7. **Status: ✅ approved by Marcos on 2026-11-28, with P-T1 and P-T3 as proposed and P-T2 rejected; P-T4 replaced when the docs were closed: no branch per task, commits per task on the epic.** No code before this docs branch is in the epic.
+> Written 2026-11-28 from the PRD's answers T1–T7. **Status: ✅ approved by Marcos on 2026-11-28, with P-T1 and P-T3 as proposed and P-T2 rejected; P-T4 changed when the docs were closed: one branch for the whole of temperature.** No code branch before this docs branch is in the epic.
 
-## Decisions this plan adds to the PRD (P-T2 rejected, P-T4 replaced)
+## Decisions this plan adds to the PRD (P-T2 rejected, P-T4 changed)
 
 | # | Decision | Discarded |
 |---|---|---|
 | P-T1 | The map **never paints an uncorrected temperature**: it waits for the elevation raster (loading bar), and if the raster fails it shows the layer's error with retry | Falling back to uncorrected figures, as Condiciones falls back without relief: same colours, other meaning, and the card would change with it |
 | P-T2 | ❌ **Rejected.** The card's figures take **no colour of the scale** (Marcos) | Proposed: the legend's hue adjusted per theme until 4.5:1. Also discarded: the exact legend colours, a darker box behind the figures, a dot of colour beside each end |
 | P-T3 | The weekly band uses the legend's range, −10 to 40 °C, over the drawing's 60 px, coloured by height with the legend's colours, the mean line on top; it is not filled down to the bottom | A range fitted to the data (changes with the weeks on screen) |
-| P-T4 | 🔁 **Replaced** (Marcos): no feature branch per task. The three tasks are done on `epic/observatory-meteo`, with commits per task | Proposed: two code branches and the release, each squashed into the epic. Before it, rain's three branches |
+| P-T4 | 🔁 **Changed** (Marcos): **one task and one branch for the whole of temperature**, back end, map, point card and the rest, cut from the epic and squashed into it by one PR | Proposed: two code branches and the release branch. Also considered when closing the docs: no branch, with commits per task straight on the epic |
 
 ## Technical decisions
 
@@ -563,7 +563,7 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 
 ## Files
 
-| File | Change | Task |
+| File | Change | Stage |
 |---|---|---|
 | `backend/app/services/layer_temperature.py` | New, pure: usable days, states, estimate | 1 |
 | `backend/app/services/layer_rain.py` (and where the shared rules go) | Move the shared download and neighbour rules; same behaviour | 1 |
@@ -579,15 +579,15 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 | `src/pages/Observatory.jsx`, `lib/observatoryView.js`, `hooks/useObservatoryView.js` | State, loading bar, credits, URL, «Observar» | 2 |
 | `src/styles/tokens.css`, `src/data/i18n.js` | Tokens; ES / CA / EN | 2 |
 
-## Tasks
+## One branch
 
-All on `epic/observatory-meteo`, after this docs branch is squashed into it. No branch and no PR per task: each task ends in its own commits (code, then docs), with the branch close checklist of `system/workflows.spec.md` run before them. By the Git section of `CLAUDE.md`, commits on `epic/*` are Marcos's: Claude leaves the changes ready and gives the paths and the messages. The cut still reaches `main` by the epic's PR with a merge commit.
+`feat/observatory-meteo-temperature`, cut from `epic/observatory-meteo` after this docs branch is squashed into it. One task: it is squashed into the epic once, after QA of the whole. While it is open each stage gets its own commits (code, then docs), as in rain's day selector. The branch close checklist and the epic's PR into `main` are those of `system/workflows.spec.md`.
 
-| Task | State |
+| Stage | State |
 |---|---|
 | 1 · Back end (TDD) | ⬜ |
-| 2 · Front end (turns the layer on: `ready` is the last step, after its QA) | ⬜ |
-| 3 · Release (version, QA, docs) | ⬜ |
+| 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ⬜ |
+| 3 · Release preparation (version, QA, docs) | ⬜ |
 
 ### 1. Back end: scenarios
 

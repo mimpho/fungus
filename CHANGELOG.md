@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Cut 2 of the Meteo PRD, temperature:** the day's maximum, average or minimum on one map, corrected by altitude with the relief, on one −10 to 40+ °C scale; the three values in the point card; a weekly band from the coldest to the warmest day in the day selector; gaps as in rain. Its plan is approved (new endpoint and `layer=temperature` in `/layer/weeks`; no migration, new data or Open-Meteo calls). No code yet.
 - **v7.6.0 deploy recorded:** migration 023 applied by Render at start-up and the day series filled in 1062 s; the checks made after it and those not named are in the plan and `memory/pending.md`.
-- **Way of working for the temperature tasks:** commits per task on `epic/observatory-meteo`, without a branch per task.
+- **Way of working:** the whole of temperature is one task in one branch, `feat/observatory-meteo-temperature`, with commits per stage.
 
 ### Epic summary — Meteo layers, rain (2026-11-27, `epic/observatory-meteo`, to be released as v7.6.0 when merged into `main`)
 
