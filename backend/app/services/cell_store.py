@@ -66,6 +66,15 @@ def rain_statement(since: date, before: date):
     ).where(and_(ClimateCellHistory.date >= since, ClimateCellHistory.date < before))
 
 
+def temperature_statement(since: date, before: date):
+    """The days in [since, before) with only what the temperature needs of a past day."""
+    return select(
+        ClimateCellHistory.cell_id, ClimateCellHistory.date,
+        ClimateCellHistory.temp_min_c, ClimateCellHistory.temp_avg_c,
+        ClimateCellHistory.temp_max_c, ClimateCellHistory.source, ClimateCellHistory.fetched_at,
+    ).where(and_(ClimateCellHistory.date >= since, ClimateCellHistory.date < before))
+
+
 def _info(cell: Cell) -> CellInfo:
     return CellInfo(
         cell.id, cell.lat, cell.lon, cell.elevation_m, cell.loaded_from, cell.loaded_to,
@@ -190,12 +199,22 @@ class SqlCellStore:
         """Like `loaded_cells_climate`, for the weekly rain: the past days carry only the rain
         and where it came from; from `today` on they are whole, since a forecast day counts only
         when it is complete."""
+        return await self._light_cells(rain_statement(since, today), today)
+
+    async def loaded_cells_temperature(
+        self, since: date, today: date
+    ) -> list[tuple[CellInfo, list]]:
+        """Like `loaded_cells_rain`, with the temperatures of the past days."""
+        return await self._light_cells(temperature_statement(since, today), today)
+
+    async def _light_cells(self, past_days, today: date) -> list[tuple[CellInfo, list]]:
+        """Every loaded cell with the columns of `past_days` up to yesterday and its whole rows
+        from `today` on."""
         cells = [c for c in await self.list_cells() if c.loaded_to is not None]
         if not cells:
             return []
         past = await self.db.execute(
-            rain_statement(since, today)
-            .order_by(ClimateCellHistory.cell_id, ClimateCellHistory.date)
+            past_days.order_by(ClimateCellHistory.cell_id, ClimateCellHistory.date)
         )
         ahead = await self.db.execute(climate_statement(today))
         return self._by_cell(cells, [*past, *ahead])

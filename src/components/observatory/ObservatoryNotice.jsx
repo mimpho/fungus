@@ -13,10 +13,11 @@ const MESSAGE_KEY = {
   unavailable: 'obsErrUnavailable',
   network: 'errRed',
   unknown: 'obsErrUnknown',
+  relief: 'obsMeteoTempNoRelief', // the elevation raster, which the temperature cannot be painted without
 }
 
 // Worth offering «Reintentar»: the same request may work a moment later.
-const RETRYABLE = new Set(['network', 'unavailable', 'unknown', 'not_found'])
+const RETRYABLE = new Set(['network', 'unavailable', 'unknown', 'not_found', 'relief'])
 
 /** «dentro de 3 horas» / «in 25 minutes», in the app language. */
 export function formatWait(seconds, lang) {

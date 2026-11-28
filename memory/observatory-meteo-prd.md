@@ -1,9 +1,9 @@
 # PRD — Meteo layers: rain, temperature and wind (`epic/observatory-meteo`)
 
 > Product Requirements Document. Written before the first feature branch.
-> Last updated: 2026-11-27 (day selector specified; S1–S6 answered)
+> Last updated: 2026-11-28 (v7.6.0 deploy result; temperature specified, T1–T7 answered)
 >
-> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is specified here; temperature and wind are placeholders, to be extended in this same file when each one is taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
+> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is delivered (v7.6.0), temperature is specified and wind is a placeholder, each extended in this same file when taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
 > Builds on [`observatory-navigation-prd.md`](observatory-navigation-prd.md) (the Meteo tab; its Q2, Q3, Q6 and Q8 apply here).
 
 ---
@@ -18,8 +18,8 @@ The Meteo tab only has Condiciones. Lluvia, Temp. and Viento show «Pronto». Co
 
 | Cut | Content | State |
 |---|---|---|
-| **1** | Rain | Specified below |
-| **2** | Temperature | To be specified |
+| **1** | Rain | Delivered in v7.6.0 |
+| **2** | Temperature | Specified below; plan approved |
 | **3** | Wind | To be specified |
 
 **Decided (Marcos, 2026-11-26):** each layer is merged into `main` when it is ready, keeping one epic and one PRD. It departs from the cadence rule of `system/workflows.spec.md`, which closes an epic at a coherent delivery and moves the rest to a follow-up epic with its own PRD. **Settled for the rain merge (Marcos, 2026-11-27):** tag v7.6.0; no retrospective until the epic closes.
@@ -131,9 +131,139 @@ The options are in `memory/decisions.md`.
 
 ---
 
-## Cut 2 — Temperature (to be specified)
+## Cut 2 — Temperature
 
-Already there: daily max, min and average per cell, and a development panel with a placeholder scale (−5 to 35 °C). Open when taken up: which value is shown (max, average or min), whether it is corrected by altitude with the relief, the scale, the window if any, and the point card's figure.
+Specified on 2026-11-28, with T1–T7 answered (see «Open questions»; the options offered are in «Temperature options»).
+
+### What is already there
+
+- Daily air maximum, average and minimum per stored cell (`climate_cell_history`), at the cell's mean elevation.
+- The point's series (chart and thermometer of the observed zone) already shifts them to the point's elevation, 0.65 °C per 100 m (`services/elevation_correction.py`).
+- The front end already loads an elevation raster (Copernicus DEM, about 250 m per pixel, 16 m steps) for Condiciones.
+- A development-only panel with a placeholder scale (−5 to 35 °C, `src/lib/meteoLayers.js`, `--meteo-temp-*`).
+- Soil temperature is stored too, but it is **out**: past days hold the 0–7 cm layer and forecast days the surface (0 cm), so a map would jump at today.
+
+### Scope — In
+
+| Feature | Notes |
+|---|---|
+| Temperature endpoint | `GET /layer/temperature`: maximum, average and minimum air temperature of every stored cell on the chosen day, with the cell's mean elevation. Login required. No migration and no Open-Meteo calls. Same date limits, forecast rules and answer fields as the other layers. |
+| Map layer | In the draw order of Meteo, smoothed between cells and corrected by altitude with the relief, clipped to Catalonia's boundary like rain. It paints the value chosen with Max · Average (default) · Min. |
+| Panel and legend | The selector Max · Average · Min, the shared day selector with its weekly band, and one fixed scale (−10 to 40+ °C, continuous, the same for the three; below −10 and above 40 the end colour stays), with the unit and a help ⓘ that says the figures are adjusted by altitude. |
+| Forecast flag | From today on the day is a forecast and is said as in the other layers. Past days still as they were forecast are tagged as in rain. |
+| Point card | Same card; the headline shows the three temperatures at the point whatever the selector says: minimum and maximum on two lines, the average large beside them, in the card's own text colour. Whole degrees, «≈» on the average. One layer at a time. |
+| Missing data | Rain's rules: forecast freshness; a gap is estimated from at least 3 neighbouring cells, adjusted by altitude, and the card says so; with fewer, no data. A cell without data never shows a made-up figure unmarked. |
+| «Observar» with Temp. on | The zone opens on the selector's day, or on the last day with real data when it is a forecast, as with the other layers. |
+| URL | `capa=temperatura` and the shared `dia`; `temp=max|min` for the value; the average, the default, is left out. |
+| i18n and themes | ES / CA / EN; light and dark. |
+
+### Scope — Out
+
+| Excluded | Reason / deferred to |
+|---|---|
+| Soil temperature | Two different layers across today (see above) |
+| Temperature inversions, or a rate fitted per day | Not modelled; one fixed rate, if any |
+| Correction by slope orientation, forest or wind | Not in the data |
+| A window of days (a mean, the coldest night of the last days) and a map of the temperature drop | T4; possible later improvements |
+| Hourly or current temperature | The cells hold daily figures |
+| New ingest, deeper history, previous years, anomaly against a normal year | See «Weather history of previous years» in `memory/pending.md` |
+| Wind, Top 10, zones of interest, changes to the scoring model | Their own cut or epic |
+
+### User flows
+
+**Flow 1 — How warm was it?** In Meteo the user picks Temp.: the species field goes, the day selector stays, and the map shows the chosen day's average with its legend. They switch between maximum, average and minimum.
+
+**Flow 2 — How is it changing?** The user drags the day and the map follows. From today on it says it is a forecast.
+
+**Flow 3 — How warm here?** The user taps the map: the card shows the temperature at that point on that day. With the card open they change the day and the figures follow. «Observar» opens the zone on that day.
+
+### Where each control sits and its states
+
+«Phone» is upright; from 640 to 1023 px, short landscape apart, the layout is the phone's in a 450 px column. Short landscape: at most 500 px high and at least 640 wide.
+
+| Control or state | Desktop (≥ 1024 px) | Phone | Short landscape |
+|---|---|---|---|
+| Max · Average · Min, 44 px | Meteo panel (450 px), under the layers | Same, in the bottom sheet | Same, in the right panel (360 px) |
+| Title with day, unit and ⓘ | Above the day selector | Same | Same |
+| «Previsión» / «incluye previsión» | Beside the day | Same | Same |
+| Day selector, its loading and failure | Under the title (about 176 px) | Same | Same |
+| Legend and «no data» key | Under the day selector | Same | Same |
+| Map loading, error, no data | As rain: panel and the map's notices | Same | Same |
+| Card: figure, estimated, no data, loading | Card at the bottom left | Point's sheet | Card in the left column |
+| Note that Hábitat hides the layer | Under the layers | Same | Same |
+
+- **Stack:** no new sheet or card; what folds and what closes does not change.
+- **Heights:** with its one row of buttons the panel has rain's structure. It does not change between values or states, except error notices and the «no data» key, as in rain. The card's headline block keeps 40 px + 34 px. Temperature's heights are not measured; rain already scrolls at some sizes.
+- **What needs back end:** the new endpoint and `/layer/weeks` extended with `layer=temperature`. No migration and no new data.
+
+### Temperature options
+
+Side-by-side drawings were shown to Marcos on 2026-11-28 (a throwaway page built from the local database, not in the repo). The table is what was offered; «proposed» was Claude's proposal. The answers are in «Open questions».
+
+| # | Question | Options (**proposed** in bold) |
+|---|---|---|
+| T1 | Which value | A average only · B minimum only · C maximum only · **D selector Max · Average · Min, average by default** |
+| T2 | Altitude | A none, one figure per cell, smoothed · **B corrected in the browser with the relief, 0.65 °C per 100 m: each cell is reduced to sea level, smoothed, and shifted to the pixel's elevation** · C elevation bands computed in the back end, as in Condiciones |
+| T3 | Scale | Range: **R1 one for the three values, −10 to 40+** · R2 one per value. Shape: **S1 continuous, marks every 10 °C** · S2 bands of 5 °C · S3 bands of 2.5 °C. Palette: A the placeholder · **B violet → blue → green → yellow → red → garnet** · C blue → cream → red · D dark blue → yellow · E no green, with a jump at 0 °C |
+| T4 | Window | **A the chosen day only** · B mean of 1 · 7 · 20 days · C the window's extremes |
+| T5a | Card headline | T1 the chosen value only · **T2 the chosen value large, the other two under it** · T3 the three at once. Proposed with any: whole degrees with «≈» |
+| T5b | Where the card's figure comes from | **F1 the map's own computation** (matches the colour) · F2 the point's computation (matches the observed zone) |
+| T6 | Day selector drawing | A line of the weekly mean · **B weekly band from mean minimum to mean maximum with the mean line, the same for any value** · C three lines, the chosen one highlighted · D none |
+| T7 | Missing days | **G1 rain's rules** (forecast freshness; estimate from at least 3 neighbours, reduced to sea level first if T2 is B or C) · G2 no estimate, hatched |
+
+**Notes on the options.**
+- T2, what the correction does: a cell stores one temperature, asked from Open-Meteo for the cell's mean elevation (`cell_provider.py` sends it as `elevation`), so the points of a cell have no figure of their own. B shifts it only by the difference between the pixel and that elevation, `T = T_cell − 0.65 × (h_pixel − h_cell) / 100`: at the mean elevation nothing changes, and altitude is not counted twice. Neighbouring cells are reduced to sea level before they are blended, for the same reason.
+- T2: the observed zone corrects at the elevation of Open-Meteo's elevation service, and the card shows that one when it answers; the map would use the raster. Every 100 m of difference is 0.65 °C (T5b). A fixed rate does not reproduce inversions: with cold air in a valley it can err even in the direction, above all for the minimum. Not compared with weather stations.
+- T3: of the palettes, B told places apart best in the drawings and its green may read as «favourable», as in Condiciones; C was pale on 15 November; D was nearly grey on the dark background. Colour blindness was not tested on any.
+- T6: A, B and C are means over all cells at their mean elevation, computed when asked. B as drawn was a mean of minima and maxima, which hides a one-day peak; B2, chosen, was offered afterwards: the band's edges are the coldest and the warmest day of the week, each day still the mean over the cells, so it shows general peaks, not a local frost.
+
+### Data behind the temperature scale
+
+**Size of the altitude correction** (2026-11-28, local cells and the app's raster, 20,567 sample points inside Catalonia against the nearest cell, without smoothing): median 0.6 °C; ≥ 1 °C in 31 % of the points, ≥ 2 °C in 12 %, ≥ 3 °C in 5 %, ≥ 5 °C in 0.6 %; maximum 6.9 °C. The highest sampled pixel is 2,912 m and the highest cell's mean 2,274 m.
+
+**Range on the local database** (archive days, 2026-01-11 to 2026-11-19, 426 cells, uncorrected): minimum −13.6 to 30.0 °C (7.0 % below 0), average −10.5 to 33.8 °C, maximum −7.4 to 42.7 °C (6.4 % at 35 °C or more). The placeholder's −5 to 35 does not hold them.
+
+**Production** (read-only query below, run by Marcos on 2026-11-28): archive days 2026-01-29 to 2026-11-20, 124,509 cell-days, cells **uncorrected** (summits and valley floors can fall outside these extremes). December and most of January are missing. °C:
+
+| Value | Scope | Lowest | p1 | p50 | p99 | Highest | Below 0 | ≥ 35 |
+|---|---|---|---|---|---|---|---|---|
+| Minimum | all | −12.6 | −5.8 | 11.6 | 24.5 | 29.0 | 5.6 % | 0 % |
+| Minimum | Jan 29 – Feb | −12.6 | −8.5 | 4.3 | 12.1 | 15.6 | 20.1 % | 0 % |
+| Minimum | Sep 1 – Nov 20 | −6.6 | −2.0 | 12.0 | 22.5 | 25.7 | 2.5 % | 0 % |
+| Average | all | −10.6 | −1.3 | 16.6 | 30.2 | 33.9 | 1.6 % | 0 % |
+| Maximum | all | −8.3 | 2.3 | 22.3 | 38.6 | 42.7 | 0.4 % | 6.5 % |
+| Maximum | Jun – Aug | 6.5 | 15.9 | 31.5 | 40.0 | 42.7 | 0 % | 18.0 % |
+
+**Reading:** −10 to 40+ (R1) holds at least 99 % of the cell values of the three; only a few lie beyond (minimum down to −12.6, average to −10.6, and about 1 % of the summer maxima at 40 or more). The colour stays beyond both ends. With T2 B, summits will pass −10 more often than cells do (not measured).
+
+```sql
+with d as (
+  select h.date, v.metric, v.t
+  from climate_cell_history h
+  cross join lateral (values ('1 max', h.temp_max_c), ('2 avg', h.temp_avg_c), ('3 min', h.temp_min_c)) v(metric, t)
+  where h.source = 'archive' and v.t is not null
+), s as (
+  select metric, t, date, 'all' as scope from d
+  union all
+  select metric, t, date,
+    case when extract(month from date) in (12,1,2) then 'a Dec-Feb'
+         when extract(month from date) in (3,4,5)  then 'b Mar-May'
+         when extract(month from date) in (6,7,8)  then 'c Jun-Aug'
+         else 'd Sep-Nov' end
+  from d
+)
+select metric, scope, count(*) as n, min(date) as first_day, max(date) as last_day,
+  min(t) as t_min,
+  (percentile_cont(array[0.01,0.03,0.10,0.25,0.50,0.75,0.90,0.97,0.99])
+     within group (order by t::float8))::numeric[]::numeric(4,1)[] as p1_3_10_25_50_75_90_97_99,
+  max(t) as t_max,
+  round(100.0 * count(*) filter (where t < 0)   / count(*), 1) as pct_below_0,
+  round(100.0 * count(*) filter (where t >= 30) / count(*), 1) as pct_30_up,
+  round(100.0 * count(*) filter (where t >= 35) / count(*), 1) as pct_35_up
+from s
+group by metric, scope
+order by metric, scope;
+```
 
 ## Cut 3 — Wind (to be specified)
 
@@ -143,7 +273,7 @@ Already there: a daily wind speed per cell and a development panel with a placeh
 
 ## Open questions
 
-All the rain ones must be answered before the first feature branch. Those of cuts 2 and 3 are written and answered before the first branch of each cut.
+All the rain ones must be answered before the first feature branch. Those of cuts 2 and 3 are written and answered before the first branch of each cut. The temperature ones are T1–T7, with their options in «Temperature options»; the answers are in the table below.
 
 | # | Question | Owner | Answer |
 |---|---|---|---|
@@ -153,6 +283,13 @@ All the rain ones must be answered before the first feature branch. Those of cut
 | 4 | Days missing in the window? | Marcos | ✅ No partial sum as total (2026-11-26). A cell with missing days and neighbours with data is estimated from them (2026-11-27, replaces «say so» for that case). |
 | 5 | «Observar» with Lluvia on? | Marcos | ✅ Opens on the slider's day, as with Condiciones (2026-11-26). |
 | 6 | When does each layer reach `main`? | Marcos | ✅ Layer by layer, in the same epic (2026-11-26). |
+| T1 | Temperature: which value | Marcos | ✅ D: one map, with a selector Max · Average · Min that repaints it; average by default (2026-11-28) |
+| T2 | Temperature: altitude correction | Marcos | ✅ B: corrected in the browser with the relief, 0.65 °C per 100 m (2026-11-28) |
+| T3 | Temperature: scale | Marcos | ✅ R1, S1, palette B: one scale for the three values, −10 to 40+, continuous, violet → blue → green → yellow → red → garnet (2026-11-28) |
+| T4 | Temperature: window | Marcos | ✅ A: the chosen day only. A mean adds little; cold peaks and drops are found by moving the day (2026-11-28) |
+| T5 | Temperature: point card | Marcos | ✅ Layout A: minimum and maximum on two lines, labelled, at the left, and beside them the average, large and unlabelled, as tall as both. The three in the card's own text colour: figures coloured by the scale were drawn, with and without a dot, to be ruled out. The figure is read from the map's computation (F1) (2026-11-28) |
+| T6 | Temperature: day selector drawing | Marcos | ✅ B2: a weekly band from the minimum of the week's coldest day to the maximum of its warmest, with the mean line, so peak days show (2026-11-28) |
+| T7 | Temperature: missing days | Marcos | ✅ G1: rain's rules (2026-11-28) |
 | R1 | **Look on the map:** squares per cell, smoothed or other variants. It also settles whether the card shows the cell's value or the interpolated one that matches the colour. | Marcos | ✅ Smoothed with a continuous gradient, and the interpolated figure («≈ N mm») in the card: rain has no steps at cell borders, and it matches the conditions map (2026-11-27). |
 | R2 | **Colour scales of the three presets.** | Marcos | ✅ Marks evenly spaced on the legend. 24 h: 1 · 5 · 10 · 20 · 40 · 60+; 7 d: 1 · 10 · 20 · 40 · 60 · 100+; 21 d: 1 · 20 · 40 · 60 · 120 · 180+. Colours, changed in QA the same day: transparent → light blue (60 %) → blue → violet → garnet → dark garnet (the first version started in white) (2026-11-27). |
 
@@ -178,13 +315,30 @@ Sixth mark: 60 mm in one day was reached by 0.1 % of the windows (0.2 % in Sep�
 - **Sources and attribution:** no new source; Open-Meteo is already credited in the credits modal. Its free plan is for non-commercial use.
 - **Migrations, environment variables, buckets, services:** none for the rain layer (the day selector may add one, below).
 - **Quota:** no new calls and no bulk load.
-- **Day selector:** migration 023 (one small table, RLS enabled). Alembic runs at start-up on Render, so how Marcos applies it is settled before the merge (plan, «Day selector»). The series is empty after the first deploy until it is filled: 79 s on the Mac for all days (peak 191 MB), not measured on Render (512 MB, a slow CPU); a full read of the history took the local process to 294 MB. A species that is not excellent is computed on request (about 1.5 s on the Mac, not measured on Render). **Migration 023 is applied by Render at start-up** (Marcos, 2026-11-27); merge by day, after that night's cell refresh has finished, so the series is computed as soon as the API starts. `/layer/weeks` is not reused by the browser without asking again. History depth in production, checked on 2026-11-27 (query run by Marcos, result in the plan): all 423 cells cover the bar and its warm-up with no gap.
+- **Day selector:** migration 023 (one small table, RLS enabled). Alembic runs at start-up on Render, so how Marcos applies it is settled before the merge (plan, «Day selector»). The series is empty after the first deploy until it is filled: 79 s on the Mac for all days (peak 191 MB) and 1062 s on Render at the v7.6.0 deploy (see the result below; its memory there was not reported); a full read of the history took the local process to 294 MB. A species that is not excellent is computed on request (about 1.5 s on the Mac, not measured on Render). **Migration 023 is applied by Render at start-up** (Marcos, 2026-11-27); merge by day, after that night's cell refresh has finished, so the series is computed as soon as the API starts. `/layer/weeks` is not reused by the browser without asking again. History depth in production, checked on 2026-11-27 (query run by Marcos, result in the plan): all 423 cells cover the bar and its warm-up with no gap.
 - **Order:** back end (Render) before or with the front end (Vercel); the layer is only visible once the front end sets `ready`.
 - **Data:** checked on 2026-11-26 (query run by Marcos): 423 cells on every date from 2026-11-05 to 2026-12-03 (item 8 of the 429 block of `memory/pending.md`). It depends on the daily `cell_refresh`: with the Open-Meteo quota spent it may stop, leaving missing or stale days. The query does not show that every cell was downloaded that night.
 - **Rollback:** revert the merge commit.
 - **To check after deploy:** the layer on the three base maps, light and dark, ES / CA / EN, phone and desktop; the endpoint's sum of one cell against its stored rows, and the card's figure at that cell's centre against that sum; the dark garnet and the dark blue over the three base maps; a window that includes forecast days.
 
-A cut 2 or 3 that needs anything else updates this section before its first branch.
+**Result of the deploy (v7.6.0, 2026-11-28 Spanish time):** migration 023 applied by Render at start-up over revision 022; `/health` ok with rasters ok; the first fill of the series took **1062 s on Render for 194 days** (79 s on the Mac), so after a first deploy the day selector's conditions figures take about 18 minutes to be complete (the job stores them day by day, newest first). 37 series, 7,178 rows, RLS on. The night's tasks, the production web, a real phone and one rain figure were checked afterwards (plan, «Deploy of v7.6.0»). Still not measured on Render: peak memory, response times of old dates and of a species computed when asked.
+
+---
+
+## Deployment readiness (cut 2)
+
+Written on 2026-11-28 with the answers to T1–T7.
+
+- **Sources and attribution:** no new source. Open-Meteo is already credited; its free plan is for non-commercial use. The relief is the Copernicus DEM raster the app already serves and credits in the credits modal.
+- **Migrations, environment variables, buckets, services:** none.
+- **Quota:** no new Open-Meteo calls and no bulk load: the layer and its weekly figures read stored days only.
+- **Load on Render (512 MB):** one new layer request, cached like the others. The weekly temperatures are computed when asked; time and memory are not measured, locally or on Render.
+- **Data:** the same daily rows per cell as rain. It depends on the daily cell refresh in the same way. Local rows (downloaded 2026-11-27) had no missing air temperature; production is not checked until the scale query is run, and that query does not count missing values.
+- **Order:** back end (Render) before or with the front end (Vercel); the layer is only visible once the front end sets `ready`.
+- **Rollback:** revert the merge commit.
+- **To check after deploy:** the endpoint's figure of one cell against its stored row (at the cell's mean elevation); the card against the map's colour, on a summit and in a valley; the layer on the three base maps, light and dark, ES / CA / EN, desktop, phone upright and short landscape; a forecast day; the response time of the first request.
+
+A cut 3 that needs anything else updates these sections before its first branch.
 
 ---
 
@@ -201,6 +355,18 @@ A cut 2 or 3 that needs anything else updates this section before its first bran
 - [ ] Day selector: one bar for Lluvia and Condiciones over about six months, with the weekly figures from stored data; `dia` limited to the same range.
 - [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; the slider checked with a finger on a phone.
 
-**Cuts 2 and 3:** to be written with their sections.
+**Cut 2 — Temperature**
+
+- [x] T1–T7 answered and written in `memory/decisions.md`; scale range checked against the production query.
+- [x] The plan approved before any code (2026-11-28).
+- [ ] The endpoint returns the temperature of every stored cell, with tests for the date limits, forecast days, missing days and estimated cells; the weekly band too.
+- [ ] Temp. is `ready`: map, panel and legend with the final scale, and `capa` / `dia` / `temp` in the URL.
+- [ ] At a cell's mean elevation the figure is the stored one when its neighbours do not weigh, and the same elevation rate as the point's series is used.
+- [ ] The point card shows the three temperatures, follows the day, and flags forecast, estimated and missing data.
+- [ ] The day selector draws the weekly band (B2) with the mean line, from stored data only.
+- [ ] «Observar» opens the zone on the right day.
+- [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control in its place on desktop, phone and short landscape, checked with a finger on a real phone.
+
+**Cut 3:** to be written with its section.
 
 **Epic:** the three cuts delivered, or the ones left consciously moved elsewhere; deployment readiness checked; retrospective held (one, at the close, covering the rain delivery too).

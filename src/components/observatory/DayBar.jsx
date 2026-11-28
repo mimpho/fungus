@@ -32,8 +32,8 @@ export function layerDays(data) {
  * Reference day of the Meteo tab's layers, shared by every segment: one bar from the Monday 26 weeks
  * before the current week (`firstBarDay`, the same limit a link's `dia` has) to `maxDate`, the last day
  * the server can answer (up to a week after today, from the stored forecast). Behind the handle, a filled
- * line through the weekly figures of all Catalonia (`weeks` = { layer: 'rain' | 'conditions', species } to
- * ask for them; null = none; see DayArea), dashed over the forecast, and a dashed line at today. The
+ * line through the weekly figures of all Catalonia (a band for the temperature) (`weeks` = { layer: 'rain' |
+ * 'conditions' | 'temperature', species } to ask for them; null = none; see DayArea), dashed over the forecast, and a dashed line at today. The
  * forecast days are drawn wider than the past ones (see `dayScale`). Above it, a strip with
  * «Hoy» over today's place that turns into a magnifier of ±5 days while dragging.
  * A day is dragged to, or stepped to with ‹ › and the keyboard (Page keys: a week); the server is asked

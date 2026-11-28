@@ -161,8 +161,9 @@
 
   /* Legend scales of the Meteo tab's weather layers (low → high), the same in both themes.
      Rain: the six marks' colours and the hatching of a cell without data; the map paints the same
-     values as literal hex (src/lib/rainLayer.js), so change both together. Temperature and wind are
-     placeholders from the design's artboards until epic/observatory-meteo draws them on the map. */
+     values as literal hex (src/lib/rainLayer.js), so change both together.
+     Temperature: one colour every 5 °C from −10 to 40, painted by src/lib/temperatureLayer.js with the
+     same literals. Wind is a placeholder from the design's artboards until the map draws it. */
   --meteo-rain-1:   rgba(140, 195, 234, 0);
   --meteo-rain-2:   rgba(140, 195, 234, 0.6);
   --meteo-rain-3:   #2f6fc0;
@@ -171,11 +172,17 @@
   --meteo-rain-6:   #4a0818;
   --meteo-rain-hatch-dark:  rgba(30, 36, 25, 0.59);
   --meteo-rain-hatch-light: rgba(244, 235, 225, 0.59);
-  --meteo-temp-1:   #3b6fd0;
-  --meteo-temp-2:   #7fb8d8;
-  --meteo-temp-3:   #e8d77a;
-  --meteo-temp-4:   #e0793a;
-  --meteo-temp-5:   #c0392b;
+  --meteo-temp-1:   #6b3fa0;
+  --meteo-temp-2:   #4a55b5;
+  --meteo-temp-3:   #3b7fd0;
+  --meteo-temp-4:   #58b4d1;
+  --meteo-temp-5:   #7cc6a4;
+  --meteo-temp-6:   #b9d77a;
+  --meteo-temp-7:   #f0d65c;
+  --meteo-temp-8:   #ee9f3c;
+  --meteo-temp-9:   #dc5a2e;
+  --meteo-temp-10:  #a82226;
+  --meteo-temp-11:  #5e0f24;
   --meteo-wind-1:   #d7efe9;
   --meteo-wind-2:   #6cc4b0;
   --meteo-wind-3:   #2f8f9d;

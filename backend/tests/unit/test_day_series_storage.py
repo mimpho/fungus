@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from sqlalchemy.dialects import postgresql
 
 from app.models import MeteoDaySeries
-from app.services.cell_store import climate_statement, rain_statement
+from app.services.cell_store import climate_statement, rain_statement, temperature_statement
 from app.services.day_series import DayFigure
 from app.services.day_series_store import save_day_statement
 from tests.unit.test_climate_cell_model import VERSIONS, _load_migration
@@ -60,3 +60,8 @@ class TestSql:
     def test_the_past_rain_reads_four_columns_and_not_the_whole_climate(self):
         sql = _sql(rain_statement(DAY, date(2026, 10, 14)))
         assert "precipitation_mm" in sql and "temp_max_c" not in sql and "date <" in sql
+
+    def test_the_past_temperatures_read_only_the_three_and_where_they_came_from(self):
+        sql = _sql(temperature_statement(DAY, date(2026, 10, 14)))
+        assert all(c in sql for c in ("temp_min_c", "temp_avg_c", "temp_max_c", "fetched_at"))
+        assert "precipitation_mm" not in sql and "soil_temp_c" not in sql and "date <" in sql

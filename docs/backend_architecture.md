@@ -380,10 +380,25 @@ GET  /api/v1/observatory/layer/rain?window=24h|7d|14d|21d&date=YYYY-MM-DD
        before it ended (up to 2 days before; older ones are missing)
 ```
 
+### Observatory: temperature layer (login required)
+
+```
+GET  /api/v1/observatory/layer/temperature?date=YYYY-MM-DD
+     → Air temperature of every stored cell on `date` (default: last day with data; up to
+       today+7, from the stored forecast)
+     → cells[]: tmin, tavg, tmax in °C at the cell's mean elevation (elevation_m), uncorrected;
+       status measured | estimated | no_data (the three null). No Open-Meteo calls
+     → lapse_c_per_100m: the rate of `elevation_correction.py`, for the client to shift the
+       figures to another elevation
+     → includes_forecast and basis as in the rain layer
+```
+
+A day lacking one of the three temperatures is missing for the cell. A gap is estimated from at least 3 neighbours that have the day (weight 1 / distance²), each taken at sea level and the result brought back to the cell's elevation. What counts as a past day and the neighbour rule are shared with rain in `services/layer_days.py`.
+
 ### Observatory: weekly bars of the day selector (login required)
 
 ```
-GET  /api/v1/observatory/layer/weeks?layer=rain|conditions&species=
+GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature&species=
      → { layer, series, first_date, forecast_from, max_date,
          weeks: [{from, to, real: {days, value}, forecast: {days, value}}] }
        Monday–Sunday weeks from the Monday 26 weeks before the current one; today is forecast
@@ -392,11 +407,14 @@ GET  /api/v1/observatory/layer/weeks?layer=rain|conditions&species=
        no forest or soil. series = "excellent" (no species) or the species id. Excellent edibles
        are read from meteo_day_series; any other species is computed when asked (one at a time,
        cached). No Open-Meteo calls
+     → temperature: °C, computed when asked from the daily means over the cells (at their mean
+       elevations, no estimate). Each part adds `low` and `high`: the lowest daily minimum and
+       the highest daily maximum; `value` is the mean of the daily averages. series null
 ```
 
 **Day series job** (`services/day_series.py`, table `meteo_day_series`, migration 023): runs after the 00:40 cell refresh and after the start-up recovery, whether or not the refresh ran. It computes only the pending days (missing, other species or model, still as forecast, or rewritten by a refresh), each as the map computes it, newest first, saving day by day; the first run computes them all. The log line is `Day series finished: N days computed in S s`. The table is a cache and can be emptied. `/layer/weeks` answers `Cache-Control: private, no-cache` (the other GETs keep the default), so a chart received while the job runs is not reused for an hour.
 
-For a date older than 30 days the three layer endpoints read the history only up to it, plus the last 30 days.
+For a date older than 30 days the four layer endpoints read the history only up to it, plus the last 30 days.
 
 ---
 

@@ -9,6 +9,11 @@ export const BARS_PX = 60 // height of the weekly figures' drawing
 export const FORECAST_STRETCH = 4
 export const RAIN_FULL_MM = 60 // rain a week that fills the height; more is cut
 
+/** Height (0 = top, BARS_PX = bottom) of a temperature on the band, which spans the layer's scale; beyond it, cut. */
+export function temperatureY(celsius, min, max) {
+  return BARS_PX - ((Math.max(min, Math.min(max, celsius)) - min) / (max - min)) * BARS_PX
+}
+
 /**
  * The bar's axis over `total` days, of which those from `forecastStart` on (today; `total` or more = none
  * on the axis) are FORECAST_STRETCH times wider: { at(i), dayAt(share) }. `at(i)` is where day `i` starts,
