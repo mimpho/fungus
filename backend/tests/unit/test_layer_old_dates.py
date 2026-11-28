@@ -14,7 +14,8 @@ from tests.unit.test_layer_probability import _cell, _Db, _row, _sp
 from tests.unit.test_point_series import TODAY, _rows
 
 OLD = TODAY - timedelta(days=150)
-URLS = ["probability-excellent", "probability?species=esp-1", "rain?window=21d", "temperature"]
+URLS = ["probability-excellent", "probability?species=esp-1", "rain?window=21d", "temperature",
+        "wind"]
 
 
 def _history():
@@ -23,6 +24,8 @@ def _history():
     ahead = [
         SimpleNamespace(**{**vars(past[-1]), "date": TODAY + timedelta(days=i)}) for i in range(10)
     ]
+    for r in [*past, *ahead]:
+        r.wind_mean_kmh, r.wind_gust_kmh, r.wind_dir_deg = 8, 30, 270
     for r in past:
         r.source, r.fetched_at = "archive", datetime.combine(TODAY, time(1), tzinfo=UTC)
     for r in ahead:
@@ -40,6 +43,12 @@ class _Store:
 
     async def data_signature(self):
         return ("v1", self.bounded)
+
+    async def wind_data_from(self):
+        return None
+
+    async def loaded_cells_wind(self, since, today, *, until=None, recent_from=None):
+        return await self.loaded_cells_climate(since, until=until, recent_from=recent_from)
 
     async def loaded_cells_climate(self, since, *, until=None, recent_from=None, cell_ids=None):
         out = []

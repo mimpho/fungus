@@ -39,6 +39,16 @@ def forecast_signature_statement():
     )
 
 
+def _up_to(stmt, until: date | None, recent_from: date | None):
+    """`stmt` stopping at `until`, except for the days from `recent_from` on."""
+    if until is None:
+        return stmt
+    bound = ClimateCellHistory.date <= until
+    if recent_from is not None:
+        bound = or_(bound, ClimateCellHistory.date >= recent_from)
+    return stmt.where(bound)
+
+
 def climate_statement(
     since: date,
     until: date | None = None,
@@ -52,11 +62,7 @@ def climate_statement(
         *(getattr(ClimateCellHistory, m) for m in _METRICS if m != "source"),
         ClimateCellHistory.source, ClimateCellHistory.fetched_at,
     ).where(ClimateCellHistory.date >= since)
-    if until is not None:
-        bound = ClimateCellHistory.date <= until
-        if recent_from is not None:
-            bound = or_(bound, ClimateCellHistory.date >= recent_from)
-        stmt = stmt.where(bound)
+    stmt = _up_to(stmt, until, recent_from)
     if cell_ids is not None:
         stmt = stmt.where(ClimateCellHistory.cell_id.in_(cell_ids))
     return stmt.order_by(ClimateCellHistory.cell_id, ClimateCellHistory.date)
@@ -77,6 +83,40 @@ def temperature_statement(since: date, before: date):
         ClimateCellHistory.temp_min_c, ClimateCellHistory.temp_avg_c,
         ClimateCellHistory.temp_max_c, ClimateCellHistory.source, ClimateCellHistory.fetched_at,
     ).where(and_(ClimateCellHistory.date >= since, ClimateCellHistory.date < before))
+
+
+def _wind_columns():
+    return [getattr(ClimateCellHistory, name) for name in _WIND_DETAIL]
+
+
+def wind_statement(
+    since: date, before: date, *, until: date | None = None, recent_from: date | None = None
+):
+    """The days in [since, before) with only what the wind needs of a past day; `until` and
+    `recent_from` as in `climate_statement`."""
+    stmt = select(
+        ClimateCellHistory.cell_id, ClimateCellHistory.date, *_wind_columns(),
+        ClimateCellHistory.source, ClimateCellHistory.fetched_at,
+    ).where(and_(ClimateCellHistory.date >= since, ClimateCellHistory.date < before))
+    return _up_to(stmt, until, recent_from)
+
+
+def wind_ahead_statement(since: date):
+    """The days from `since` on, whole (a forecast day counts only while the forecast is
+    complete up to it), with the wind detail."""
+    return climate_statement(since).add_columns(*_wind_columns())
+
+
+def wind_data_from_statement(min_cells: int):
+    """The first day on which at least `min_cells` cells have the three wind figures."""
+    days = (
+        select(ClimateCellHistory.date)
+        .where(and_(*(column.is_not(None) for column in _wind_columns())))
+        .group_by(ClimateCellHistory.date)
+        .having(func.count() >= min_cells)
+        .subquery()
+    )
+    return select(func.min(days.c.date))
 
 
 def _info(cell: Cell) -> CellInfo:
@@ -211,16 +251,39 @@ class SqlCellStore:
         """Like `loaded_cells_rain`, with the temperatures of the past days."""
         return await self._light_cells(temperature_statement(since, today), today)
 
-    async def _light_cells(self, past_days, today: date) -> list[tuple[CellInfo, list]]:
+    async def loaded_cells_wind(
+        self, since: date, today: date, *, until: date | None = None,
+        recent_from: date | None = None,
+    ) -> list[tuple[CellInfo, list]]:
+        """Like `loaded_cells_temperature`, with the wind detail, which no other read carries.
+        For an old date the past stops at `until` (see `climate_statement`)."""
+        past = wind_statement(since, today, until=until, recent_from=recent_from)
+        return await self._light_cells(past, today, wind_ahead_statement(today))
+
+    async def wind_data_from(self) -> date | None:
+        """The first day on which at least half of the loaded cells have the wind detail, so
+        that a cell loaded later, with its months of history, does not speak for all."""
+        loaded = await self.db.scalar(
+            select(func.count()).select_from(Cell).where(Cell.loaded_to.is_not(None))
+        )
+        if not loaded:
+            return None
+        return await self.db.scalar(wind_data_from_statement((loaded + 1) // 2))
+
+    async def _light_cells(
+        self, past_days, today: date, ahead_days=None
+    ) -> list[tuple[CellInfo, list]]:
         """Every loaded cell with the columns of `past_days` up to yesterday and its whole rows
-        from `today` on."""
+        from `today` on (`ahead_days`: another query for those)."""
         cells = [c for c in await self.list_cells() if c.loaded_to is not None]
         if not cells:
             return []
         past = await self.db.execute(
             past_days.order_by(ClimateCellHistory.cell_id, ClimateCellHistory.date)
         )
-        ahead = await self.db.execute(climate_statement(today))
+        ahead = await self.db.execute(
+            climate_statement(today) if ahead_days is None else ahead_days
+        )
         return self._by_cell(cells, [*past, *ahead])
 
     @staticmethod

@@ -30,6 +30,8 @@ from app.services.layer_probability import (
 from app.services.layer_rain import DEFAULT_RAIN_WINDOW, history_since, rain_layer
 from app.services.layer_temperature import history_since as temperature_since
 from app.services.layer_temperature import temperature_layer
+from app.services.layer_wind import history_since as wind_since
+from app.services.layer_wind import wind_layer
 from app.services.meteo_weeks import (
     first_bar_day,
     mean,
@@ -37,6 +39,8 @@ from app.services.meteo_weeks import (
     temperature_daily,
     temperature_weeks_answer,
     weeks_answer,
+    wind_daily,
+    wind_weeks_answer,
 )
 from app.services.point_species import SpeciesRecord
 
@@ -198,6 +202,32 @@ async def temperature(
     )
 
 
+@router.get("/wind")
+async def wind(
+    on: date | None = Query(None, alias="date", description="Default: last day with data"),
+    store: SqlCellStore = Depends(get_layer_store),
+) -> dict:
+    """Wind of every stored cell on a date, up to a week after today: from today on it comes from
+    the stored forecast (`basis` says "forecast"; `clamped` that the date asked was beyond
+    `max_date`). Each cell has the day's `mean` wind and maximum `gust` (km/h) and `dir`, the
+    degrees it comes from, none of them corrected by altitude. A cell without the day comes as
+    "estimated" from the cells around it (`dir` null where those nearly cancel out), or as
+    "no_data" (the three null); see `wind_layer`. `data_from` is the first day on which at least
+    half of the cells have the figures (null if none has): earlier days were stored without
+    them."""
+    today = _today()
+    key = ("wind", today, on, await store.data_signature())
+    if (cached := layer_cache.answers.get(key)) is not None:
+        return cached
+    stored = await store.loaded_cells_wind(wind_since(today, on), today, **_until(today, on))
+    cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+    data_from = await store.wind_data_from()
+    answer = await asyncio.to_thread(wind_layer, cells, today, on, forecast_fresh_since(today))
+    return layer_cache.answers.put(
+        key, {**answer, "data_from": data_from.isoformat() if data_from else None}
+    )
+
+
 # The stored series fills up after a deploy and changes with every cell refresh: the browser must
 # ask again instead of reusing an answer for the hour the other GETs get
 _WEEKS_CACHE = "private, no-cache"
@@ -206,7 +236,9 @@ _WEEKS_CACHE = "private, no-cache"
 @router.get("/weeks")
 async def weeks(
     response: Response,
-    layer: Literal["rain", "conditions", "temperature"] = Query(..., description="Which bars"),
+    layer: Literal["rain", "conditions", "temperature", "wind"] = Query(
+        ..., description="Which bars"
+    ),
     species: str | None = Query(
         None, description="Conditions only; default: the excellent edibles together"
     ),
@@ -223,7 +255,9 @@ async def weeks(
     computed when asked, which takes a few seconds the first time. Temperature: °C, computed when
     asked from the days' means over the cells (at their mean elevations); `value` is the mean of
     the daily averages, and each part also has `low`, the lowest daily minimum, and `high`, the
-    highest daily maximum."""
+    highest daily maximum. Wind: km/h, computed when asked from the days' means over the cells,
+    only for the days at least half of the cells have; `value` is the mean of the daily mean
+    winds and `high` the highest daily gust."""
     response.headers["Cache-Control"] = _WEEKS_CACHE
     today = _today()
     if layer == "rain":
@@ -247,6 +281,17 @@ async def weeks(
             temperature_daily, cells, today, forecast_fresh_since(today))
         return layer_cache.answers.put(
             key, {"layer": layer, "series": None, **temperature_weeks_answer(daily, today)}
+        )
+
+    if layer == "wind":
+        key = ("wind-weeks", today, await store.data_signature())
+        if (cached := layer_cache.answers.get(key)) is not None:
+            return cached
+        stored = await store.loaded_cells_wind(first_bar_day(today), today)
+        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+        daily = await asyncio.to_thread(wind_daily, cells, today, forecast_fresh_since(today))
+        return layer_cache.answers.put(
+            key, {"layer": layer, "series": None, **wind_weeks_answer(daily, today)}
         )
 
     if species is None or species in {sp.id for sp in await excellent_species(db)}:
