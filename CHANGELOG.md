@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Epic summary — Meteo layers, temperature (2026-11-28, `epic/observatory-meteo`, v7.7.0; the layer reached `main` in PR #215, before the version number)
+### Docs — Meteo wind specified and planned (2026-11-28, branch `feat/observatory-meteo-wind`)
+
+- **Cut 3 of the Meteo PRD, wind:** daily mean, maximum gust and dominant direction, captured from the deploy on (migration 024); on the map, Average · Gust with a dense grid of arrows; the plan, with the scale cuts, was approved on 2026-11-29.
+- **Backlog:** the history of the three new figures for past days.
+- **Temperature delivery recorded:** PRs #214–#217 and tag `v7.7.0`; the checks after the deploy are not recorded yet.
+
+### Epic summary — Meteo layers, temperature (2026-11-28, `epic/observatory-meteo`, v7.7.0; the layer reached `main` in PR #215, before the version number, and the version in PR #217, tagged `v7.7.0`)
 
 - **Temp. in the map's Meteo tab:** the day's maximum, mean or minimum air temperature, from about six months back to a week ahead, corrected by altitude with the relief; the point card shows the three, a weekly band draws the season in the day selector, and «Observar» opens the zone on that day.
 - Back end: `/observatory/layer/temperature` and `layer=temperature` in `/observatory/layer/weeks`. **No migration**, no new variables or services; the layers read stored data only. Backend 7.7.0.

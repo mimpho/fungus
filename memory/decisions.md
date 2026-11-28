@@ -4,6 +4,27 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Wind layer: mean, gust and direction captured from now on, Average · Gust on the map, a dense arrow grid (2026-11-28, `feat/observatory-meteo-wind`)
+
+**Decisions (Marcos), cut 3 of the Meteo PRD:**
+- **Data:** every cell also stores the daily mean wind, the maximum gust and the dominant direction, from the nightly cell refresh on. The history of past days is a pending task. Marcos's proposal: Claude had proposed painting the stored daily maximum, which needed no new data.
+- **Map:** selector Average · Gust, the chosen day only, cold palette with calm almost transparent; the daily maximum is not shown in the layer.
+- **Direction:** a dense grid of arrows fixed on the screen. Claude had proposed one arrow per cell when zoomed in.
+- **Point card:** the painted value large, the other and the direction beside it.
+- **Day selector:** a weekly mean line with a band up to the gust.
+- **Missing days:** rain's rules; a missing figure is stored as null, never 0. Days before the capture are without data.
+- **Labels:** the observed zone's «Viento medio» texts, which show the daily maximum, are fixed in this cut.
+- **Delivery:** everything together in one branch.
+- **With the plan (2026-11-29, P-W1 to P-W6):** cuts of mean 5 · 10 · 20 · 30 · 40+ and gust 30 · 50 · 70 · 90 · 110+ km/h; average by default; direction in eight points, interpolated as vectors, «variable» where they nearly cancel; an arrow every 48 px to start with, one size, redrawn when the map stops; the first day with data and the weekly band need at least half the cells; the layer ships turned on, merged late in the day before the 00:40 UTC refresh.
+
+**Discarded:** gust cuts from 20 to 100+, opening on the gust, sixteen points or the nearest cell's direction, arrows sized by speed, a day counting with a single cell, a second delivery to turn the layer on; painting the maximum (alone or as a third value); only the gust; capture shipped before the layer; warm, banded, threshold and placeholder scales; a window of days or a count of windy days; the other cards; arrows only on the card or the tapped point, a sparse grid, arrows only when zoomed in.
+
+**Why:** mean, gust and direction are what describes the wind in detail; the extra work was no reason to leave them out (Marcos). The other choices came from the side-by-side drawings, with no further reasons given.
+
+**Known limits:** one figure per cell (~8 × 11 km), not corrected by altitude or relief; the dense grid interpolates between cells and can look more local than the data; Open-Meteo does not say, in the pages read, how the dominant direction is computed; the past is empty until the backfill.
+
+---
+
 ## Temperature layer: the day's maximum, average or minimum, corrected by altitude, on one −10 to 40+ scale (2026-11-28, `docs/observatory-meteo-temperature`)
 
 **Decisions (Marcos), cut 2 of the Meteo PRD:**

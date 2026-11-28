@@ -1,9 +1,9 @@
 # PRD — Meteo layers: rain, temperature and wind (`epic/observatory-meteo`)
 
 > Product Requirements Document. Written before the first feature branch.
-> Last updated: 2026-11-28 (v7.6.0 deploy result; temperature specified, T1–T7 answered)
+> Last updated: 2026-11-29 (wind plan and scale cuts approved)
 >
-> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is delivered (v7.6.0), temperature is in `main` (v7.7.0 pending its version and tag) and wind is a placeholder, each extended in this same file when taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
+> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is delivered (v7.6.0), temperature is delivered (v7.7.0; checks after the deploy to be recorded) and wind is specified (cut 3), each extended in this same file when taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
 > Builds on [`observatory-navigation-prd.md`](observatory-navigation-prd.md) (the Meteo tab; its Q2, Q3, Q6 and Q8 apply here).
 
 ---
@@ -19,8 +19,8 @@ The Meteo tab only has Condiciones. Lluvia, Temp. and Viento show «Pronto». Co
 | Cut | Content | State |
 |---|---|---|
 | **1** | Rain | Delivered in v7.6.0 |
-| **2** | Temperature | In `main` since 2026-11-28; v7.7.0 (version and tag) pending |
-| **3** | Wind | To be specified |
+| **2** | Temperature | Delivered in v7.7.0 (2026-11-28) |
+| **3** | Wind | Specified on 2026-11-28; plan approved on 2026-11-29 |
 
 **Decided (Marcos, 2026-11-26):** each layer is merged into `main` when it is ready, keeping one epic and one PRD. It departs from the cadence rule of `system/workflows.spec.md`, which closes an epic at a coherent delivery and moves the rest to a follow-up epic with its own PRD. **Settled for the rain merge (Marcos, 2026-11-27):** tag v7.6.0; no retrospective until the epic closes.
 
@@ -265,15 +265,146 @@ group by metric, scope
 order by metric, scope;
 ```
 
-## Cut 3 — Wind (to be specified)
+## Cut 3 — Wind
 
-Already there: a daily wind speed per cell and a development panel with a placeholder scale (0 to 60 km/h). No wind direction was seen in the cell model, so no arrows unless that changes. Open when taken up: what the daily figure measures, the scale, the window if any, and the point card's figure.
+Specified on 2026-11-28, with W1–W7 and N1–N6 answered (see «Open questions»; the options offered are in «Wind options»). The two scales' cuts were approved with the plan on 2026-11-29: mean 5 · 10 · 20 · 30 · 40+ and gust 30 · 50 · 70 · 90 · 110+ km/h.
+
+### What is already there
+
+- One wind figure per cell and day, `climate_cell_history.wind_kmh`: Open-Meteo's `windspeed_10m_max`, the highest of the day's hourly instantaneous 10 m values. It is neither the day's mean nor a gust. No direction and no gusts are stored. It is not corrected by altitude.
+- The scoring model reads it (soil drying and a dry-day brake). **It does not change.**
+- The observed zone's chart and its timeline call it «Viento medio»: wrong labels (W7).
+- The connector stores a missing value of it as 0.
+- A development-only panel with a placeholder scale (0 to 60 km/h, `--meteo-wind-*`).
+- Checked on 2026-11-28 (two small requests for central Barcelona): the archive and the forecast API both serve `wind_speed_10m_mean`, `wind_gusts_10m_max` and `wind_direction_10m_dominant`. Open-Meteo's documentation pages read that day do not say how the dominant direction is computed.
+
+### Scope — In
+
+| Feature | Notes |
+|---|---|
+| Capture | Every cell row also stores the day's **mean** wind, **maximum gust** and **dominant direction**, from the nightly cell refresh and the first load of a new cell. Migration 024 (three nullable columns). A value the provider does not send is stored as null, never as 0. The maximum stays stored for the scoring. The zones' ingest does not change. |
+| Wind endpoint | `GET /layer/wind`: mean, gust and direction of every stored cell on the chosen day. Login required. Reading it makes no Open-Meteo calls. Same date limits, forecast rules and answer fields as the other layers. |
+| Map layer | In the draw order of Meteo, smoothed between cells, clipped to Catalonia's boundary, no altitude correction. It paints the value chosen with Average (default) · Gust. |
+| Arrows | A **dense grid of arrows fixed on the screen** (N3 B) over the colour, inside Catalonia, where there is a direction. An arrow points where the wind goes; the texts say where it comes from. |
+| Panel and legend | The selector Average · Gust, the shared day selector with its weekly band, one fixed scale per value (colours of palette B, calm almost transparent), the unit and a help ⓘ. |
+| Point card | Same card. Large, «≈ N km/h» of the value the map paints; beside it the other value and the direction in words («del NO», eight points). Whole numbers, the card's own text colour, read from the map's computation. |
+| Days without the new figures | Days before the capture started show as without data, on the map, in the card and in the band, with a text that says from which day the figures exist. The stored maximum is never shown in their place. |
+| Forecast flag and missing data | As in the other layers: forecast from today on; past days still as forecast are tagged; a gap is estimated from at least 3 neighbouring cells (direction as a mean of vectors) and the card says so; with fewer, no data. |
+| «Observar» with Wind on | The zone opens on the selector's day, or on the last day with real data when it is a forecast. |
+| Chart labels | The observed zone's «Viento medio» texts say what they show, the day's maximum (ES / CA / EN, text only). |
+| URL | `capa=viento` and the shared `dia`; `viento=racha` for the gust; the average, the default, is left out. |
+| i18n and themes | ES / CA / EN; light and dark. |
+
+### Scope — Out
+
+| Excluded | Reason / deferred to |
+|---|---|
+| Backfill of mean, gust and direction for past days | Its own task («Wind history» in `memory/pending.md`) |
+| The daily maximum in the wind layer | N1: three close figures are hard to tell apart. It stays stored and in the observed zone's chart |
+| Showing the new figures in the observed zone, the forecast cards or the calendar | Only the labels are fixed |
+| Using them in the scoring, or any change to it | The model keeps the daily maximum |
+| Correction by altitude, ridge, valley or orientation | Not in the data |
+| A window of days, a count of windy days, hourly or current wind, animated arrows or particles | W3 A; possible later improvements |
+| New figures for the zones' tables (`climate_history`, `zone_forecast`) | The layer reads cells only |
+| Top 10, zones of interest, previous years, the open points of rain and temperature | Their own cut or epic |
+
+### User flows
+
+**Flow 1 — How windy was it?** In Meteo the user picks Viento: the species field goes, the day selector stays, and the map shows the chosen day's average with arrows and its legend. They switch to the gust.
+
+**Flow 2 — How is it changing?** The user drags the day and colours and arrows follow. From today on it says it is a forecast. On a day before the capture it says there is no data and from when there is.
+
+**Flow 3 — How windy here, and from where?** The user taps the map: the card shows the value painted, the other one and where the wind comes from. With the card open they change the day or the value. «Observar» opens the zone on that day.
+
+### Where each control sits and its states
+
+«Phone» is upright; from 640 to 1023 px, short landscape apart, the layout is the phone's in a 450 px column. Short landscape: at most 500 px high and at least 640 wide.
+
+| Control or state | Desktop (≥ 1024 px) | Phone | Short landscape |
+|---|---|---|---|
+| Average · Gust, 44 px | Meteo panel (450 px), under the layers | Same, in the bottom sheet | Same, in the right panel (360 px) |
+| Title with day, unit and ⓘ; «previsión» beside the day | Above the day selector | Same | Same |
+| Day selector with the weekly band, its loading and failure | Under the title | Same | Same |
+| Legend of the chosen value and «no data» key | Under the day selector | Same | Same |
+| Arrows | On the map, over the colour, under the markers | Same, same spacing in px | Same |
+| Map loading, error, day without data | As rain: panel and the map's notices | Same | Same |
+| Card: figure, estimated, no data, before capture, loading, outside | Card at the bottom left | Point's sheet | Card in the left column |
+| Note that Hábitat hides the layer (colour and arrows) | Under the layers | Same | Same |
+
+- **Stack:** no new sheet or card; what folds and what closes does not change.
+- **Heights:** the panel has temperature's structure (one row of buttons). It does not change between values or states, except error notices and the «no data» key. The card's headline keeps 40 px + 34 px. Wind's heights are not measured; temperature scrolls 16 px at 360 × 740.
+- **What needs back end:** migration 024, the capture, `/layer/wind` and `layer=wind` in `/layer/weeks`.
+
+### Wind options
+
+Side-by-side drawings on 2026-11-28 (throwaway pages built from the local database, not in the repo; the cards' figures and every arrow were invented). **Bold**: chosen.
+
+| # | Question | Options offered |
+|---|---|---|
+| W1 | What the figures are | The stored daily maximum (no new data) · daily mean · maximum gust · maximum and direction. **Chosen (Marcos's proposal): mean, maximum gust and direction**, captured from now on, history later |
+| W2 / N6 | Colours and cuts | The placeholder 0–60 · **cold, calm almost transparent, teal → violet** · warm · Beaufort-like bands · highlight from 20 km/h. Cuts for mean and gust: **from a sample** · wait for production data · by eye |
+| W3 | Window | **The chosen day only** · mean of the daily maxima over 1 · 7 · 14 days · the window's highest · days ≥ 20 km/h out of 7 |
+| N1 | What the map paints | The stored maximum, new figures only in the card · **Average · Gust** · Average · Gust · Max · gust only |
+| W4 / N2 | Card | Stacked figures, large direction · **the map's value large, the other and the direction beside it** · three equal columns · a direction disc with the mean large |
+| N3 | Direction on the map | Card only · **dense grid fixed on the screen** · sparse grid · one arrow per cell when zoomed in (proposed) · only on the tapped point |
+| N4 | Delivery | Capture first, then the layer · **all together, one branch** |
+| W5 / N5 | Day selector | Line of the maximum's mean · band from calmest to windiest day · others · none; once N1 was answered: the maximum · **mean line with a band up to the gust** · no band until the backfill |
+| W6 | Missing data | Rain's rules with the connector writing no 0 · **rain's rules, a stored 0 of the maximum read as missing** · 0 is calm. With N1 the layer no longer reads the maximum: what stays is rain's rules and that **the new figures are stored as null when missing** |
+| W7 | «Viento medio» labels | **Fix them in this cut** · another branch · leave them |
+
+**Notes on the options.** The dense grid (N3 B) is interpolated between cells: zoomed in, several arrows come from one cell's figure, and in mountains the wind at a place can differ much from it. It also covers part of the base map and its names. Palette B's blues and violets are close to rain's. Colour blindness was not tested.
+
+### Data behind the wind scales
+
+**Daily maximum, production** (read-only query below, run by Marcos on 2026-11-28; archive days 2026-01-29 to 2026-11-20, 124,509 cell-days, no null and no 0). It is not painted by the layer; it served to judge the sample.
+
+| Scope | p50 | p90 | p97 | p99 | Highest | ≥ 20 | ≥ 30 | ≥ 40 | ≥ 50 km/h |
+|---|---|---|---|---|---|---|---|---|---|
+| All | 15 | 24 | 32 | 40 | 75 | 22.4 % | 4.5 % | 1.1 % | 0.2 % |
+| Jan 29 – Feb | 16 | 34 | 43 | 49 | 75 | 39.7 % | 17.1 % | 5.1 % | 0.9 % |
+| Mar–May | 15 | 26 | 35 | 42 | 63 | 23.7 % | 6.1 % | 1.5 % | 0.3 % |
+| Jun–Aug | 16 | 23 | 27 | 30 | 46 | 24.0 % | 1.4 % | 0.1 % | 0.0 % |
+| Sep 1 – Nov 20 | 12 | 21 | 27 | 32 | 50 | 12.7 % | 1.8 % | 0.2 % | 0.0 % |
+
+**Mean and gust, sample** (2026-11-28, Claude, authorised by Marcos): Open-Meteo's archive, 20 cells picked evenly by their elevation rank (−17 to 2,274 m), 2025-11-20 to 2026-11-19, 7,300 cell-days, no null. 20 cells of about 426, archive only: the forecast was not compared.
+
+| Value | p50 | p90 | p97 | p99 | Highest | Share at or above |
+|---|---|---|---|---|---|---|
+| Mean | 7.0 | 13.5 | 20.6 | 26.8 | 48.6 | 5: 80.4 % · 10: 21.2 % · 20: 3.5 % · 30: 0.6 % · 40: 0.1 % |
+| Gust | 36.0 | 55.4 | 75.6 | 93.6 | 154.8 | 20: 95.2 % · 30: 72.4 % · 50: 15.4 % · 70: 4.1 % · 90: 1.3 % |
+
+Against the day's maximum, per day (10th / 50th / 90th percentile): mean 0.40 / 0.52 / 0.68, gust 2.05 / 2.51 / 3.39. Windiest season of the sample: December–May (gust p99 102–104; June–August 71).
+
+```sql
+with d as (
+  select date, wind_kmh as w from climate_cell_history where source = 'archive'
+), s as (
+  select 'all' as scope, date, w from d
+  union all
+  select case when extract(month from date) in (12,1,2) then 'a Dec-Feb'
+              when extract(month from date) in (3,4,5)  then 'b Mar-May'
+              when extract(month from date) in (6,7,8)  then 'c Jun-Aug'
+              else 'd Sep-Nov' end, date, w from d
+)
+select scope, count(*) as n, min(date) as first_day, max(date) as last_day,
+  count(*) filter (where w is null) as nulls,
+  count(*) filter (where w = 0) as zeros,
+  min(w) as w_min,
+  (percentile_cont(array[0.01,0.10,0.25,0.50,0.75,0.90,0.97,0.99])
+     within group (order by w::float8))::numeric[]::numeric(4,1)[] as p1_10_25_50_75_90_97_99,
+  max(w) as w_max,
+  round(100.0 * count(*) filter (where w >= 20) / count(*), 1) as pct_20_up,
+  round(100.0 * count(*) filter (where w >= 30) / count(*), 1) as pct_30_up,
+  round(100.0 * count(*) filter (where w >= 40) / count(*), 1) as pct_40_up,
+  round(100.0 * count(*) filter (where w >= 50) / count(*), 1) as pct_50_up
+from s group by scope order by scope;
+```
 
 ---
 
 ## Open questions
 
-All the rain ones must be answered before the first feature branch. Those of cuts 2 and 3 are written and answered before the first branch of each cut. The temperature ones are T1–T7, with their options in «Temperature options»; the answers are in the table below.
+All the rain ones must be answered before the first feature branch. Those of cuts 2 and 3 are written and answered before the first branch of each cut. The temperature ones are T1–T7, with their options in «Temperature options», and the wind ones W1–W7 and N1–N6, in «Wind options»; the answers are in the table below.
 
 | # | Question | Owner | Answer |
 |---|---|---|---|
@@ -290,6 +421,17 @@ All the rain ones must be answered before the first feature branch. Those of cut
 | T5 | Temperature: point card | Marcos | ✅ Layout A: minimum and maximum on two lines, labelled, at the left, and beside them the average, large and unlabelled, as tall as both. The three in the card's own text colour: figures coloured by the scale were drawn, with and without a dot, to be ruled out. The figure is read from the map's computation (F1) (2026-11-28) |
 | T6 | Temperature: day selector drawing | Marcos | ✅ B2: a weekly band from the minimum of the week's coldest day to the maximum of its warmest, with the mean line, so peak days show (2026-11-28) |
 | T7 | Temperature: missing days | Marcos | ✅ G1: rain's rules (2026-11-28) |
+| W1 | Wind: what the figures are | Marcos | ✅ Daily mean, maximum gust and dominant direction of every cell, stored from the deploy on; the history of past days is a pending task (2026-11-28) |
+| W2 | Wind: colours | Marcos | ✅ Cold palette, calm almost transparent, teal → violet (2026-11-28) |
+| W3 | Wind: window | Marcos | ✅ The chosen day only (2026-11-28) |
+| W4 / N2 | Wind: point card | Marcos | ✅ The value the map paints, large; the other and the direction beside it (2026-11-28) |
+| W5 / N5 | Wind: day selector drawing | Marcos | ✅ Weekly line of the mean with a band up to the gust, means over the cells; it fills as days are captured (2026-11-28) |
+| W6 | Wind: missing days | Marcos | ✅ Rain's rules; a missing figure is never a 0 (2026-11-28) |
+| W7 | Wind: the «Viento medio» labels | Marcos | ✅ Fixed in this cut (2026-11-28) |
+| N1 | Wind: what the map paints | Marcos | ✅ Selector Average · Gust (2026-11-28) |
+| N3 | Wind: direction on the map | Marcos | ✅ B: dense grid of arrows fixed on the screen (2026-11-28) |
+| N4 | Wind: order of delivery | Marcos | ✅ Everything together, in this branch (2026-11-28) |
+| N6 | Wind: cuts of the two scales | Marcos | ✅ From the sample: mean 5 · 10 · 20 · 30 · 40+, gust 30 · 50 · 70 · 90 · 110+ km/h, same five colours; approved with the plan (2026-11-29) |
 | R1 | **Look on the map:** squares per cell, smoothed or other variants. It also settles whether the card shows the cell's value or the interpolated one that matches the colour. | Marcos | ✅ Smoothed with a continuous gradient, and the interpolated figure («≈ N mm») in the card: rain has no steps at cell borders, and it matches the conditions map (2026-11-27). |
 | R2 | **Colour scales of the three presets.** | Marcos | ✅ Marks evenly spaced on the legend. 24 h: 1 · 5 · 10 · 20 · 40 · 60+; 7 d: 1 · 10 · 20 · 40 · 60 · 100+; 21 d: 1 · 20 · 40 · 60 · 120 · 180+. Colours, changed in QA the same day: transparent → light blue (60 %) → blue → violet → garnet → dark garnet (the first version started in white) (2026-11-27). |
 
@@ -342,6 +484,22 @@ A cut 3 that needs anything else updates these sections before its first branch.
 
 ---
 
+## Deployment readiness (cut 3)
+
+Written on 2026-11-28 with the answers; to be reviewed against what is built.
+
+- **Sources and attribution:** no new source: three more variables of Open-Meteo, already credited. Its free plan is for non-commercial use.
+- **Migration:** 024, three nullable columns in `climate_cell_history`, no data rewritten. Applied by Render at start-up, as 023 (to confirm by Marcos before the merge). Then Marcos checks the columns with a `SELECT` the plan gives.
+- **Environment variables, buckets, services:** none.
+- **Quota:** no bulk load. The forecast request of a cell goes from 8 to 11 variables; Open-Meteo weighs requests over 10 variables (about +10 % on that request; how it combines with the weight by days is not spelled out). The archive request goes from 7 to 10. The refresh's estimate per cell (3 calls, rounded up) still covers it: about 1,270 for 423 cells against a budget of 1,500. A cell's first load grows alike.
+- **When the figures appear:** with the first cell refresh after the deploy (00:40 UTC, or the start-up one if it is due), which rewrites the last 10 days and the forecast (read from the code, not seen). A merge by day would show an empty layer until that night: when to merge is in the plan (P-W6). The quota problem of the 429 block of `memory/pending.md` can leave cells without them.
+- **Load on Render (512 MB):** the new columns are not added to the other layers' reads. Time and memory of the wind layer and its weeks are not measured.
+- **Order:** back end (Render) before or with the front end (Vercel).
+- **Rollback:** revert the merge commit; the columns can stay.
+- **To check after deploy:** `/health`; the refresh's log line; the share of cells with the new figures per day (read-only query in the plan); one cell's figures in the endpoint against its row; arrow and card at a point against that cell; the layer on the three base maps, light and dark, ES / CA / EN, desktop, phone upright and short landscape, a real phone with arrows while moving the map; a forecast day and a day before the capture; Condiciones still painting; the first request's time.
+
+---
+
 ## Definition of Done
 
 **Cut 1 — Rain**
@@ -367,6 +525,18 @@ A cut 3 that needs anything else updates these sections before its first branch.
 - [x] «Observar» opens the zone on the right day.
 - [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control in its place on desktop, phone and short landscape, checked with a finger on a real phone. **State:** new texts measured ≥ 5.1:1 dark and ≥ 6.4:1 light on desktop; the shared «Hoy» gave 4.1:1 in dark; a real phone is not confirmed (plan, «As built — stage 2»).
 
-**Cut 3:** to be written with its section.
+**Cut 3 — Wind**
+
+- [x] W1–W7 and N1–N5 answered and written in `memory/decisions.md`.
+- [x] The cuts of the two scales (N6) and the plan approved before any code (2026-11-29).
+- [ ] A cell row stores mean, gust and direction, null when not sent; the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
+- [ ] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too.
+- [ ] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL.
+- [ ] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data.
+- [ ] The day selector draws the weekly band from stored data only.
+- [ ] «Observar» opens the zone on the right day.
+- [ ] The observed zone no longer calls the daily maximum «medio», in ES / CA / EN.
+- [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control and state in its place on desktop, phone and short landscape; arrows readable on the three base maps and checked with a finger on a real phone.
+- [ ] After the deploy, the new figures seen stored in production.
 
 **Epic:** the three cuts delivered, or the ones left consciously moved elsewhere; deployment readiness checked; retrospective held (one, at the close, covering the rain delivery too).
