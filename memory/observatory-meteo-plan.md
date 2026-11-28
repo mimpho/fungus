@@ -738,7 +738,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 
 | File | Change | Stage |
 |---|---|---|
-| `backend/migrations/versions/024_cell_wind.py`, `models/climate_cell.py` | Three columns | 1 |
+| `backend/migrations/versions/024_cell_wind_detail.py`, `models/climate_cell.py` | Three columns | 1 |
 | `connectors/base.py`, `connectors/open_meteo.py`, `services/cell_provider.py`, `services/cell_store.py` | Ask, parse, store | 1 |
 | `services/layer_wind.py` (new), `meteo_weeks.py`, `cell_store.py`, `routers/observatory_layer.py` | Layer and weeks | 2 |
 | `backend/tests/unit/` | New and extended | 1, 2 |
@@ -757,7 +757,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | Stage | State |
 |---|---|
 | 0 · Specification and plan | ✅ 2026-11-29 |
-| 1 · Capture (TDD) | ⬜ |
+| 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
 | 2 · Layer back end (TDD) | ⬜ |
 | 3 · Front end (`ready: true` last, after its QA) | ⬜ |
 | 4 · Release | ⬜ |
@@ -772,6 +772,15 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | W1.4 | A stored archive day | A forecast row arrives | Nothing is replaced, the new columns neither |
 | W1.5 | The reads of conditions, rain and temperature | Built | They do not select the three columns |
 | W1.6 | The existing tests of scoring and layers | Run | Pass unchanged |
+
+### As built — wind capture (2026-11-29)
+
+- As planned. The three new variables are asked only with `wind_detail=True`, which only the cells' default connector factory sets: the zones' ingest and the scripts ask as before. A direction is kept in 0–359 (360 becomes 0).
+- In `cell_store.py`, `_WIND_DETAIL` is written by the upsert and left out of `_METRICS`. The per-point read (`history`, a whole-row read of one cell) does load the three columns.
+- Quota constants unchanged.
+- **Checks:** 16 new tests (W1.1–W1.5; 11 failed before the code, the 5 about what must not change already passed); 1,311 tests pass and ruff is clean on `app/` and the touched files. The existing tests of scoring and layers pass unchanged (W1.6); the one change to an old test is the migration 023 one, which also asserted there was no 024: that check moved to the 024 test. The SQL of 024, generated offline, is three `ADD COLUMN … INTEGER`.
+- **Not checked:** the migration applied to a database; the upsert against a real database; a real answer parsed by the connector (the names were checked with the two requests of the specification); quota use.
+- **Careful locally:** with this code the database must be at 024 (`alembic upgrade head`, on purpose, host checked first); without it the point endpoints and the cell loads fail.
 
 ### 2. Layer back end: scenarios
 

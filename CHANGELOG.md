@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — wind capture, back end (2026-11-29, branch `feat/observatory-meteo-wind`)
+
+- **Cells store three more figures:** the day's mean wind, maximum gust and dominant direction (**migration 024**, three nullable columns). A value Open-Meteo does not send stays null. The stored maximum, the scoring, the zones' ingest and what the other layers read do not change.
+
 ### Docs — Meteo wind specified and planned (2026-11-28, branch `feat/observatory-meteo-wind`)
 
 - **Cut 3 of the Meteo PRD, wind:** daily mean, maximum gust and dominant direction, captured from the deploy on (migration 024); on the map, Average · Gust with a dense grid of arrows; the plan, with the scale cuts, was approved on 2026-11-29.

@@ -137,7 +137,7 @@ backend/
 │   ├── base.py
 │   └── open_meteo.py
 ├── migrations/
-│   └── versions/            ← 001…021 Alembic migrations
+│   └── versions/            ← 001…024 Alembic migrations
 ├── scripts/
 │   ├── generate_visual_dna.py   ← Gemini 2.5 Flash offline, resume-safe
 │   ├── refine_visual_dna.py     ← Gemini Vision multimodal
