@@ -1,10 +1,12 @@
 // The day bar's weekly figures as one filled line down to 0, like the charts of the observed zone:
-// rain in blue, conditions coloured by height with the five score bands. The forecast has a fainter
-// fill and a dashed line.
+// rain in blue, conditions coloured by height with the five score bands. The temperature is a band
+// instead, from the coldest day's minimum to the warmest day's maximum with the mean line on it,
+// coloured by height with the layer's scale. The forecast has a fainter fill and a dashed line.
 import { useId } from 'react'
 import { addDays, daysBetween } from '../../lib/layerDays'
-import { smoothArea, smoothPath } from '../../lib/chartData'
-import { BARS_PX, RAIN_FULL_MM } from '../../lib/dayBar'
+import { smoothArea, smoothPath, smoothPoints } from '../../lib/chartData'
+import { BARS_PX, RAIN_FULL_MM, temperatureY } from '../../lib/dayBar'
+import { TEMPERATURE_SCALE } from '../../lib/meteoLayers'
 
 const BLUE = '#2f7fe8' // ACC_BLUE of the observed zone's chart
 // Colour by score, from the bottom up: the stops of the zone chart's score line, at the middle of each
@@ -13,10 +15,11 @@ const SCORE_STOPS = [[0, 'low'], [15, 'low'], [42.5, 'mid'], [62.5, 'ok'], [77.5
 
 // What fills the height, and how a part of a week becomes a point. Rain is a sum, so a part of fewer
 // than seven days is taken at its weekly pace (sum × 7 / days), or the line would dip wherever a week
-// is cut; conditions are a mean, which needs nothing
+// is cut; conditions and temperature need nothing
 const LAYERS = {
   rain: { full: RAIN_FULL_MM, point: (value, days) => (value / days) * 7 },
   conditions: { full: 100, point: value => value },
+  temperature: { point: value => value },
 }
 const W = 1000 // width of the drawing's own coordinates; it is stretched to the bar's
 
@@ -37,17 +40,75 @@ function points(weeks, layer, first, total, today, at) {
       const from = Math.max(0, daysBetween(first, p.start))
       const to = Math.min(total, daysBetween(first, p.end) + 1)
       if (to <= from) continue
-      const { value, days } = p.data ?? {}
-      out.push({ x: (at(from) + at(to)) / 2, v: value == null || !days ? null : LAYERS[layer].point(value, days) })
+      const { value, days, low, high } = p.data ?? {}
+      out.push({ x: (at(from) + at(to)) / 2, v: value == null || !days ? null : LAYERS[layer].point(value, days), low, high })
     }
   }
   return out
+}
+
+/** One closed shape per stretch of weeks with figures: along the highs, then back along the lows. */
+function bandPath(all, x, y) {
+  let d = '', run = []
+  const flush = () => {
+    if (run.length > 1) {
+      const top = run.map(i => [x(i), y(all[i].high)])
+      const bottom = run.map(i => [x(i), y(all[i].low)]).reverse()
+      d += `${smoothPoints(top)}${smoothPoints(bottom, false)}Z`
+    }
+    run = []
+  }
+  all.forEach((p, i) => { if (p.v == null) flush(); else run.push(i) })
+  flush()
+  return d
+}
+
+function TemperatureBand({ pts, id, forecastStart, total, at }) {
+  const { marks } = TEMPERATURE_SCALE
+  const min = marks[0], max = marks[marks.length - 1]
+  const all = [{ ...pts[0], x: 0 }, ...pts, { ...pts[pts.length - 1], x: 100 }]
+  const x = i => (all[i].x / 100) * W
+  const y = v => temperatureY(v, min, max)
+  const split = forecastStart < total ? (at(Math.max(0, forecastStart)) / 100) * W : W
+  const band = bandPath(all, x, y)
+  const line = smoothPath(all.map(p => p.v), x, y)
+  // A week between two without figures has no band to be part of: its range is a stroke, with a dot at the mean
+  const lone = all.map((p, i) => (p.v != null && all[i - 1]?.v == null && all[i + 1]?.v == null ? i : null)).filter(i => i !== null)
+  const stems = lone.map(i => `M${x(i).toFixed(1)},${y(all[i].low).toFixed(1)}V${y(all[i].high).toFixed(1)}`).join('')
+  const dots = lone.map(i => `M${x(i).toFixed(1)},${y(all[i].v).toFixed(1)}h0.01`).join('')
+  const paint = `url(#${id}colour)`
+  const stroke = { stroke: 'var(--color-cream)', strokeWidth: 2, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }
+  const drawing = (clip, opacity, dash) => (
+    <g clipPath={`url(#${id}${clip})`}>
+      <path d={band} fill={paint} fillOpacity={opacity} />
+      {stems && <path d={stems} stroke={paint} strokeWidth="4" fill="none" opacity={opacity} vectorEffect="non-scaling-stroke" />}
+      <path d={line} style={{ ...stroke, strokeDasharray: dash }} />
+      {dots && <path data-testid="day-bar-dot" d={dots} style={{ ...stroke, strokeWidth: 4 }} />}
+    </g>
+  )
+  return (
+    <svg data-testid="day-bar-area" data-layer="temperature" className="absolute inset-x-0 top-0 w-full overflow-visible" height={BARS_PX} viewBox={`0 0 ${W} ${BARS_PX}`} preserveAspectRatio="none">
+      <defs>
+        {/* the colour belongs to the height, as on the map's legend */}
+        <linearGradient id={`${id}colour`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BARS_PX} y2={0}>
+          {marks.map((mark, i) => (
+            <stop key={mark} offset={(mark - min) / (max - min)} style={{ stopColor: TEMPERATURE_SCALE.colors[i] }} />
+          ))}
+        </linearGradient>
+        <clipPath id={`${id}past`}><rect x="0" y="-4" width={split} height={BARS_PX + 8} /></clipPath>
+        <clipPath id={`${id}ahead`}><rect x={split} y="-4" width={W - split} height={BARS_PX + 8} /></clipPath>
+      </defs>
+      {drawing('past', 0.75)}
+      {drawing('ahead', 0.35, '4 3')}
+    </svg>
+  )
 }
 
 export function DayArea({ weeks, layer, first, total, today, forecastStart, at }) {
   const id = useId().replace(/:/g, '')
   const pts = points(weeks, layer, first, total, today, at)
   if (!pts.length) return null
+  if (layer === 'temperature') return <TemperatureBand pts={pts} id={id} forecastStart={forecastStart} total={total} at={at} />
   // the line reaches both ends of the axis
   const all = [{ x: 0, v: pts[0].v }, ...pts, { x: 100, v: pts[pts.length - 1].v }]
   const values = all.map(p => p.v)

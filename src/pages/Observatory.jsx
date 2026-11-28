@@ -12,6 +12,8 @@ import { useMapBusy } from '../hooks/useMapBusy'
 import { ALL_EXCELLENT, useProbabilityLayer } from '../hooks/useProbabilityLayer'
 import { useRainLayer } from '../hooks/useRainLayer'
 import { rainAtPoint, rainGrid } from '../lib/rainLayer'
+import { useTemperatureLayer } from '../hooks/useTemperatureLayer'
+import { temperatureAtPoint } from '../lib/temperatureLayer'
 import { pixelElevation, pixelScore, reliefGrid } from '../lib/reliefLayer'
 import { useElevationRasterState } from '../hooks/useElevationRaster'
 import { useClassRasterState } from '../hooks/useClassRaster'
@@ -21,7 +23,7 @@ import { useHeldWhile } from '../hooks/useHeldWhile'
 import { isInCatalonia } from '../lib/catalonia'
 import { lockScroll } from '../lib/scrollLock'
 import { samePoint } from '../lib/observatoryView'
-import { DEFAULT_METEO_LAYER, DEFAULT_RAIN_PRESET } from '../lib/meteoLayers'
+import { DEFAULT_METEO_LAYER, DEFAULT_RAIN_PRESET, DEFAULT_TEMPERATURE_VALUE } from '../lib/meteoLayers'
 import { ObservatoryMap } from '../components/observatory/ObservatoryMap'
 import { MapSearchBar } from '../components/observatory/MapSearchBar'
 import { FOREST_TYPES } from '../lib/forestLayer'
@@ -35,6 +37,7 @@ import { todayIso } from '../lib/layerDays'
 import { formatDay } from '../lib/thermometer'
 import { MeteoPanel } from '../components/observatory/nav/MeteoPanel'
 import { RainPanel } from '../components/observatory/nav/RainPanel'
+import { TemperaturePanel } from '../components/observatory/nav/TemperaturePanel'
 import { ZonasPanel } from '../components/observatory/nav/ZonasPanel'
 import { HabitatPanel } from '../components/observatory/nav/HabitatPanel'
 import { ObservedZone } from '../components/observatory/ObservedZone'
@@ -52,6 +55,8 @@ const BASEMAPS = ['satellite', 'streets', 'relief']
 const NAV_PANEL_ID = 'obs-nav-panel'
 const VIEW_PANEL_ID = 'obs-view-panel'
 const TAB_TITLE = { data: 'obsTabMeteo', zones: 'obsTabZones', habitat: 'obsTabHabitat' }
+// What the Meteo panel says over a layer that Hábitat · De la seta hides (Condiciones' for the rest)
+const HIDDEN_BY_HABITAT = { rain: 'obsMeteoRainHiddenByHabitat', temperature: 'obsMeteoTempHiddenByHabitat' }
 // The panel beside the tab rail (from 1024px). Meteo's is wider, for the day bar's half year
 // What the credits take over their own height: their 5px lift (map.css) and 2px to what is above
 const CREDITS_GAP_PX = 7
@@ -137,13 +142,15 @@ export default function Observatory() {
   // A link with a Meteo layer (`capa`) turns Meteo on, whatever this browser stored
   const nav = useMapNavigation({ hasCorners: saved.points.length > 0, cornersReady: saved.status === 'ready', dataFromUrl: Boolean(initialMeteo) })
   useEffect(() => { if (pending || observed || nav.openTab) setHintOn(false) }, [pending, observed, nav.openTab])
-  // Meteo: one data layer at a time (Condiciones and Lluvia, still shown only in development builds;
-  // Temperatura and Viento are placeholders until epic/observatory-meteo). The day is shared by every layer. Switching Meteo off hides it but remembers
+  // Meteo: one data layer at a time (Condiciones, Lluvia and Temp.; Viento is a placeholder, shown only in
+  // development builds, until epic/observatory-meteo draws it). The day is shared by every layer. Switching Meteo off hides it but remembers
   // the layer, the species and the day. Opened from a link, they come from the URL.
   const meteoOn = nav.on.data
   const [meteoKind, setMeteoKind] = useState(initialMeteo?.layer ?? DEFAULT_METEO_LAYER)
   const [rainPreset, setRainPreset] = useState(initialMeteo?.preset ?? DEFAULT_RAIN_PRESET)
   const rainOn = meteoOn && meteoKind === 'rain'
+  const [temperatureShownValue, setTemperatureShownValue] = useState(initialMeteo?.value ?? DEFAULT_TEMPERATURE_VALUE)
+  const temperatureOn = meteoOn && meteoKind === 'temperature'
   // Probability layer (Meteo · Condiciones): one species at a time (null = the mean of the excellent ones)
   const probabilityOn = meteoOn && meteoKind === 'conditions'
   // The species is the whole map's (the search bar's second half, `seta` in the URL), not Meteo's: it stays with Meteo off
@@ -176,8 +183,8 @@ export default function Observatory() {
   const dayFilter = meteoOn && layerDate && layerDate !== todayIso() ? formatDay(layerDate, lang) : null
   // The URL says what Meteo shows while it is on (history replaced: Back does not walk through the days)
   useEffect(() => {
-    setMeteo(meteoOn ? { layer: meteoKind, day: layerDate, preset: rainPreset } : null)
-  }, [meteoOn, meteoKind, layerDate, rainPreset, setMeteo])
+    setMeteo(meteoOn ? { layer: meteoKind, day: layerDate, preset: rainPreset, value: temperatureShownValue } : null)
+  }, [meteoOn, meteoKind, layerDate, rainPreset, temperatureShownValue, setMeteo])
   const speciesLabel = id => {
     const s = (catalog ?? []).find(x => x.id === id)
     return s?.commonNames?.[0] || s?.scientificName || ''
@@ -193,7 +200,9 @@ export default function Observatory() {
   const chooseSpecies = id => { setLayerSpecies(id); setSpeciesToOpen(id); if (id && !habitatShown) showConditions() }
   const layerId = probabilityOn || pending || habitatShown ? (mapSpecies ?? ALL_EXCELLENT) : null
   const layer = useProbabilityLayer(isAuthenticated ? layerId : null, { date: layerDate ?? undefined })
-  const elevationState = useElevationRasterState(Boolean(layerId) && isAuthenticated)
+  // Temp. (the whole map's too, hidden by Hábitat · De la seta) cannot be painted without the relief
+  const temperatureShown = temperatureOn && !habitatShown
+  const elevationState = useElevationRasterState((Boolean(layerId) || temperatureShown) && isAuthenticated)
   const forestState = useClassRasterState('forest', (Boolean(layerId) || forestOn) && isAuthenticated)
   const substrateState = useClassRasterState('substrate', Boolean(layerId) && isAuthenticated)
   const elevation = elevationState.raster
@@ -201,6 +210,10 @@ export default function Observatory() {
   const substrate = substrateState.raster
   const habitat = useMemo(() => ({ forest, substrate }), [forest, substrate])
   const forestTypes = useMemo(() => (forestOn && !habitatShown && forest ? { raster: forest, active: forestShown } : null), [forestOn, habitatShown, forest, forestShown])
+  const temperature = useTemperatureLayer({ date: layerDate ?? undefined, enabled: temperatureShown && isAuthenticated })
+  const temperatureData = temperatureShown ? temperature.data : null
+  const temperatureMap = useMemo(() => (temperatureData && elevation ? { data: temperatureData, raster: elevation, value: temperatureShownValue } : null), [temperatureData, elevation, temperatureShownValue])
+  const reliefFailed = elevationState.status === 'error'
   // Lluvia: the whole map's, with no species. Hábitat · De la seta hides it like Condiciones
   const rainShown = rainOn && !habitatShown
   const rain = useRainLayer(rainPreset, { date: layerDate ?? undefined, enabled: rainShown && isAuthenticated })
@@ -235,6 +248,15 @@ export default function Observatory() {
     if (rain.status !== 'ready') return { status: 'loading' }
     return { status: 'ready', ...rainAtPoint(rain.data, rainSurface, pending.lat, pending.lon) }
   }, [pending, rainShown, rain.status, rain.data, rainSurface])
+  // With Temp. drawn, the three temperatures there, from the map's own computation (same grid, same relief)
+  const temperatureCells = temperature.data?.cells
+  const temperatureSurface = useMemo(() => (pending && elevation && temperatureCells?.length ? reliefGrid(elevation, temperatureCells) : null), [Boolean(pending), elevation, temperatureCells]) // eslint-disable-line react-hooks/exhaustive-deps
+  const temperatureValue = useMemo(() => {
+    if (!pending || !temperatureShown) return null
+    if (temperature.status === 'error' || reliefFailed) return { status: 'error' }
+    if (temperature.status !== 'ready' || !elevation) return { status: 'loading' }
+    return { status: 'ready', ...temperatureAtPoint(temperature.data, temperatureSurface, pending.lat, pending.lon) }
+  }, [pending, temperatureShown, temperature.status, temperature.data, temperatureSurface, elevation, reliefFailed])
   // The point's height from the map's own relief, for when the elevation service gives none
   const pendingElevation = useMemo(() => {
     if (!pending || !elevation || !layer.data?.cells?.length) return null
@@ -371,12 +393,13 @@ export default function Observatory() {
   const { busy, failed } = useMapBusy(useMemo(() => [
     { id: 'conditions', label: t.obsLayerProbability, on: probabilityOn || habitatShown, loading: layer.status === 'loading', error: layer.status === 'error', retry: layer.retry },
     { id: 'rain', label: t.obsLayerRain, on: rainShown, loading: rain.status === 'loading', error: rain.status === 'error', retry: rain.retry },
+    { id: 'temperature', label: t.obsLayerTemperature, on: temperatureShown, loading: temperature.status === 'loading' || elevationState.status === 'loading', error: temperature.status === 'error' || reliefFailed, retry: temperature.status === 'error' ? temperature.retry : elevationState.retry },
     { id: 'elevation', label: t.obsLayerProbability, on: probabilityOn || habitatShown, loading: elevationState.status === 'loading', error: false },
     { id: 'substrate', label: t.obsLayerProbability, on: probabilityOn || habitatShown, loading: substrateState.status === 'loading', error: false },
     { id: 'forest', label: t.obsTabHabitat, on: forestOn || probabilityOn, loading: forestState.status === 'loading', error: forestOn && forestState.status === 'error', retry: forestState.retry },
     { id: 'corners', label: t.obsLayerCorners, on: cornersOn, loading: saved.status === 'loading', error: saved.status === 'error', retry: saved.reload },
     { id: 'drawing', label: '', on: true, loading: drawing, error: false },
-  ], [drawing, t, probabilityOn, habitatShown, rainShown, rain.status, rain.retry, forestOn, cornersOn, layer.status, layer.retry, elevationState.status, substrateState.status, forestState.status, forestState.retry, saved.status, saved.reload]))
+  ], [drawing, t, probabilityOn, habitatShown, rainShown, rain.status, rain.retry, temperatureShown, temperature.status, temperature.retry, reliefFailed, elevationState.retry, forestOn, cornersOn, layer.status, layer.retry, elevationState.status, substrateState.status, forestState.status, forestState.retry, saved.status, saved.reload]))
 
   // A tab or Vista opens its panel. With the compact layout
   // (one sheet at a time) opening a tab's sheet or Vista also drops the picked point.
@@ -483,8 +506,8 @@ export default function Observatory() {
   function handleObserve(point) {
     // The zone opens on the Meteo day: its window ends there, or on the last day with real data when the
     // day is a forecast one
-    const lastReal = layerDays(rainShown ? rain.data : layer.data).lastDate
-    const zoneUntil = (probabilityOn || rainOn) && layerDate ? (layerDate > lastReal ? lastReal : layerDate) : undefined
+    const lastReal = layerDays(rainShown ? rain.data : temperatureShown ? temperature.data : layer.data).lastDate
+    const zoneUntil = (probabilityOn || rainOn || temperatureOn) && layerDate ? (layerDate > lastReal ? lastReal : layerDate) : undefined
     if (!samePoint(observed, point)) observe(point.lat, point.lon, { until: zoneUntil })
     // The point's card stays on the map under the layer, for when the layer is closed
     setPending({ lat: point.lat, lon: point.lon })
@@ -552,9 +575,20 @@ export default function Observatory() {
               layerOn={rainShown}
             />
           )}
+          temperature={(
+            <TemperaturePanel
+              layer={temperature}
+              relief={elevationState}
+              value={temperatureShownValue}
+              onValue={setTemperatureShownValue}
+              date={layerDate}
+              onDateChange={setLayerDate}
+              layerOn={temperatureShown}
+            />
+          )}
           date={layerDate}
           onDateChange={setLayerDate}
-          hiddenNote={habitatShown && meteoOn ? (meteoKind === 'rain' ? t.obsMeteoRainHiddenByHabitat : t.obsMeteoHiddenByHabitat) : null}
+          hiddenNote={habitatShown && meteoOn ? t[HIDDEN_BY_HABITAT[meteoKind] ?? 'obsMeteoHiddenByHabitat'] : null}
         />
       )}
       {tab === 'zones' && (
@@ -638,6 +672,7 @@ export default function Observatory() {
               layer={probabilityOn && !habitatShown ? layer.data : null}
               habitatMap={habitatMap}
               rainLayer={rainMap}
+              temperatureLayer={temperatureMap}
               elevation={elevation}
               habitat={habitat}
               forestTypes={forestTypes}
@@ -648,7 +683,7 @@ export default function Observatory() {
               label={t.obsMapLabel}
               basemap={basemap}
               flyTo={flyTo}
-              dataSources={[(probabilityOn || rainShown || pending) && 'Open-Meteo', forestOn && 'CREAF'].filter(Boolean).join('|') || null}
+              dataSources={[(probabilityOn || rainShown || temperatureShown || pending) && 'Open-Meteo', forestOn && 'CREAF'].filter(Boolean).join('|') || null}
               centerAbove={compact ? { top: 72, bottomPx: barH + (speciesH > 24 ? speciesH - 24 : 0) + (pending ? sheetH : 0) } : desktopPanel ? { top: 0, rightPx: sidePanelPx + PANEL_CLEAR_EXTRA_PX } : null}
               className="h-full"
             />
@@ -721,7 +756,7 @@ export default function Observatory() {
               </>
             )}
             {/* The conditions and rain panels show their own error: the map's notice is for when they are closed */}
-            <MapLoadingBar busy={busy} failed={(failed?.id === 'conditions' || failed?.id === 'rain') && nav.openTab === 'data' ? null : failed} />
+            <MapLoadingBar busy={busy} failed={['conditions', 'rain', 'temperature'].includes(failed?.id) && nav.openTab === 'data' ? null : failed} />
             {/* Phone: the tabs as a bar at the bottom; a tab's panel grows out of it as a sheet */}
             {compact && (
               <PhoneTabBar
@@ -766,7 +801,7 @@ export default function Observatory() {
               {/* `contents`: the two cards stay blocks of the column; hidden, a card keeps its state */}
               {pending && (
                 <div className={speciesUp ? 'hidden' : 'contents'}>
-                <PointPanel point={pending} saved={saved} layerValue={layerValue} elevationM={pendingElevation} layerSpeciesName={shownSpecies ? speciesLabel(shownSpecies) : null} layerLoading={layerValue === undefined && layer.status !== 'error'} rainValue={rainValue} onObserve={handleObserve} onClose={closePanel} sheet={compact} folded={(compact || low) && pointFolded} slim={slimCards} mini={miniSheets} onExpand={compact || low ? expandPoint : undefined} onSheetHeight={setSheetH} onFoldedChange={setPointShownFolded} />
+                <PointPanel point={pending} saved={saved} layerValue={layerValue} elevationM={pendingElevation} layerSpeciesName={shownSpecies ? speciesLabel(shownSpecies) : null} layerLoading={layerValue === undefined && layer.status !== 'error'} rainValue={rainValue} temperatureValue={temperatureValue} onObserve={handleObserve} onClose={closePanel} sheet={compact} folded={(compact || low) && pointFolded} slim={slimCards} mini={miniSheets} onExpand={compact || low ? expandPoint : undefined} onSheetHeight={setSheetH} onFoldedChange={setPointShownFolded} />
                 </div>
               )}
               <div className={pointUp && !speciesUp ? 'hidden' : 'contents'}>

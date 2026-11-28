@@ -10,6 +10,7 @@ import { ZOOM_STEP } from '../../lib/mapZoom'
 import { cellFill, ALPHA_SCALE_BY_BASEMAP } from '../../lib/layerColors'
 import { reliefOverlay } from '../../lib/reliefLayer'
 import { rainOverlay, RAIN_ALPHA_BY_BASEMAP } from '../../lib/rainLayer'
+import { temperatureOverlay, TEMPERATURE_ALPHA_BY_BASEMAP } from '../../lib/temperatureLayer'
 import { habitatOverlay } from '../../lib/habitatLayer'
 import { forestTypeOverlay, FOREST_ALPHA_SCALE_BY_BASEMAP } from '../../lib/forestLayer'
 import { pinSvg } from '../../lib/cornerKinds'
@@ -142,10 +143,11 @@ function afterPaint(work) {
  * `layer` is the answer of /layer/probability. With the elevation raster (`elevation`) every pixel
  * is coloured by the score of its own elevation; without it every scored cell is a rectangle
  * coloured by its score. `rainLayer` is the answer of /layer/rain: it takes the same pane, drawn by
- * rainLayer.js with plain alpha. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
+ * rainLayer.js with plain alpha. `temperatureLayer` = { data (the answer of /layer/temperature), raster
+ * (elevation), value ('max' | 'avg' | 'min') } is drawn the same way by temperatureLayer.js. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
  * the forest is not one the species fits or the soil pH is not its own. Neither takes clicks, so picking a point works over the layer.
  */
-export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
+export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
   const { t, setCreditsOpen } = useApp()
   const elRef      = useRef(null)
   const mapRef     = useRef(null)
@@ -283,7 +285,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
     return () => el.removeEventListener('click', onClick)
   }, [setCreditsOpen])
 
-  // Meteo's picture, one layer at a time in one pane: conditions (or the species' habitat), or rain.
+  // Meteo's picture, one layer at a time in one pane: conditions (or the species' habitat), rain or temperature.
   // Probability layer: a picture blending the cells (with relief when the elevation raster is
   // loaded); if drawing it fails, one rectangle per scored cell, sized by the grid the backend measured.
   // The new picture replaces the old one only once it is ready, so the map never blinks empty.
@@ -298,28 +300,35 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       layerRef.current?.remove()
       layerRef.current = next ? next.addTo(map) : null
     }
-    if (rainLayer) {
-      if (!baseReady || !rainLayer.cells?.length) { replace(null); setDrawing('layer', false); return undefined }
+    // Rain and temperature: a weather picture with plain alpha. `kind` tells them apart: the same picture
+    // element takes a new image of its own kind, so the old one stays until the new one shows
+    const weather = rainLayer
+      ? { kind: 'rain', cells: rainLayer.cells, paint: () => rainOverlay(rainLayer, { alpha: RAIN_ALPHA_BY_BASEMAP[basemap] ?? 1 }) }
+      : temperatureLayer
+        ? { kind: 'temperature', cells: temperatureLayer.data.cells, paint: () => temperatureOverlay(temperatureLayer.data, temperatureLayer.raster, temperatureLayer.value, { alpha: TEMPERATURE_ALPHA_BY_BASEMAP[basemap] ?? 1 }) }
+        : null
+    if (weather) {
+      if (!baseReady || !weather.cells?.length) { replace(null); setDrawing('layer', false); return undefined }
       let cancelled = false
       setDrawing('layer', true)
       const cancel = afterPaint(async () => {
         let overlay = null
         try {
-          overlay = rainOverlay(rainLayer, { alpha: RAIN_ALPHA_BY_BASEMAP[basemap] ?? 1 })
+          overlay = weather.paint()
           // Decoded before the swap, so there is never an empty frame between two pictures
           if (overlay) { const img = new Image(); img.src = overlay.url; await img.decode() }
         } catch (err) {
-          console.warn('Rain layer: picture failed', err)
+          console.warn(`Weather layer (${weather.kind}): picture failed`, err)
         }
         if (cancelled || mapRef.current !== map) return
         blend('')
-        if (overlay && layerRef.current?.isRain) {
+        if (overlay && layerRef.current?.weatherKind === weather.kind) {
           // The same picture element takes the new image: the old one stays until the new one shows
           layerRef.current.setBounds(overlay.bounds)
           layerRef.current.setUrl(overlay.url)
         } else {
           const next = overlay ? L.imageOverlay(overlay.url, overlay.bounds, { pane: LAYER_PANE, interactive: false }) : null
-          if (next) next.isRain = true
+          if (next) next.weatherKind = weather.kind
           replace(next)
         }
         setDrawing('layer', false)
@@ -357,7 +366,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       setDrawing('layer', false)
     })
     return () => { cancel(); setDrawing('layer', false) }
-  }, [layer, elevation, habitat, habitatMap, rainLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layer, elevation, habitat, habitatMap, rainLayer, temperatureLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Forest type layer: the forest raster painted by dominant type; `forestTypes` = { raster, active }
   useEffect(() => {

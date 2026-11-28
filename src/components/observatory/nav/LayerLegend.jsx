@@ -1,15 +1,18 @@
+// A negative number with its minus sign
+const number = m => (m < 0 ? `−${-m}` : `${m}`)
+
 /**
  * Legend of a Meteo layer: a colour bar with what its two ends mean, and an optional mark in between.
- * `scale`: { colors, stepped?, marks?, min?, max?, unit?, band?: { from, to } }. With `marks` (one amount
- * per colour) the colours sit at equal distances, whatever the amounts, and each has its number under it
- * (the last one «n+») instead of the two end labels. Stepped colours are drawn as
+ * `scale`: { colors, stepped?, marks?, labelStep?, min?, max?, unit?, band?: { from, to } }. With `marks`
+ * (one amount per colour) the colours sit at equal distances, whatever the amounts, and each has its number
+ * under it, or every `labelStep`-th from the first (the last one «n+») instead of the two end labels. Stepped colours are drawn as
  * equal blocks (the conditions' bands); otherwise as a gradient. The ends read `lowLabel` / `highLabel`,
  * or the scale's min and «max+» with its unit. `band` marks a stretch of the scale (the rain's «good»
  * band) with a green line under the numbers, named by `bandLabel` under it. `center` sits between the end labels (the day of the data); `extra`
  * after the high end (an info tip).
  */
 export function LayerLegend({ scale, lowLabel, highLabel, center = null, extra = null, bandLabel = null, className = '' }) {
-  const { colors, stepped = false, marks = null, min, max, unit, band } = scale
+  const { colors, stepped = false, marks = null, labelStep = 1, min, max, unit, band } = scale
   const low = lowLabel ?? `${min} ${unit}`
   const high = highLabel ?? `${max}+ ${unit}`
   const span = (max ?? 0) - (min ?? 0)
@@ -41,13 +44,14 @@ export function LayerLegend({ scale, lowLabel, highLabel, center = null, extra =
         <div className="relative h-[16px] mt-1 text-[11px] text-cream/80 tabular-nums" data-testid="legend-marks">
           {marks.map((m, i) => {
             const last = i === marks.length - 1
+            if (i % labelStep !== 0) return null
             return (
               <span
                 key={m}
                 className={`absolute top-0 whitespace-nowrap ${i === 0 ? '' : last ? '-translate-x-full' : '-translate-x-1/2'}`}
                 style={{ left: at(m) }}
               >
-                {last ? `${m}+` : m}
+                {last ? `${number(m)}+` : number(m)}
               </span>
             )
           })}

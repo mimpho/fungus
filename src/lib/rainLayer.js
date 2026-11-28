@@ -31,7 +31,7 @@ export const RAIN_ALPHA_BY_BASEMAP = { satellite: 0.72, streets: 0.62, relief: 0
 const REACH = 2
 // Slack around a cell's footprint, in half-cells: rows have their own width, so rounding can leave
 // a hairline between two cells
-const SLACK = 0.02
+export const SLACK = 0.02
 
 // The picture's own grid, ~250 m per pixel over Catalonia's box: reliefGrid's, with no elevations to read
 const RAIN_GRID = {
@@ -64,16 +64,16 @@ export function rainRgba(mm, marks) {
 }
 
 /** How far a pixel's centre is from a cell's centre, in half-cells per axis (<= 1 = inside it). */
-const outside = (g, r, c) => Math.max(Math.abs((r + 0.5 - g.rc) / g.hr), Math.abs((c + 0.5 - g.cc) / g.hc))
+export const outside = (g, r, c) => Math.max(Math.abs((r + 0.5 - g.rc) / g.hr), Math.abs((c + 0.5 - g.cc) / g.hc))
 
-/** Weight of a cell at a pixel (0 beyond REACH). */
-function weight(g, r, c) {
+/** Weight of a cell at a pixel (0 beyond REACH). The temperature layer blends with it too. */
+export function weight(g, r, c) {
   const d = Math.hypot((r + 0.5 - g.rc) / g.hr, (c + 0.5 - g.cc) / g.hc)
   return d >= REACH ? 0 : (1 - d / REACH) ** 2
 }
 
 /** For every pixel, the index of the cell whose footprint holds it (the nearest one), or -1. */
-function footprints(grid) {
+export function footprints(grid) {
   const { width: W, height: H, reach } = grid
   const owner = new Int32Array(W * H).fill(-1)
   const best = new Float32Array(W * H).fill(Infinity)
@@ -126,10 +126,10 @@ export function paintRain(grid, cells, marks, alpha = 1) {
   return rgba
 }
 
-const mercY = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
+export const mercY = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
 
 /** Even-odd test against the boundary's rings, the same area the picture is cut to. */
-function inCataloniaOutline(lat, lon) {
+export function inCataloniaOutline(lat, lon) {
   let inside = false
   for (const ring of CATALONIA_RINGS) {
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -187,7 +187,7 @@ export function rainAtPoint(data, grid, lat, lon) {
 }
 
 /** Erases what of the picture falls outside Catalonia (the cells along the border reach past it). */
-function clipToCatalonia(ctx, { width: W, height: H, bounds: b }) {
+export function clipToCatalonia(ctx, { width: W, height: H, bounds: b }) {
   const top = mercY(b.north), span = top - mercY(b.south)
   ctx.globalCompositeOperation = 'destination-in'
   ctx.beginPath()
