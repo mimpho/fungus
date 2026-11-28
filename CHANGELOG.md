@@ -9,12 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — temperature layer on the map (2026-11-28, branch `feat/observatory-meteo-temperature`)
+
+- **Temp. in the Meteo tab:** the day's maximum, mean or minimum, corrected by altitude with the relief, on one −10 to 40+ °C scale; a selector Máx · Media · Mín, and in the day selector a weekly band from the coldest to the warmest day.
+- **Point card:** minimum and maximum on two lines and the average large beside them.
+- «Observar» opens the zone on the selected day; the link carries `capa=temperatura`, `dia` and `temp`. ES / CA / EN, light and dark.
+- Turned on after QA: the segment no longer says «Pronto».
+
 ### Added — temperature layer, back end (2026-11-28, branch `feat/observatory-meteo-temperature`)
 
 - **`GET /observatory/layer/temperature`:** minimum, average and maximum air temperature of every stored cell on a day (up to a week ahead), at the cell's mean elevation, with the rate to correct them by altitude. Gaps are estimated from the neighbouring cells, adjusted by altitude. No migration and no Open-Meteo calls.
 - **`/observatory/layer/weeks?layer=temperature`:** per week, from the coldest day's minimum to the warmest day's maximum, with the mean.
 - The rules for past days and neighbours moved to a module shared with rain, with no change of behaviour.
-- The map does not show the layer yet.
 
 ### Docs — Meteo temperature specified and planned (2026-11-28, branch `feat/observatory-meteo-temperature`)
 

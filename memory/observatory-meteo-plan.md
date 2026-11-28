@@ -587,7 +587,7 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 |---|---|
 | 0 · Specification and plan | ✅ 2026-11-28 |
 | 1 · Back end (TDD) | ✅ 2026-11-28 (see «As built — stage 1») |
-| 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ⬜ |
+| 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ✅ 2026-11-28: built, Marcos's QA passed, turned on (see «As built — stage 2») |
 | 3 · Release (version, QA, docs, into `main`) | ⬜ |
 
 ### 1. Back end: scenarios
@@ -630,6 +630,19 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 | T2.8 | — | QA | ES / CA / EN, light and dark, three base maps, the card's text ≥ 4.5:1 in both themes; desktop, phone upright and short landscape (1440 × 900, 375 × 812, 360 × 740, 924 × 412, 740 × 360); a real phone, painting time included |
 
 The front end has no tests: pure pieces (the pixel formula, the figure at a point) are checked with a throwaway script against hand-computed values.
+
+### As built — stage 2 (2026-11-28)
+
+- As planned. `rainLayer.js` only exports the pieces the temperature painter shares (blend weight, footprints, clip, outline test); its behaviour is unchanged. The map tells the two weather pictures apart (`weatherKind`).
+- **Turned on after QA:** while it was being checked `ready` stayed false, with a temporary flag that let development builds link to it; the flag is gone with `ready: true`. After turning it on: the build passes, a production-mode bundle of the code resolves `capa=temperatura`, and in the browser the segment has no «Pronto» and the map is painted.
+- **Marcos's QA (2026-11-28):** tested by Marcos, who reported everything right and asked for no change. What was tried, and whether on a real phone, was not itemised.
+- The card's tag says «previsión» on a forecast day and «incluye previsión» on a past day still as it was forecast (the first build said the second for both).
+- The relief failing is a new notice kind (`relief`) of `ObservatoryNotice`.
+- **Throwaway script** (real elevation raster): with cells that follow the rate, the figure is the rate's at each pixel's height; one cell alone gives its stored figure shifted to the pixel; the painted colour is that of the card's figure; scale ends, pixels at elevation 0, no data, no relief, outside Catalonia, the URL and the band's heights as expected.
+- **Seen by Claude before the QA** (built-in browser, local data, Marcos's session): 1440 × 900 dark and light; the three base maps (dark theme); 375 × 812 panel and card; 360 × 740 panel in ES, CA and EN; 924 × 412 panel and 740 × 360 card; changing the value repaints with no request (0.1–0.6 s in the pane) and writes `temp`; the day by keyboard, a forecast day; the ⓘ in ES; «Observar» from a forecast day opening on the last real one; a point outside Catalonia; the relief request blocked (nothing painted, notice, retry); «estimado» and «sin datos» in the card with the hatching and its key, **with the answer altered in the browser** (no gaps locally); Lluvia and Condiciones still painting; no console errors. The card's headline kept its height (83.5 px; 84.5 with the «estimado» line).
+- **Contrast** (computed from the page, 1440 × 900): every new text of the card and the panel ≥ 5.1:1 in dark and ≥ 6.4:1 in light. The day bar's «Hoy», shared with the other layers, gave 4.1:1 in dark.
+- **Found, open:** at 360 × 740 the sheet scrolls 16 px; the month «dic» overlaps «+7 d» in the day bar (shared; it depends on the date).
+- **Not checked by Claude** (not known whether the QA covered them): a real phone (drags, painting time, memory); the Hábitat note; a drag on the band with a mouse or a finger; the card and the ⓘ in CA and EN; the light theme on phone sizes and on the other base maps; a lone week on the band; a summit and a valley against the observed zone.
 
 ## Release
 
