@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — temperature layer, back end (2026-11-28, branch `feat/observatory-meteo-temperature`)
+
+- **`GET /observatory/layer/temperature`:** minimum, average and maximum air temperature of every stored cell on a day (up to a week ahead), at the cell's mean elevation, with the rate to correct them by altitude. Gaps are estimated from the neighbouring cells, adjusted by altitude. No migration and no Open-Meteo calls.
+- **`/observatory/layer/weeks?layer=temperature`:** per week, from the coldest day's minimum to the warmest day's maximum, with the mean.
+- The rules for past days and neighbours moved to a module shared with rain, with no change of behaviour.
+- The map does not show the layer yet.
+
 ### Docs — Meteo temperature specified and planned (2026-11-28, branch `feat/observatory-meteo-temperature`)
 
 - **Cut 2 of the Meteo PRD, temperature:** the day's maximum, average or minimum on one map, corrected by altitude with the relief, on one −10 to 40+ °C scale; the three values in the point card; a weekly band from the coldest to the warmest day in the day selector; gaps as in rain. Its plan is approved (new endpoint and `layer=temperature` in `/layer/weeks`; no migration, new data or Open-Meteo calls). No code yet.

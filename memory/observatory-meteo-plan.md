@@ -586,7 +586,7 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 | Stage | State |
 |---|---|
 | 0 · Specification and plan | ✅ 2026-11-28 |
-| 1 · Back end (TDD) | ⬜ |
+| 1 · Back end (TDD) | ✅ 2026-11-28 (see «As built — stage 1») |
 | 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ⬜ |
 | 3 · Release (version, QA, docs, into `main`) | ⬜ |
 
@@ -607,6 +607,14 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 | T1.11 | The current week / a week with no days | Weeks | Split in `real` and `forecast` / nulls, `days` 0 |
 | T1.12 | A provider that fails on any call | Layer and weeks | No Open-Meteo call |
 | T1.13 | Rain and conditions | Their tests | Unchanged |
+
+### As built — stage 1 (2026-11-28)
+
+- As planned. The shared rules are in a new `services/layer_days.py` (`past_day`, `near_cells`, `MIN_NEIGHBOURS`, `NEIGHBOUR_REACH`); `layer_rain.py` uses them and still exports `MIN_NEIGHBOURS`. `usable_temperatures` and `Temperatures` live in `layer_temperature.py`; the weekly band in `meteo_weeks.py` (`temperature_daily`, `temperature_weeks_answer`); the light query is `temperature_statement` / `loaded_cells_temperature`.
+- Cells without data carry `tmin`, `tavg` and `tmax` null. `species` is ignored with `layer=temperature`.
+- **Checks:** 1,295 unit tests pass and `ruff check app/` is clean. The existing tests of rain and conditions were not changed (T1.13); the old-dates and query tests gained the temperature case (T1.9 and the light query). There are no integration tests in the repo, and the unit tests use fake stores.
+- **Against the local database** (read only, the service called directly, 426 cells): on four dates (the last with data, 2026-11-27, and 2026-07-01, 2026-10-19 and the forecast of 2026-12-01) every cell's three figures equal its stored row; the week of 2026-10-12 of the band equals a SQL computation; the band runs from 2.5 to 36.1 °C, inside −10 to 40. On the Mac a layer answer took 0.14–0.24 s (about 77 kB before compression) and the weeks 0.47 s.
+- **Not checked:** the estimate on real data (those dates had no gaps; tests only); the endpoint over HTTP with a session (without one, the running local API answers 401); time and memory on Render.
 
 ### 2. Front end: scenarios
 
