@@ -479,7 +479,7 @@ Built-in browser, emulated sizes, the dev server and a local API with the cell r
 
 # Cut 2 — Temperature
 
-> Written 2026-11-28 from the PRD's answers T1–T7. **Status: ✅ approved by Marcos on 2026-11-28, with P-T1 and P-T3 as proposed and P-T2 rejected; P-T4 changed when the docs were closed: one branch for the whole of temperature.** No code branch before this docs branch is in the epic.
+> Written 2026-11-28 from the PRD's answers T1–T7. **Status: ✅ approved by Marcos on 2026-11-28, with P-T1 and P-T3 as proposed and P-T2 rejected; P-T4 changed when the docs were closed: one branch for the whole of temperature, these docs included.** The docs and the code travel in the same branch.
 
 ## Decisions this plan adds to the PRD (P-T2 rejected, P-T4 changed)
 
@@ -488,7 +488,7 @@ Built-in browser, emulated sizes, the dev server and a local API with the cell r
 | P-T1 | The map **never paints an uncorrected temperature**: it waits for the elevation raster (loading bar), and if the raster fails it shows the layer's error with retry | Falling back to uncorrected figures, as Condiciones falls back without relief: same colours, other meaning, and the card would change with it |
 | P-T2 | ❌ **Rejected.** The card's figures take **no colour of the scale** (Marcos) | Proposed: the legend's hue adjusted per theme until 4.5:1. Also discarded: the exact legend colours, a darker box behind the figures, a dot of colour beside each end |
 | P-T3 | The weekly band uses the legend's range, −10 to 40 °C, over the drawing's 60 px, coloured by height with the legend's colours, the mean line on top; it is not filled down to the bottom | A range fitted to the data (changes with the weeks on screen) |
-| P-T4 | 🔁 **Changed** (Marcos): **one task and one branch for the whole of temperature**, back end, map, point card and the rest, cut from the epic and squashed into it by one PR | Proposed: two code branches and the release branch. Also considered when closing the docs: no branch, with commits per task straight on the epic |
+| P-T4 | 🔁 **Changed** (Marcos): **one task and one branch for the whole of temperature**, back end, map, point card and the rest, with these docs, up to its integration into `main` | Proposed: two code branches and the release branch. Also considered when closing the docs: no branch, with commits per task straight on the epic |
 
 ## Technical decisions
 
@@ -581,13 +581,14 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 
 ## One branch
 
-`feat/observatory-meteo-temperature`, cut from `epic/observatory-meteo` after this docs branch is squashed into it. One task: it is squashed into the epic once, after QA of the whole. While it is open each stage gets its own commits (code, then docs), as in rain's day selector. The branch close checklist and the epic's PR into `main` are those of `system/workflows.spec.md`.
+`feat/observatory-meteo-temperature` holds the whole task: specification and plan, development and the way to `main`, as subtasks. It continues from the commits first made on `docs/observatory-meteo-temperature`, which gets no PR of its own. Each stage gets its own commits (code, then docs). Whether it reaches `main` through the epic, as `system/workflows.spec.md` says, or by a PR straight into `main`, is settled before stage 3 ends.
 
 | Stage | State |
 |---|---|
+| 0 · Specification and plan | ✅ 2026-11-28 |
 | 1 · Back end (TDD) | ⬜ |
 | 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ⬜ |
-| 3 · Release preparation (version, QA, docs) | ⬜ |
+| 3 · Release (version, QA, docs, into `main`) | ⬜ |
 
 ### 1. Back end: scenarios
 
