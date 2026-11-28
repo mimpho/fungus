@@ -530,7 +530,7 @@ Written on 2026-11-28 with the answers; to be reviewed against what is built.
 - [x] W1–W7 and N1–N5 answered and written in `memory/decisions.md`.
 - [x] The cuts of the two scales (N6) and the plan approved before any code (2026-11-29).
 - [x] A cell row stores mean, gust and direction, null when not sent (unit tests; not yet seen in a database); the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
-- [ ] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too.
+- [x] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too (unit tests only; the queries not yet run on a database).
 - [ ] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL.
 - [ ] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data.
 - [ ] The day selector draws the weekly band from stored data only.

@@ -758,7 +758,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 |---|---|
 | 0 · Specification and plan | ✅ 2026-11-29 |
 | 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
-| 2 · Layer back end (TDD) | ⬜ |
+| 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
 | 3 · Front end (`ready: true` last, after its QA) | ⬜ |
 | 4 · Release | ⬜ |
 
@@ -797,6 +797,16 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | W2.9 | A week with one gusty day; the current week; an empty one | Weeks | `high` is that day's; split in `real` and `forecast`; nulls and `days` 0 |
 | W2.10 | No session / a bad date / a provider that always fails | Asked | 401 / 422 / no Open-Meteo call |
 
+### As built — wind layer back end (2026-11-29)
+
+- As planned: `services/layer_wind.py`, `wind_daily` and `wind_weeks_answer` in `meteo_weeks.py`, `GET /layer/wind` and `layer=wind` in `/layer/weeks`.
+- **Not in the plan:** `data_from` cannot come from the layer's read, which only loads some weeks. It is its own aggregate query (`wind_data_from_statement`), cached with the answer. It counts stored rows without the download rules, so a stale forecast row counts for it.
+- A forecast day without the wind detail is missing, and the days after it still count (the forecast's continuity is the other layers', which does not look at these columns).
+- An estimate whose neighbours' directions nearly cancel out keeps `mean` and `gust` with `dir` null.
+- Light reads: past days with only the three columns, date, source and download time (`wind_statement`); from today on whole rows plus the three (`wind_ahead_statement`).
+- **Checks:** 46 more tests (W2.1–W2.10 and the old-date case); 1,357 pass, ruff clean on `app/` and the touched tests. Two old tests changed: the weeks one used `layer=wind` as its unknown layer (now `snow`), and the old-dates list and fake store gained wind. Rain, conditions and temperature figures are asserted as before.
+- **Not checked:** any query against a real database (the local one is not at 024, so the new SQL, `data_from` included, is only compiled in the tests); the endpoint over HTTP with a session; time and memory, locally or on Render.
+
 ### 3. Front end: scenarios
 
 | # | Given | When | Then |
@@ -814,7 +824,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 
 The front end has no tests: the pure pieces (value, vector mean, compass point, arrow grid) are checked with a throwaway script against hand-computed values.
 
-**Data for local QA.** The local database is a snapshot without the new figures. It needs migration 024 applied locally on purpose (`alembic upgrade head`, after confirming the host is local) and one cell refresh from Marcos's IP, which uses his Open-Meteo quota (about 1,270 calls by the budget's estimate) and gives the last 10 days and the forecast. **Claude asks before running it**; the command is confirmed in stage 1.
+**Data for local QA.** The local database is a snapshot without the new figures. It needs migration 024 applied locally on purpose (`alembic upgrade head`, after confirming the host is local) and one cell refresh from Marcos's IP, which uses his Open-Meteo quota (about 1,270 calls by the budget's estimate) and gives the last 10 days and the forecast. **Claude asks before running it.** From `backend/`: `alembic upgrade head`, then `python -m scripts.ingest_cells refresh --max-calls 1500` (the script never migrates and writes where `DATABASE_URL` / `backend/.env` points).
 
 ## Release
 

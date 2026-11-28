@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — wind layer, back end (2026-11-29, branch `feat/observatory-meteo-wind`)
+
+- **`GET /observatory/layer/wind`:** the day's mean wind, maximum gust and dominant direction of every stored cell (up to a week ahead), with the first day that has them (`data_from`). A gap is estimated from the cells around it.
+- **`/observatory/layer/weeks?layer=wind`:** per week, the mean wind and the highest gust.
+
 ### Added — wind capture, back end (2026-11-29, branch `feat/observatory-meteo-wind`)
 
 - **Cells store three more figures:** the day's mean wind, maximum gust and dominant direction (**migration 024**, three nullable columns). A value Open-Meteo does not send stays null. The stored maximum, the scoring, the zones' ingest and what the other layers read do not change.

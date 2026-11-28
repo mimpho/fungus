@@ -451,12 +451,14 @@ GET  /api/v1/observatory/layer/rain                    ← accumulated mm per ce
                                                          cells measured|estimated|no_data
 GET    /api/v1/observatory/layer/temperature            ← °C min, average and max per cell on `date`, at the cell's mean
                                                          elevation, with lapse_c_per_100m (login); same cell states
-       (the four: `date` up to today+7, forecast from today on; answer has `date`, `last_data_date`,
+GET    /api/v1/observatory/layer/wind                  ← day's mean wind, maximum gust (km/h) and dominant direction per
+                                                         cell on `date`, with data_from (login); same cell states
+       (the five: `date` up to today+7, forecast from today on; answer has `date`, `last_data_date`,
         `max_date`, `forecast_from`, `basis` real|forecast, `clamped`)
-GET    /api/v1/observatory/layer/weeks                  ← weekly figures of all Catalonia, layer=rain|conditions|temperature[&species=] (login):
+GET    /api/v1/observatory/layer/weeks                  ← weekly figures of all Catalonia, layer=rain|conditions|temperature|wind[&species=] (login):
                                                          weeks [{from,to,real{days,value},forecast{days,value}}]; excellent
                                                          edibles stored in meteo_day_series, other species computed when asked;
-                                                         temperature computed when asked, each part also with low and high
+                                                         temperature computed when asked, each part also with low and high; wind computed when asked, each part with value (mean) and high (gust)
 GET    /api/v1/observatory/layer/forest-raster[/meta]   ← private forest class raster (in production from the `RASTERS_BUCKET` bucket)
 GET    /api/v1/observatory/layer/substrate-raster[/meta] ← private substrate class raster
        (point/snapshot, series and calendar accept species=excellent → ensemble mean)
