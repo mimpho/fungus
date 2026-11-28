@@ -39,6 +39,9 @@ DAILY_VARS = (
     "temperature_2m_max,temperature_2m_min,temperature_2m_mean,"
     "precipitation_sum,windspeed_10m_max"
 )
+# Asked only with `wind_detail` (the cells): both APIs have them. They take the forecast request
+# over 10 variables, which Open-Meteo weighs as more than one call.
+WIND_DETAIL_VARS = "wind_speed_10m_mean,wind_gusts_10m_max,wind_direction_10m_dominant"
 # Only the forecast endpoint has it; the archive API rejects it.
 FORECAST_DAILY_VARS = DAILY_VARS + ",precipitation_probability_max"
 HOURLY_VARS = "soil_temperature_0cm,relativehumidity_2m"
@@ -62,7 +65,8 @@ class OpenMeteoConnector(WeatherConnector):
     SOURCE = "open-meteo"
 
     def __init__(
-        self, zone_id: str, lat: float, lon: float, elevation: float | str | None = None
+        self, zone_id: str, lat: float, lon: float, elevation: float | str | None = None,
+        wind_detail: bool = False,
     ) -> None:
         self.zone_id = zone_id
         self.lat = lat
@@ -70,6 +74,7 @@ class OpenMeteoConnector(WeatherConnector):
         # None = Open-Meteo's own DEM at the point. "nan" = the grid cell's mean elevation.
         # A number pins it (cells use their stored mean so the series do not drift).
         self.elevation = elevation
+        self.wind_detail = wind_detail
 
     # ── Public interface ──────────────────────────────────────────────────────
 
@@ -143,10 +148,13 @@ class OpenMeteoConnector(WeatherConnector):
     # ── Internal ──────────────────────────────────────────────────────────────
 
     async def _request(self, start: date, end: date, archive: bool = False) -> dict:
+        daily_vars = DAILY_VARS if archive else FORECAST_DAILY_VARS
+        if self.wind_detail:
+            daily_vars = f"{daily_vars},{WIND_DETAIL_VARS}"
         params = {
             "latitude": self.lat,
             "longitude": self.lon,
-            "daily": DAILY_VARS if archive else FORECAST_DAILY_VARS,
+            "daily": daily_vars,
             "hourly": ARCHIVE_HOURLY_VARS if archive else HOURLY_VARS,
             "start_date": start.isoformat(),
             "end_date": end.isoformat(),
@@ -170,6 +178,9 @@ class OpenMeteoConnector(WeatherConnector):
         precip = daily.get("precipitation_sum", [])
         wind = daily.get("windspeed_10m_max", [])
         precip_prob = daily.get("precipitation_probability_max", [])
+        wind_mean = daily.get("wind_speed_10m_mean", [])
+        wind_gust = daily.get("wind_gusts_10m_max", [])
+        wind_dir = daily.get("wind_direction_10m_dominant", [])
 
         # Hourly data: aggregate to daily averages
         hourly_times = hourly.get("time", [])
@@ -209,6 +220,9 @@ class OpenMeteoConnector(WeatherConnector):
                     wind_kmh=round(_safe_float(wind, i) or 0),
                     source=self.SOURCE,
                     precip_prob_pct=_safe_int(precip_prob, i),
+                    wind_mean_kmh=_safe_int(wind_mean, i),
+                    wind_gust_kmh=_safe_int(wind_gust, i),
+                    wind_dir_deg=_degrees(wind_dir, i),
                 )
             )
 
@@ -228,6 +242,12 @@ def _safe_float(lst: list, idx: int) -> float | None:
 def _safe_int(lst: list, idx: int) -> int | None:
     val = _safe_float(lst, idx)
     return None if val is None else round(val)
+
+
+def _degrees(lst: list, idx: int) -> int | None:
+    """A compass direction in whole degrees, 0–359 (360 is north too)."""
+    val = _safe_int(lst, idx)
+    return None if val is None else val % 360
 
 
 async def resolve_grid_batch(
