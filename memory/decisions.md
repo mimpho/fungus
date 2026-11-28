@@ -4,6 +4,25 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Temperature layer: the day's maximum, average or minimum, corrected by altitude, on one −10 to 40+ scale (2026-11-28, `docs/observatory-meteo-temperature`)
+
+**Decisions (Marcos), cut 2 of the Meteo PRD:**
+- **Value:** one map, with a selector Max · Average · Min; average by default.
+- **Altitude:** corrected in the browser with the elevation raster, 0.65 °C per 100 m, the rate of the point's series.
+- **Window:** the chosen day only.
+- **Scale:** one for the three values, −10 to 40+ °C, continuous, violet → blue → green → yellow → red → garnet.
+- **Point card:** the three values: minimum and maximum on two lines, labelled, and the average large and unlabelled beside them, as tall as both; all in the card's own text colour. Read from the map's own computation.
+- **Plan:** approved. The map never paints an uncorrected temperature (it waits for the relief, with retry if it fails); the weekly band uses the legend's −10 to 40 °C and colours; back end first, then the front end, then the release.
+- **No branch per task:** the temperature tasks are done on `epic/observatory-meteo`, with commits per task (Marcos, when closing this docs branch). It replaces the proposed two code branches and the release branch. Known differences: no PR or squash per task, so each task's commits stay as they are in the epic and CI runs when the epic is pushed; by `CLAUDE.md`, those commits are made by Marcos. `system/workflows.spec.md` is not changed: whether this becomes the general rule is not decided.
+- **Day selector:** a weekly band from the coldest day's minimum to the warmest day's maximum (each day the mean over the cells), with the mean line.
+- **Missing days:** the rain layer's rules.
+
+**Discarded:** a single fixed value; no altitude correction, or elevation bands in the back end; a mean or extremes over a window of days; one scale per value, stepped bands, the other four palettes; the card with only the chosen value, with the other two under the large one, or the three in a row; the figures coloured by the scale (a dot beside each end; the text in the exact legend colour, in a hue adjusted until readable, or over a darker box); the point's own computation for the card; a band of mean minima and maxima, a single line, three lines, no drawing; hatching without estimating.
+
+**Why:** a mean of several days adds little for fruiting, while cold peaks and a drop within the good range can matter (window); minimum and maximum matter perhaps more than the average (card); the weekly band was changed to extremes so those peaks show. The production query of the same day (PRD, «Data behind the temperature scale») shows the range holds at least 99 % of the uncorrected cell values. The other choices came from the side-by-side drawings, with no further reasons given.
+
+**Known limits:** a fixed rate does not reproduce inversions, summits above the cells' mean elevations are extrapolated, and neither was compared with weather stations. The card's figure can differ from the observed zone's, which uses another elevation source. The palette's green may read as «favourable», and colour blindness was not tested.
+
 ## A short landscape screen keeps the side panels (2026-11-27, `feat/observatory-meteo-rain-release`)
 
 **Decision (Marcos, in QA; option A):** with `(orientation: landscape) and (max-height: 500px) and (min-width: 640px)` the map does not take the bottom bar of «under 1024 px». The right side holds a rail of **icons only** (Meteo, Zonas, Hábitat, Vista; 44 px, 40 up to 380 px high) with «My location» under it, and the open panel beside it, **360 px** for all of them; the left side holds the search, the day pill and the cards, which narrow to the free room. The zoom buttons go only with `pointer: coarse`; with a mouse they sit beside «My location» and the panel ends above them.
