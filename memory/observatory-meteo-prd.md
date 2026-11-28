@@ -3,7 +3,7 @@
 > Product Requirements Document. Written before the first feature branch.
 > Last updated: 2026-11-28 (v7.6.0 deploy result; temperature specified, T1–T7 answered)
 >
-> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is delivered (v7.6.0), temperature is specified and wind is a placeholder, each extended in this same file when taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
+> Status: **one epic for the three layers (Marcos, 2026-11-26). Rain is delivered (v7.6.0), temperature is in `main` (v7.7.0 pending its version and tag) and wind is a placeholder, each extended in this same file when taken up.** All the rain questions are answered (2026-11-27); the plan is in [`observatory-meteo-plan.md`](observatory-meteo-plan.md).
 > Builds on [`observatory-navigation-prd.md`](observatory-navigation-prd.md) (the Meteo tab; its Q2, Q3, Q6 and Q8 apply here).
 
 ---
@@ -19,7 +19,7 @@ The Meteo tab only has Condiciones. Lluvia, Temp. and Viento show «Pronto». Co
 | Cut | Content | State |
 |---|---|---|
 | **1** | Rain | Delivered in v7.6.0 |
-| **2** | Temperature | Specified below; plan approved |
+| **2** | Temperature | In `main` since 2026-11-28; v7.7.0 (version and tag) pending |
 | **3** | Wind | To be specified |
 
 **Decided (Marcos, 2026-11-26):** each layer is merged into `main` when it is ready, keeping one epic and one PRD. It departs from the cadence rule of `system/workflows.spec.md`, which closes an epic at a coherent delivery and moves the rest to a follow-up epic with its own PRD. **Settled for the rain merge (Marcos, 2026-11-27):** tag v7.6.0; no retrospective until the epic closes.
@@ -327,7 +327,7 @@ Sixth mark: 60 mm in one day was reached by 0.1 % of the windows (0.2 % in Sep�
 
 ## Deployment readiness (cut 2)
 
-Written on 2026-11-28 with the answers to T1–T7.
+Written on 2026-11-28 with the answers to T1–T7; reviewed the same day against what was built: it holds as written.
 
 - **Sources and attribution:** no new source. Open-Meteo is already credited; its free plan is for non-commercial use. The relief is the Copernicus DEM raster the app already serves and credits in the credits modal.
 - **Migrations, environment variables, buckets, services:** none.
@@ -359,13 +359,13 @@ A cut 3 that needs anything else updates these sections before its first branch.
 
 - [x] T1–T7 answered and written in `memory/decisions.md`; scale range checked against the production query.
 - [x] The plan approved before any code (2026-11-28).
-- [ ] The endpoint returns the temperature of every stored cell, with tests for the date limits, forecast days, missing days and estimated cells; the weekly band too.
-- [ ] Temp. is `ready`: map, panel and legend with the final scale, and `capa` / `dia` / `temp` in the URL.
-- [ ] At a cell's mean elevation the figure is the stored one when its neighbours do not weigh, and the same elevation rate as the point's series is used.
-- [ ] The point card shows the three temperatures, follows the day, and flags forecast, estimated and missing data.
-- [ ] The day selector draws the weekly band (B2) with the mean line, from stored data only.
-- [ ] «Observar» opens the zone on the right day.
-- [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control in its place on desktop, phone and short landscape, checked with a finger on a real phone.
+- [x] The endpoint returns the temperature of every stored cell, with tests for the date limits, forecast days, missing days and estimated cells; the weekly band too.
+- [x] Temp. is `ready`: map, panel and legend with the final scale, and `capa` / `dia` / `temp` in the URL.
+- [x] At a cell's mean elevation the figure is the stored one when its neighbours do not weigh, and the same elevation rate as the point's series is used.
+- [x] The point card shows the three temperatures, follows the day, and flags forecast, estimated and missing data (estimated and missing seen with the answer altered in the browser).
+- [x] The day selector draws the weekly band (B2) with the mean line, from stored data only.
+- [x] «Observar» opens the zone on the right day.
+- [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control in its place on desktop, phone and short landscape, checked with a finger on a real phone. **State:** new texts measured ≥ 5.1:1 dark and ≥ 6.4:1 light on desktop; the shared «Hoy» gave 4.1:1 in dark; a real phone is not confirmed (plan, «As built — stage 2»).
 
 **Cut 3:** to be written with its section.
 

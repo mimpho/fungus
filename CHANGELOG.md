@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — Meteo layers, temperature (2026-11-28, `epic/observatory-meteo`, v7.7.0; the layer reached `main` in PR #215, before the version number)
+
+- **Temp. in the map's Meteo tab:** the day's maximum, mean or minimum air temperature, from about six months back to a week ahead, corrected by altitude with the relief; the point card shows the three, a weekly band draws the season in the day selector, and «Observar» opens the zone on that day.
+- Back end: `/observatory/layer/temperature` and `layer=temperature` in `/observatory/layer/weeks`. **No migration**, no new variables or services; the layers read stored data only. Backend 7.7.0.
+- Wind stays in the epic, for a later delivery.
+
 ### Added — temperature layer on the map (2026-11-28, branch `feat/observatory-meteo-temperature`)
 
 - **Temp. in the Meteo tab:** the day's maximum, mean or minimum, corrected by altitude with the relief, on one −10 to 40+ °C scale; a selector Máx · Media · Mín, and in the day selector a weekly band from the coldest to the warmest day.
