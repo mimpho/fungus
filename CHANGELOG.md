@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — temperature layer on the map (2026-11-28, branch `feat/observatory-meteo-temperature`)
+
+- **Temp. in the Meteo tab:** the day's maximum, mean or minimum, corrected by altitude with the relief, on one −10 to 40+ °C scale; a selector Máx · Media · Mín, and in the day selector a weekly band from the coldest to the warmest day.
+- **Point card:** minimum and maximum on two lines and the average large beside them.
+- «Observar» opens the zone on the selected day; the link carries `capa=temperatura`, `dia` and `temp`. ES / CA / EN, light and dark.
+- Turned on after QA: the segment no longer says «Pronto».
+
+### Added — temperature layer, back end (2026-11-28, branch `feat/observatory-meteo-temperature`)
+
+- **`GET /observatory/layer/temperature`:** minimum, average and maximum air temperature of every stored cell on a day (up to a week ahead), at the cell's mean elevation, with the rate to correct them by altitude. Gaps are estimated from the neighbouring cells, adjusted by altitude. No migration and no Open-Meteo calls.
+- **`/observatory/layer/weeks?layer=temperature`:** per week, from the coldest day's minimum to the warmest day's maximum, with the mean.
+- The rules for past days and neighbours moved to a module shared with rain, with no change of behaviour.
+
+### Docs — Meteo temperature specified and planned (2026-11-28, branch `feat/observatory-meteo-temperature`)
+
+- **Cut 2 of the Meteo PRD, temperature:** the day's maximum, average or minimum on one map, corrected by altitude with the relief, on one −10 to 40+ °C scale; the three values in the point card; a weekly band from the coldest to the warmest day in the day selector; gaps as in rain. Its plan is approved (new endpoint and `layer=temperature` in `/layer/weeks`; no migration, new data or Open-Meteo calls). No code yet.
+- **v7.6.0 deploy recorded:** migration 023 applied by Render at start-up and the day series filled in 1062 s; the checks made after it and those not named are in the plan and `memory/pending.md`.
+- **Way of working:** temperature is one task in one branch, from these docs to its integration into `main`, with commits per stage.
+
 ### Epic summary — Meteo layers, rain (2026-11-27, `epic/observatory-meteo`, to be released as v7.6.0 when merged into `main`)
 
 - **Lluvia in the map's Meteo tab:** accumulated rain over 24 h, 7 d, 14 d and 21 d ending on any day from about six months back to a week ahead, smoothed between cells and cut along Catalonia's boundary; the point card shows the mm, and «Observar» opens the zone on that day.

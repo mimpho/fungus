@@ -13,7 +13,7 @@ export const SHOW_PREVIEWS = import.meta.env.DEV
 export const METEO_LAYERS = [
   { id: 'conditions', param: 'condiciones', label: 'obsLayerProbability', short: 'obsLayerProbability', ready: true },
   { id: 'rain', param: 'lluvia', label: 'obsLayerRain', short: 'obsLayerRain', ready: true },
-  { id: 'temperature', param: 'temperatura', label: 'obsLayerTemperature', short: 'obsMeteoTempShort', ready: false },
+  { id: 'temperature', param: 'temperatura', label: 'obsLayerTemperature', short: 'obsMeteoTempShort', ready: true },
   { id: 'wind', param: 'viento', label: 'obsLayerWind', short: 'obsLayerWind', ready: false },
 ]
 
@@ -63,9 +63,27 @@ export const RAIN_SCALES = {
   '21d': { colors: RAIN_COLORS, marks: [1, 20, 40, 60, 120, 180], unit: 'mm', band: { from: 60, to: 120 } },
 }
 
+// ── Temperature: one day's air maximum, average or minimum, corrected by altitude ──
+
+/** The selector's values, in its order. `field`: the cell's figure in the answer; `param`: `temp` in the URL. */
+export const TEMPERATURE_VALUES = [
+  { id: 'max', field: 'tmax', label: 'obsMeteoTempMax', title: 'obsMeteoTempMaxTitle' },
+  { id: 'avg', field: 'tavg', label: 'obsMeteoTempAvg', title: 'obsMeteoTempAvgTitle' },
+  { id: 'min', field: 'tmin', label: 'obsMeteoTempMin', title: 'obsMeteoTempMinTitle' },
+]
+export const DEFAULT_TEMPERATURE_VALUE = 'avg'
+
+// One colour every 5 °C, violet → blue → green → yellow → red → garnet (the legend and the day bar's
+// band; the map paints the same values as literals, see temperatureLayer.js)
+const TEMPERATURE_MARKS = [-10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40]
+
+/**
+ * One fixed scale for the three values, never fitted to the data on screen. The legend writes every
+ * second mark (every 10 °C); below the first and above the last the end colour stays.
+ */
 export const TEMPERATURE_SCALE = {
-  colors: ['var(--meteo-temp-1)', 'var(--meteo-temp-2)', 'var(--meteo-temp-3)', 'var(--meteo-temp-4)', 'var(--meteo-temp-5)'],
-  min: -5, max: 35, unit: '°C',
+  colors: TEMPERATURE_MARKS.map((_, i) => `var(--meteo-temp-${i + 1})`),
+  marks: TEMPERATURE_MARKS, labelStep: 2, unit: '°C',
 }
 
 export const WIND_SCALE = {

@@ -1,8 +1,8 @@
-# Plan — Meteo layers, cut 1: rain (`epic/observatory-meteo`)
+# Plan — Meteo layers (`epic/observatory-meteo`): rain (cut 1) and temperature (cut 2, at the end)
 
 > Technical plan. Product contract: [`observatory-meteo-prd.md`](observatory-meteo-prd.md).
 > Written 2026-11-27. **Status: ✅ approved by Marcos on 2026-11-27, with P1–P4 as proposed.** No feature branch before the epic exists and holds these docs.
-> Rain only; temperature and wind are planned when they are taken up.
+> Everything down to «Cut 2 — Temperature» is about rain. Temperature is planned at the end; wind when it is taken up.
 
 ---
 
@@ -437,7 +437,16 @@ See `decisions.md`. Seen: 1440 × 900 with nothing open, Meteo, Hábitat and Met
 - **Settled (Marcos, 2026-11-27):** tag v7.6.0; the retrospective waits for the epic's close; Render applies migration 023 at start-up. The cadence rule asks to deploy every two to three weeks.
 - **Order:** (1) check that production is at revision 022; (2) merge by day, after that night's cell refresh (00:40 UTC) has finished, so the start-up does not have to refresh first; (3) Render migrates and starts, then computes the series from stored data; (4) read `/health` and the log (`DB migrations complete`, `Day series finished: …`); (5) check the web and the final `SELECT`. Render and Vercel deploy at once: until the API is up, the new front end gets errors from the two new endpoints.
 
-### Release checks (2026-11-27, `feat/observatory-meteo-rain-release`, local data of the same day)
+### Deploy of v7.6.0 (2026-11-28, Spanish time; reported by Marcos)
+
+- PR #213, merge `65cfc1aa818cab04ca2e253f21991f0729d8c02b`, tag `v7.6.0` pushed.
+- Production was at revision 022; Render applied migration 023 at start-up. `/health`: ok, version 7.6.0, rasters ok.
+- **First fill of the day series on Render:** 194 days in 1062 s, finished at 23:50 UTC on 2026-11-27 (79 s on the Mac). Peak memory on Render was not reported.
+- Final `SELECT`: revision 023, RLS true, 37 series, 7,178 rows, 2026-05-25 to 2026-12-04.
+- **Checked afterwards** (confirmed on 2026-11-28; the log figures were not recorded): the night's tasks (`last_ingest` dated 2026-11-28 UTC, the zones' weather, the cell refresh and the `Day series finished` after it), the production web, a real phone upright and sideways (including scrolling the species card without it folding), and one rain figure against its stored rows.
+- **Not named in those checks:** pinch, a window resized by hand, real fullscreen, the layer base map by base map; response times on Render of old dates and of a species computed when asked.
+
+### Release checks (2026-11-27, `feat/observatory-meteo-rain-release`, local data of the same day; before the deploy)
 
 Built-in browser, emulated sizes, the dev server and a local API with the cell refresh budget at 0.
 
@@ -465,3 +474,188 @@ Built-in browser, emulated sizes, the dev server and a local API with the cell r
 | Rows already stored as 0 mm because the value was missing | A wrong 0 cannot be told apart | Not repaired. The production query found no window with a day lacking temperatures, which does not rule out a lone missing rain value |
 | The local database is a snapshot (on 2026-11-27: downloaded on the 25th, forecast to 12-04) | It ages: under P3 the days from its download on count as provisional, those more than 2 days after it are missing, and the forecast goes stale after 2 days | Unit tests with fixtures; a local refresh spends Open-Meteo quota, only on purpose |
 | The «≈» figure matches no stored row | Harder to check in production | Check the endpoint's sum against the rows, then the card at the cell's centre |
+
+---
+
+# Cut 2 — Temperature
+
+> Written 2026-11-28 from the PRD's answers T1–T7. **Status: ✅ approved by Marcos on 2026-11-28, with P-T1 and P-T3 as proposed and P-T2 rejected; P-T4 changed when the docs were closed: one branch for the whole of temperature, these docs included.** The docs and the code travel in the same branch.
+
+## Decisions this plan adds to the PRD (P-T2 rejected, P-T4 changed)
+
+| # | Decision | Discarded |
+|---|---|---|
+| P-T1 | The map **never paints an uncorrected temperature**: it waits for the elevation raster (loading bar), and if the raster fails it shows the layer's error with retry | Falling back to uncorrected figures, as Condiciones falls back without relief: same colours, other meaning, and the card would change with it |
+| P-T2 | ❌ **Rejected.** The card's figures take **no colour of the scale** (Marcos) | Proposed: the legend's hue adjusted per theme until 4.5:1. Also discarded: the exact legend colours, a darker box behind the figures, a dot of colour beside each end |
+| P-T3 | The weekly band uses the legend's range, −10 to 40 °C, over the drawing's 60 px, coloured by height with the legend's colours, the mean line on top; it is not filled down to the bottom | A range fitted to the data (changes with the weeks on screen) |
+| P-T4 | 🔁 **Changed** (Marcos): **one task and one branch for the whole of temperature**, back end, map, point card and the rest, with these docs, up to its integration into `main` | Proposed: two code branches and the release branch. Also considered when closing the docs: no branch, with commits per task straight on the epic |
+
+## Technical decisions
+
+### What a day is
+
+- One calendar day, the selector's. No window.
+- **Past day:** usable if the row has the three temperatures and passes rain's download rule (P3 of cut 1: a forecast-API row counts if downloaded at most 2 days before the end of its day; if not after it, it flags `includes_forecast`).
+- **Today and later:** `forecast_chain`, as the other layers (so a forecast day also needs the other fields the model asks of a row).
+- The download rule lives in `layer_rain.py` (`_downloaded_ahead`): it moves to a shared place, with no change of behaviour.
+
+### Cell states and estimate
+
+`measured`, `estimated` and `no_data`, with rain's neighbours, weights and minimum of 3. The difference is altitude: neighbours are reduced to sea level before the weighted mean and the result is brought back to the cell's elevation, for each of the three values:
+
+`T_estimated = Σ w·(T_n + k·h_n) / Σ w − k·h_cell`, with `k = TEMP_LAPSE_C_PER_100M / 100`.
+
+### Endpoint
+
+```
+GET /api/v1/observatory/layer/temperature?date=YYYY-MM-DD
+```
+
+Login required. No migration, no Open-Meteo calls. The three values come in one answer, so the selector repaints without asking again and the card always has all three.
+
+```json
+{
+  "date": "…", "last_data_date": "…", "max_date": "…", "forecast_from": "…",
+  "basis": "real | forecast", "includes_forecast": false, "clamped": false,
+  "lapse_c_per_100m": 0.65,
+  "cells": [{"id": "…", "lat": 0, "lon": 0, "half_lat": 0, "half_lon": 0,
+             "elevation_m": 0, "status": "measured", "tmin": 6.1, "tavg": 11.4, "tmax": 17.0}]
+}
+```
+
+- Cell figures are at the cell's mean elevation, uncorrected; `lapse_c_per_100m` gives the front end the one rate of `elevation_correction.py`.
+- Cached in `layer_cache` with `("temperature", today, date, data_signature)`.
+
+### Weekly band
+
+`GET /layer/weeks?layer=temperature`: per day, the mean over the cells of each of the three values (usable days as above, cells at their mean elevation, no estimate). Per week and per part (`real`, `forecast`): `low` = the lowest of the daily minima, `value` = the mean of the daily averages, `high` = the highest of the daily maxima, and `days`. Computed when asked from a query of only the columns it needs, cached; `private, no-cache` as today. Rain and conditions answers do not change.
+
+### Map
+
+- `src/lib/temperatureLayer.js` (pure). Grid from `reliefGrid(elevation, cells)`, which already holds each pixel's elevation; rain's blend, footprints, hatching and clip to Catalonia (exported from `rainLayer.js` or moved to a shared module, with no change to rain).
+- Per pixel: `T = Σ w·(T_cell + k·h_cell) / Σ w − k·h_pixel`.
+- **A pixel with elevation 0 is painted** (sea level and low coast; `memory/gotchas.md`, byte 0 of the raster).
+- Plain alpha, one factor per base map, tuned in the browser; the pane's blend is restored for Condiciones.
+- Colours: palette B as literal hex in the painter, one stop every 5 °C, with the same values in `--meteo-temp-1`…`11` of `tokens.css` (replacing the five placeholders; `gen:css-vars` is not run):
+
+| °C | −10 | −5 | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Colour | `#6b3fa0` | `#4a55b5` | `#3b7fd0` | `#58b4d1` | `#7cc6a4` | `#b9d77a` | `#f0d65c` | `#ee9f3c` | `#dc5a2e` | `#a82226` | `#5e0f24` |
+
+- Legend: the gradient of the 11 stops with numbers every 10 °C (−10 … 40+). `LayerLegend` today places one number per colour: it gains the case with fewer numbers than colours.
+- Repainting on a value change or a new day runs after `afterPaint`, as the other layers; the picture is not repainted for the card.
+
+### Point card
+
+- Figure read from the map's computation at the pixel that holds the point (F1), for the three values.
+- `PointTemperature.jsx`: minimum over maximum at the left, both lines inside the 40 px, the average large and unlabelled at the right with «≈»; whole degrees; the minus sign as «−», never «-0». Under it: the day, «previsión» or «incluye previsión», and «estimado con celdas vecinas» when it applies. States: loading, measured, estimated, no data, outside every cell; a failed request uses the map's notice. Same height in all (40 px + 34 px).
+- The three figures use the card's own text colour; the scale's colours stay on the map, the legend and the band.
+- Screen readers get «mínima», «máxima» and «media» with each figure: the screen labels only the first two.
+- The header's elevation keeps coming from the elevation service; it can differ from the raster's, which the figure uses. Said in the PRD's known limits, not shown.
+
+### URL, panel, «Observar»
+
+- `capa=temperatura`, the shared `dia`, `temp=max|min` (left out for the average; unknown = average); `temp` goes when the layer is not temperature.
+- Selector buttons in the order Máx · Media · Mín, same look and 44 px as rain's presets.
+- ⓘ beside the unit: air temperature of the day, adjusted to the altitude of each point at 0.65 °C per 100 m from one figure every ~8 × 11 km; cold valley floors can be colder than shown. A second text for the band.
+- «Observar» sends the day with Temp. on as with the other layers.
+- With Hábitat · De la seta, the hidden note covers Temp. too.
+
+## Files
+
+| File | Change | Stage |
+|---|---|---|
+| `backend/app/services/layer_temperature.py` | New, pure: usable days, states, estimate | 1 |
+| `backend/app/services/layer_rain.py` (and where the shared rules go) | Move the shared download and neighbour rules; same behaviour | 1 |
+| `backend/app/services/meteo_weeks.py`, `cell_store.py` | Temperature days, weekly low / mean / high, light query | 1 |
+| `backend/app/routers/observatory_layer.py` | `GET /temperature`; `layer=temperature` in `/weeks` | 1 |
+| `backend/tests/unit/` | New and extended | 1 |
+| `system/project.spec.md`, `docs/backend_architecture.md` | Endpoints | 1 |
+| `src/lib/temperatureLayer.js`, `meteoLayers.js`, `rainLayer.js` | Painter, scale, shared pieces | 2 |
+| `src/hooks/useTemperatureLayer.js`, `useMeteoWeeks.js`, `src/services/observatoryService.js` | Requests | 2 |
+| `src/components/observatory/ObservatoryMap.jsx`, `DayArea.jsx`, `DayBar.jsx`, `src/lib/dayBar.js` | Layer, band | 2 |
+| `nav/TemperaturePanel.jsx` (new), `nav/TemperaturePresets.jsx` (new), `nav/MeteoPanel.jsx`, `nav/LayerLegend.jsx` | Panel and legend; the preview panel stays for Viento | 2 |
+| `PointPanel.jsx`, `PointTemperature.jsx` (new) | Card | 2 |
+| `src/pages/Observatory.jsx`, `lib/observatoryView.js`, `hooks/useObservatoryView.js` | State, loading bar, credits, URL, «Observar» | 2 |
+| `src/styles/tokens.css`, `src/data/i18n.js` | Tokens; ES / CA / EN | 2 |
+
+## One branch
+
+`feat/observatory-meteo-temperature` holds the whole task: specification and plan, development and the way to `main`, as subtasks. It continues from the commits first made on `docs/observatory-meteo-temperature`, which gets no PR of its own. Each stage gets its own commits (code, then docs). Whether it reaches `main` through the epic, as `system/workflows.spec.md` says, or by a PR straight into `main`, is settled before stage 3 ends.
+
+| Stage | State |
+|---|---|
+| 0 · Specification and plan | ✅ 2026-11-28 |
+| 1 · Back end (TDD) | ✅ 2026-11-28 (see «As built — stage 1») |
+| 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ✅ 2026-11-28: built, Marcos's QA passed, turned on (see «As built — stage 2») |
+| 3 · Release (version, QA, docs, into `main`) | ⬜ |
+
+### 1. Back end: scenarios
+
+| # | Given | When | Then |
+|---|---|---|---|
+| T1.1 | Cells with the day stored | The layer is asked | Each is `measured` with its stored minimum, average and maximum, uncorrected, and the answer carries the rate |
+| T1.2 | No `date` / one in the future / one beyond reach | Asked | Last past day with data / from the forecast, `basis` forecast / `clamped` |
+| T1.3 | A past row downloaded after its day / 1–2 days before / 3 or more | Asked | Counts / counts and flags `includes_forecast` / missing |
+| T1.4 | A stale or broken forecast chain | A day beyond the break | Missing |
+| T1.5 | A past row with one temperature null | Asked | The cell is missing for the three |
+| T1.6 | A missing cell with 3 neighbours at other elevations | Asked | `estimated` by the formula above; with neighbours following the lapse rate exactly, the result is the rate's figure at its elevation |
+| T1.7 | 2 measured neighbours, or only estimated ones | Asked | `no_data`, figures null |
+| T1.8 | No session / a bad date | Asked | 401 / 422 |
+| T1.9 | A date 150 days back | Asked | Same answer as reading the whole history |
+| T1.10 | A week with one very cold day | Weeks of temperature | `low` is that day's mean minimum, `high` the warmest day's mean maximum, `value` the mean of the daily averages |
+| T1.11 | The current week / a week with no days | Weeks | Split in `real` and `forecast` / nulls, `days` 0 |
+| T1.12 | A provider that fails on any call | Layer and weeks | No Open-Meteo call |
+| T1.13 | Rain and conditions | Their tests | Unchanged |
+
+### As built — stage 1 (2026-11-28)
+
+- As planned. The shared rules are in a new `services/layer_days.py` (`past_day`, `near_cells`, `MIN_NEIGHBOURS`, `NEIGHBOUR_REACH`); `layer_rain.py` uses them and still exports `MIN_NEIGHBOURS`. `usable_temperatures` and `Temperatures` live in `layer_temperature.py`; the weekly band in `meteo_weeks.py` (`temperature_daily`, `temperature_weeks_answer`); the light query is `temperature_statement` / `loaded_cells_temperature`.
+- Cells without data carry `tmin`, `tavg` and `tmax` null. `species` is ignored with `layer=temperature`.
+- **Checks:** 1,295 unit tests pass and `ruff check app/` is clean. The existing tests of rain and conditions were not changed (T1.13); the old-dates and query tests gained the temperature case (T1.9 and the light query). There are no integration tests in the repo, and the unit tests use fake stores.
+- **Against the local database** (read only, the service called directly, 426 cells): on four dates (the last with data, 2026-11-27, and 2026-07-01, 2026-10-19 and the forecast of 2026-12-01) every cell's three figures equal its stored row; the week of 2026-10-12 of the band equals a SQL computation; the band runs from 2.5 to 36.1 °C, inside −10 to 40. On the Mac a layer answer took 0.14–0.24 s (about 77 kB before compression) and the weeks 0.47 s.
+- **Not checked:** the estimate on real data (those dates had no gaps; tests only); the endpoint over HTTP with a session (without one, the running local API answers 401); time and memory on Render.
+
+### 2. Front end: scenarios
+
+| # | Given | When | Then |
+|---|---|---|---|
+| T2.1 | Temp. chosen | — | Average painted, selector, band, legend; no species field |
+| T2.2 | Another value | Tapped | Map repainted with no new request; the card keeps its three figures |
+| T2.3 | The elevation raster loading / failed | — | Loading bar, nothing painted / error with retry |
+| T2.4 | A point | Picked, then the day changed | The three figures follow; at a spot the average matches the painted colour |
+| T2.5 | Estimated, no data, loading, forecast | — | Said in the card, same height |
+| T2.6 | `?capa=temperatura&temp=min&dia=…` | Opened | That layer, value and day |
+| T2.7 | — | «Observar» | The zone opens on the day, or on the last real one |
+| T2.8 | — | QA | ES / CA / EN, light and dark, three base maps, the card's text ≥ 4.5:1 in both themes; desktop, phone upright and short landscape (1440 × 900, 375 × 812, 360 × 740, 924 × 412, 740 × 360); a real phone, painting time included |
+
+The front end has no tests: pure pieces (the pixel formula, the figure at a point) are checked with a throwaway script against hand-computed values.
+
+### As built — stage 2 (2026-11-28)
+
+- As planned. `rainLayer.js` only exports the pieces the temperature painter shares (blend weight, footprints, clip, outline test); its behaviour is unchanged. The map tells the two weather pictures apart (`weatherKind`).
+- **Turned on after QA:** while it was being checked `ready` stayed false, with a temporary flag that let development builds link to it; the flag is gone with `ready: true`. After turning it on: the build passes, a production-mode bundle of the code resolves `capa=temperatura`, and in the browser the segment has no «Pronto» and the map is painted.
+- **Marcos's QA (2026-11-28):** tested by Marcos, who reported everything right and asked for no change. What was tried, and whether on a real phone, was not itemised.
+- The card's tag says «previsión» on a forecast day and «incluye previsión» on a past day still as it was forecast (the first build said the second for both).
+- The relief failing is a new notice kind (`relief`) of `ObservatoryNotice`.
+- **Throwaway script** (real elevation raster): with cells that follow the rate, the figure is the rate's at each pixel's height; one cell alone gives its stored figure shifted to the pixel; the painted colour is that of the card's figure; scale ends, pixels at elevation 0, no data, no relief, outside Catalonia, the URL and the band's heights as expected.
+- **Seen by Claude before the QA** (built-in browser, local data, Marcos's session): 1440 × 900 dark and light; the three base maps (dark theme); 375 × 812 panel and card; 360 × 740 panel in ES, CA and EN; 924 × 412 panel and 740 × 360 card; changing the value repaints with no request (0.1–0.6 s in the pane) and writes `temp`; the day by keyboard, a forecast day; the ⓘ in ES; «Observar» from a forecast day opening on the last real one; a point outside Catalonia; the relief request blocked (nothing painted, notice, retry); «estimado» and «sin datos» in the card with the hatching and its key, **with the answer altered in the browser** (no gaps locally); Lluvia and Condiciones still painting; no console errors. The card's headline kept its height (83.5 px; 84.5 with the «estimado» line).
+- **Contrast** (computed from the page, 1440 × 900): every new text of the card and the panel ≥ 5.1:1 in dark and ≥ 6.4:1 in light. The day bar's «Hoy», shared with the other layers, gave 4.1:1 in dark.
+- **Found, open:** at 360 × 740 the sheet scrolls 16 px; the month «dic» overlaps «+7 d» in the day bar (shared; it depends on the date).
+- **Not checked by Claude** (not known whether the QA covered them): a real phone (drags, painting time, memory); the Hábitat note; a drag on the band with a mouse or a finger; the card and the ⓘ in CA and EN; the light theme on phone sizes and on the other base maps; a lone week on the band; a summit and a valley against the observed zone.
+
+## Release
+
+No migration, variable, bucket or Open-Meteo load. Back end before or with the front end. The version is the next free MINOR when the epic is merged. Rollback: revert the merge commit. Checks after the deploy: PRD, «Deployment readiness (cut 2)».
+
+## Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| A fixed rate and no inversions | Cold valley floors painted warmer than they are; summits extrapolated | Said in the ⓘ; not compared with stations |
+| The corrected map looks more precise than the data | One value every ~8 × 11 km read as a local measurement | «≈» on the card, the ⓘ |
+| Painting holds the main thread on a phone (not measured) | The selector stutters | Same debounce and `afterPaint`; time it on a real phone; keep the sea-level field between value changes only if needed |
+| Memory with another full-size picture (not measured) | A weak phone struggles | Same grid size as rain; checked on a real phone |
+| The palette's green reads as «favourable»; colour blindness not tested | Misreading | Legend with numbers; revisit in QA |
+| Weekly temperatures on Render (not measured) | A slow band | Cached; the day can be chosen without it |
+| Local data is a snapshot | Forecast checks fail after 2 days | Fixtures in tests; look at the dates before blaming the code |
