@@ -109,7 +109,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 
 | | Desktop (from 1024 px) | Phone upright | Short landscape |
 |---|---|---|---|
-| Header | Toponym · corner button (icon and text) · × | Toponym · corner button (icon) · × | As phone |
+| Header (changed 2026-11-29) | One line: toponym · corner button · × | Under 640 px two lines: toponym · ×, then the corner button | From 640 px wide, one line, as desktop |
 | Filters | Right column, sticky under the header: date slider, then the species | Bottom sheet over the page | Side panel from the right, folded by default |
 | Species list | Under the filters, in the same column, scrolls inside | Inside the sheet, under the slider | Inside the panel, under the slider, which stays fixed while the list scrolls |
 | Folded | Does not fold | A closed bar: species and date | One floating button: species and date |
@@ -117,6 +117,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 | Closes (Decided, question 3) | — | Dragging down or the handle goes back one height, down to the closed bar; the bar never goes away. Esc and Back do the same | ×, Esc, Back, or a tap outside. The button stays |
 | Page behind | — | Middle height does not dim it | To be set in the plan |
 
+- **The header leaves with the scroll (decided 2026-11-29, while building T5):** hidden going down, back going up, as the site's header; what sticks under it follows it. With it hidden, the × needs a scroll up; Esc and Back still close.
 - **Same flow container** for the stacked pieces on each device: none is positioned from measured heights.
 - **Filter pills (Decided):** the pill bar under the header goes: the filters show themselves. Each one keeps its own way back (remove the species; «Hoy»).
 - **Low desktop screens:** under 48 rem of height the right column does not stick today. At least the filters must stay; how far the list shrinks is set in the plan.
@@ -133,10 +134,11 @@ The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging co
 |---|---|---|
 | Saved points still loading | Space reserved, same size | Nothing: it never invites to save what is saved |
 | Not saved | Heart, «Guardar rincón» | Opens the form directly |
-| Saved | The kind's pin, «Mi rincón», highlighted | Opens a modal with what the card holds today: name, kind, place, notes, species, photos, «Editar» and «Mis rincones» |
-| Just saved | Turns into «Mi rincón» | No other modal opens |
+| Saved | The kind's pin, «Ver mi rincón», quiet (drawing B, 2026-11-29) | Opens a modal with what the card holds today: name, kind, place, notes, species, photos, «Editar» and «Mis rincones» |
+| Just saved | Turns into «Ver mi rincón» | No other modal opens |
+| Saved points failed | «Reintentar», same size | Asks for them again |
 
-- «Guardar rincón» shows as text on desktop only (question 4). Without text (phone upright, short landscape) the accessible name is the text, the two states differ in shape (not only colour) and the touch area is 44 px.
+- **Changed 2026-11-29 (replaces the answer to question 4):** the button shows its text at every width; on the phone it has its own line. One size in every state (188 × 44 px). Not saved is solid white (olive in light); saved is a quiet button with the kind's pin.
 - The text that today invites to save moves into the form.
 - Stacked dialogs (modal → edit, photos, photo viewer, list) need what closes and where Back, Esc and focus return, written in the plan before coding.
 - The corner's species describe the place; opening the modal does not change the species filter.

@@ -451,6 +451,13 @@ Seen on real phones: `text-3xl` is 33.75px, `w-[9.5rem]` 171px, `w-10` 45px (not
 
 The Vista button (open: green fill, white text; closed: light surface, dark text in the light theme) kept `transition-colors`. Changing the base map holds the main thread, the transition stalls near its start and the text stays white on a near-white fill: it «vanishes» in the light theme only (in dark both ends read). **Rule:** no transition on elements that swap fill and text colour together; instant. The same family on the phone: a sheet that folds with `grid-template-rows` (main thread) must not share its 300 ms with heavy work; run the heavy change after the fold (`chooseBasemapAfterFold`, `SHEET_MS + 40`).
 
+## Frontend — overlays, focus and the QA pane (found 2026-11-29, T5 of `epic/observatory-zone-time`)
+
+- **StrictMode replays a new component's effects after its parent's.** A form that focuses a field on mount takes the focus back from a parent that had just placed it elsewhere, in dev only. Tell the child not to focus instead of correcting it afterwards.
+- **`sr-only` is `position: absolute`:** without a positioned parent, a hidden file input inside a sideways row is placed against the dialog and widens it. Give its label `relative`.
+- **The browser pane does not deliver scrolls until it paints:** after a wheel scroll, take a screenshot before reading positions with JavaScript, and switch transitions off to measure.
+- **React Router `replace` drops `location.state`;** `history.state.idx` survives it (see `lib/backStack.js`).
+
 ## Frontend — URL state, keys and animation (found 2026-11-15, T1 of `epic/observatory-species-filter`)
 
 ### ⚠️ `setSearchParams(prev => …)` gives every call of the same tick the same stale `prev`

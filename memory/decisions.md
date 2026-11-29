@@ -4,6 +4,26 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The observed zone's header: two lines under 640 px, hidden on scroll, corner button with text (2026-11-29, `feat/observatory-zone-time`, T5)
+
+**Decision (Marcos, on drawings):** under 640 px the corner button has its own line under the toponym; from 640 px it sits beside the ×. The header hides going down and returns going up, as the site's. The button shows its text everywhere: «Guardar rincón», «Ver mi rincón», «Reintentar»; look «B» (white to invite, quiet once saved).
+
+**Why:** it leaves the toponym the whole width and keeps the action readable on a phone; hiding the header gives the height back.
+
+**Discarded:** the PRD's one line with an icon on the phone (its question 4); five other looks (filled pill, plain like the ×, dashed outline, medallion, and B beside a one-line header); a two-line header that turns into one line when it comes back.
+
+**Chosen by Claude while building:** the cut at 640 px, so a short landscape screen does not give a third of its height to the header.
+
+---
+
+## Back closes overlays through one history stack keyed by the router's index (2026-11-29, `feat/observatory-zone-time`, T5)
+
+**Decision:** `useBackClose(open, onClose)`; one provider around the routes keeps one history entry (same URL) per open overlay. Entries carry no identity: only how many overlays are open counts. They are told apart by React Router's `history.state.idx`.
+
+**Why:** the Observatory rewrites its URL with `replace` while a dialog is open, which keeps the index and drops the location state. Counting levels means a dialog replacing another needs no history operation, and closing three at once is one `go(-3)`.
+
+**Discarded:** one marker per overlay in location state; `window.history.pushState` by hand (the router would not know the entry).
+
 ## A point's forecast rule lives with the point's builders, not with their callers (2026-11-29, `feat/observatory-zone-time`)
 
 **Decision (taken while building T1, not discussed beforehand):** the limits and date fields that the map's layers and the point share moved to `services/forecast_window.py`. The point's builders (snapshot, species, forecast, calendar) apply the freshness rule themselves; the layers still receive `fresh_since` from their router.
