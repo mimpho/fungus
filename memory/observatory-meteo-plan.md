@@ -759,7 +759,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | 0 · Specification and plan | ✅ 2026-11-29 |
 | 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
 | 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
-| 3 · Front end (`ready: true` last, after its QA) | ⬜ |
+| 3 · Front end (`ready: true` last, after its QA) | 🟡 2026-11-29: built and checked by Claude in the browser; Marcos's QA, 2026-11-29: it goes well (see «Browser check»); a real phone not reported |
 | 4 · Release | ⬜ |
 
 ### 1. Capture: scenarios
@@ -807,6 +807,14 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 - **Checks:** 46 more tests (W2.1–W2.10 and the old-date case); 1,357 pass, ruff clean on `app/` and the touched tests. Two old tests changed: the weeks one used `layer=wind` as its unknown layer (now `snow`), and the old-dates list and fake store gained wind. Rain, conditions and temperature figures are asserted as before.
 - **Not checked:** any query against a real database (the local one is not at 024, so the new SQL, `data_from` included, is only compiled in the tests); the endpoint over HTTP with a session; time and memory, locally or on Render.
 
+### Local check with real data (2026-11-29)
+
+- Migration 024 applied to the local database (host checked first). A cell refresh was started from Marcos's IP and **stopped on purpose at 92 of the 426 cells** (Marcos preferred part of the cells): about 276 weighted calls by the budget's 3 per cell; real use not measured. The refresh takes the least recently refreshed cells first, so another run goes on with the rest.
+- Seen: the connector parses real answers and the upsert stores them; 2,300 rows with the three figures, none with only some; directions 0–359. In 2 rows the gust is below the stored maximum sustained wind (the provider's figures, not looked into).
+- The new queries run: for the last past day and for today, 92 `measured` (all equal to their stored row), 20 `estimated`, 314 `no_data`; a day 60 days back reads with its bounds and is all `no_data`. The read and two answers took 0.17 s on the Mac.
+- As designed, with fewer than half the cells `data_from` is null and the weeks are empty (P-W5): **neither has been seen with figures on real data.**
+- **Not checked:** the estimate with `dir` null on real data (none came up); the endpoint over HTTP with a session; Render.
+
 ### 3. Front end: scenarios
 
 | # | Given | When | Then |
@@ -825,6 +833,32 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 The front end has no tests: the pure pieces (value, vector mean, compass point, arrow grid) are checked with a throwaway script against hand-computed values.
 
 **Data for local QA.** The local database is a snapshot without the new figures. It needs migration 024 applied locally on purpose (`alembic upgrade head`, after confirming the host is local) and one cell refresh from Marcos's IP, which uses his Open-Meteo quota (about 1,270 calls by the budget's estimate) and gives the last 10 days and the forecast. **Claude asks before running it.** From `backend/`: `alembic upgrade head`, then `python -m scripts.ingest_cells refresh --max-calls 1500` (the script never migrates and writes where `DATABASE_URL` / `backend/.env` points).
+
+### As built — wind front end (2026-11-29, before the browser QA)
+
+- As planned: `lib/windLayer.js`, `lib/windArrows.js`, `hooks/useWindLayer.js`, `nav/WindPanel.jsx`, `nav/WindPresets.jsx`, `PointWind.jsx`; the preview panel of `MeteoPanel` and its text are gone.
+- **Until its QA passes**, `ready` is `SHOW_PREVIEWS`: on in development builds (the link `capa=viento` works there), off in production. It becomes `true`, and `SHOW_PREVIEWS` is reviewed, as the last step.
+- Arrows: their own pane (`obsArrows`, 357), over the colours and **under the place names** and markers. They are redrawn on `moveend` and `resize`; a zoom hides them (`leaflet-zoom-hide`).
+- A direction at a spot is blended from the cells' unit vectors with the colour's weights; a cell estimated without direction counts as pointing nowhere.
+- The URL's `viento=racha` needed a `write` function in `LAYER_PARAM`: the page's value is `gust`.
+- The band reuses temperature's, generalised (`Band`), in one colour (`--meteo-wind-2`), 0–60 km/h.
+- «Since when» shows on a day before `data_from`; with `data_from` null only an answer with no cell at all says there is no data.
+- Chart and timeline labels (W7) say maximum; the column of the data table too (`obsChColWind`). The forecast cards' plain «viento» was left as it was.
+- **Checks:** `npm run build` passes; every wind text exists in the three languages; a throwaway script checked the pure pieces against hand-computed values (figures at a cell's centre and halfway, vectors either side of north and opposite, compass points, colour equal to the card's figure, arrow grid, URL, «since»).
+- **Not seen at that point:** anything in a browser; see the check below.
+
+### Browser check (2026-11-29, by Claude, built-in browser, Marcos's session, 92 of 426 local cells with wind)
+
+The local API ran with `OBSERVATORY_CELL_REFRESH_BUDGET=0` and `WEATHER_DAILY_CALL_BUDGET=0` (temporary `api-no-jobs` entry in `.claude/launch.json`, untracked; removed on 2026-11-29). Its log shows that night's two jobs spending nothing: the weather refresh skipped the 214 zones (budget 0) and the cell refresh ended in 0.06 s. `localStorage` was put back as it was.
+
+- **Seen:** colour, arrows and hatching; arrows gone over cells without data; panel at 1440 × 900 and 375 × 812; Average · Gust repaints with no new request and writes `viento=racha`; the card (measured, estimated, forecast, past still as forecast, no data, a point in the sea), headline 83.5 px (84.5 estimated), as temperature's; direction in the card matching the arrows beside it; a day before the capture all hatched with no arrows; after a zoom and a keyboard pan the grid is redrawn, fixed to the screen; «Observar» from a forecast day opens on the last real one; the chart's wind tab and timeline say maximum; the three base maps; light theme at 1440 × 900; panel in CA (with the ⓘ) and EN, card in EN; «De la seta» switches Meteo off and the arrows go, and they return with Meteo.
+- **Only with the answers altered in the browser (invented figures):** the «since» text in panel and card, and the weekly band.
+- **Contrast** (computed, 1440 × 900): every text of the card and the panel ≥ 5.1:1 in dark and ≥ 6.3:1 in light, except two of the shared day bar: its «incluye previsión» pill, 2.55:1 dark and 3.91:1 light, and «Hoy», 4.1:1 dark (known).
+- **Found, open:** (1) **on the relief base map, which is pale, the light arrows are hard to see**; (2) on a calm day the colour is nearly invisible, the gust below its first mark (30) above all, and on the dark street map; (3) sheet scroll: 42 px at 360 × 740 (temperature had 16) and 234 px at 924 × 412 (temperature 209), the difference being about the hatching key, which shows because the local data has gaps; 0 at 375 × 812; (4) «dic» over «+7 d» in the day bar (known, shared). At 375 × 812 with the sheet open the strip of free map did not show Catalonia, the same with temperature.
+- **Not checked:** dragging the map with a mouse or a finger (the pane's synthetic drag threw the map far, with temperature too; the scripted one did not end properly and logged two Leaflet errors from the script's events); a real phone, drawing time and memory; 740 × 360; the card at 924 × 412; CA and EN on phone sizes; the light theme on phone sizes; the note of a layer hidden by Hábitat (not reached); a direction «variable» and an estimate without direction on real data.
+- **Arrows on the pale map, fixed the same day (Marcos chose option B):** on the relief base map they are dark with a light edge; satellite and streets keep the light ones with a dark edge (`arrowStyle` in `windArrows.js`; it changes P-W4's one look). Offered side by side, with real relief and satellite tiles and a flat dark ground for streets: the look as it was · B · thicker light arrows on all three · solid light arrowheads · dark arrows on all three. Seen in the app afterwards at 1440 × 900 on the three base maps, one canvas kept when the base map changes; not on a phone.
+- **Marcos's QA (2026-11-29):** «va bien». He did not say what he went through; no finding reported.
+- **Open-Meteo:** picking a point asks its elevation service (one call a point, about ten in this check), which Claude had not said beforehand. No cell was refreshed (database).
 
 ## Release
 

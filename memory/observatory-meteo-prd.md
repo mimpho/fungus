@@ -285,7 +285,7 @@ Specified on 2026-11-28, with W1–W7 and N1–N6 answered (see «Open questions
 | Capture | Every cell row also stores the day's **mean** wind, **maximum gust** and **dominant direction**, from the nightly cell refresh and the first load of a new cell. Migration 024 (three nullable columns). A value the provider does not send is stored as null, never as 0. The maximum stays stored for the scoring. The zones' ingest does not change. |
 | Wind endpoint | `GET /layer/wind`: mean, gust and direction of every stored cell on the chosen day. Login required. Reading it makes no Open-Meteo calls. Same date limits, forecast rules and answer fields as the other layers. |
 | Map layer | In the draw order of Meteo, smoothed between cells, clipped to Catalonia's boundary, no altitude correction. It paints the value chosen with Average (default) · Gust. |
-| Arrows | A **dense grid of arrows fixed on the screen** (N3 B) over the colour, inside Catalonia, where there is a direction. An arrow points where the wind goes; the texts say where it comes from. |
+| Arrows | A **dense grid of arrows fixed on the screen** (N3 B) over the colour, inside Catalonia, where there is a direction. An arrow points where the wind goes; the texts say where it comes from. Light with a dark edge, and dark with a light edge on the relief base map (2026-11-29). |
 | Panel and legend | The selector Average · Gust, the shared day selector with its weekly band, one fixed scale per value (colours of palette B, calm almost transparent), the unit and a help ⓘ. |
 | Point card | Same card. Large, «≈ N km/h» of the value the map paints; beside it the other value and the direction in words («del NO», eight points). Whole numbers, the card's own text colour, read from the map's computation. |
 | Days without the new figures | Days before the capture started show as without data, on the map, in the card and in the band, with a text that says from which day the figures exist. The stored maximum is never shown in their place. |
@@ -529,8 +529,8 @@ Written on 2026-11-28 with the answers; to be reviewed against what is built.
 
 - [x] W1–W7 and N1–N5 answered and written in `memory/decisions.md`.
 - [x] The cuts of the two scales (N6) and the plan approved before any code (2026-11-29).
-- [x] A cell row stores mean, gust and direction, null when not sent (unit tests; not yet seen in a database); the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
-- [x] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too (unit tests only; the queries not yet run on a database).
+- [x] A cell row stores mean, gust and direction, null when not sent (unit tests; seen stored in the local database, 92 cells); the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
+- [x] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too (unit tests; the queries run on the local database, `data_from` and the weeks only with less than half the cells, so empty).
 - [ ] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL.
 - [ ] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data.
 - [ ] The day selector draws the weekly band from stored data only.
