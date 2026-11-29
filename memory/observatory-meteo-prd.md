@@ -531,7 +531,7 @@ Written on 2026-11-28 with the answers; to be reviewed against what is built.
 - [x] The cuts of the two scales (N6) and the plan approved before any code (2026-11-29).
 - [x] A cell row stores mean, gust and direction, null when not sent (unit tests; seen stored in the local database, 92 cells); the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
 - [x] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too (unit tests; the queries run on the local database, `data_from` and the weeks only with less than half the cells, so empty).
-- [ ] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL.
+- [x] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL (2026-11-29; seen in a development build, in production mode only the layer list resolving `capa=viento`).
 - [ ] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data.
 - [ ] The day selector draws the weekly band from stored data only.
 - [ ] «Observar» opens the zone on the right day.

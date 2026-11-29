@@ -271,7 +271,7 @@ Answers to the open questions of `memory/observatory-navigation-prd.md`, recorde
 ## Observatory Meteo panel: one list of layers, silent drop of an unknown species, slider from today, drag limits that count the covered edges (2026-11-11, T3 of `epic/observatory-navigation`)
 
 **Decision:**
-1. Which Meteo layers are built, and whether placeholders open, lives in **one shared module** (`src/lib/meteoLayers.js`: `ready` per layer, `SHOW_PREVIEWS = import.meta.env.DEV`), not in a flag inside `MeteoPanel`.
+1. Which Meteo layers are built, and whether placeholders open, lives in **one shared module** (`src/lib/meteoLayers.js`: `ready` per layer, `SHOW_PREVIEWS = import.meta.env.DEV`), not in a flag inside `MeteoPanel`. *(2026-11-29: with the four layers built, `SHOW_PREVIEWS` and `canOpenLayer` are gone; `ready` stays, and a layer without it shows «Pronto» and cannot be chosen, in development builds too.)*
 2. A link whose `seta` is not in the catalogue **drops it without a notice** (once the catalogue has loaded) and the URL is rewritten with history replace; the layer shows the mean of the excellent species.
 3. The day slider runs from **30 days before today** to the last scorable day, the same range a link's `dia` is clamped to.
 4. The map's drag limits **grow by what the interface covers** (search, phone bar or sheet, desktop panel) instead of re-centring the map in the visible strip.

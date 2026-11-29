@@ -759,7 +759,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | 0 · Specification and plan | ✅ 2026-11-29 |
 | 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
 | 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
-| 3 · Front end (`ready: true` last, after its QA) | 🟡 2026-11-29: built and checked by Claude in the browser; Marcos's QA, 2026-11-29: it goes well (see «Browser check»); a real phone not reported |
+| 3 · Front end (`ready: true` last, after its QA) | ✅ 2026-11-29: built, checked by Claude in the browser, Marcos's QA (it goes well), turned on; 🟡 a real phone not reported (see «Browser check») |
 | 4 · Release | ⬜ |
 
 ### 1. Capture: scenarios
@@ -858,6 +858,7 @@ The local API ran with `OBSERVATORY_CELL_REFRESH_BUDGET=0` and `WEATHER_DAILY_CA
 - **Not checked:** dragging the map with a mouse or a finger (the pane's synthetic drag threw the map far, with temperature too; the scripted one did not end properly and logged two Leaflet errors from the script's events); a real phone, drawing time and memory; 740 × 360; the card at 924 × 412; CA and EN on phone sizes; the light theme on phone sizes; the note of a layer hidden by Hábitat (not reached); a direction «variable» and an estimate without direction on real data.
 - **Arrows on the pale map, fixed the same day (Marcos chose option B):** on the relief base map they are dark with a light edge; satellite and streets keep the light ones with a dark edge (`arrowStyle` in `windArrows.js`; it changes P-W4's one look). Offered side by side, with real relief and satellite tiles and a flat dark ground for streets: the look as it was · B · thicker light arrows on all three · solid light arrowheads · dark arrows on all three. Seen in the app afterwards at 1440 × 900 on the three base maps, one canvas kept when the base map changes; not on a phone.
 - **Marcos's QA (2026-11-29):** «va bien». He did not say what he went through; no finding reported.
+- **Turned on after the QA (2026-11-29, Marcos):** `ready: true`. `SHOW_PREVIEWS` and `canOpenLayer` are removed: they only served the placeholder panels, and none is left; `ready` and the «Pronto» segment stay. The build passes and a production-mode bundle of `meteoLayers.js` resolves `capa=viento`. Development builds behave as during the check; **nothing looked at in a browser after this change, nor a production build in one.**
 - **Open-Meteo:** picking a point asks its elevation service (one call a point, about ten in this check), which Claude had not said beforehand. No cell was refreshed (database).
 
 ## Release
