@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added — click a day on the observed zone's chart (2026-11-29, branch `feat/observatory-zone-time`)
 
 - **A click or a tap on the chart** makes that day the zone's date, on any tab; the chart stays and its box stays open.
+- **The chart's five tabs work alike:** they draw the same days, so the marked day stays put when changing tab, and the weather ones show the forecast ahead, dotted.
+- **The chart shows how far a day can be picked:** a gold rail on its axis, and a notice with the limit and why on trying to pass it.
 - **The chart's numbered circles** open «Detonantes y frenos» on their event, and say what happened on hover.
 - **The zone's day is marked** like the date slider's cursor, with the date under it. **Its handle can be dragged** to any day in view, the days ahead included (up to a week).
 - **Dragging the chart or the timeline** moves the days under the marker; a small mark on the timeline shows the day when the window does not end on it.

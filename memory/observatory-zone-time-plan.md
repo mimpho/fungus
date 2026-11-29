@@ -15,9 +15,9 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 |---|---|
 | 0 · PRD and plan | ✅ 2026-11-29 |
 | T1 · Back end (TDD) | ✅ 2026-11-29 |
-| T5 · Corner card, modal and form | 🟡 built 2026-11-29; real phone and the open QA points pending |
-| T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); real phone and the open QA points not recorded |
-| T3 · Weather card | 🟡 redesigned while tried in the browser, committed 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`); real phone, real API and CA / EN on screen pending |
+| T5 · Corner card, modal and form | 🟡 built 2026-11-29; the open QA points pending |
+| T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); the open QA points not recorded |
+| T3 · Weather card | ✅ closed by Marcos 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`) |
 | T4 · Calendar by months | ⬜ |
 | R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
 
@@ -272,7 +272,7 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 ## QA
 
 - Each UI task: ES / CA / EN, light and dark, contrast on the real surface, 1440 × 900, 1024 px, a desktop under 48 rem, 768 × 1024, 375 × 812, 360 × 740, 924 × 412, 740 × 360; heights between states.
-- Real phone: T2 (sheet and slider drags, edge gestures, Back, landscape panel) before it closes; T4 (tapping cells) and T5 (dialogs, Back) too.
+- Real phone: **not required (Marcos, 2026-11-30)**, neither before a task closes nor after the deploy (`system/workflows.spec.md`). The «real phone» rows of «As built» stay as the record of what was not tried; none of them is pending.
 - Points recorded one by one: done, failed, not done.
 - **Local services:** Claude says so before starting anything, with the ports and the Open-Meteo cost. The local database is a snapshot: its forecast is old, so with the new rule it shows no future. Future days need either altered answers in the browser (cheapest) or a refresh of a few cells from Marcos's IP; asked when T2 gets there.
 
@@ -292,7 +292,7 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 | Adapting `DayBar` breaks the map | The map's selector changes | New behaviour only behind new props; case 2.11 |
 | The stricter forecast rule leaves gaps when the refresh fails | «Sin datos», estimates, no future | Intended (PRD, question 2); said in the deploy checks |
 | One scoring per snapshot and species request over a longer series | Slower answers | At most 8 more days; not measured: compared locally in T1 |
-| Sheet over a long page on iOS and Android | Drags that scroll the page | Real phone before T2 closes |
+| Sheet over a long page on iOS and Android | Drags that scroll the page | Not required (2026-11-30); a drag that scrolls the page would show in Marcos's QA after publishing |
 
 ---
 
@@ -446,6 +446,16 @@ Known: the chart's temperature band is not drawn for a species outside the list 
 - Checked with the fake API (four events added to it): at 1440 dark a real hover and click (list open, event 2 in view, date and URL unchanged), reopening with the same circle, another circle, Tab and Enter, no circles with the layer off, the rain and wind tabs; at 375 light a synthetic tap (event in view above the filters' bar, no date change). `npm run build`.
 - **Not done:** a real finger, CA / EN. Known: the touch area is under 44 px, and events a few days apart overlap (15 px between two at 375), as their circles already did.
 
+**The pick limit on the chart (2026-11-30, Marcos).** He saw the chart draw further than the marker goes. Option A (keep the 21 days and show the limit), then **L3 + L5** (discarded: a labelled limit line, a veil, a grey curve). Rules in the PRD. ES / CA / EN.
+- Checked with the fake API: at 1440 dark the rail, the notice while the handle is held past the limit (still there after 3.5 s), gone back inside, 3 s after release and after a click beyond, gone on a click inside; the floor end by the handle, and its rail on the rain tab; a forecast of 3 days ahead («Hasta ahí llega la previsión»); at 360 light CA a tap beyond, notice inside the plot (it stuck out in the first build) and clear of the day's box. `npm run build`.
+- **Not done:** EN on screen, a real mouse on this change (synthetic pointer events).
+
+**Every tab as the score's (2026-11-30, Marcos).** Rules in the PRD. The forecast request moved to `ObservedZone` (one for the weather card and the chart); `ChartSection` gives each day ahead its weather and the 21-day rain, and the real days after the window their accumulated rain.
+- Checked with the fake API: at 1440 dark, on «now» and a past date the five tabs put the day at the same place with the same range, handle and no broken coordinate; the handle dragged on the rain tab, the limit's notice there, its tooltip and legend, the temperature's tooltip; wind on light; humidity at 375 light with a tap ahead; the weather card still there. `npm run build`.
+- **Not done:** CA / EN, the humidity and wind forecast on dark seen close, contrast of the new strokes, a real mouse.
+- Seen, from before: the wind line (`#c9d0d8`) is very pale on the light theme, and its dotted forecast hardly shows.
+- **Marcos, 2026-11-30, asked how the tabs went when tried on his front:** «Van bien». A general approval, no point reported one by one: what is marked not done stands.
+
 **Marcos, 2026-11-29, after trying it in the browser against his local API:** «ya lo tenemos», and asked for the commit. A general approval: no point was reported one by one, so every ⬜ and 🟡 below stands, the real phone among them. The score graph is in the approved version; he did not rule on it by itself, so it stays behind its switch. The table below is of the first build; the later passes say what was checked after each change.
 
 **Experiment, the score graph** (`zone/curve/ScoreCurve.jsx`): past from the series (one figure per week counted back from yesterday), forecast days from the calendar's answer, drawn with the map's `DayArea`, 40 px high. No request of its own. Switch: `localStorage` `fungus-zone-curve` = `off`. **Recipe to remove:** delete `zone/curve/`; in `ZoneDayBar.jsx` remove the import, `withCurve`, `last` and the `curve` prop (`height` = `BASE_PX`; the `series` and `calendar` props go too, and in `ObservedZone.jsx`'s `slider`); in `DayBar.jsx` the `curve` prop (`barsPx` = `zoneBar ? 0 : BARS_PX`); in `DayArea.jsx` the `height` prop.
@@ -489,6 +499,13 @@ Known: the chart's temperature band is not drawn for a species outside the list 
 Built 2026-11-29. Front end only: no back-end change, no migration, no new request.
 
 **Commits (2026-11-30):** `6368ef5`, the weather card, and `176df11`, the chart (click, movable marker, event circles; notes under «As built — T2»). Each was built from a clean copy of its commit, and the throwaway scripts passed on it. Marcos asked for them after iterating on both in the browser; the points below were not reported one by one, so what is marked not done stands.
+
+**Closed (Marcos, 2026-11-30):**
+- **Real phone:** not required, before or after the deploy (Marcos: he does his own QA on desktop and phone once published, and nothing waits for it). The swipe of the card's row and the taps were not tried on one.
+- **CA / EN on screen:** waived («seguro que ya queda bien»). Not seen; measured by the script and the height sweep of the weekly version.
+- **Smaller steps of the arrows on narrow rows:** accepted.
+- **Event circles under 44 px (the chart):** accepted as they are: they cannot be made bigger, and a tap on the neighbour still unfolds the list, with the wanted event next to it.
+- **Real API:** Claude's checks used a fake one. Marcos tried the screens on his front, which asks his local API; no point was reported one by one.
 
 **The design changed before the screen was built (Marcos; the PRD, «Weather card», has the result).** A first version of the pure functions followed the approved table (window by mode plus a strip). On the drawings of the strip Marcos dropped the second row. Chosen: **A3** (day without data), **B4** (chosen day), then **S2** (weeks with today in the middle of the current one; discarded: Monday to Sunday, from today, today sixth), **F1** (arrows in the head; discarded: beside the row, below it, over its edges), **H2** (today drawn as forecast), **P1** (chosen forecast day dashed). Strip options C1–C4 discarded.
 

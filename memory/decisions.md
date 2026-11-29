@@ -4,6 +4,16 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## A real phone is not a condition of anything unless Marcos asks (2026-11-30)
+
+**Decision (Marcos):** no task, epic, release or check after a deploy asks for a test on a real phone or lists it as pending. Replaces the rule in `system/workflows.spec.md` that a gesture was checked with a finger before its task closed.
+
+**Why:** he does his own QA on desktop and phone after publishing and does not want anything waiting for him to confirm it; he can only try a phone against production.
+
+**Accepted:** a touch fault would first show in production.
+
+---
+
 ## The zone's chart has a movable marker: the observed day is the one under it (2026-11-29, `feat/observatory-zone-time`)
 
 **Decision (Marcos):** the marker's handle can be dragged to any day in view and the chart stays; a click does the same; dragging the chart or the timeline moves the data under the marker. A date from another control puts it back in its usual place. Replaces the entry below in what a click does to the chart and in «the window's end is the observed day».
@@ -28,7 +38,7 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 **Decision (Marcos):** the card shows one row of 7 days around a centre, today to start with. Its arrows move them up to 3 days without touching the date, tapping a day sets it, and a date they do not hold centres them on it. Forecast (today included) is drawn dashed with no fill; the zone's day, today on «now», in gold over a tint. Full rules: PRD, «Weather card».
 
-**Step on narrow rows (Claude, not ruled on):** one day less than the cards that fit, 3 at most, with the row's scroll left where it was. A fixed 3 loses every card in view on a phone.
+**Step on narrow rows (Claude's proposal, accepted by Marcos 2026-11-30):** one day less than the cards that fit, 3 at most, with the row's scroll left where it was. A fixed 3 loses every card in view on a phone.
 
 **Why:** once the card is tied to the date filter, «the coming 7 days» and a second strip of previous or later days stop making sense: which days to see is given by the date. The days move only when a date is not among them, so a tapped day stays put. Steps shorter than a week show how one batch continues into the next. Today is dashed because its figures are forecast: the day has not ended.
 

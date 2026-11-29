@@ -221,7 +221,7 @@ Produce two documents in `memory/`:
 
 **Heavy work and transitions:** a change that holds the main thread (a new base map, a layer picture) is not started in the same click as a transition (a folding sheet, a colour swap): run it after the transition ends, and do not put `transition-colors` on elements that swap fill and text colour together. See `memory/gotchas.md`, «Frontend — transitions and busy threads».
 
-**Gestures and animation on a real device:** a drag, a swipe or a fold animation is checked with a finger on a phone before its task closes. Synthetic touch events and the QA pane (it paints no idle frames) only prove the logic.
+**Real phone (Marcos, 2026-11-30; replaces «a gesture is checked with a finger before its task closes»):** testing on a real phone is not a condition of any task, epic, release or check after a deploy, and it is not noted as pending, unless Marcos asks for it. He does his own QA on desktop and phone after publishing, and nothing waits for him to confirm it. Claude still says what it checked: synthetic touch events and the QA pane (it paints no idle frames) only prove the logic.
 
 **Local services and external quota (retro v7.8):** before starting a local service or loading data, check which processes already hold the ports (an API may be running with its scheduled jobs on), say what each process will spend of an external quota (Open-Meteo), and offer the cheapest way to get the data needed first (altered answers, part of the cells) before a full load.
 

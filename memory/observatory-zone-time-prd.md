@@ -114,9 +114,10 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 | Reload or a link | Usual place: the URL does not keep where the marker was left |
 
   - **Days:** from the floor to the forecast's reach (+7), today meaning «now»; the handle stops there, though the score tab draws about three weeks ahead. A click on any other day only shows its figures. A gesture the browser cancels to scroll the page picks nothing.
+  - **The limit is shown (2026-11-30, Marcos; chosen from drawings, L3 + L5).** The score tab draws 21 days ahead and only up to +7 can be picked (kept: further ahead a score means less; discarded: trimming the chart, picking up to the forecast's end). **Rail:** solid gold on the axis over the days in view that can be picked, dotted over the rest, with a stop at each end that is in view; on any tab where a day in view cannot be picked (on the others, only before the floor). **Notice**, only on trying to pass an end (dragging the handle beyond it, or a click or tap beyond it): «Máximo: {date}» with why (7 days from today, or the forecast ends there), or «Mínimo: {date}» (the oldest day). It stays while the handle is held there and 3 s afterwards. It sits low in the plot, as the day's box takes the top.
   - **Timeline:** where the window's end is not the observed day, a small mark shows it (at the strip's right end for a day after it). This gives up «the timeline's right end is the observed day», knowingly (Marcos had raised it).
   - **The mark (chosen from drawings, M4):** a gold line with a handle on the axis, as the date slider's cursor, and the date under it; on «now», the last day with data. The handle's touch area is 44 px.
-  - **Other tabs:** they draw the window only, so a day after its end (chosen on the score tab) has no mark there. **Open:** giving them the same days after it.
+  - **Every tab alike (2026-11-30, Marcos; closes what was open):** the five draw the same days (the window, the real ones after it and the ones ahead), so the zone's day keeps its place from one tab to another and the marker, its handle and the rail work on all. Ahead, the weather tabs draw the stored forecast (the weather card's, no new request): dotted lines, outlined faint bars for rain, a fainter temperature band, and the 21-day rain counted on with it. The soil temperature ends at the last real day (the forecast has none), and where the forecast ends the plot is empty. The dotted bars and the faint band are Claude's choice, after the dashed-means-forecast rule; not chosen from drawings.
 - **From the map:** «Observar» keeps the map's day when it is a future one, up to +7. The map's default day (the last with data) opens the zone at «now», not at «yesterday». The map's today, a forecast position, also opens «now»: the thermometer may differ from the map's figure for today (question 1).
 
 ---
@@ -174,7 +175,7 @@ The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging co
 
 - **One row of 7 days** around a centre: today to start with (today−3 to today+3).
 - **A new date**, from any control, moves the 7 days only if they do not hold it; then they are centred on it. So a tapped day never moves them. Changing species moves nothing.
-- **Arrows ‹ ›** move the 7 days without changing the date or the URL, and the row stays where it is, so a day that was in view still is. The step is 3 days, or fewer where fewer cards fit: one less than fit (seen: 3 at 768 and 1440, 2 at 1024, 1 at 360). **The smaller steps are Claude's, to keep what Marcos asked 3 days for** (with 2 cards in view, a step of 3 loses every one of them); not ruled on by him. Back, until the floor is among the 7; forward, until the end of the stored forecast is (at most today + 15).
+- **Arrows ‹ ›** move the 7 days without changing the date or the URL, and the row stays where it is, so a day that was in view still is. The step is 3 days, or fewer where fewer cards fit: one less than fit (seen: 3 at 768 and 1440, 2 at 1024, 1 at 360). The smaller steps were Claude's, to keep what Marcos asked 3 days for (with 2 cards in view, a step of 3 loses every one of them); **accepted by Marcos on 2026-11-30**. Back, until the floor is among the 7; forward, until the end of the stored forecast is (at most today + 15).
 - **Tapping a day** between the floor and the forecast's reach (+7) makes it the zone's date; today means «now». Any other day is not a button. Days +8 to +15 are read with the arrows.
 - **States of a day:** **Past** (filled card), **Forecast** (today on: dashed border, no fill), **No data** (the same rows with dashes and «Sin datos»). **The zone's day** (the chosen one; **today on «now»**): gold border over a tint of it, dashed if forecast, today included. No «measured», no «provisional».
 - **Title:** «El tiempo en {place}», always (the 7 days may mix past and forecast).
@@ -256,7 +257,7 @@ The summaries of past and future months leave the dimmed days out. A month with 
 
 ## Ideas to try (not part of the Definition of Done)
 
-- While the slider is dragged, only the slider stays opaque. Doubts: nothing changes behind until the finger rests or lifts, and the sheet seems to close and come back. If tried, it is built as an experiment (own folder, one switch) and judged on a real phone.
+- While the slider is dragged, only the slider stays opaque. Doubts: nothing changes behind until the finger rests or lifts, and the sheet seems to close and come back. If tried, it is built as an experiment (own folder, one switch) for Marcos to judge.
 
 ---
 
@@ -289,7 +290,6 @@ Full stack. **No migration, no new data.**
 - [ ] Every new text in ES, CA and EN; sizes in px where controls line up; colours from `src/styles/tokens.css`.
 - [ ] Text contrast ≥ 4.5:1 in light and dark, measured per task on the real surface, calendar cells and dimmed days included; touch targets of 44 px for the new buttons. The size of the calendar cells on a 360 px phone is measured and noted.
 - [ ] Checked at 1440 × 900, 1024 px wide, a desktop under 48 rem high, 375 × 812, 360 × 740, 924 × 412 and 740 × 360.
-- [ ] A real phone: sheet drags, slider drags, the horizontal gestures near the screen edge and the landscape panel. Each point recorded as done, failed or not done.
 - [ ] `npm run build` and the back-end tests pass.
 - [ ] `feat/observatory-zone-time` squash-merged into `epic/observatory-zone-time`; retrospective held; epic merged into `main` by PR with a merge commit and tagged.
 
@@ -305,4 +305,4 @@ Full stack. **No migration, no new data.**
 | Bulk loads and quota | None. Future days use the forecast already stored by the cell refresh |
 | Order of the deploy | Render and Vercel deploy from the same merge and need not finish together. **If the front end is live before the back end**, today's server cuts a future date to the last day with data, which would show past figures under a future date. So the front end offers future days only when the answer says how far the forecast reaches; otherwise the slider ends at «Hoy». With that, any order works |
 | If the cell refresh has not run | The forecast ages: the future stretch shortens or disappears, and the weather card shows «No data» for those days and the calendar falls back to its estimate |
-| Checks after the deploy | A short list, recorded point by point: past, «now», +7, a saved point, an old link, the corner, a real phone |
+| Checks after the deploy | A short list, recorded point by point: past, «now», +7, a saved point, an old link, the corner |
