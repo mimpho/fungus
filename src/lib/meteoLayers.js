@@ -2,28 +2,21 @@
 // The Meteo tab's data layers (pure, no React)
 //
 // One list for the segmented control, the URL and the legends. A layer with `ready: false` is shown
-// with «Pronto» and `aria-disabled`; its placeholder panel opens only in development builds
-// (SHOW_PREVIEWS), so production never shows fake figures. epic/observatory-meteo turns a layer on by
-// setting its `ready` (navigation PRD, Q8). Only ready layers can be named in the URL (`capa`).
+// with «Pronto» and `aria-disabled` and cannot be chosen. A layer is turned on by setting its `ready`
+// (navigation PRD, Q8). Only ready layers can be named in the URL (`capa`).
 // =====================================================
-
-export const SHOW_PREVIEWS = import.meta.env.DEV
 
 /** `param`: its value in the URL's `capa`; `label` / `short`: i18n keys (full name, segment text). */
 export const METEO_LAYERS = [
   { id: 'conditions', param: 'condiciones', label: 'obsLayerProbability', short: 'obsLayerProbability', ready: true },
   { id: 'rain', param: 'lluvia', label: 'obsLayerRain', short: 'obsLayerRain', ready: true },
   { id: 'temperature', param: 'temperatura', label: 'obsLayerTemperature', short: 'obsMeteoTempShort', ready: true },
-  // Until its QA passes, wind is open only in development builds
-  { id: 'wind', param: 'viento', label: 'obsLayerWind', short: 'obsLayerWind', ready: SHOW_PREVIEWS },
+  { id: 'wind', param: 'viento', label: 'obsLayerWind', short: 'obsLayerWind', ready: true },
 ]
 
 export const DEFAULT_METEO_LAYER = 'conditions'
 
 export const meteoLayer = id => METEO_LAYERS.find(l => l.id === id) ?? null
-
-/** The segment can be chosen: built, or a placeholder in a development build. */
-export const canOpenLayer = layer => Boolean(layer && (layer.ready || SHOW_PREVIEWS))
 
 /** The layer a URL's `capa` names, or null when it names none that is built. */
 export function layerFromParam(raw) {
