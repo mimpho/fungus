@@ -1,7 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
-import { usePointData } from '../../hooks/usePointData'
-import { fetchPointForecast } from '../../services/observatoryService'
 import { STEP_DAYS, arrowsFor, buildWindow, centerFor } from '../../lib/forecastData'
 import { addDays, todayIso } from '../../lib/layerDays'
 import { ObservatoryNotice } from './ObservatoryNotice'
@@ -155,12 +153,11 @@ function useRowPosition(ref, first, target, held) {
 /**
  * «El tiempo en …»: seven days of weather around the zone's date. Days before today come from the
  * series the chart loads (`climate`, its last days seen: another species brings the same weather),
- * today and after from the cell's stored forecast, the one the calendar draws too. The arrows move
+ * today and after from the cell's stored forecast (`fc`, the zone's request), the one the calendar draws too. The arrows move
  * the days without changing the date; tapping a day does (`onPick(iso | null)`, null = «now»).
  */
-export function ForecastSection({ point, zoneName, zone, limits, series, climate, onPick }) {
+export function ForecastSection({ fc, zoneName, zone, limits, series, climate, onPick }) {
   const { t, lang } = useApp()
-  const fc = usePointData(fetchPointForecast, point)
   const today = todayIso()
   const chosen = zone.mode === 'now' ? null : zone.date
   // The middle of the seven days: the arrows move it, and a date they do not hold takes it along

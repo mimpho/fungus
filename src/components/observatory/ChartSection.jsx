@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
-import { futureDays, prepareSeries } from '../../lib/chartData'
+import { accumulate, futureDays, prepareSeries } from '../../lib/chartData'
 import { commitOf, dayIndex, fitLength, markerDay, resolveWindow, sameWindow, windowEndingAt } from '../../lib/timeline'
 import { isSelectable } from '../../lib/zoneDate'
 import { todayIso } from '../../lib/layerDays'
@@ -23,10 +23,12 @@ function Skeleton() {
  * the day that ends under it (see timeline.js). Where the marker was put lasts while the date is the chart's:
  * a date from another control, or a reload, brings the window back to it. While the window is being dragged the
  * chart follows the pointer (`draft`) and the page's date is only changed on release.
+ * Every tab draws the same days: the window, the real ones that follow it and the ones ahead of the last
+ * one with data, whose score comes from `calendar` and whose weather from `forecast` (where there is one).
  * `species` is the id being looked at (or null) and `range` its thermal range, drawn as a band on the
  * temperature tab.
  */
-export function ChartSection({ series, zone, limits = null, speciesName, range, until, days, onWindow, calendar = null, children }) {
+export function ChartSection({ series, zone, limits = null, speciesName, range, until, days, onWindow, calendar = null, forecast = null, children }) {
   const { t } = useApp()
   const all = series.status === 'ready' ? series.data.days ?? [] : null
   // Where the chart was left when it wrote a date: { from, for, end } — `end`, the window's last day, kept for
@@ -83,6 +85,8 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
 
   // A day picked on the chart: the same days as everywhere else can be; today means «now». The window stays
   const canPick = iso => isSelectable(iso, limits, todayIso())
+  // How far the days that can be picked go, for the chart's notice: the latest is today at least («now»)
+  const reach = limits ? { floor: limits.floor, latest: limits.maxDate > todayIso() ? limits.maxDate : todayIso(), today: todayIso() } : null
   function pickDay(iso) {
     if (!shown || !canPick(iso)) return false
     const next = iso === todayIso() ? null : iso
@@ -91,18 +95,23 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
     return true
   }
 
-  // The score chart always has room for the days that follow the window, so that moving back does
-  // not rescale it: those days are the real ones between the window and today, then the forecast
-  // (as many days ahead as there is room for). At the last day they are all forecast.
+  // The chart always has room for the days that follow the window, so that moving back does not
+  // rescale it: those days are the real ones between the window and today, then the days ahead (as
+  // many as there is room for). At the last day they are all ahead.
+  const forecastDays = forecast?.status === 'ready' ? forecast.data.days ?? [] : null
   const { tail, future } = useMemo(() => {
     if (!shown || calendar?.status !== 'ready') return { tail: [], future: [] }
     const ahead = futureDays(calendar.data, shown.all[shown.all.length - 1]?.date)
     const real = Math.min(ahead.length, shown.all.length - 1 - shown.win.b)
+    // The weather ahead, with the 21 days of rain counted on from the real ones
+    const weather = new Map((forecastDays ?? []).map(d => [d.date, d]))
+    const withWeather = ahead.map(f => ({ ...f, weather: weather.get(f.date) ?? null }))
+    const acc = accumulate([...shown.all, ...withWeather.map(f => ({ climate: f.weather }))])
     return {
-      tail: shown.all.slice(shown.win.b + 1, shown.win.b + 1 + real),
-      future: ahead.slice(0, ahead.length - real),
+      tail: shown.all.slice(shown.win.b + 1, shown.win.b + 1 + real).map((d, i) => ({ ...d, acc: acc[shown.win.b + 1 + i] })),
+      future: withWeather.map((f, i) => ({ ...f, acc: acc[shown.all.length + i] })).slice(0, ahead.length - real),
     }
-  }, [shown, calendar?.status, calendar?.data])
+  }, [shown, calendar?.status, calendar?.data, forecastDays])
 
   // How far back the window's end can go: until the marker is on the oldest day that can be chosen
   const floorDay = shown && limits ? Math.max(0, shown.all.findIndex(d => d.date >= limits.floor)) : 0
@@ -130,7 +139,7 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
       )}
       {shown && shown.all.length > 0 && (
         <div className={`transition-opacity ${dim}`}>
-          <WeatherChart vm={shown.vm} timeline={timeline} speciesName={speciesName} range={range} future={future} tail={tail} mark={mark} canPick={canPick} onPickDay={pickDay} />
+          <WeatherChart vm={shown.vm} timeline={timeline} speciesName={speciesName} range={range} future={future} tail={tail} mark={mark} canPick={canPick} reach={reach} onPickDay={pickDay} />
         </div>
       )}
     </section>

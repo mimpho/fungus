@@ -7,7 +7,7 @@ import { buildRows, seasonSummary, speciesName } from '../../lib/speciesList'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { fill } from '../../lib/thermometer'
 import { usePointData } from '../../hooks/usePointData'
-import { fetchPointCalendar, fetchPointForest, fetchPointSeries, fetchPointSnapshot, fetchPointSpecies, fetchSavedPointSpecies } from '../../services/observatoryService'
+import { fetchPointCalendar, fetchPointForecast, fetchPointForest, fetchPointSeries, fetchPointSnapshot, fetchPointSpecies, fetchSavedPointSpecies } from '../../services/observatoryService'
 import { MAX_API_DAYS, speciesRange } from '../../lib/chartData'
 import { zoneDate, zoneLimits } from '../../lib/zoneDate'
 import { todayIso } from '../../lib/layerDays'
@@ -99,6 +99,8 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
     if (limits && zone.hasta !== until) onWindow(zone.hasta, days)
   }, [limits, until]) // eslint-disable-line react-hooks/exhaustive-deps
   const forest = usePointData(fetchPointForest, point)
+  // The cell's stored forecast: the weather card's days from today on, and the chart's on its weather tabs
+  const forecast = usePointData(fetchPointForecast, point)
   // The calendar is asked once: its days ahead are also the end of the score chart
   const calendar = usePointData(fetchPointCalendar, point, { species: activeId })
 
@@ -163,7 +165,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
       {/* Two columns from lg up. On the left the whole zone: the facts, the thermometer, the chart, the forecast and the calendar. On the right the
           corner and the filters (date and species): the corner's card scrolls away and the filters stick (see ZoneFilters). Under lg one column,
           and the filters are over the page */}
-      <ChartSection series={series} zone={zone} limits={limits} speciesName={activeName} range={chosenRange} until={zone.hasta} days={days} onWindow={onWindow} calendar={calendar}>
+      <ChartSection series={series} zone={zone} limits={limits} speciesName={activeName} range={chosenRange} until={zone.hasta} days={days} onWindow={onWindow} calendar={calendar} forecast={forecast}>
         {({ chart }) => (
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_clamp(20rem,30%,30rem)] items-start lg:items-stretch">
         <div className="space-y-4 min-w-0">
@@ -178,7 +180,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           )}
           {chart}
           {/* One under the other: the left column is narrower than the page (the species filter takes the right one) */}
-          <ForecastSection point={point} zoneName={title} zone={zone} limits={limits} series={series} climate={climate} onPick={day => onWindow(day, days)} />
+          <ForecastSection fc={forecast} zoneName={title} zone={zone} limits={limits} series={series} climate={climate} onPick={day => onWindow(day, days)} />
           <CalendarSection cal={calendar} speciesName={activeName} />
         </div>
         {!single && (
