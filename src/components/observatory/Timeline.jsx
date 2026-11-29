@@ -20,9 +20,10 @@ const pct = (i, length) => `${((i / length) * 100).toFixed(3)}%`
  * (7–180 days), click outside to centre it there, or use the keyboard (see keyWindow). The
  * window follows the pointer live (`onDraft`) and is committed on release (`onCommit`).
  * `series` are the days of the whole answer, `win` = { a, b } the window shown and `bounds` what limits
- * it (see dragWindow). `isNow`: the zone is on «now», with nothing to go back to.
+ * it (see dragWindow). `isNow`: the zone is on «now», with nothing to go back to. `marker` is the place of the
+ * zone's day when the window's end is not it (past the strip's end for a future one).
  */
-export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday, isNow }) {
+export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday, isNow, marker = null }) {
   const { t, lang } = useApp()
   const length = series.length
   const dragRef = useRef(null)
@@ -159,6 +160,16 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         />
         <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}>‹</span>
         <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}>›</span>
+        {marker !== null && (
+          <span
+            aria-hidden="true"
+            data-testid="timeline-marker"
+            className="absolute top-0 bottom-[14px] w-[2.5px] -translate-x-1/2 bg-coffee-light pointer-events-none"
+            style={{ left: `${Math.min(100, ((marker + 0.5) / length) * 100).toFixed(3)}%` }}
+          >
+            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[9px] h-[9px] rounded-full bg-coffee-light border-[1.5px] border-cream" />
+          </span>
+        )}
       </div>
     </div>
   )

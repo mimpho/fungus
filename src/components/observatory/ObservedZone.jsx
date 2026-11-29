@@ -163,7 +163,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
       {/* Two columns from lg up. On the left the whole zone: the facts, the thermometer, the chart, the forecast and the calendar. On the right the
           corner and the filters (date and species): the corner's card scrolls away and the filters stick (see ZoneFilters). Under lg one column,
           and the filters are over the page */}
-      <ChartSection series={series} zone={zone} floor={limits?.floor} speciesName={activeName} range={chosenRange} until={zone.hasta} days={days} onWindow={onWindow} calendar={calendar}>
+      <ChartSection series={series} zone={zone} limits={limits} speciesName={activeName} range={chosenRange} until={zone.hasta} days={days} onWindow={onWindow} calendar={calendar}>
         {({ chart }) => (
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_clamp(20rem,30%,30rem)] items-start lg:items-stretch">
         <div className="space-y-4 min-w-0">

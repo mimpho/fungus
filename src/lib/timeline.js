@@ -10,6 +10,7 @@
 // null = «now», and it may be a future day, which the window does not reach) and `days` the length the
 // window is asked for, which it is drawn short of near the start of the series.
 // =====================================================
+import { addDays, daysBetween } from './layerDays'
 import { MAX_WINDOW, MIN_WINDOW } from './observatoryView'
 
 export { MAX_WINDOW, MIN_WINDOW }
@@ -44,15 +45,34 @@ export function resolveWindow(series, until, days) {
 export const windowEndingAt = (b, n) => ({ a: Math.max(0, b - n + 1), b })
 
 /**
- * What a window the user left writes to the URL: { until, days }. `current` = the URL's { until, days } and
- * `committed` its window. The date changes only if the window's end moved (to the series' last day: `until`
- * null, «now»), or with `toNow`; `days` only with a stretched window, never because it was drawn shorter.
+ * The chart's marker, the zone's day, sits `offset` days from the window's end: 0 on it, negative
+ * inside the window, positive after it. The days of the series are consecutive, so a day's place is
+ * its distance from the first one, also past the series' end.
  */
-export function commitOf(series, win, committed, current) {
+export const dayIndex = (series, iso) => daysBetween(series[0].date, iso)
+
+/** The day under the marker of a window, kept within the days that can be chosen ({ floor, maxDate }). */
+export function markerDay(series, win, offset, { floor = null, maxDate = null } = {}) {
+  const day = addDays(series[0].date, win.b + offset)
+  if (floor && day < floor) return floor
+  return maxDate && day > maxDate ? maxDate : day
+}
+
+/**
+ * What a window the user left writes to the URL: { until, days }. `current` = the URL's { until, days } and
+ * `committed` its window. The date changes only if the window's end moved, or with `toNow`; `days` only with a
+ * stretched window, never because it was drawn shorter. `marker` = { offset, floor, maxDate, today }: the new
+ * date is the day under the marker. With the marker on the end (offset 0, where it stands unless the user put
+ * it elsewhere), moving the end to the series' last day writes `until` null, «now»; elsewhere only today does.
+ */
+export function commitOf(series, win, committed, current, marker = { offset: 0 }) {
   const last = series.length - 1
-  const until = win.toNow ? null
-    : win.b === committed.b ? current.until
-    : win.b >= last ? null : series[win.b].date
+  const moved = () => {
+    if (marker.offset === 0) return win.b >= last ? null : series[win.b].date
+    const day = markerDay(series, win, marker.offset, marker)
+    return day === marker.today ? null : day
+  }
+  const until = win.toNow ? null : win.b === committed.b ? current.until : moved()
   return { until, days: win.stretched ? win.b - win.a + 1 : current.days }
 }
 
