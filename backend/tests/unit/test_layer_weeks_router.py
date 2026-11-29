@@ -99,7 +99,7 @@ class TestWeeksEndpoint:
         r = await _get(env, login=False, layer="rain")
         assert r.status_code == 401 and env.climate.rain_reads == []
 
-    @pytest.mark.parametrize("params", [{"layer": "wind"}, {}])
+    @pytest.mark.parametrize("params", [{"layer": "snow"}, {}])
     async def test_another_layer_or_none_is_422(self, env, params):
         assert (await _get(env, **params)).status_code == 422
 

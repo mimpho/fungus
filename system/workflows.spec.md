@@ -209,6 +209,10 @@ Produce two documents in `memory/`:
 
 **Scope check (retro of `epic/observatory-map`):** at kick-off, mark every task that needs a back-end endpoint, new data or a migration. Such tasks do not go in a front-end epic: they get their own epic (a front-end fixture that will be redone is not a delivery), so the front-end epic can be merged into `main` on its own.
 
+**Data behind each figure (retro v7.8, `epic/observatory-meteo`):** for every figure a screen is going to show, check at kick-off with a read-only query what is stored: which magnitude it really is (not what a label calls it), and since which date. What is missing gets its decision in the PRD: how it is captured, whether the past is backfilled or the feature starts incomplete. The wind layer found at its own specification that only the daily maximum was stored, and shipped without history.
+
+**Deployment constraints say what happens otherwise (retro v7.8):** a condition about when or how to deploy (a time of day, an order, a wait) is written with its reason and with what happens if it is not met, so the human can decide. «Merge before the nightly refresh» read as a quota limit; it only meant the layer would be empty until the refresh.
+
 **Components with states:** a component with several states or behaviours (accordion, sticky bar, placeholder, popover) is agreed with a table of options before it is coded, with the states it has and what stays the same height; the visual iterations then adjust details, not the model.
 
 **Stacked components (retro of `epic/observatory-species-filter`):** when several elements share an edge (the phone's bottom sheets: tab bar, species, point), the kick-off table also gives, per device, the **order of the stack, what folds when another one opens, what only a tap on it unfolds, and what really closes**. T4 settled these live (accordion, fold instead of close, desktop column) after building positions one by one, and the stack had to be rebuilt as one column in the page's flow. Stacked elements go in the same flow container, never positioned one by one from measured heights.
@@ -218,6 +222,8 @@ Produce two documents in `memory/`:
 **Heavy work and transitions:** a change that holds the main thread (a new base map, a layer picture) is not started in the same click as a transition (a folding sheet, a colour swap): run it after the transition ends, and do not put `transition-colors` on elements that swap fill and text colour together. See `memory/gotchas.md`, «Frontend — transitions and busy threads».
 
 **Gestures and animation on a real device:** a drag, a swipe or a fold animation is checked with a finger on a phone before its task closes. Synthetic touch events and the QA pane (it paints no idle frames) only prove the logic.
+
+**Local services and external quota (retro v7.8):** before starting a local service or loading data, check which processes already hold the ports (an API may be running with its scheduled jobs on), say what each process will spend of an external quota (Open-Meteo), and offer the cheapest way to get the data needed first (altered answers, part of the cells) before a full load.
 
 **Experiments:** a task that Marcos wants to see live before deciding is built as an experiment: its own folder, one hook-in line in the page and a switch (`localStorage`), with the recipe to remove it written in the plan («as built»), as in T4 of `epic/observatory-species-filter`. Anything it removes or reworks outside its scope (the old territory ranking, the phone's tab bar) is said in the plan and in the CHANGELOG, or gets its own task.
 
@@ -272,6 +278,10 @@ Everything above, plus:
 4. Commit all doc changes on the feature branch with `docs: close vX.Y — …`
 5. Push the feature branch
 6. Prepare the PR (title + body inline in chat — see [PR preparation](#pr-preparation))
+
+**Version before the PR (retro v7.8):** the version bump and the release docs are committed in the branch before its PR. Nothing reaches `main` without them (temperature did, and needed two more PRs).
+
+**Checks recorded point by point (retro v7.8):** for the QA and for the checks after a deploy, Claude gives a short list, and each point is written down as done, failed or not done. A general «it goes well» is written as such, with the points left unrecorded. The list is recorded before the next delivery starts.
 
 **Git process after the PR is merged:**
 1. `git pull --ff-only`, then `git tag -a vX.Y.0 <merge hash> -m "..."` and `git push origin vX.Y.0` (only for an epic's merge into `main`; see Epic → main)

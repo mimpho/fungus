@@ -19,7 +19,7 @@
 // =====================================================
 import { isInCatalonia } from './catalonia'
 import { addDays, firstBarDay, todayIso } from './layerDays'
-import { DEFAULT_RAIN_PRESET, RAIN_PRESETS, layerFromParam, paramOfLayer, DEFAULT_TEMPERATURE_VALUE, TEMPERATURE_VALUES } from './meteoLayers'
+import { DEFAULT_RAIN_PRESET, RAIN_PRESETS, layerFromParam, paramOfLayer, DEFAULT_TEMPERATURE_VALUE, TEMPERATURE_VALUES, DEFAULT_WIND_VALUE } from './meteoLayers'
 
 export const MIN_WINDOW = 7
 export const MAX_WINDOW = 180
@@ -62,14 +62,19 @@ export function clampDay(raw, today = todayIso()) {
 const rainPreset = raw => (RAIN_PRESETS.some(p => p.id === raw) ? raw : DEFAULT_RAIN_PRESET)
 const temperatureValue = raw => (TEMPERATURE_VALUES.some(v => v.id === raw) ? raw : DEFAULT_TEMPERATURE_VALUE)
 
+// The wind's value is named in Spanish in the URL, like the layers; the default (the mean) is left out
+const windValue = raw => (raw === 'racha' ? 'gust' : DEFAULT_WIND_VALUE)
+const windText = value => (value === 'gust' ? 'racha' : null)
+
 /** The parameter each layer adds to `capa` and `dia`, if any, with how it is read and its default (left out). */
 const LAYER_PARAM = {
   rain: { name: 'acum', key: 'preset', read: rainPreset, fallback: DEFAULT_RAIN_PRESET },
   temperature: { name: 'temp', key: 'value', read: temperatureValue, fallback: DEFAULT_TEMPERATURE_VALUE },
+  wind: { name: 'viento', key: 'windValue', read: windValue, write: windText, fallback: DEFAULT_WIND_VALUE },
 }
 
 /**
- * The Meteo state in the URL: { layer, day } (with Lluvia, also `preset`; with Temp., also `value`) or null when there is no valid `capa` (Meteo is then
+ * The Meteo state in the URL: { layer, day } (with Lluvia, also `preset`; with Temp., also `value`; with Viento, also `windValue`) or null when there is no valid `capa` (Meteo is then
  * whatever this browser stored). `layer` is a meteoLayers id. The species is not Meteo's: see parseSpecies.
  */
 export function parseMeteo(params, today = todayIso()) {
@@ -110,7 +115,9 @@ export function withMeteo(params, meteo) {
     next.delete('dia')
   }
   for (const [layer, own] of Object.entries(LAYER_PARAM)) {
-    if (capa && meteo.layer === layer && own.read(meteo[own.key]) !== own.fallback) next.set(own.name, meteo[own.key])
+    // `write` turns the page's value into the URL's, for those that differ
+    const text = capa && meteo.layer === layer ? (own.write ? own.write(meteo[own.key]) : meteo[own.key]) : null
+    if (text && own.read(text) !== own.fallback) next.set(own.name, text)
     else next.delete(own.name)
   }
   return next
@@ -170,11 +177,11 @@ export function formatCoords(point) {
  * The URL's canonical form, or null when it already is. A link with a broken point loses it (and
  * the window with it), duplicated lat/lon collapse to the valid one, coordinates are rounded and
  * a broken or default window is dropped, and so are a `capa` that names no built layer (with its `dia`),
- * a broken `seta`, `dia`, `acum` or `temp` (and the default one, or one without its layer); a `dia` out of range is clamped: the address bar always says
+ * a broken `seta`, `dia`, `acum`, `temp` or `viento` (and the default one, or one without its layer); a `dia` out of range is clamped: the address bar always says
  * what the page shows.
  */
 export function canonicalParams(params, today = todayIso()) {
-  const keys = ['lat', 'lon', 'hasta', 'dias', 'capa', 'seta', 'dia', 'acum', 'temp']
+  const keys = ['lat', 'lon', 'hasta', 'dias', 'capa', 'seta', 'dia', 'acum', 'temp', 'viento']
   if (!keys.some(k => params.has(k))) return null
   const view = parseView(params)
   const withView = view.point

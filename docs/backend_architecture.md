@@ -395,13 +395,27 @@ GET  /api/v1/observatory/layer/temperature?date=YYYY-MM-DD
 
 A day lacking one of the three temperatures is missing for the cell. A gap is estimated from at least 3 neighbours that have the day (weight 1 / distance²), each taken at sea level and the result brought back to the cell's elevation. What counts as a past day and the neighbour rule are shared with rain in `services/layer_days.py`.
 
+```
+GET  /api/v1/observatory/layer/wind?date=YYYY-MM-DD
+     → Wind of every stored cell on `date` (default: last day with data; up to today+7, from the
+       stored forecast)
+     → cells[]: mean and gust (km/h, 10 m) and dir (degrees it comes from), not corrected by
+       altitude; status measured | estimated (dir null where the neighbours' directions nearly
+       cancel out) | no_data (the three null). No Open-Meteo calls
+     → data_from: first day on which at least half of the cells have the figures, or null
+```
+
+Wind follows the same states and neighbours, with no altitude; neighbouring directions are averaged as unit vectors (`services/layer_wind.py`).
+
 ### Observatory: weekly bars of the day selector (login required)
 
 ```
-GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature&species=
+GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature|wind&species=
      → { layer, series, first_date, forecast_from, max_date,
          weeks: [{from, to, real: {days, value}, forecast: {days, value}}] }
        Monday–Sunday weeks from the Monday 26 weeks before the current one; today is forecast
+     → wind: value = mean of the daily mean winds, high = highest daily gust (km/h; each day the
+       mean over the cells, only on days at least half of them have), computed when asked
      → rain: mm of all Catalonia (daily mean over the cells, added up), computed when asked
      → conditions: mean of the days of the mean over the cells, at each cell's mean elevation,
        no forest or soil. series = "excellent" (no species) or the species id. Excellent edibles
@@ -412,9 +426,11 @@ GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature&species=
        the highest daily maximum; `value` is the mean of the daily averages. series null
 ```
 
+**Cell wind (migration 024):** besides `wind_kmh` (the day's maximum sustained wind, which the scoring reads), `climate_cell_history` has `wind_mean_kmh`, `wind_gust_kmh` and `wind_dir_deg` (nullable integers; the direction is where the wind comes from). Only the cells' connector asks Open-Meteo for them. They are null on days stored before the migration, and only the wind layer and its weeks read them (`wind_statement`, `wind_ahead_statement` in `services/cell_store.py`).
+
 **Day series job** (`services/day_series.py`, table `meteo_day_series`, migration 023): runs after the 00:40 cell refresh and after the start-up recovery, whether or not the refresh ran. It computes only the pending days (missing, other species or model, still as forecast, or rewritten by a refresh), each as the map computes it, newest first, saving day by day; the first run computes them all. The log line is `Day series finished: N days computed in S s`. The table is a cache and can be emptied. `/layer/weeks` answers `Cache-Control: private, no-cache` (the other GETs keep the default), so a chart received while the job runs is not reused for an hour.
 
-For a date older than 30 days the four layer endpoints read the history only up to it, plus the last 30 days.
+For a date older than 30 days the five layer endpoints read the history only up to it, plus the last 30 days.
 
 ---
 
