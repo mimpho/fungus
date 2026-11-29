@@ -122,3 +122,32 @@
   outline: 2px solid rgb(var(--color-cream-rgb));
   outline-offset: 2px;
 }
+
+/* The calendar's day colours, chosen with Marcos to keep each day's text at 4.5:1.
+   Dark (W1): the five bands darkened only as much as white text needs.
+   Light: the app's band colours toned towards white, under the theme's ink. */
+.obs-cal {
+  --cal-low: #7e554e;
+  --cal-mid: #a96435;
+  --cal-ok: #936f31;
+  --cal-good: #7c754e;
+  --cal-high: #338359;
+  --cal-ink: #fff;
+  --cal-ink-outside: #fff;
+  --cal-forecast-line: rgba(255, 255, 255, 0.75);
+  --cal-estimate-line: rgba(255, 255, 255, 0.65);
+}
+[data-theme="light"] .obs-cal {
+  --cal-low: color-mix(in srgb, var(--ui-score-low-bar) 58%, #fff);
+  --cal-mid: color-mix(in srgb, var(--ui-score-mid-bar) 58%, #fff);
+  --cal-ok: color-mix(in srgb, var(--ui-score-ok-bar) 58%, #fff);
+  --cal-good: color-mix(in srgb, var(--ui-score-good-bar) 58%, #fff);
+  --cal-high: color-mix(in srgb, var(--ui-score-high-bar) 58%, #fff);
+  --cal-ink: rgb(var(--color-cream-rgb));
+  --cal-ink-outside: rgba(var(--color-cream-rgb), 0.78);
+  --cal-forecast-line: rgba(var(--color-cream-rgb), 0.55);
+  --cal-estimate-line: rgba(var(--color-cream-rgb), 0.45);
+}
+.obs-cal .obs-cal-fill { background: color-mix(in srgb, var(--cal-band) var(--cal-dark), transparent); }
+[data-theme="light"] .obs-cal .obs-cal-fill { background: color-mix(in srgb, var(--cal-band) var(--cal-light), transparent); }
+.capitalize-first::first-letter { text-transform: uppercase; }

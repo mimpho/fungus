@@ -181,7 +181,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           {chart}
           {/* One under the other: the left column is narrower than the page (the species filter takes the right one) */}
           <ForecastSection fc={forecast} zoneName={title} zone={zone} limits={limits} series={series} climate={climate} onPick={day => onWindow(day, days)} />
-          <CalendarSection cal={calendar} speciesName={activeName} />
+          <CalendarSection cal={calendar} series={series} zone={zone} limits={limits} speciesName={activeName} onPick={day => onWindow(day, days)} />
         </div>
         {!single && (
           <div className="flex flex-col gap-4 min-w-0">

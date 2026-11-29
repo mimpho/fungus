@@ -3,6 +3,7 @@ import { useApp } from '../../contexts/AppContext'
 import { STEP_DAYS, arrowsFor, buildWindow, centerFor } from '../../lib/forecastData'
 import { addDays, todayIso } from '../../lib/layerDays'
 import { ObservatoryNotice } from './ObservatoryNotice'
+import { RoundArrow } from './RoundArrow'
 import { SCROLL_THIN } from './scrollStyles'
 
 const ICON = {
@@ -103,18 +104,6 @@ function DayCard({ d, noData, onPick }) {
   )
 }
 
-/** The arrows keep their place and the focus at the ends: `aria-disabled`, not `disabled`. */
-function DaysArrow({ label, back, off, onClick }) {
-  return (
-    <button type="button" aria-label={label} title={label} aria-disabled={off} onClick={off ? undefined : onClick}
-      className={`w-[44px] h-[44px] shrink-0 rounded-full border border-cream/[0.3] bg-cream/[0.05] flex items-center justify-center text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-cream ${off ? 'opacity-35 cursor-default' : 'cursor-pointer hover:bg-cream/[0.12]'}`}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-      </svg>
-    </button>
-  )
-}
-
 /**
  * How many days an arrow moves them: STEP_DAYS, or fewer where fewer cards fit, always one less than
  * fit. So one of the days in view is still there after it.
@@ -194,8 +183,8 @@ export function ForecastSection({ fc, zoneName, zone, limits, series, climate, o
             <div className="flex items-start justify-between gap-x-3">
               <h3 id="obs-fc-title" className="font-display text-2xl text-cream min-w-0">{t.obsFcTitle.replace('{name}', zoneName)}</h3>
               <div className="flex gap-2">
-                <DaysArrow back label={t.obsFcPrev} off={!arrows.back} onClick={() => go(-1)} />
-                <DaysArrow label={t.obsFcNext} off={!arrows.forward} onClick={() => go(1)} />
+                <RoundArrow back label={t.obsFcPrev} off={!arrows.back} onClick={() => go(-1)} />
+                <RoundArrow label={t.obsFcNext} off={!arrows.forward} onClick={() => go(1)} />
               </div>
             </div>
             {/* Room for the lines the sentence may take, so that moving the days does not move the card's height */}
