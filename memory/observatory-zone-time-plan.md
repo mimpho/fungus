@@ -1,0 +1,304 @@
+# Plan — One date for the whole observed zone (`epic/observatory-zone-time`)
+
+> Technical plan of [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md) (approved 2026-11-29). Written 2026-11-29 from the code.
+> **Status: ✅ approved by Marcos on 2026-11-29**, with A1–A6 as proposed and one point made explicit in T5: the saved corner opens in view, never straight into the form.
+
+---
+
+## Branch, order and state
+
+One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task, code then docs. Into `epic/observatory-zone-time` by squash, then the epic's PR into `main` with a merge commit.
+
+**Order (A6):** T1 → T5 → T2 → T3 → T4. T5 takes the corner card out of the right column before T2 rebuilds that column.
+
+| Stage | State |
+|---|---|
+| 0 · PRD and plan | ✅ 2026-11-29 |
+| T1 · Back end (TDD) | ⬜ |
+| T5 · Corner button, modal and form | ⬜ |
+| T2 · Date state, slider, filters column, sheet and panel | ⬜ |
+| T3 · Weather card | ⬜ |
+| T4 · Calendar by months | ⬜ |
+| R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
+
+Each stage leaves the app usable: `npm run build` and the back-end tests pass before its commit.
+
+---
+
+## Found while reading the code
+
+| Finding | Effect on the plan |
+|---|---|
+| `window_fields` (`layer_probability.py`) already builds `date`, `last_data_date`, `max_date`, `forecast_from`, `basis`, `clamped` for the layers; `prepare_climate` already takes `forecast_until` and `fresh_since` | T1 reuses both: same contract and same rule as the map |
+| `build_snapshot` and `species_for_point` take the last prepared day as «last data» | With the forecast appended they must take the last **observed** day |
+| `/point/forecast` and `/point/calendar` read every stored forecast row, with no freshness or continuity check | T1 moves both to `forecast_chain` (PRD, question 2) |
+| `resolveWindow` pushes the window's end forward until `dias` fits before it | T2: the end wins and the window is drawn shorter |
+| `handleObserve` writes the map's day into `hasta`, even the last day with data | T2: see «Hand-off from the map» |
+| The list of saved points opened from the zone also calls `handleObserve` | T2: from inside the zone it keeps the zone's date |
+| Nothing in the app handles the browser's Back for an overlay (no `popstate`, no `pushState`) | New shared hook; the riskiest piece (see «Back») |
+| `ObsModal` handles Esc and its stack, but neither moves the focus in nor gives it back | T5 adds both |
+| The series request lives inside `ChartSection` | T3 lifts it to `ObservedZone`: chart, weather and calendar read one answer |
+| Some thermometer texts assume now («mínima de anoche», «Qué pesa ahora») | T2: dated wording for past and future dates, ES / CA / EN |
+| The PRD's layout table has no column for 640–1023 px that is not a short landscape | A1 |
+
+---
+
+## Technical decisions
+
+### The zone's date
+
+A new pure module, `src/lib/zoneDate.js`, is the only place that reads the rules of the PRD.
+
+- **Input:** `hasta` (or none) and the limits `{ floor, lastDate, today, maxDate }`. **Output:** `{ mode: 'now' | 'past' | 'future', date, hasta }`.
+- `floor` = first day of the series + 15. `lastDate` and `maxDate` come from the snapshot answer; without `maxDate` (older server) there are no future days.
+- `hasta` equal to today is dropped when the URL is parsed.
+- **Nothing is corrected before the limits are known.** Until the series and the snapshot answer, `hasta` is sent as it is (the server cuts to its reach) and the URL is left alone. Then it is clamped once, history replaced.
+- If the cell has not been refreshed (`lastDate` before yesterday), the days between it and today cannot be chosen and there is no future; «Hoy» stays the last position.
+- Days are UTC dates, as in the back end and `todayIso`.
+
+### Chart window
+
+- The URL keeps `{ hasta, dias }`. What is drawn is `[max(0, end − dias + 1), end]`, with `end` = the date, or the last observed day when the date is «now» or in the future.
+- `dias` is only written by stretching an edge or by the keyboard's stretch, never by the clamp.
+- **The date changes only if the window's end moves.** Stretching the start keeps `hasta` (a future one too, and an explicit yesterday).
+- Moving the end to the last observed day writes «now». The key End and «Volver a hoy» write «now» even when the end does not move.
+- The end cannot go before the floor, by drag, click or keyboard.
+- With a future date the score tab marks it among the days ahead.
+
+### Hand-off from the map
+
+| Map's day (Meteo on, with a data layer) | Zone opens |
+|---|---|
+| None (the default) or the last day with data | «Now» |
+| Today | «Now» (PRD, question 1) |
+| Another past day | That day, then clamped to the floor |
+| A future day | That day, then clamped to the reach |
+| Meteo off | «Now» |
+
+From the saved points list **inside the zone**, the new point opens on the zone's date and `dias`.
+
+### Slider
+
+`DayBar` is adapted, not copied: new props for the first and last day, for the days that cannot be chosen and for the value that means «now». With no `weeks` it draws the track alone, without the 60 px of weekly figures. The map's use does not change (checked in T2's QA).
+
+### Back
+
+A hook, `useBackClose(open, onClose)`, used by the sheet, the landscape panel and the corner dialogs: opening adds a history entry with the same URL; Back closes the top overlay only; closing by another way removes its entry.
+
+- **Trap:** the date and species change **while** the sheet is open and replace the current entry. Going back would restore the URL from before. After a Back that closes an overlay, the hook writes the current view parameters again (history replaced).
+- **Built first, alone, in T5** (the first task that needs it), with a throwaway check of the sequences: open → change date → Back; sheet → species card → Back twice; close by × → Back leaves the zone; reload with an overlay open.
+- If it cannot be made reliable with React Router 6, Marcos is told before any other way is tried.
+
+---
+
+## API contract (T1)
+
+`GET /observatory/point/snapshot`, `GET /observatory/point/species` and `GET /observatory/saved-points/{id}/species`. Same parameters as today; `date` may now be after the last observed day.
+
+| Field | Meaning |
+|---|---|
+| `date` | The day scored |
+| `last_data_date` | Last **observed** day (unchanged meaning) |
+| `max_date` | Last day that can be asked: end of the recent forecast with no gaps, at most today + 7; equal to `last_data_date` without one |
+| `forecast_from` | Today (UTC) |
+| `basis` | `real` or `forecast`, by which side of today `date` falls |
+| `clamped` | The asked date was after `max_date` |
+
+- No `date`: the last observed day, same figures as today.
+- A past `date`: same figures as today.
+- A date between the last observed day and today (stale cell): cut as today, no forecast.
+- Forecast rows count only if fetched since `forecast_fresh_since(today)` and continuous from today with yesterday observed (`forecast_chain`). No new Open-Meteo call, no new query.
+- `max_date` is in every answer, past dates included: the front needs it before offering the future.
+
+`GET /observatory/point/forecast`: same shape; `days` is now that chain, up to 16 days. `GET /observatory/point/calendar`: same shape; its forecast days are that chain, and the days after it are estimates.
+
+Cache headers are not touched: the species routes stay `no-store`, the others keep `public, max-age=3600`.
+
+---
+
+## T1 — back end (TDD)
+
+| # | Given | When | Then |
+|---|---|---|---|
+| 1.1 | Observed rows to yesterday, fresh forecast of 16 days | Snapshot with no date | Date = yesterday, same figures as before the change, `max_date` = today + 7, `basis` real |
+| 1.2 | Same | A past date | Same figures as before; same `max_date` |
+| 1.3 | Same | Today | `basis` forecast, scored with today's forecast row |
+| 1.4 | Same | Today + 7 / today + 12 | Scored / cut to today + 7, `clamped` |
+| 1.5 | A gap at today + 3 | Today + 5 | Cut to today + 2, `max_date` today + 2 |
+| 1.6 | Forecast fetched before the freshness limit | A future date | Cut to yesterday; `max_date` = `last_data_date` |
+| 1.7 | Yesterday missing | A future date | No forecast; cut to the last observed day |
+| 1.8 | Species list and saved point | Cases 1.1–1.7 | Same fields and rules; season judged by the month of the date |
+| 1.9 | The excellent ensemble | A future date in another month | `ensemble.count` follows that month |
+| 1.10 | Snapshot at today + 2 | — | `last_data_date` is yesterday; trend, pending rains and conditions end on the date |
+| 1.11 | Stale or broken forecast | `/point/forecast` | Only the chain's days; none if it does not start |
+| 1.12 | Same | `/point/calendar` | Forecast days = the chain; estimates after it; the real week unchanged |
+| 1.13 | Calendar with an earlier date | — | Pure estimate, as today |
+
+**Files:** `services/point_series.py`, `point_species.py`, `point_forecast.py`, `point_calendar.py`; `window_fields` and `forecast_fresh_since` to a shared place if importing them from `layer_probability` would tie the point to the layers; `routers/observatory.py`, `routers/saved_points.py`; tests `test_point_series.py`, `test_point_species.py`, `test_point_forecast.py`, `test_point_calendar.py`, `test_observatory_router.py`, `test_saved_points.py`; `docs/backend_architecture.md`, `system/project.spec.md` (endpoints). Check every front use of `clamped` before closing.
+
+---
+
+## T5 — «Mi rincón» in the header
+
+**Stack of dialogs (A5).** One corner dialog at a time; the photo viewer and a species card open over it.
+
+**View first (Marcos, 2026-11-29):** only «Guardar rincón» (a point not saved) opens a form. «Mi rincón» opens the corner to be read, with «Editar» inside; «Editar» turns **the same window** into the form, and leaving the form turns it back. In the table, «replaces» means that: the window does not close and open again (no second entry animation, on a phone neither).
+
+| From | Action | Result | Close, Esc or Back goes to | Focus returns to |
+|---|---|---|---|---|
+| Header, not saved | «Guardar rincón» | Form | The zone | The header button |
+| Form | Save | Dialog closes; button turns into «Mi rincón» | — | The header button |
+| Header, saved | «Mi rincón» | Corner modal | The zone | The header button |
+| Corner modal | «Editar» | Edit form replaces it | Corner modal (also after saving) | «Editar» |
+| Edit form | «Eliminar rincón» | Confirmation replaces it | Edit form; after removing, the zone | «Eliminar»; after removing, the header button |
+| Corner modal or edit form | A photo | Viewer over it | The dialog under it | The thumbnail |
+| Corner modal | A species | Species card over it | Corner modal | The species |
+| Corner modal | «Mis rincones» | The list replaces it | The zone | The header button |
+| List | Another corner | That point's zone, on the same date | — | The new zone |
+
+- The map's point panel also uses `CornerModals`: its behaviour does not change.
+- `ObsModal` gains moving the focus in and giving it back, which every Observatory dialog gets.
+- The button reserves its size while the saved points load (and if they fail: the failure and retry are settled in the task).
+- Under 640 px the dialogs are bottom sheets, as `ObsModal` does today.
+- Its look is chosen among 4–5 drawings before coding.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| 5.1 | Saved points loading / not saved / saved | Header | Reserved space / «Guardar rincón» / «Mi rincón» with the kind's pin; same size |
+| 5.2 | Every row of the stack table | × , Esc, Back | The stated destination and focus |
+| 5.3 | A long toponym at 360 px | — | It truncates; button and × keep 44 px |
+
+**Files:** new `CornerButton.jsx`; `CornerCard.jsx` (its body becomes the modal's content), `CornerModals.jsx` (`view` mode), `ObsModal.jsx`, `ObservedZone.jsx` (header slot, card out), `pages/Observatory.jsx` (list), new `hooks/useBackClose.js`, `i18n.js`.
+
+---
+
+## T2 — date state, slider and filters
+
+**States of the filters** (the PRD's stack table, plus):
+
+| | Desktop | Sheet (A1) | Short landscape |
+|---|---|---|---|
+| Closed | — | Bar: species · date | Button: species · date |
+| Open | Always | Middle: slider fixed, species list scrolls. Tall: the same, more list | Slider fixed, list scrolls |
+| Species list loading or in error | Inside the column, same height; the slider keeps working | Same | Same |
+| No forecast | Slider ends at «Hoy» | Same | Same |
+| Limits not known yet | Slider's space reserved | Bar with the species and no date | Same |
+
+- The closed bar, the slider without weekly figures and the future stretch are each chosen among 4–5 drawings before coding. Heights are measured then.
+- The sheet reuses `useSheetDrag` and `SheetHandle`; the slider is `role="slider"`, which the drag hook already ignores.
+- The page keeps room at the bottom so that the closed bar covers no content.
+- «Remove species» and «Hoy» are reachable in every layout (the pills go, with `filtersSlot` and its stuck-bar code).
+- Thermometer and species say when the figures are forecast (`basis`). Texts with relative words get dated variants.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| 2.1 | «Now» | ‹ once | `hasta` = yesterday; same figures, past view |
+| 2.2 | Yesterday | › once | «Now», no `hasta` |
+| 2.3 | «Now», reach today + 7 | Drag to the end | `hasta` = today + 7; thermometer and species say forecast |
+| 2.4 | A link before the floor / past the reach / `hasta` = today | Opened | Clamped / clamped / dropped; URL rewritten once |
+| 2.5 | An older server (no `max_date`) | — | No future days |
+| 2.6 | `dias` = 180 | Slider to the floor | The date moves; the chart draws what fits; `dias` stays 180 |
+| 2.7 | Future date | Stretch the chart's start | `hasta` unchanged |
+| 2.8 | Past date | «Volver a hoy» or End | «Now» |
+| 2.9 | Each row of «Hand-off from the map» | «Observar» | As the table |
+| 2.10 | Sheet open, date changed | Back | Sheet goes back one height; the date stays |
+| 2.11 | Map's day selector | After the change | Looks and works as before |
+
+**Files:** new `lib/zoneDate.js`, `components/observatory/zone/` (`ZoneFilters.jsx`, `FiltersSheet.jsx`, `FiltersPanel.jsx`, `ZoneDayBar` wiring); `DayBar.jsx`, `lib/dayBar.js`, `lib/timeline.js`, `lib/observatoryView.js`, `hooks/useObservatoryView.js`, `ObservedZone.jsx`, `ChartSection.jsx`, `WeatherChart.jsx`, `Timeline.jsx`, `SpeciesPanel.jsx`, `Thermometer.jsx`, `lib/thermometer.js`, `pages/Observatory.jsx`, `FilterPills.jsx` (removed), `i18n.js`, `tokens.css`.
+
+The front end has no tests: `zoneDate.js` and the window functions are checked with a throwaway script against hand-written cases (2.1–2.9).
+
+---
+
+## T3 — weather card
+
+- `lib/forecastData.js` gets a builder that takes the series and the forecast and returns, for the date's mode, **7 cards, the strip and the summary** (PRD, «Weather card»). Days up to `lastDate` come from the series' `climate`; from today on, from `/point/forecast`.
+- A day without data is a card of the same size with «Sin datos». With no forecast at all, the seven cards say so (today's one-line note would change the height).
+- The series request moves to `ObservedZone`, keeping the last answer while a new species loads: changing species must not blank the weather.
+- The footnote and the wind label follow the mode.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| 3.1 | A past date | — | D−6…D, D marked; D−15…D−7; rain of the 7 cards |
+| 3.2 | «Now» | — | As before the epic |
+| 3.3 | +3 / +7 | — | Today…+6 with D marked / +1…+7 with D marked |
+| 3.4 | The floor | — | Cards and strip complete |
+| 3.5 | A day without data; a forecast of 4 days | — | Gap cards; same height |
+| 3.6 | Species changed on a past date | — | The card does not blank |
+
+**Files:** `ForecastSection.jsx`, `lib/forecastData.js`, `ChartSection.jsx`, `ObservedZone.jsx`, `i18n.js`.
+
+---
+
+## T4 — calendar by months
+
+- `lib/calendarData.js` builds a month: 6 × 7 cells from the Monday on or before the 1st. Up to `lastDate`, scores from the series (`v2.score`); after it, from today's calendar answer, with its `basis`.
+- The shown month is local state; it jumps to the date's month whenever the date changes. Changing species keeps the month.
+- A tap: between the floor and the reach it writes the date (today writes «now»); with a score outside that range it shows the detail; without a score it does nothing.
+- The summaries are worked out in the front end (threshold 55, as the server's); the server's `summary` is no longer read.
+- Cells are buttons with their full accessible name; arrow keys move among them.
+- The detail line and the cell's states (date, today, outside, dimmed, estimate) are chosen among 4–5 drawings before coding. The detail has a fixed place under the grid.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| 4.1 | Any month | Paged | 6 rows; nothing else in the zone changes |
+| 4.2 | The first and last month with data | — | The pager stops |
+| 4.3 | The date changed by slider or chart | — | The calendar goes to its month and marks it |
+| 4.4 | Taps: past in range, below the floor, today, +5, +20, empty | — | Date · detail · «now» · date · detail · nothing |
+| 4.5 | Past, current (on its last day) and future month | — | The three summaries of the PRD |
+| 4.6 | A month with part of its days | — | The summary says so |
+| 4.7 | 360 px | — | Cell size measured and noted; contrast ≥ 4.5:1, dimmed cells included |
+
+**Files:** `CalendarSection.jsx`, `lib/calendarData.js`, `ObservedZone.jsx`, `i18n.js`, `tokens.css`.
+
+---
+
+## Agreed (2026-11-29: the proposal in every row)
+
+| # | Question | Options | Agreed |
+|---|---|---|---|
+| A1 | From 640 to 1023 px (tablet upright, narrow window), not a short landscape | **a)** Bottom sheet, as the phone · **b)** The desktop column, narrower · **c)** Side panel, as landscape | **a)**: the map already treats these widths as the phone layout. The corner button follows PRD question 4: icon only under 1024 px |
+| A2 | Desktop under 48 rem high | **a)** The whole column sticks: slider fixed, list takes the rest; under a minimum list height the column scrolls inside · **b)** Only the slider sticks, the list goes with the page · **c)** Nothing sticks (as today) | **a)** |
+| A3 | Page behind the landscape panel (a tap outside already closes it) | **a)** Not dimmed; that tap only closes · **b)** Dimmed | **a)**: the effect of the date stays visible |
+| A4 | Weather summary on future dates | **a)** It describes the 7 cards: «en los próximos 7 días» up to +6; «del {from} al {to}» at +7 · **b)** It describes the days from today to D | **a)**: one rule, «the summary speaks of the cards» |
+| A5 | The corner's stack of dialogs (table in T5) | As written · changes | As written |
+| A6 | Order of the tasks | **a)** T1 → T5 → T2 → T3 → T4 · **b)** T1 → T2 → T3 → T4 → T5 | **a)** |
+
+---
+
+## QA
+
+- Each UI task: ES / CA / EN, light and dark, contrast on the real surface, 1440 × 900, 1024 px, a desktop under 48 rem, 768 × 1024, 375 × 812, 360 × 740, 924 × 412, 740 × 360; heights between states.
+- Real phone: T2 (sheet and slider drags, edge gestures, Back, landscape panel) before it closes; T4 (tapping cells) and T5 (dialogs, Back) too.
+- Points recorded one by one: done, failed, not done.
+- **Local services:** Claude says so before starting anything, with the ports and the Open-Meteo cost. The local database is a snapshot: its forecast is old, so with the new rule it shows no future. Future days need either altered answers in the browser (cheapest) or a refresh of a few cells from Marcos's IP; asked when T2 gets there.
+
+## Release
+
+- No migration, variable or service (PRD, «Deployment readiness»). Next free MINOR, assigned at the merge.
+- Version, `CHANGELOG.md`, `README.md` and `system/project.spec.md` in the branch before its PR; retrospective before the epic's PR into `main`.
+- Cadence: if the epic passes two or three weeks, the natural cut is after T2.
+
+## Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| Back with overlays fights React Router and the date written meanwhile | Lost date, or leaving the zone by mistake | Built and checked alone first; told to Marcos if it fails |
+| T2 is large (state, slider, three layouts, chart, map hand-off) | Long task, hard to review | Commits by piece: date state and chart → desktop column → sheet → landscape → pills out |
+| The front end has no tests | Date rules regress unnoticed | Rules in pure modules with a throwaway check |
+| Adapting `DayBar` breaks the map | The map's selector changes | New behaviour only behind new props; case 2.11 |
+| The stricter forecast rule leaves gaps when the refresh fails | «Sin datos», estimates, no future | Intended (PRD, question 2); said in the deploy checks |
+| One scoring per snapshot and species request over a longer series | Slower answers | At most 8 more days; not measured: compared locally in T1 |
+| Sheet over a long page on iOS and Android | Drags that scroll the page | Real phone before T2 closes |
+
+---
+
+## As built
+
+_Filled as each task closes: what differs from the plan, what was checked and what was not._
+
+### T1
+### T5
+### T2
+### T3
+### T4

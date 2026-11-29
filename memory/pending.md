@@ -4,6 +4,18 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ---
 
+## 🚀 Active: one date for the whole observed zone (`epic/observatory-zone-time`)
+
+PRD approved 2026-11-29: [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md). Technical plan: [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md), approved 2026-11-29. **Next: T1, the back end.** One branch for the whole epic, `feat/observatory-zone-time`, with commits per task; the epic branch is cut from `main` and is only needed to close. No code yet. Task states: the plan's table.
+
+**Left out of the epic, to do or decide later:**
+- **One rule for past days that were only forecast.** If the cell refresh fails, the weather card, chart, thermometer and calendar can show a forecast day as past (the map's layers drop one downloaded more than 2 days ahead). Decide one rule for the four: a «provisional» label, a gap, or both. It touches what is scored. None was stored on 2026-11-29 (PRD, «Data behind each figure»).
+- **One-off tooltip** that explains what a corner holds, after «Guardar rincón» moves to the header (later improvement, Marcos).
+- **Sheet that turns transparent while the slider is dragged:** an idea to try only if the sheet's two heights are not enough (PRD, «Ideas to try»).
+- **A year of history and comparing years:** section 9 of [`product-ideas.md`](product-ideas.md).
+
+---
+
 ## 🟡 Production checks left from v7.2.0
 
 Nothing in the docs says these were done (reviewed 2026-11-26).
@@ -33,6 +45,8 @@ Nothing in the docs says these were done (reviewed 2026-11-26).
 7. 🗂 **Follow-ups of the species filter** (`epic/observatory-species-filter`, closed 2026-11-15): (a) Marcos decides whether the species' sheet (T4, an experiment) stays, after trying it on a real phone; it goes by deleting `SpeciesSheet.jsx` and one line of `pages/Observatory.jsx` — `SpeciesSlot`, `SpeciesCardBody` and `SeasonStrip` are the map's own sheet again (the observed zone's sheet of 2026-11-19 was removed on 2026-11-25, so deleting the folder would now be possible); (b) compare the habitat colours with field notes of *deliciosus*, *cibarius* and *cornucopioides* and recalibrate if the map reads too green (`memory/decisions.md`, T3); (c) after the deploy: iOS Safari and Android Chrome (drags with a real finger, keyboard open), light theme, contrast of the new buttons and the favourites button; (d) a species filter inside the «Mis rincones» dialog, local to its list, as a possible follow-up; (e) the Top 10 and the zones of interest read `useActiveSpecies` when their epics start.
 
 ## 🔍 Under study — Weather history of previous years, to compare seasons (raised 2026-11-25)
+
+**See also (2026-11-29):** section 9 of [`product-ideas.md`](product-ideas.md): a whole year in the observed zone, comparing with the previous one, and a timeline that gives less width to low-season months.
 
 **Not decided, not started.** Marcos wants a history of two years, or at least the previous one, to compare how the season is going against last year. Findings of the review (nothing was changed):
 
