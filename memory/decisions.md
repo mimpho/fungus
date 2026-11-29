@@ -14,6 +14,18 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The calendar is a month filled by score, read from the series and the calendar's answer (2026-11-30, `feat/observatory-zone-time`, T4)
+
+**Decision (Marcos, K1 and D2):** each day filled with its band's colour, the zone's day in a thick ink border, a detail line under the grid with the score large. Rules: PRD, «Calendar».
+
+**Why:** the colour of the whole day lets the good ones be seen at a glance.
+
+**Discarded:** the weather card's look with the score as a bar (Claude's recommendation), colour only on the past, dimming the days that cannot be chosen, the chosen date in a pill.
+
+**Colours in dark (W1):** white text, each band darkened only as far as it needs for 4.5:1; calendar only. **Why:** the old vivid fills failed with cream text, and Claude's first fix, toning every band towards black, made some hard to tell apart. **Discarded:** dark text on vivid fills (P1–P4), black or white per cell (R), three more saturated or re-hued white-text sets (W2–W4). Weighed afterwards and dropped (drawn only): the score coloured as in the species list, over translucent days (Marcos: leave W1).
+
+---
+
 ## The zone's chart has a movable marker: the observed day is the one under it (2026-11-29, `feat/observatory-zone-time`)
 
 **Decision (Marcos):** the marker's handle can be dragged to any day in view and the chart stays; a click does the same; dragging the chart or the timeline moves the data under the marker. A date from another control puts it back in its usual place. Replaces the entry below in what a click does to the chart and in «the window's end is the observed day».

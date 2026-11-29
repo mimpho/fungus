@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the observed zone's calendar, by months (2026-11-30, branch `feat/observatory-zone-time`, T4)
+
+- **«¿Cuándo me conviene ir?» shows a month at a time**, back to where the zone's data starts and ahead to five weeks, with arrows that change only the month shown. A new date takes the calendar to its month and marks it.
+- **Tapping a day** that can be chosen sets the zone's date; any other shows its score and what it comes from, and from or up to which day one can choose.
+- Past days show what happened with the stored data; forecast ones a dashed border and estimates a dotted one with «≈».
+- The sentence above speaks of the month shown: its best day and how many reach 55.
+- «Today» is the same day as in the rest of the zone. ES / CA / EN.
+- Checked in the browser against a fake API.
+
 ### Added — click a day on the observed zone's chart (2026-11-29, branch `feat/observatory-zone-time`)
 
 - **A click or a tap on the chart** makes that day the zone's date, on any tab; the chart stays and its box stays open.

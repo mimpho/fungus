@@ -18,7 +18,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 | T5 · Corner card, modal and form | 🟡 built 2026-11-29; the open QA points pending |
 | T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); the open QA points not recorded |
 | T3 · Weather card | ✅ closed by Marcos 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`) |
-| T4 · Calendar by months | ⬜ |
+| T4 · Calendar by months | ✅ left as it is by Marcos 2026-11-30 (general approval); the ⬜ point of its QA stands |
 | R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
 
 Each stage leaves the app usable: `npm run build` and the back-end tests pass before its commit.
@@ -552,3 +552,35 @@ Built 2026-11-29. Front end only: no back-end change, no migration, no new reque
 **Known:** the row is wider than the card at every width, as before, so at 1440 not all 7 days are in view; at 360 the title takes three lines beside the arrows with a long place name. On a phone the arrows move one day: the date slider is the way to go far.
 
 ### T4
+
+Built 2026-11-30. Front end only: no back-end change, no migration, no new request (the series the chart loads and the calendar's answer).
+
+**Chosen from drawings (Marcos):** day states **K1** with the zone's day in a thick white border (dashed if forecast or today), detail **D2** (discarded: K2–K5, D1, D3, D4). The behaviour table shown with them was not commented and was applied as proposed.
+
+**As planned:** `lib/calendarData.js` builds the month, the summaries and the detail; the month is local state that follows the date; the server's `summary` is not read; cells are buttons with arrow keys.
+
+**Differences and choices:**
+- `RoundArrow.jsx`: the weather card's arrow, now shared with the month pager.
+- Today is the UTC day (`todayIso`), as in the rest of the zone; before, the calendar marked the device's local day. `localIso` is gone.
+- A day without a score is not a button; the arrow keys skip it. One day of the grid is in the tab order (the detail's, or the month's first with a score).
+- Claude's choices: the other forecast days' border is thinner and fainter than in the drawing, so that the thick one stands out; the detail's score ink leans towards the theme's; the legend samples are at the band's full strength.
+- **Colours (changed on seeing it, Marcos).** First build: the old fills at 60 % gave 3.1:1; then every band was toned towards black, and in dark some could hardly be told apart or from the card. He asked why the old ones were not kept: as read from his screenshot, cream text on them reached about 1.8:1 (Excelente) to 3.9:1. Offered: four vivid palettes with dark text (P1–P4), the old fills with black or white text (R), then white text on darkened fills (W1–W4). **Chosen: W1.** Colours in `styles/glass.css` (`--cal-*`, `.obs-cal-fill`); light as before. Then tried on paper, not built: the score in the species list's colours over translucent days (T1–T3; over a white veil in dark some of those colours fall under 4.5:1, by the drawing's own figures). **Marcos: leave it as it is.**
+- The calendar needs the series too: it waits for both, dims on a new species and offers «Reintentar» for either.
+
+**How it was checked (2026-11-30):** `npm run build`; a throwaway script for the pure functions (49 of 49, ES / CA / EN); the weather card's (64) and the marker's (12) still pass. A throwaway fake API on port 5174, as in T3 (removed, `launch.json` restored); Marcos's front and API were not touched.
+
+| QA point | Result |
+|---|---|
+| 4.1 six rows in every month; paging moves nothing else, no request | ✅ done (all 8 months with data) |
+| 4.2 the pager stops at both ends | ✅ done |
+| 4.3 date from the slider by keys: month follows and day marked | ✅ done; from the chart: not driven (same value) |
+| 4.4 taps: past, below the floor, today, +5, +8, +20 | ✅ done (an empty day is not a button) |
+| 4.5 / 4.6 the three summaries and a partial month | ✅ script; on screen the current and a future month |
+| 4.7 360 px: cell size | ✅ 35 × 52 px (375: 37 × 52; 768: 92 × 58; 1024: 74 × 58; 924: 114 × 58; 740: 88 × 58; 1440: 125 × 58). **Under 44 px wide at 360 and 375** |
+| Same height in every month | ✅ 1440, 1024, 924, 768, 740 (CA), 375 (CA), 360 (CA) |
+| No overflow of the page or of a day, no raw key | ✅ in that sweep; «Hoy» was cut at 360 and fixed; «Hoy», «Avui», «Today» then fit |
+| Contrast, every month, light and dark (final colours) | ✅ lowest day 4.60 dark, 5.74 light; whole card 4.60 / 5.16. The thick, dashed and dotted borders: not measured |
+| Arrow keys, Enter on a day that cannot be chosen, focus ring | ✅ done |
+| Species changed: month kept, dimmed, same card · failed calendar, retry | ✅ done |
+| Seen on screen | ✅ final colours: 1440 × 900 dark (a past month with a past day chosen, whole number in view; a future month) and light. 360 × 740 seen with the earlier colours; other sizes measured only |
+| Real API, screen reader | ⬜ not done |

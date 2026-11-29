@@ -203,6 +203,11 @@ The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging co
 - **Content:** past days, the score of what happened with the stored data (from the chart's series); from today on, the forecast as far as it reaches, then the estimate without forecast, each marked as today.
 - **Reach:** from the start of the series to the end of today's calendar (35 days ahead). The pager stops at the first and last month with data. The calendar's request stays without a date (the score chart needs it).
 - **No estimate «as it would have been seen then»:** the forecasts of that time are not stored.
+- **Look (chosen from drawings 2026-11-30, Marcos: K1 and D2).** Each day is filled with its score's band: past days filled only; forecast ones with a thin dashed border; estimates with a dotted one, a faint fill and «≈»; the neighbouring months' with a fainter fill and softer ink. **The zone's day** (today on «now»): a thick border in the theme's ink (white in dark), dashed if forecast or today. Today is labelled «Hoy». The legend: the five bands, forecast and estimate.
+- **Colours in dark (W1, chosen 2026-11-30 after seeing it built):** white text on the five bands, each darkened only as much as that needs to reach 4.5:1 (low `#7e554e`, mid `#a96435`, ok `#936f31`, good `#7c754e`, high `#338359`; the lowest band fades a little with the score). Estimates at half strength and neighbouring months at 45 %, both with white text. Only the calendar uses these colours. In light, the app's band colours toned towards white under the theme's ink.
+- **Month head:** the month's name and ‹ › over the grid.
+- **Detail (D2), a fixed place under the grid:** the score large, the day and its band, and what the score comes from (stored data, forecast, estimate without forecast). It shows the zone's day until another is tapped. For a day that cannot be chosen it also says up to which day, or from which, one can (the grid carries no mark of the limit).
+- **A tapped day of a neighbouring month** that can be chosen takes the calendar to its month, as any new date does.
 
 | Month shown | Summary |
 |---|---|
