@@ -296,7 +296,6 @@ export default function Observatory() {
   const [mapInst, setMapInst] = useState(null) // the Leaflet map, for the desktop zoom buttons
   const [drawing, setDrawing] = useState(false) // the map is working out a layer's picture
   const [headerSlot, setHeaderSlot] = useState(null) // where the zone puts its title: the header of the layer
-  const [actionSlot, setActionSlot] = useState(null) // and its corner button
   const [filtersSlot, setFiltersSlot] = useState(null) // and its active filters: a bar under that header, so they stay in view while the zone scrolls
   // A zone opened from the list inside another one takes the focus: the button that had opened the list is gone
   const focusZone = useRef(false)
@@ -541,7 +540,6 @@ export default function Observatory() {
       speciesId={layerSpecies}
       onSpeciesChange={setLayerSpecies}
       headerSlot={headerSlot}
-      actionSlot={actionSlot}
       filtersSlot={filtersSlot}
     />
   )
@@ -841,7 +839,6 @@ export default function Observatory() {
               onClose={closeZone}
               drop={zoneDrop}
               setHeaderSlot={setHeaderSlot}
-              setActionSlot={setActionSlot}
               setFiltersSlot={setFiltersSlot}
               autoFocus={focusZone.current}
               onAutoFocused={() => { focusZone.current = false }}

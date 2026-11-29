@@ -16,9 +16,9 @@ const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
  * and says where each way out goes: `onClose` (×, Esc, outside, «keep it»), `onSaved` (a form that
  * saved) and `onRemoved`; the last two are `onClose` when not given. With `setMode` the edit dialog
  * offers «Eliminar rincón» (it switches to 'remove') and the view «Editar».
- * `intro`: a line over the form of a new corner. `view`: what 'view' needs ({ toponym, onOpenList }).
+ * `view`: what 'view' needs ({ toponym, onOpenList }).
  */
-export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, intro = null, view = null }) {
+export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
   const { t } = useApp()
   const existing = saved.find(point)
   const bodyRef = useRef(null)
@@ -53,7 +53,6 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
       <ObsModal title={t.obsSaveZoneTitle} onClose={onClose} size="lg" titleNowrap>
         <SavePointForm
           key="new"
-          intro={intro}
           photos={(
             <div>
               <span className="block text-xs font-medium text-cream/70 mb-2">{t.obsPhotos}</span>

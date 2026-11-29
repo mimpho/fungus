@@ -3,6 +3,16 @@ import {
   fetchCornerPhotos, uploadCornerPhoto, tagCornerPhoto, deleteCornerPhoto,
 } from '../services/observatoryService'
 
+// The same corner's photos can be on screen twice (its card and its dialog): a change made in one is applied
+// to the others, because adding, tagging or deleting a photo does not move the corner's `updated_at`
+const views = new Map() // cornerId → Set of «apply this change»
+function join(cornerId, apply) {
+  if (!views.has(cornerId)) views.set(cornerId, new Set())
+  views.get(cornerId).add(apply)
+  return () => views.get(cornerId)?.delete(apply)
+}
+const publish = (cornerId, change) => views.get(cornerId)?.forEach(apply => apply(change))
+
 /**
  * The photos of one corner, with the signed URLs the API gave (they expire after an hour, so
  * they are only held while the card is open; an image that fails to load asks for fresh ones
@@ -52,6 +62,8 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
     return () => ctrl.abort()
   }, [cornerId, syncKey])
 
+  useEffect(() => join(cornerId, change => setState(s => ({ ...s, status: 'ready', photos: change(s.photos) }))), [cornerId])
+
   /** An <img> failed (most likely an expired URL): ask for new ones, once per card opening. */
   const refreshUrls = useCallback(async () => {
     if (reloaded.current || !cornerId) return
@@ -66,7 +78,7 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
     setBusy(true)
     try {
       const photo = await uploadCornerPhoto(cornerId, file, speciesIds)
-      setState(s => ({ ...s, status: 'ready', photos: [...s.photos, photo].sort((a, b) => a.position - b.position) }))
+      publish(cornerId, list => [...list.filter(p => p.id !== photo.id), photo].sort((a, b) => a.position - b.position))
       await changed.current?.()
       return photo
     } finally {
@@ -76,7 +88,7 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
 
   const tag = useCallback(async (photoId, speciesIds) => {
     const updated = await tagCornerPhoto(cornerId, photoId, speciesIds)
-    setState(s => ({ ...s, photos: s.photos.map(p => (p.id === photoId ? updated : p)) }))
+    publish(cornerId, list => list.map(p => (p.id === photoId ? updated : p)))
     await changed.current?.()
     return updated
   }, [cornerId])
@@ -87,7 +99,7 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
     } catch (error) {
       if (error?.kind !== 'not_found') throw error // already gone: same result
     }
-    setState(s => ({ ...s, photos: s.photos.filter(p => p.id !== photoId) }))
+    publish(cornerId, list => list.filter(p => p.id !== photoId))
     await changed.current?.()
   }, [cornerId])
 

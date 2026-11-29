@@ -70,7 +70,7 @@ function KindField({ value, onChange, uid }) {
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
  * «Cancelar»: the dialog's own × closes it.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, intro = null, focusName = true }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, focusName = true }) {
   const { t } = useApp()
   const uid = useId()
   const [form, setForm] = useState(initial)
@@ -110,7 +110,6 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
 
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-5" aria-label={t.obsSaveZoneTitle}>
-      {intro && <p className="text-sm text-cream/75">{intro}</p>}
       <div>
         <label htmlFor={`${uid}-name`} className={LABEL}>{t.obsSaveName}</label>
         <input

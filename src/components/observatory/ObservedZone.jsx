@@ -14,7 +14,7 @@ import { ENSEMBLE } from '../../lib/speciesList'
 import { formatCoords } from '../../lib/observatoryView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { PointFacts, PointFactsSkeleton } from './PointFacts'
-import { CornerButton } from './CornerButton'
+import { CornerCard } from './CornerCard'
 import { Thermometer, ThermometerSkeleton } from './Thermometer'
 import { SpeciesPanel } from './SpeciesPanel'
 import { ChartSection } from './ChartSection'
@@ -36,11 +36,11 @@ const MACRO_KEY = {
  * says that the species will not be listed. The place name is context: if it fails, coordinates
  * stand in and nothing is reported. Only the thermometer failing is an error to show.
  */
-export function ObservedZone({ point, saved, until = null, days, onWindow, speciesId = null, onSpeciesChange, onOpenList, headerSlot = null, actionSlot = null, filtersSlot = null }) {
+export function ObservedZone({ point, saved, until = null, days, onWindow, speciesId = null, onSpeciesChange, onOpenList, headerSlot = null, filtersSlot = null }) {
   const { t, lang } = useApp()
   // The species is the page's (the map's active one, `seta` in the URL): the zone reads and writes the same one, so a change here stays when the zone closes
   const setSpeciesId = onSpeciesChange
-  // One column (under lg)
+  // One column (under lg): the corner's card goes first, on top of everything
   const single = !useMediaQuery('(min-width: 1024px)')
   const { species: catalog } = useSpecies()
   const pickerRows = useSpeciesRows()
@@ -104,6 +104,10 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
     </>
   )
 
+  const cornerEl = (
+    <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />
+  )
+
   return (
     <section aria-label={t.obsObservedTitle} className="space-y-4">
       {/* The label and the title go in the header of the layer (`headerSlot`, as tall as the site's header) */}
@@ -114,11 +118,8 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
         </div>,
         headerSlot,
       )}
-      {actionSlot && createPortal(
-        <CornerButton point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />,
-        actionSlot,
-      )}
 
+      {single && cornerEl}
       {single && factsEl}
 
       {/* The active filters go in a bar under the layer's header (`filtersSlot`), fixed there when the zone scrolls up to it; no bar while there are none */}
@@ -138,8 +139,8 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
       )}
 
       {/* Two columns from lg up. On the left the whole zone: the facts, the thermometer, the chart, the forecast and the calendar. On the right the
-          species filter, which sticks under what shows of the layer's header, as tall as the screen shows (its list scrolls inside). Under lg one
-          column: the species list is a card after the thermometer */}
+          corner and the species filter: the corner's card scrolls away and the filter sticks under what shows of the layer's header, as tall as the
+          screen shows (its list scrolls inside). Under lg one column: the species list is a card after the thermometer */}
       <ChartSection point={point} species={activeId} speciesName={activeName} range={chosenRange} until={until} days={days} onWindow={onWindow} calendar={calendar}>
         {({ chart }) => (
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_clamp(20rem,30%,30rem)] items-start lg:items-stretch">
@@ -165,7 +166,8 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           <CalendarSection cal={calendar} speciesName={activeName} />
         </div>
         {!single && (
-          <div className="min-w-0">
+          <div className="flex flex-col gap-4 min-w-0">
+            {cornerEl}
             {/* One gap below the header, and it follows it as it leaves and comes back; on a screen shorter than 48rem it goes with the page, 28rem tall */}
             <div
               className="min-h-[16rem] h-[28rem] [@media(min-height:48rem)]:sticky [@media(min-height:48rem)]:top-[var(--col-top)] [@media(min-height:48rem)]:h-[var(--col-h)] [@media(min-height:48rem)]:transition-[top,height] [@media(min-height:48rem)]:duration-[250ms]"

@@ -45,6 +45,12 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
   const byId = new Map(rows.map(r => [r.id, r]))
   const tagged = photo.species_ids.map(id => byId.get(id) ?? { id, name: id, scientific: '', photo: null })
 
+  // A step takes its buttons away with it: the focus stays in the viewer
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.contains(document.activeElement)) dialog.focus({ preventScroll: true })
+  }, [mode])
+
   // Moving to another photo leaves any edit behind
   useEffect(() => {
     setMode('view')

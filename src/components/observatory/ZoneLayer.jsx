@@ -6,15 +6,14 @@ import { useRevealHeader } from '../../hooks/useRevealHeader'
 
 /**
  * The observed zone's layer over the whole screen (the site's header too), like a full-screen dialog, with its own
- * header: the zone's title, the corner button and the ×. Under 640px the button has a line of its own under the
- * title; from 640px it sits beside the ×. The header leaves with the scroll and comes back going up, like the
- * site's (`useRevealHeader`); `--zone-head-shown` says how much of it is in view, for what sticks under it.
+ * header: the zone's title and the ×. It leaves with the scroll and comes back going up, like the site's
+ * (`useRevealHeader`); `--zone-head-shown` says how much of it is in view, for what sticks under it.
  *
  * It owns the scroll's state so that scrolling does not render the page (the map is behind it): `children` comes
- * already built. The zone draws its title, button and filter bar into the slots handed to the three setters.
+ * already built. The zone draws its title and filter bar into the slots handed to the two setters.
  * `autoFocus`: the zone was opened from a dialog that is gone with the previous one, so the focus comes here.
  */
-export function ZoneLayer({ onClose, drop, setHeaderSlot, setActionSlot, setFiltersSlot, autoFocus = false, onAutoFocused, children }) {
+export function ZoneLayer({ onClose, drop, setHeaderSlot, setFiltersSlot, autoFocus = false, onAutoFocused, children }) {
   const { t } = useApp()
   const [layer, setLayer] = useState(null)
   const headRef = useRef(null)
@@ -79,11 +78,9 @@ export function ZoneLayer({ onClose, drop, setHeaderSlot, setActionSlot, setFilt
         className="sticky top-[var(--strip-h)] z-10 pt-[var(--zone-drop)] glass-olive border-b border-white/[0.06] [[data-theme=light]_&]:border-[var(--border-default)] [&:has(:focus-visible)]:![transform:none]"
         style={{ transform: `translateY(${offset}px)`, transition }}
       >
-        {/* From 640px one line as tall as the site's header (--header-h, published by Layout), which the layer covers */}
-        <div className="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-x-3 px-4 sm:h-[var(--header-h,5.5rem)]">
-          <div ref={setHeaderSlot} className="min-w-0 flex-1 h-[64px] sm:h-auto flex flex-col justify-center" />
-          {/* Under 640px, the second line (after the ×); its height is kept while the button arrives */}
-          <div ref={setActionSlot} className="order-last w-full h-[56px] pb-[12px] sm:order-none sm:w-auto sm:h-[44px] sm:pb-0 shrink-0" />
+        {/* As tall as the site's header (--header-h, published by Layout), which the layer covers */}
+        <div className="max-w-7xl mx-auto h-[var(--header-h,5.5rem)] flex items-center gap-3 px-4">
+          <div ref={setHeaderSlot} className="min-w-0 flex-1" />
           <button
             type="button"
             onClick={onClose}
