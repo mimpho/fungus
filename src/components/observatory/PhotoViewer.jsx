@@ -7,6 +7,8 @@ import { IC } from '../../lib/helpers'
 import { dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
 import { photoErrorText } from './photoErrors'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { useScopedBackClose } from '../../hooks/useBackClose'
 
 const ICON_BTN = 'p-2 rounded-xl hover:bg-white/10 text-cream/70 hover:text-cream disabled:opacity-60 transition-colors'
 const OVERLAY_BTN = 'px-4 py-2 rounded-xl bg-transparent border border-white/70 hover:bg-white/10 hover:border-white disabled:opacity-60 disabled:hover:bg-transparent text-white text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/50'
@@ -34,6 +36,11 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const touch = useRef(null)
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef)
+  // Back, where it counts, does what Esc does: from tagging or deleting to the photo, from the photo out
+  useScopedBackClose(true, () => { if (!busy) onClose() })
+  useScopedBackClose(mode !== 'view', () => { if (!busy) setMode('view') })
   const photo = photos[index]
   const byId = new Map(rows.map(r => [r.id, r]))
   const tagged = photo.species_ids.map(id => byId.get(id) ?? { id, name: id, scientific: '', photo: null })
@@ -95,10 +102,13 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[250] flex flex-col"
+      tabIndex={-1}
+      data-obs-dialog=""
+      className="fixed inset-0 z-[250] flex flex-col outline-none"
       style={{ background: 'rgba(0,0,0,0.96)' }}
       onClick={() => { if (mode === 'view') onClose() }}
     >

@@ -12,21 +12,21 @@ const isImage = f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.nam
 
 const SLOT = 'shrink-0 w-[150px] aspect-[4/3] rounded-2xl overflow-hidden'
 /** The thumbnails row runs edge to edge of its container (negative margin = the container's padding); the first one starts where the content does (the same padding on the row). */
-const BLEED = { card: '-mx-4 px-4', form: '-mx-6 px-6', strip: '-mx-4 px-4' }
+const BLEED = { dialog: '-mx-6 px-6', form: '-mx-6 px-6', strip: '-mx-4 px-4' }
 const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
 
 /**
  * The photos of a saved corner: a row of thumbnails (up to five, scrolling sideways when narrow)
- * and, while there is room, a dashed «Añadir foto» slot that opens the file chooser (the card draws none for a corner without photos: its first one is added in the edit dialog). Any image
+ * and, while there is room, a dashed «Añadir foto» slot that opens the file chooser (the view draws none for a corner without photos: its first one is added in the edit dialog). Any image
  * format goes (the server converts it and drops the metadata); several files, chosen together or
  * dropped on the section, are uploaded one after another up to the free places, and a notice says
  * how many were left out when there are more than fit. A thumbnail opens the viewer, where the photo's mushrooms
  * are tagged and the photo deleted. Takes the corner's `onChanged` to keep its count and species.
- * `variant` 'card' sits in the corner's card (the row bleeds to its edges); 'form' is a section of
+ * `variant` 'dialog' sits in the corner's view (the row bleeds to the dialog's edges); 'form' is a section of
  * the edit dialog, with the label the other fields have; 'strip' is the map panel's: small
- * thumbnails (nothing for a corner without photos) that open the same viewer, where they are tagged and deleted (adding is in the card and the edit dialog).
+ * thumbnails (nothing for a corner without photos) that open the same viewer, where they are tagged and deleted (adding is in the view and the edit dialog).
  */
-export function CornerPhotos({ corner, onChanged, variant = 'card' }) {
+export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
   const { t } = useApp()
   const inputId = useId()
   const { status, photos, upload, tag, remove, refreshUrls } = useCornerPhotos(corner.id, corner.photo_count, onChanged, corner.updated_at)
@@ -160,8 +160,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'card' }) {
     )
   }
 
-  // A corner without photos shows nothing in its card (no dashed slot taking height): adding the first one is in the edit dialog
-  if (variant === 'card' && corner.photo_count === 0 && photos.length === 0 && !working) return null
+  // A corner without photos shows nothing in its view (no dashed slot taking height): adding the first one is in the edit dialog
+  if (variant === 'dialog' && corner.photo_count === 0 && photos.length === 0 && !working) return null
 
   if (status === 'loading') return <p className="text-sm text-cream/60">{t.obsPhotoLoading}</p>
 
@@ -176,7 +176,7 @@ export function CornerPhotos({ corner, onChanged, variant = 'card' }) {
         <h4 className={inForm ? 'text-xs font-medium text-cream/70' : 'text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light'}>{t.obsPhotos}</h4>
         <span className={inForm ? 'text-xs text-cream/50' : 'text-[11px] text-cream/60'}>{photos.length} / {PHOTOS_MAX}</span>
       </div>
-      <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${inForm ? BLEED.form : BLEED.card} ${SCROLL_THIN}`} aria-label={t.obsPhotos}>
+      <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${inForm ? BLEED.form : BLEED.dialog} ${SCROLL_THIN}`} aria-label={t.obsPhotos}>
         {photos.map((photo, i) => (
           <li key={photo.id} className={SLOT}>
             <button
@@ -203,7 +203,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'card' }) {
           <li className={SLOT}>
             <label
               htmlFor={inputId}
-              className={`flex flex-col items-center justify-center gap-1.5 w-full h-full border-2 border-dashed border-cream/25 rounded-2xl text-sm text-cream/80 transition-colors focus-within:ring-2 focus-within:ring-cream/40 ${working ? 'opacity-60 cursor-wait' : 'cursor-pointer hover:border-cream/50 hover:text-cream'}`}
+              // `relative`: without it the hidden input is placed against the dialog and widens it
+              className={`relative flex flex-col items-center justify-center gap-1.5 w-full h-full border-2 border-dashed border-cream/25 rounded-2xl text-sm text-cream/80 transition-colors focus-within:ring-2 focus-within:ring-cream/40 ${working ? 'opacity-60 cursor-wait' : 'cursor-pointer hover:border-cream/50 hover:text-cream'}`}
             >
               <Plus size={20} strokeWidth={2} aria-hidden="true" />
               {working ? t.obsPhotoUploadingN.replace('{i}', progress.i).replace('{total}', progress.total) : t.obsPhotoAdd}

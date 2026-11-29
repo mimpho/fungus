@@ -28,12 +28,15 @@ export function useObservatoryView() {
     if (canonical) setParams(canonical, { replace: true })
   }, [params, setParams])
 
-  /** Observes a point; `until`, when given, is the last day of the zone's window (the Meteo day). */
+  /**
+   * Observes a point; `until`, when given, is the last day of the zone's window (the Meteo day). `replace`: the
+   * current history entry is an overlay's, taken over (see `useBackTakeOver`).
+   */
   const observe = useCallback(
-    (lat, lon, { until } = {}) => setParams(prev => {
+    (lat, lon, { until, replace = false } = {}) => setParams(prev => {
       const next = withPoint(prev, { lat, lon })
       return until ? withWindow(next, { until, days: view.days }) : next
-    }),
+    }, { replace }),
     [setParams, view.days],
   )
   const clear = useCallback(() => setParams(prev => withPoint(prev, null)), [setParams])

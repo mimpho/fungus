@@ -12,6 +12,7 @@ import VerifyEmail from './pages/VerifyEmail'
 import ResetPassword from './pages/ResetPassword'
 import Layout          from './components/Layout'
 import { ModalRenderer } from './components/modals/ModalRenderer'
+import { BackCloseProvider } from './hooks/useBackClose'
 
 // AdminGeneratorHub = galería + modal especie + generador simplificado (v5.4)
 const AdminGeneratorHub = lazy(() => import('./pages/AdminGeneratorHub'))
@@ -35,7 +36,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <>
+    <BackCloseProvider>
       <ScrollToTop />
       <ModalRenderer />
       <Routes>
@@ -69,6 +70,6 @@ export default function App() {
           <Route path="*"               element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </>
+    </BackCloseProvider>
   )
 }

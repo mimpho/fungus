@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useOutletContext } from 'react-router-dom'
 import { isIosApp, useAppFullscreen, useFullscreen } from '../hooks/useImmersive'
-import { X } from 'lucide-react'
 import { useApp } from '../contexts/AppContext'
 import { useObservatoryView } from '../hooks/useObservatoryView'
 import { useSavedPoints } from '../hooks/useSavedPoints'
@@ -44,6 +42,8 @@ import { WindPanel } from '../components/observatory/nav/WindPanel'
 import { ZonasPanel } from '../components/observatory/nav/ZonasPanel'
 import { HabitatPanel } from '../components/observatory/nav/HabitatPanel'
 import { ObservedZone } from '../components/observatory/ObservedZone'
+import { ZoneLayer } from '../components/observatory/ZoneLayer'
+import { useBackClose, useBackTakeOver } from '../hooks/useBackClose'
 import { SavedPointsList } from '../components/observatory/SavedPoints'
 import { ObsModal, isDialogAbove } from '../components/observatory/ObsModal'
 import { PointPanel } from '../components/observatory/PointPanel'
@@ -296,23 +296,13 @@ export default function Observatory() {
   const [mapInst, setMapInst] = useState(null) // the Leaflet map, for the desktop zoom buttons
   const [drawing, setDrawing] = useState(false) // the map is working out a layer's picture
   const [headerSlot, setHeaderSlot] = useState(null) // where the zone puts its title: the header of the layer
+  const [actionSlot, setActionSlot] = useState(null) // and its corner button
   const [filtersSlot, setFiltersSlot] = useState(null) // and its active filters: a bar under that header, so they stay in view while the zone scrolls
-  // The bar of filters is fixed under the header once the zone scrolls up to it; only then do its pills get a shadow
-  const [filtersStuck, setFiltersStuck] = useState(false)
-  const layerHeaderRef = useRef(null)
-  const sentinelRef = useRef(null)
-  useEffect(() => {
-    const head = layerHeaderRef.current
-    const sentinel = sentinelRef.current
-    const scroller = sentinel?.closest('.overflow-y-auto')
-    if (!zoneOpen || !head || !sentinel || !scroller) return undefined
-    // Stuck = the sentinel (just above the bar) has gone up behind the header
-    const check = () => setFiltersStuck(sentinel.getBoundingClientRect().top < head.getBoundingClientRect().bottom - 1)
-    check()
-    scroller.addEventListener('scroll', check, { passive: true })
-    window.addEventListener('resize', check)
-    return () => { scroller.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
-  }, [zoneOpen, observed?.lat, observed?.lon]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A zone opened from the list inside another one takes the focus: the button that had opened the list is gone
+  const focusZone = useRef(false)
+  const takeOver = useBackTakeOver()
+  // Inside the zone, Back closes the list of saved points first
+  useBackClose(savedOpen && zoneOpen, () => setSavedOpen(false))
   // The map over the whole screen (the site's header too) and, where the browser allows it, the browser's own
   // fullscreen (iPhone Safari has none: there only the header goes). The state follows the browser leaving fullscreen by itself.
   // Starts on when the browser is already in fullscreen (the page was left through the menu and opened again)
@@ -523,11 +513,15 @@ export default function Observatory() {
   }
 
   function handleObserve(point) {
-    // The zone opens on the Meteo day: its window ends there, or on the last day with real data when the
-    // day is a forecast one
+    // From the map the zone opens on the Meteo day: its window ends there, or on the last day with real data when
+    // the day is a forecast one. From the list inside a zone, the next point keeps that zone's date and days
     const lastReal = layerDays(rainShown ? rain.data : temperatureShown ? temperature.data : windShown ? wind.data : layer.data).lastDate
-    const zoneUntil = (probabilityOn || rainOn || temperatureOn || windOn) && layerDate ? (layerDate > lastReal ? lastReal : layerDate) : undefined
-    if (!samePoint(observed, point)) observe(point.lat, point.lon, { until: zoneUntil })
+    const zoneUntil = !zoneOpen && (probabilityOn || rainOn || temperatureOn || windOn) && layerDate ? (layerDate > lastReal ? lastReal : layerDate) : undefined
+    if (!samePoint(observed, point)) {
+      focusZone.current = zoneOpen
+      // Chosen in the list over a zone, the new one takes the list's history entry: Back goes to the previous zone
+      observe(point.lat, point.lon, { until: zoneUntil, replace: takeOver() })
+    }
     // The point's card stays on the map under the layer, for when the layer is closed
     setPending({ lat: point.lat, lon: point.lon })
     setSavedOpen(false)
@@ -547,6 +541,7 @@ export default function Observatory() {
       speciesId={layerSpecies}
       onSpeciesChange={setLayerSpecies}
       headerSlot={headerSlot}
+      actionSlot={actionSlot}
       filtersSlot={filtersSlot}
     />
   )
@@ -840,40 +835,19 @@ export default function Observatory() {
           </div>
 
           {/* The observed zone: a layer over the whole screen (the header too), above the map, which stays mounted under it */}
-          {zoneOpen && createPortal(
-            <div
+          {zoneOpen && (
+            <ZoneLayer
               key={`${observed.lat},${observed.lon}`}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t.obsTitle}
-              className="page-gradient fixed inset-0 z-[150] overflow-y-auto overscroll-contain"
-              style={{ '--zone-drop': zoneDrop }}
+              onClose={closeZone}
+              drop={zoneDrop}
+              setHeaderSlot={setHeaderSlot}
+              setActionSlot={setActionSlot}
+              setFiltersSlot={setFiltersSlot}
+              autoFocus={focusZone.current}
+              onAutoFocused={() => { focusZone.current = false }}
             >
-              {/* As tall as the site's header (--header-h, published by Layout), which the layer covers */}
-              <div ref={layerHeaderRef} className="sticky top-0 z-10 pt-[var(--zone-drop)] glass-olive border-b border-white/[0.06] [[data-theme=light]_&]:border-[var(--border-default)]">
-                <div className="status-strip" aria-hidden="true" />
-                <div className="max-w-7xl mx-auto h-[var(--header-h,5.5rem)] flex items-center gap-3 px-4">
-                  <div ref={setHeaderSlot} className="min-w-0 flex-1" />
-                  <button
-                    type="button"
-                    onClick={closeZone}
-                    aria-label={t.obsZoneClose}
-                    title={t.obsZoneClose}
-                    className="shrink-0 p-2.5 rounded-xl text-cream/70 hover:text-cream hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40"
-                  >
-                    <X size={20} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-              {/* The zone's active filters (species, days): a bar under the header that keeps its place in the page and, when the zone scrolls up to it, stays fixed under the header. No background; its pills have a shadow only while it is fixed */}
-              <div ref={sentinelRef} aria-hidden="true" className="h-px -mb-px" />
-              <div ref={setFiltersSlot} data-stuck={filtersStuck} className="group sticky top-[calc(var(--header-h,5.5rem)+var(--strip-h)+var(--zone-drop)+1px)] z-10 pointer-events-none empty:hidden" />
-              <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 space-y-6">
-                {zoneEl}
-                <p className="text-xs text-cream/50 pt-4 border-t border-white/[0.06]">{t.obsDisclaimer}</p>
-              </div>
-            </div>,
-            document.body,
+              {zoneEl}
+            </ZoneLayer>
           )}
         </>
       )}

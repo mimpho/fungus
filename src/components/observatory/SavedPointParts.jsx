@@ -70,7 +70,7 @@ function KindField({ value, onChange, uid }) {
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
  * «Cancelar»: the dialog's own × closes it.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, intro = null, focusName = true }) {
   const { t } = useApp()
   const uid = useId()
   const [form, setForm] = useState(initial)
@@ -92,7 +92,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
   // Opened by a button in a small scrolling panel: bring it into view and start at the name
   useEffect(() => {
     formRef.current?.scrollIntoView?.({ block: 'nearest' })
-    formRef.current?.querySelector('input[type=text]')?.focus({ preventScroll: true })
+    if (focusName) formRef.current?.querySelector('input[type=text]')?.focus({ preventScroll: true })
   }, [])
 
   async function submit(e) {
@@ -110,6 +110,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
 
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-5" aria-label={t.obsSaveZoneTitle}>
+      {intro && <p className="text-sm text-cream/75">{intro}</p>}
       <div>
         <label htmlFor={`${uid}-name`} className={LABEL}>{t.obsSaveName}</label>
         <input
@@ -149,7 +150,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       <SaveError error={error} />
       <div className="flex items-center gap-3 pt-4 border-t border-cream/10">
         {onRemove && (
-          <button type="button" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-xl text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
+          <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-xl text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
             {t.obsSavedRemove}
           </button>
         )}
