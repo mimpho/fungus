@@ -2,6 +2,8 @@
 from datetime import timedelta
 from types import SimpleNamespace
 
+import pytest
+
 from app.services.point_calendar import (
     AHEAD_DAYS,
     GOOD_SCORE,
@@ -73,11 +75,11 @@ class TestForecastThenEstimate:
         assert future[0]["precipitation_mm"] == 22.0
         assert future[10]["precipitation_mm"] == 0.0  # estimate: no rain
 
-    def test_a_forecast_row_with_missing_values_falls_back_to_the_estimate(self):
+    def test_a_forecast_row_with_missing_values_ends_the_forecast_there(self):
         rows = _rows() + _forecast_rows(3)
         rows[-2].temp_max_c = None
         future = _cal(rows)["days"][REAL_DAYS:]
-        assert [d["basis"] for d in future[:3]] == ["forecast", "estimate", "forecast"]
+        assert [d["basis"] for d in future[:3]] == ["forecast", "estimate", "estimate"]
 
 
 class TestEstimate:
@@ -140,3 +142,34 @@ class TestDateAndSpecies:
         low = build_calendar(_rows() + _forecast_rows(), TODAY, 667, 667)
         high = build_calendar(_rows() + _forecast_rows(), TODAY, 667, 1667)
         assert high["days"][REAL_DAYS]["temp_max_c"] == low["days"][REAL_DAYS]["temp_max_c"] - 6.5
+
+
+class TestOnlyARecentForecastWithNoGaps:
+    @pytest.mark.parametrize(
+        "name",
+        ["complete and fresh", "a gap at today+3", "stale from today+4 on", "all stale",
+         "today missing"],
+    )
+    def test_1_12_forecast_days_are_the_chain_and_estimates_follow(self, name):
+        from tests.unit.test_point_forecast import CHAINS
+
+        rows, n = CHAINS[name]
+        cal = _cal(rows())
+        future = cal["days"][REAL_DAYS:]
+        assert [d["basis"] for d in future] == ["forecast"] * n + ["estimate"] * (AHEAD_DAYS - n)
+        assert cal["forecast_days"] == n
+        assert cal["days"][:REAL_DAYS] == _cal()["days"][:REAL_DAYS]  # the real week
+
+    def test_1_12_with_yesterday_missing_everything_ahead_is_an_estimate(self):
+        from tests.unit.point_dates import day, forecast
+
+        observed = _rows(last=day(-2))
+        cal = _cal(observed + forecast())
+        assert cal["forecast_days"] == 0 and cal["date"] == day(-2).isoformat()
+        assert cal == _cal(observed)
+
+    def test_1_13_from_an_earlier_date_it_is_a_pure_estimate(self):
+        from tests.unit.point_dates import forecast
+
+        on = REF - timedelta(days=10)
+        assert _cal(_rows() + forecast(), on=on) == _cal(_rows(), on=on)

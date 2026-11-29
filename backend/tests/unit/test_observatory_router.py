@@ -1,6 +1,6 @@
 """/observatory/point/*: login, validation, cache source, errors. No DB, no network."""
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -512,3 +512,74 @@ class TestEnsembleBlock:
         ens = Ensemble((Member(p, (9, 10)), Member(p, (3, 4)), Member(p, ())))
         assert _ensemble_block(ens, "2026-10-19") == {"count": 2, "climate_only": False}
         assert _ensemble_block(Ensemble(()), "2026-10-19") == {"count": 0, "climate_only": True}
+
+
+# ── Dates up to a week ahead (T1 of the observed zone's date) ─────────────────
+
+def _iso(ahead):
+    return (TODAY + timedelta(days=ahead)).isoformat()
+
+
+def _age_forecast(env, fetched):
+    """Stamps the stored forecast rows (from today on) with a download time."""
+    for (_, on), row in env.store.rows.items():
+        if on >= TODAY:
+            row["fetched_at"] = fetched
+
+
+DATED = ["snapshot", "species"]
+
+
+class TestDatesUpToAWeekAhead:
+    async def _get(self, env, path, **params):
+        async with _client(env.app) as c:
+            r = await c.get(f"/observatory/point/{path}", params={**SANTA_FE, **params})
+        assert r.status_code == 200
+        return r.json()
+
+    @pytest.mark.parametrize("path", DATED)
+    @pytest.mark.parametrize(
+        ("asked", "answered", "basis", "clamped"),
+        [(None, -1, "real", False), (-5, -5, "real", False), (0, 0, "forecast", False),
+         (7, 7, "forecast", False), (12, 7, "forecast", True)],
+    )
+    async def test_the_answer_carries_the_contracts_fields(
+        self, env, path, asked, answered, basis, clamped
+    ):
+        _logged_in(env)
+        body = await self._get(env, path, **({} if asked is None else {"date": _iso(asked)}))
+        assert {k: body[k] for k in (
+            "date", "last_data_date", "max_date", "forecast_from", "basis", "clamped")
+        } == {
+            "date": _iso(answered), "last_data_date": _iso(-1), "max_date": _iso(7),
+            "forecast_from": _iso(0), "basis": basis, "clamped": clamped,
+        }
+
+    @pytest.mark.parametrize("path", DATED)
+    async def test_1_6_a_stale_forecast_is_not_offered(self, env, path):
+        _logged_in(env)
+        await self._get(env, path)  # loads the cell
+        _age_forecast(env, datetime(2026, 10, 11, 23, 59, tzinfo=UTC))
+        body = await self._get(env, path, date=_iso(3))
+        assert (body["date"], body["max_date"], body["clamped"]) == (_iso(-1), _iso(-1), True)
+
+    async def test_changing_the_date_asks_open_meteo_nothing_more(self, env):
+        _logged_in(env)
+        await self._get(env, "snapshot")
+        for path in (*DATED, "forecast", "calendar"):
+            await self._get(env, path, date=_iso(5))
+        assert len(env.log["fetch"]) == 1 and len(env.log["resolve"]) == 1
+
+    async def test_1_11_the_forecast_endpoint_follows_the_same_rule(self, env):
+        _logged_in(env)
+        fresh = await self._get(env, "forecast")
+        _age_forecast(env, datetime(2026, 10, 11, 23, 59, tzinfo=UTC))
+        stale = await self._get(env, "forecast")
+        assert fresh["forecast_days"] == 16 and stale["days"] == []
+
+    async def test_1_12_the_calendar_follows_the_same_rule(self, env):
+        _logged_in(env)
+        fresh = await self._get(env, "calendar")
+        _age_forecast(env, datetime(2026, 10, 11, 23, 59, tzinfo=UTC))
+        stale = await self._get(env, "calendar")
+        assert fresh["forecast_days"] == 16 and stale["forecast_days"] == 0

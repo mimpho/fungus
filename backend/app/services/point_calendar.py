@@ -1,8 +1,9 @@
 """
 Calendar of a point: the last 7 real days and the next 35.
 
-The next days use the cell's stored forecast (16 days from today) as far as it reaches; after
-that, and whenever there is none, an estimate without forecast: no rain, and the mean
+The next days use the cell's stored forecast (16 days from today) as far as it counts (recent,
+with no gaps from today and with yesterday observed: point_series.forecast_chain); after that,
+and whenever there is none, an estimate without forecast: no rain, and the mean
 temperatures, humidity (at most 85 %) and wind of the last real week repeated. Every day says
 which of the three it is, so the front never presents an estimate as a forecast.
 """
@@ -10,8 +11,9 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Any
 
-from app.services.elevation_correction import correct_day, elevation_delta_m
+from app.services.forecast_window import forecast_fresh_since
 from app.services.point_ensemble import Ensemble, score_series
+from app.services.point_forecast import FORECAST_DAYS
 from app.services.point_series import prepare_climate
 from app.services.scoring import score_label
 from app.services.scoring_v2 import ClimateDay, SpeciesParams, V2Result
@@ -77,11 +79,11 @@ def build_calendar(
     # earlier date the calendar is a pure estimate, it must not look at what happened afterwards.
     forecast: dict[date, ClimateDay] = {}
     if ref == last:
-        delta = elevation_delta_m(point_elevation_m, cell_elevation_m)
-        for r in rows:
-            d = ClimateDay.from_row(r) if r.date > ref else None
-            if d is not None:
-                forecast[d.date] = correct_day(d, delta)
+        with_forecast, _ = prepare_climate(
+            rows, today, cell_elevation_m, point_elevation_m,
+            today + timedelta(days=FORECAST_DAYS - 1), forecast_fresh_since(today),
+        )
+        forecast = {d.date: d for d in with_forecast if d.date > ref}
 
     last_week = history[-REAL_DAYS:]
     ahead: list[tuple[ClimateDay, str]] = []

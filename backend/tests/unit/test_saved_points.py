@@ -684,3 +684,31 @@ class TestModel:
         revisions = {p.name[:3] for p in VERSIONS.glob("0*.py")}
         assert "019" in revisions and "020" in revisions
         assert len([p for p in VERSIONS.glob("020_*.py")]) == 1
+
+
+# ── A saved point's species up to a week ahead (T1 of the zone's date) ────────
+
+class TestSpeciesOfASavedPointUpToAWeekAhead:
+    @pytest.mark.parametrize(
+        ("ahead", "answered", "basis", "clamped"),
+        [(-5, -5, "real", False), (3, 3, "forecast", False), (12, 7, "forecast", True)],
+    )
+    async def test_1_8_it_takes_a_date_with_the_same_fields_and_rules(
+        self, env, ahead, answered, basis, clamped
+    ):
+        env.cover = FOREST
+        pid = (await _save(env)).json()["id"]
+
+        def iso(n):
+            return (TODAY + timedelta(days=n)).isoformat()
+
+        async with _client(env.app) as c:
+            r = await c.get(f"{BASE}/{pid}/species", params={"date": iso(ahead)})
+        body = r.json()
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        assert {k: body[k] for k in (
+            "date", "last_data_date", "max_date", "forecast_from", "basis", "clamped")
+        } == {
+            "date": iso(answered), "last_data_date": iso(-1), "max_date": iso(7),
+            "forecast_from": iso(0), "basis": basis, "clamped": clamped,
+        }
