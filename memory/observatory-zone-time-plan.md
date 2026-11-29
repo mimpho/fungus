@@ -17,7 +17,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 | T1 · Back end (TDD) | ✅ 2026-11-29 |
 | T5 · Corner card, modal and form | 🟡 built 2026-11-29; real phone and the open QA points pending |
 | T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); real phone and the open QA points not recorded |
-| T3 · Weather card | ⬜ |
+| T3 · Weather card | 🟡 redesigned while tried in the browser, committed 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`); real phone, real API and CA / EN on screen pending |
 | T4 · Calendar by months | ⬜ |
 | R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
 
@@ -213,21 +213,23 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 
 ## T3 — weather card
 
-- `lib/forecastData.js` gets a builder that takes the series and the forecast and returns, for the date's mode, **7 cards, the strip and the summary** (PRD, «Weather card»). Days up to `lastDate` come from the series' `climate`; from today on, from `/point/forecast`.
-- A day without data is a card of the same size with «Sin datos». With no forecast at all, the seven cards say so (today's one-line note would change the height).
-- The series request moves to `ObservedZone`, keeping the last answer while a new species loads: changing species must not blank the weather.
-- The footnote and the wind label follow the mode.
+**Redesigned 2026-11-29 (Marcos), before it was built:** one row of 7 days with arrows replaces the 7 cards plus strip. The product rules are in the PRD, «Weather card»; this replaces the first plan of this task and, for the card, A4.
+
+- `lib/forecastData.js`: the 7 days around a centre, when it moves, where the arrows stop, which days can be tapped, and the 7 days with their summary, from the series (before today) and `/point/forecast` (today on).
+- The series request is in `ObservedZone` since T2; it keeps the last answer while a new species loads, and the zone keeps the last days seen: changing species must not blank the weather.
 
 | # | Given | When | Then |
 |---|---|---|---|
-| 3.1 | A past date | — | D−6…D, D marked; D−15…D−7; rain of the 7 cards |
-| 3.2 | «Now» | — | As before the epic |
-| 3.3 | +3 / +7 | — | Today…+6 with D marked / +1…+7 with D marked |
-| 3.4 | The floor | — | Cards and strip complete |
-| 3.5 | A day without data; a forecast of 4 days | — | Gap cards; same height |
+| 3.1 | A past date | — | D in view, marked |
+| 3.2 | «Now» | — | Today−3…today+3, today marked and dashed |
+| 3.3 | +3 / +7 | — | D in view, marked, dashed |
+| 3.4 | The floor | — | The 7 days complete; earlier days are not buttons; ‹ stops |
+| 3.5 | A day without data; a short forecast | — | Gap cards; same height |
 | 3.6 | Species changed on a past date | — | The card does not blank |
+| 3.7 | Arrows | — | Up to 3 days, one day in view kept at every width; date and URL unchanged; they stop at both ends |
+| 3.8 | A day tapped | — | It becomes the date (today: «now»); the row does not move |
 
-**Files:** `ForecastSection.jsx`, `lib/forecastData.js`, `ChartSection.jsx`, `ObservedZone.jsx`, `i18n.js`.
+**Files:** `ForecastSection.jsx`, `lib/forecastData.js`, `ObservedZone.jsx`, `i18n.js`.
 
 ---
 
@@ -261,7 +263,7 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 | A1 | From 640 to 1023 px (tablet upright, narrow window), not a short landscape | **a)** Bottom sheet, as the phone · **b)** The desktop column, narrower · **c)** Side panel, as landscape | **a)**: the map already treats these widths as the phone layout. The corner button follows PRD question 4: icon only under 1024 px |
 | A2 | Desktop under 48 rem high | **a)** The whole column sticks: slider fixed, list takes the rest; under a minimum list height the column scrolls inside · **b)** Only the slider sticks, the list goes with the page · **c)** Nothing sticks (as today) | **a)** |
 | A3 | Page behind the landscape panel (a tap outside already closes it) | **a)** Not dimmed; that tap only closes · **b)** Dimmed | **a)**: the effect of the date stays visible |
-| A4 | Weather summary on future dates | **a)** It describes the 7 cards: «en los próximos 7 días» up to +6; «del {from} al {to}» at +7 · **b)** It describes the days from today to D | **a)**: one rule, «the summary speaks of the cards» |
+| A4 | Weather summary on future dates | **a)** It describes the 7 cards: «en los próximos 7 días» up to +6; «del {from} al {to}» at +7 · **b)** It describes the days from today to D | **a)**: one rule, «the summary speaks of the cards». Kept as the rule in T3's redesign, always with «del {from} al {to}» |
 | A5 | The corner's stack of dialogs (table in T5) | As written · changes | As written |
 | A6 | Order of the tasks | **a)** T1 → T5 → T2 → T3 → T4 · **b)** T1 → T2 → T3 → T4 → T5 | **a)** |
 
@@ -423,6 +425,27 @@ Checked with the fake API: pills' × on the closed sheet (neither opens it, the 
 
 Known: the chart's temperature band is not drawn for a species outside the list (its thresholds come from the list). The search also matches Latin synonyms, so «boletus» finds species now in other genera. Checked with the fake API (three species fit): search with matches in both blocks, only outside and none; no block without a search; choosing one outside (pinned, labelled, pill, search cleared); the phone's tall sheet at 360 with a species chosen from the URL; block heading and note ≥ 4.7:1 dark, 6.1:1 light (its cards use the dimming of the out-of-season ones, not measured). Not checked: thermometer and chart of one of them against a real API, CA and EN on screen.
 
+**Click on the chart and its mark (2026-11-29, Marcos, asked during T3; goes in its own commit).** Rules in the PRD, «Date rules». Mark **M4** (discarded: line with the date on top, point with the score, highlighted column, «Hasta… / Después»; M1 and M5 would run into the events' numbers). Weighed and dropped: a drag that does not move the date (it would break «the window's end is the observed day»); moving the day to the middle (on the score tab it already sits at `dias / (dias + days ahead)`, the middle with 20 days).
+- `isSelectable` moved to `lib/zoneDate.js` (the weather card and the chart share it). `ChartSection` writes the date and says which day is marked (while dragging, the window's end); `WeatherChart` draws the mark, drops the axis dates under it and tells a click from a drag: under 4 px with a mouse, 8 px with a finger, no vertical stray, and `pointerup` only.
+- A finger's day box now stays after lifting (`pointerleave` clears it only for a mouse); it closes when the date changes from elsewhere.
+- Checked with the fake API: a real mouse click and synthetic pointer events at 1440 (today, +4, beyond the reach, a past day, a day after the date, a shaky click, a drag, a tap, a shaky tap, a cancelled gesture, a vertical stray), a tap at 375 light, before the floor with `dias` 180, the rain tab. `npm run build`; the script for the pure functions, 64 of 64. **Not done:** a real finger, the other tabs but rain, CA / EN, dark on the phone, the mark's contrast other than the pill's colours (`--nav-active` with white), a future date on a tab other than the score's on screen.
+- Seen, from before: the line over the chart reads «12 con previsión y el resto estimados» when there is no rest.
+- **Marcos, 2026-11-29, asked how the click went when tried on his front:** «Va bien». A general approval of the click: no point was reported one by one, so what is marked not done above stands.
+
+**Movable marker (2026-11-29, Marcos, after the click; it replaces the click that slid the chart).** Rules and table in the PRD, «Date rules», «The chart's marker». Why: dragging the chart stops at today, so the days ahead could not be reached by dragging. Agreed from a table before building; discarded: keeping the old rule and sliding the chart after the release.
+- `lib/timeline.js`: `dayIndex`, `markerDay`; `commitOf` takes the marker's offset (0 = the previous rules, unchanged).
+- `ChartSection` keeps where the chart was left (`held`: the window's last day, for the date it wrote) and drops it when the date comes from elsewhere. The window's lower bound lets the marker, not the end, reach the floor.
+- `WeatherChart`: the handle is an HTML box over the SVG (`touch-action: none`). `Timeline`: the small mark.
+- This changes T2's chart rules: cases 2.2 to 2.8 hold with the marker in its usual place; 2.7 (stretch the start with a future date) was not run again with a future date.
+- Checked: a throwaway script for the marker's date rules (12 of 12) and the weather card's (64 of 64); `npm run build`. With the fake API at 1440: the handle dragged by a real mouse ahead and past the reach; with synthetic events, into the past, a cancelled gesture, chart drags with the marker inside and ahead, «Volver a hoy», clicks, the slider by key, a weather card tap, the timeline's left arrow, stretch, Home and End, a drag from «now». At 375 light: the handle's box (44 × 44, on top, `touch-action: none`), synthetic touch to +4, past the reach and past the first day in view; no sideways overflow.
+- **Not done:** a real finger, the timeline dragged by pointer, the other tabs with the marker moved, CA / EN, dark on the phone, species change with the marker moved, the contrast of the timeline's mark. The handle has no keyboard (the date slider and the weather card do the same job).
+- Known: dragging the handle over today writes «now», so on release the mark goes to the last day with data.
+- **Then (Marcos):** the faint band over the days after the window's end went: that end no longer means the observed day. The band from today, with its dashed line and «Desde hoy: previsión», stays (Claude's reading of the request: it marks where the forecast starts). Seen at 1440 dark with the fake API: one band.
+
+**The chart's event circles (2026-11-30, Marcos; goes with the chart's commit).** They looked clickable and did nothing. A click or tap unfolds «Detonantes y frenos» at the foot of the card; hovering or focusing one shows its number and kind and, in bold, what happened (first built with the dates, which Marcos found less important). Claude's additions: the list scrolls to the event and highlights it (unfolded alone it may stay below the screen; Marcos then asked for the highlight to fade on its own instead (5 s at first, then 3 s) of staying until the list is folded); the circles are real buttons over the drawing, 28 × 26 px.
+- Checked with the fake API (four events added to it): at 1440 dark a real hover and click (list open, event 2 in view, date and URL unchanged), reopening with the same circle, another circle, Tab and Enter, no circles with the layer off, the rain and wind tabs; at 375 light a synthetic tap (event in view above the filters' bar, no date change). `npm run build`.
+- **Not done:** a real finger, CA / EN. Known: the touch area is under 44 px, and events a few days apart overlap (15 px between two at 375), as their circles already did.
+
 **Marcos, 2026-11-29, after trying it in the browser against his local API:** «ya lo tenemos», and asked for the commit. A general approval: no point was reported one by one, so every ⬜ and 🟡 below stands, the real phone among them. The score graph is in the approved version; he did not rule on it by itself, so it stays behind its switch. The table below is of the first build; the later passes say what was checked after each change.
 
 **Experiment, the score graph** (`zone/curve/ScoreCurve.jsx`): past from the series (one figure per week counted back from yesterday), forecast days from the calendar's answer, drawn with the map's `DayArea`, 40 px high. No request of its own. Switch: `localStorage` `fungus-zone-curve` = `off`. **Recipe to remove:** delete `zone/curve/`; in `ZoneDayBar.jsx` remove the import, `withCurve`, `last` and the `curve` prop (`height` = `BASE_PX`; the `series` and `calendar` props go too, and in `ObservedZone.jsx`'s `slider`); in `DayBar.jsx` the `curve` prop (`barsPx` = `zoneBar ? 0 : BARS_PX`); in `DayArea.jsx` the `height` prop.
@@ -462,4 +485,53 @@ Known: the chart's temperature band is not drawn for a species outside the list 
 | Real API, Safari, screen reader, browser's own Back button | ⬜ not done |
 
 ### T3
+
+Built 2026-11-29. Front end only: no back-end change, no migration, no new request.
+
+**Commits (2026-11-30):** `6368ef5`, the weather card, and `176df11`, the chart (click, movable marker, event circles; notes under «As built — T2»). Each was built from a clean copy of its commit, and the throwaway scripts passed on it. Marcos asked for them after iterating on both in the browser; the points below were not reported one by one, so what is marked not done stands.
+
+**The design changed before the screen was built (Marcos; the PRD, «Weather card», has the result).** A first version of the pure functions followed the approved table (window by mode plus a strip). On the drawings of the strip Marcos dropped the second row. Chosen: **A3** (day without data), **B4** (chosen day), then **S2** (weeks with today in the middle of the current one; discarded: Monday to Sunday, from today, today sixth), **F1** (arrows in the head; discarded: beside the row, below it, over its edges), **H2** (today drawn as forecast), **P1** (chosen forecast day dashed). Strip options C1–C4 discarded.
+
+**Changes on trying it, the same day (Marcos):**
+1. Arrows of 3 days instead of a week, so that the continuation shows. This drops S2's fixed blocks for a window that slides.
+2. On «Hoy», today's card selected. First asked with a solid border, corrected at once: dashed, as today is still forecast. The footnote is as it was.
+3. Found in the check, Claude's fix, **not ruled on:** with a step of 3 and 2 cards in view (360 px) every day in view was lost from the second press on. The step is now one less than the cards that fit, 3 at most. The arrows' labels no longer name a number («Días anteriores / siguientes»).
+
+**The card** (`ForecastSection.jsx`, `lib/forecastData.js`):
+- `windowDays`, `centerFor`, `arrowsFor`, `isSelectable`, `buildWindow`. Days are UTC dates (`todayIso`), as in the rest of the zone; before this task the card marked «Hoy» with the user's local day.
+- The centre of the 7 days is local state: the arrows move it, and a date it does not hold takes it along.
+- The row opens on the zone's day when a date moves the 7 days; within them it scrolls only if the card is not fully in view. After an arrow its scroll is set back to where it was (scroll snapping would follow the card). The step is measured on the click (`stepFor`).
+- A day that can be tapped is a button with `aria-pressed`; the others are plain cards. The arrows use `aria-disabled`, so the focus stays at the ends. Forecast days say so in their accessible name.
+- Height: every card keeps the tag's row, the summary keeps room for 3 lines under 640 px and 2 from there, and the loading block is about the card's height (560 / 420 px; it was 360).
+- Under F1 the summary went to its own full-width line (beside the arrows it took more lines at 360).
+- Failed forecast, or failed series before any day was seen: the common notice with «Reintentar» in the card's place.
+- `ObservedZone`: the series keeps its previous answer (`keepPrevious`) and the zone keeps the last days seen for the card. The chart still reads the series only when it is ready.
+- Contrast, to reach 4.5:1: the cards' secondary text is cream at 80 % (70 % gave 4.24, 3.84 on the chosen card, dark); the chosen tint is 16 %; the text of «Helada» and «Lluvia útil» is cream, as «Calor» already was (their colours gave 3.04 and 3.38, dark).
+- Texts: the title and the summary changed in ES, CA and EN. In CA the range reads «entre {from} i {to}» (a «del {from}» would need «de l'1»).
+
+**How it was checked (2026-11-29):** `npm run build`; a throwaway script for the pure functions (64 of 64, ES / CA / EN, run again after the last change to them); a throwaway fake API injected by a throwaway Vite config on port 5174, with the API base on a closed port (all removed, `launch.json` restored). No request to port 8000 or to Open-Meteo was seen in the page's resources. Marcos's front (5173) and API (8000) were already running and were not touched; while the functions were being rewritten the app on 5173 had a broken import for a few minutes (hot reload), fixed with a temporary shim.
+
+| QA point | Result |
+|---|---|
+| 3.1 past · 3.2 «now» · 3.3 +7 · 3.4 floor | ✅ done (+3 and +7 on screen; +1 and +6 too) |
+| 3.5 gap in the past, forecast of 2 and 3 days, none | ✅ done: same height, › stops |
+| 3.6 species changed on a past date, series slowed 2.5 s | ✅ done by removing the species with its pill's × (same node, no loading block). Choosing another species in the list: not done (the fake lists none) |
+| 3.6 with the new species' series failing | ⬜ not done (the attempt did not change the species); read in the code |
+| 3.7 arrows, last version: 60 presses at each width with both ends and both ends of the row's scroll: at least one day in view kept every time; steps 1 (360), 3 (768), 2 (1024), 3 (1440); height unchanged | ✅ done; no request and date / URL unchanged checked on the 3-day version at 1440 |
+| 3.8 tap past, future and today (last version, 375): the 7 days unmoved, today marked and dashed on «now»; Enter on a focused card (weekly version: one snapshot and one species request, focus stays) | ✅ done |
+| Date from the URL on load (before the floor) and from the slider by keys | ✅ done |
+| Date from the chart's timeline or drag | ⬜ not done (same value; not driven) |
+| Failed forecast and failed series, retry | ✅ done |
+| Same height wherever the card goes | ✅ done on the weekly version in all 27 weeks: 360 (580 px), 375 (562, CA), 768, 1024 × 768, 924 × 412, 740 × 360, 1440 × 700; 360 in ES, CA and EN. With the sliding days, ✅ again at 360, 768, 1024 and 1440 in ES (the presses above); the other sizes, CA and EN not swept again |
+| No sideways page overflow, no raw key, nothing outside its card | ✅ done in the weekly version's sweep |
+| Seen on screen | ✅ weekly version: 1440 × 900 dark and light, 360 × 740 dark, 375 × 812 light. Last version: 1440 × 900 (today marked, still solid) and 375 × 812 dark (today marked, dashed). The other sizes were measured, not seen |
+| CA and EN seen on screen | ⬜ not done (measured only) |
+| Contrast, light and dark, every week (weekly version) | ✅ done after the fixes: lowest 4.57 dark, 5.16 light (computed colours over the three gradient colours; the disabled arrow exempt). Today marked uses the chosen day's colours; not measured again. Dashed border and gold border: not measured |
+| Keyboard focus ring on a day | ✅ done (seen, light) |
+| «Hoy» with a stale cell | 🟡 script only |
+| Real phone: swiping the row and tapping a day | ⬜ not done |
+| Real API, Safari, screen reader | ⬜ not done |
+
+**Known:** the row is wider than the card at every width, as before, so at 1440 not all 7 days are in view; at 360 the title takes three lines beside the arrows with a long place name. On a phone the arrows move one day: the date slider is the way to go far.
+
 ### T4

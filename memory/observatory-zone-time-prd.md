@@ -16,6 +16,8 @@ In the observed zone only the chart can go back in time. The weather card always
 - On a phone (under 640 px) the chart has no timeline: dragging the chart moves the window, but there is no control to go back to today other than removing the date pill.
 - A forecast day chosen on the map is lost on «Observar»: the zone stops at the last day with real data.
 
+**Changed 2026-11-29 (Marcos, during T3):** the chart's end date and the zone's date are no longer always the same value: the zone's day is the one under the chart's marker, which can be put on any day in view («Date rules», «The chart's marker»).
+
 **Principle (Decided):** the observed zone has two filters, **date** and **species**. They are always in sight and every block that depends on them reads them. The chart keeps its own timeline because it also chooses a range; its end date and the zone's date are the same value.
 
 ---
@@ -62,7 +64,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 | Filters column and sheet | Date slider and active species, always in sight (see «Layout») |
 | Going back | To the floor of the 180-day series (see «Date rules») |
 | Up to 7 days ahead | In the whole zone, from the stored forecast. **Needs back end** |
-| Weather card on past dates | See «Weather card» |
+| Weather card around the date, past and forecast | See «Weather card» |
 | Calendar by months | Month pager, tappable days, summary per month |
 | The corner's card | A card, to be read, with «Ver mi rincón»; editing stays in its dialog. See «Corner card» |
 | ES / CA / EN, light and dark | Desktop, phone upright, short landscape |
@@ -86,20 +88,35 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 
 ## Date rules (Decided, except where marked)
 
-| Slider position | URL | Thermometer and species | Weather card | Calendar | Chart |
+| Slider position | URL | Thermometer and species | Weather card (see «Weather card») | Calendar | Chart |
 |---|---|---|---|---|---|
-| A past day, yesterday included | `hasta=D` | Up to D | Past view of D | D's month, D marked | Window ends on D |
-| **Hoy** = «now» | no `hasta` | Last day with data, as today | Forecast from today, as today | Current month | Window ends on the last day with data |
-| +1 to +7 | `hasta=D` | D, from the forecast, and say so | Forecast view with D marked | D's month, D marked | Window ends on the last day with data; D marked among the score days ahead |
+| A past day, yesterday included | `hasta=D` | Up to D | D in view and marked | D's month, D marked | Window ends on D |
+| **Hoy** = «now» | no `hasta` | Last day with data, as today | Today in view and marked | Current month | Window ends on the last day with data |
+| +1 to +7 | `hasta=D` | D, from the forecast, and say so | D in view and marked | D's month, D marked | Window ends on the last day with data; D marked among the score days ahead |
 
 - **Today is not a separate position:** «Hoy» is «now». With no `hasta` the figures are those of the last day with data. Choosing yesterday writes `hasta` and is a past view.
 - **Forecast reach:** the future stretch goes only as far as there is a recent forecast with no gaps, at most +7. It can be shorter than 7 days or empty.
 - **Floor:** the oldest day that can be chosen is the start of the series plus 15 days, which the weather card needs (on 2026-11-29 about 165 days back, mid-June). An older `hasta` (a link, the map's selector, which reaches further back) is raised to the floor in every block and in the URL.
 - **A later `hasta`** than the forecast reaches is lowered to the last day it reaches.
 - **`dias` is the chart's alone.** The slider never changes it. If the window does not fit before D (near the floor, or near the start of the series), the chart draws fewer days and keeps `dias`; moving forward brings them back. So a 180-day window no longer blocks going back.
-- **Chart timeline and chart drag:** moving the window's end sets the zone's date; dragging it to the end means «now». Stretching its start only changes `dias`. With a future D, stretching does not move D.
+- **Chart timeline and chart drag:** moving the window moves the data under the chart's marker, and the date is the day under it. With the marker where it normally stands (on the window's end), this is the first rule: the end is the date, and dragging it to the last day with data means «now». Stretching the window's start only changes `dias`. See «The chart's marker».
 - **Species:** unchanged meaning. It affects the thermometer, chart, calendar and species list, not the weather card.
 - **Species that do not fit the point (added 2026-11-29, Marcos, during T2):** a search in the zone's list also finds them, last, under «No encaja en esta zona», with a note that it comes from the point's altitude, forest and soil and **is not for identifying a mushroom**. Without a search they are not listed. They can be chosen; the chosen one stays at the top with «No encaja aquí». Never «does not grow here»: it is the model's estimate. The reason (altitude, forest or soil) is not said in the list.
+- **The chart's marker (added 2026-11-29, Marcos, on trying the chart; replaces the click that slid the chart, built the same day):** one rule, **the observed day is the one under the marker, and the user can put the marker anywhere in view**.
+
+| Action | Effect |
+|---|---|
+| Drag the marker's handle | The marker goes to the day under the pointer; the chart stays. The date is written on release |
+| Click or tap on a day, with no drag | As the handle: the marker jumps there, the chart stays |
+| Drag the chart or the timeline, or move the window with its keys | The marker keeps its place; on release the date is the day under it |
+| «Volver a hoy», the key End | Chart and marker back to their usual place, «now» |
+| The date from the slider, the weather card or the calendar | The chart as usual: the window ends on the date |
+| Reload or a link | Usual place: the URL does not keep where the marker was left |
+
+  - **Days:** from the floor to the forecast's reach (+7), today meaning «now»; the handle stops there, though the score tab draws about three weeks ahead. A click on any other day only shows its figures. A gesture the browser cancels to scroll the page picks nothing.
+  - **Timeline:** where the window's end is not the observed day, a small mark shows it (at the strip's right end for a day after it). This gives up «the timeline's right end is the observed day», knowingly (Marcos had raised it).
+  - **The mark (chosen from drawings, M4):** a gold line with a handle on the axis, as the date slider's cursor, and the date under it; on «now», the last day with data. The handle's touch area is 44 px.
+  - **Other tabs:** they draw the window only, so a day after its end (chosen on the score tab) has no mark there. **Open:** giving them the same days after it.
 - **From the map:** «Observar» keeps the map's day when it is a future one, up to +7. The map's default day (the last with data) opens the zone at «now», not at «yesterday». The map's today, a forecast position, also opens «now»: the thermometer may differ from the map's figure for today (question 1).
 
 ---
@@ -153,17 +170,20 @@ The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging co
 
 ## Weather card
 
-| | Past D | «Now» | +1 to +6 | +7 |
-|---|---|---|---|---|
-| 7 cards | D−6 to D, D marked | Today to +6 | Today to +6, D marked | +1 to +7, D marked |
-| Compact strip | «Previous days»: D−15 to D−7, not dimmed | Forecast after the cards (as today's days 8–16) | Same | Forecast after +7 |
-| Summary | Rain of the 7 days up to D | As today | To be set in the plan | To be set in the plan |
-| Footnote | Does not say that this forecast feeds the calendar | As today | As today | As today |
+**Changed 2026-11-29 (Marcos, during T3).** It replaces the first design (7 cards from a window that depended on the date, plus a strip of 9 days): with the card tied to the date filter, «the coming days» and «previous days» are no longer two things. Chosen from drawings: **S2** (today in the middle), **F1** (arrows in the head), **H2** (today drawn as forecast), **A3** (day without data), **B4** and **P1** (chosen day). **Then, on trying it:** the arrows no longer move a whole week (the continuation between one batch and the next could not be seen), and on «Hoy» today's card is drawn as the chosen day.
 
-- **States of a day (Decided):** **Past**, **Forecast** (today on) and **No data** (a gap, no figures). No «measured», no «provisional».
+- **One row of 7 days** around a centre: today to start with (today−3 to today+3).
+- **A new date**, from any control, moves the 7 days only if they do not hold it; then they are centred on it. So a tapped day never moves them. Changing species moves nothing.
+- **Arrows ‹ ›** move the 7 days without changing the date or the URL, and the row stays where it is, so a day that was in view still is. The step is 3 days, or fewer where fewer cards fit: one less than fit (seen: 3 at 768 and 1440, 2 at 1024, 1 at 360). **The smaller steps are Claude's, to keep what Marcos asked 3 days for** (with 2 cards in view, a step of 3 loses every one of them); not ruled on by him. Back, until the floor is among the 7; forward, until the end of the stored forecast is (at most today + 15).
+- **Tapping a day** between the floor and the forecast's reach (+7) makes it the zone's date; today means «now». Any other day is not a button. Days +8 to +15 are read with the arrows.
+- **States of a day:** **Past** (filled card), **Forecast** (today on: dashed border, no fill), **No data** (the same rows with dashes and «Sin datos»). **The zone's day** (the chosen one; **today on «now»**): gold border over a tint of it, dashed if forecast, today included. No «measured», no «provisional».
+- **Title:** «El tiempo en {place}», always (the 7 days may mix past and forecast).
+- **Summary:** the 7 days shown: rain, useful rain, nights below zero, and how many have no data («faltan 2 días»).
+- **Footnote:** always the same: the source, what the dashed border means, that it is less reliable more than a week ahead, and that the forecast also feeds the calendar.
+- **Narrow rows:** the row slides sideways and opens on the chosen day, or on today.
 - **Wind:** the day's maximum sustained wind, labelled as maximum («máx.»).
-- **Source of past days:** the series the chart already loads: no new request.
-- Cards and strip keep their height in every state.
+- **Source:** days before today, the series the chart already loads; today on, `/point/forecast`. No new request.
+- The card keeps its height wherever the arrows take it.
 
 ---
 
@@ -197,7 +217,7 @@ The summaries of past and future months leave the dimmed days out. A month with 
 
 **Flow 1 — What led to that day**
 1. In an observed zone the user drags the date slider back to 3 September.
-2. The thermometer and the species list show that date. The weather card shows 28 August to 3 September and the nine days before. The calendar goes to September with the 3rd marked, and the chart's window ends there.
+2. The thermometer and the species list show that date. The weather card shows the days around the 3rd, with the day marked. The calendar goes to September with the 3rd marked, and the chart's window ends there.
 3. «Hoy» brings everything back to now.
 
 **Flow 2 — Browse the calendar and pick a day**
@@ -258,10 +278,10 @@ Full stack. **No migration, no new data.**
 
 ## Definition of Done
 
-- [ ] From every date control (slider, chart timeline and drag, calendar day), the thermometer, species list, weather card, calendar, chart and URL show the same date, as in «Date rules».
+- [ ] From every date control (slider, chart timeline and drag, calendar day, weather card day), the thermometer, species list, weather card, calendar, chart and URL show the same date, as in «Date rules».
 - [ ] A link with `hasta` opens that date; one before the floor or past the forecast's reach is corrected in every block and in the URL. A 180-day chart window does not stop the slider from going back.
 - [ ] From +1 to +7 the thermometer and the species list (saved points too) are computed for the chosen day and say they are forecast; with a shorter forecast the slider ends where it ends. Back-end tests cover: a past date, the last day with data, a future day, past the reach, a gap and a stale forecast.
-- [ ] The weather card matches its table on a past date, «now», +3, +7 and a day without data.
+- [ ] The weather card matches «Weather card» on a past date, «now», +3, +7 and a day without data; its arrows leave the date and the URL alone.
 - [ ] The calendar matches its tables: paging moves nothing else, 6 rows in every month, and the three summaries, including the current month in its last days.
 - [ ] The corner card matches its states; Back, Esc and focus work through the stacked dialogs.
 - [ ] No extra Open-Meteo calls come from changing the date (checked in the code and in the local log).
@@ -284,5 +304,5 @@ Full stack. **No migration, no new data.**
 | Migrations | None |
 | Bulk loads and quota | None. Future days use the forecast already stored by the cell refresh |
 | Order of the deploy | Render and Vercel deploy from the same merge and need not finish together. **If the front end is live before the back end**, today's server cuts a future date to the last day with data, which would show past figures under a future date. So the front end offers future days only when the answer says how far the forecast reaches; otherwise the slider ends at «Hoy». With that, any order works |
-| If the cell refresh has not run | The forecast ages: the future stretch shortens or disappears, and the the weather card shows «No data» for those days and the calendar falls back to its estimate |
+| If the cell refresh has not run | The forecast ages: the future stretch shortens or disappears, and the weather card shows «No data» for those days and the calendar falls back to its estimate |
 | Checks after the deploy | A short list, recorded point by point: past, «now», +7, a saved point, an old link, the corner, a real phone |

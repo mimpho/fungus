@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — click a day on the observed zone's chart (2026-11-29, branch `feat/observatory-zone-time`)
+
+- **A click or a tap on the chart** makes that day the zone's date, on any tab; the chart stays and its box stays open.
+- **The chart's numbered circles** open «Detonantes y frenos» on their event, and say what happened on hover.
+- **The zone's day is marked** like the date slider's cursor, with the date under it. **Its handle can be dragged** to any day in view, the days ahead included (up to a week).
+- **Dragging the chart or the timeline** moves the days under the marker; a small mark on the timeline shows the day when the window does not end on it.
+- Checked in the browser against a fake API; not yet on a real phone.
+
+### Changed — the observed zone's weather by weeks, past and forecast (2026-11-29, branch `feat/observatory-zone-time`, T3)
+
+- **«El tiempo en…»** replaces «Previsión en…»: one row of 7 days that follows the zone's date. On «Hoy» today is in the middle, marked; a past or future date is shown and marked.
+- **Arrows** move the days (3 at a time, 2 or 1 where fewer cards fit, so that one in view stays), back to the oldest day that can be chosen and forward to where the forecast ends, without changing the date. **Tapping a day** makes it the zone's date.
+- Days from today on have a dashed border and no fill; a day without data keeps its place with dashes. The wind is labelled as the day's maximum. The strip of days 8 to 16 is gone: those days are read with the arrows.
+- The summary speaks of the 7 days shown and says how many are missing.
+- Changing species no longer reloads the weather's past days.
+- Contrast: the weather tags and the secondary text of the cards reach 4.5:1 in dark. ES / CA / EN.
+- Checked in the browser against a fake API; not yet on a real phone nor against the real API.
+
 ### Changed — one date for the observed zone, its slider and filters (2026-11-29, branch `feat/observatory-zone-time`, T2)
 
 - **A date slider for the zone**, from about 165 days back to the forecast's reach (up to a week ahead, dashed). «Hoy» means «now» (the last day with data); yesterday is a day of its own. The thermometer, the species list, the chart and the URL follow it; the weather card and the calendar do not yet (T3, T4).

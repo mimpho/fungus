@@ -4,6 +4,38 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The zone's chart has a movable marker: the observed day is the one under it (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (Marcos):** the marker's handle can be dragged to any day in view and the chart stays; a click does the same; dragging the chart or the timeline moves the data under the marker. A date from another control puts it back in its usual place. Replaces the entry below in what a click does to the chart and in «the window's end is the observed day».
+
+**Why:** the chart cannot be dragged past today, so the days ahead were out of reach by dragging; and any day in view should be a choice without moving the chart.
+
+**Given up:** the timeline's right end always being the observed day; a small mark on the timeline says where it is. **Discarded:** keeping the old rule and sliding the chart after the release.
+
+---
+
+## A click on the zone's chart sets its date; a drag still does (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (Marcos):** a click or tap with no drag picks the day; dragging keeps writing the window's end as the date. One rule stays: the window's end is the observed day. The day is marked as the slider's cursor (M4).
+
+**Why:** a peak seen on the chart is where one wants the whole zone to look. Leaving the date alone while dragging was weighed (it matches the weather card's arrows) and dropped: the timeline moves with the chart, and its right end would no longer mean the observed day.
+
+**Discarded:** a «Ver este día» button for touch; centring the observed day always (with long windows there are not enough days after it).
+
+---
+
+## The weather card is seven days that follow the zone's date, with arrows of its own (2026-11-29, `feat/observatory-zone-time`, T3)
+
+**Decision (Marcos):** the card shows one row of 7 days around a centre, today to start with. Its arrows move them up to 3 days without touching the date, tapping a day sets it, and a date they do not hold centres them on it. Forecast (today included) is drawn dashed with no fill; the zone's day, today on «now», in gold over a tint. Full rules: PRD, «Weather card».
+
+**Step on narrow rows (Claude, not ruled on):** one day less than the cards that fit, 3 at most, with the row's scroll left where it was. A fixed 3 loses every card in view on a phone.
+
+**Why:** once the card is tied to the date filter, «the coming 7 days» and a second strip of previous or later days stop making sense: which days to see is given by the date. The days move only when a date is not among them, so a tapped day stays put. Steps shorter than a week show how one batch continues into the next. Today is dashed because its figures are forecast: the day has not ended.
+
+**Discarded:** the approved design (7 cards by mode plus a strip of 9 days; Marcos did not like any of its four drawings); weeks from Monday to Sunday (on a Sunday «Hoy» shows no forecast), from today, or with today sixth; fixed weeks paged one at a time (built, then dropped: the continuation did not show); today solid when chosen; arrows that change the date.
+
+---
+
 ## The observed zone's date lives in `hasta`, with today meaning «now», and one module reads its rules (2026-11-29, `feat/observatory-zone-time`, T2)
 
 **Decision:** `lib/zoneDate.js` is the only place that turns `hasta` and the limits into «now», past or future, and clamps it, once the limits are known. The chart draws its window up to that date (shorter near the start) and writes `dias` only when an edge is stretched. The slider is `DayBar` with new props (`nowDay` switches the zone's behaviour), so the map's use does not change. The filters have three layouts (column, sheet, panel) around the same slider and list. A simplified graph of the point's score behind the slider is being tried (experiment with a switch), not decided.
