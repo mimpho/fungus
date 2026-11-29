@@ -4,6 +4,18 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## A point's forecast rule lives with the point's builders, not with their callers (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (taken while building T1, not discussed beforehand):** the limits and date fields that the map's layers and the point share moved to `services/forecast_window.py`. The point's builders (snapshot, species, forecast, calendar) apply the freshness rule themselves; the layers still receive `fresh_since` from their router.
+
+**Why:** the point could not import from `layer_probability`, which already imports `point_species`. An optional `fresh_since` that defaults to «any age» would let a new caller show a stale forecast without noticing.
+
+**Discarded:** passing `fresh_since` from the routers, as the layers do; keeping the helpers in `layer_probability`.
+
+The product decision (the point follows the map's rule) is question 2 of `observatory-zone-time-prd.md`.
+
+---
+
 ## Wind layer: mean, gust and direction captured from now on, Average · Gust on the map, a dense arrow grid (2026-11-28, `feat/observatory-meteo-wind`)
 
 **Decisions (Marcos), cut 3 of the Meteo PRD:**

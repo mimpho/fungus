@@ -407,6 +407,33 @@ GET  /api/v1/observatory/layer/wind?date=YYYY-MM-DD
 
 Wind follows the same states and neighbours, with no altitude; neighbouring directions are averaged as unit vectors (`services/layer_wind.py`).
 
+### Observatory: dates of a point (login required)
+
+```
+GET  /api/v1/observatory/point/snapshot?lat=&lon=&date=YYYY-MM-DD&species=
+GET  /api/v1/observatory/point/species?lat=&lon=&date=YYYY-MM-DD
+GET  /api/v1/observatory/saved-points/{id}/species?date=YYYY-MM-DD
+     → Default `date`: last observed day. Up to today+7, scored with the observed days and then
+       the cell's stored forecast; a later one is cut to `max_date`
+     → date: the day scored · last_data_date: last observed day · max_date: last day that can
+       be asked (end of the usable forecast, at most today+7; last_data_date without one), also
+       for past dates · forecast_from: today (UTC) · basis: real | forecast · clamped: the
+       asked date was after max_date
+     → The season of each species and the excellent ensemble's `count` follow the month of `date`
+     → Exception: with no forest at the point and no forest raster, the species routes answer
+       `reason: no_forest` with empty lists and none of these fields
+
+GET  /api/v1/observatory/point/forecast?lat=&lon=
+     → days: the usable forecast from today, up to 16 days; empty if there is none
+
+GET  /api/v1/observatory/point/calendar?lat=&lon=&date=YYYY-MM-DD&species=
+     → 7 real days and 35 ahead. Counting from the last observed day, the days ahead use the
+       usable forecast and then the estimate without forecast; from an earlier date, only the
+       estimate. A later `date` is cut to the last observed day
+```
+
+**Usable forecast** (`point_series.forecast_chain`, the rule of the map's layers): rows downloaded since UTC midnight two days before today, complete and continuous from today, and only with yesterday observed. It ends at the first day that fails; nothing is filled in. The shared limits and the answer's date fields are in `services/forecast_window.py`. `/point/series` stays observed only. No Open-Meteo call depends on the date asked.
+
 ### Observatory: weekly bars of the day selector (login required)
 
 ```

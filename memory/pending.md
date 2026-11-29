@@ -6,7 +6,7 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ## 🚀 Active: one date for the whole observed zone (`epic/observatory-zone-time`)
 
-PRD approved 2026-11-29: [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md). Technical plan: [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md), approved 2026-11-29. **Next: T1, the back end.** One branch for the whole epic, `feat/observatory-zone-time`, with commits per task; the epic branch is cut from `main` and is only needed to close. No code yet. Task states: the plan's table.
+PRD approved 2026-11-29: [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md). Technical plan: [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md), approved 2026-11-29. **T1 (back end) done 2026-11-29** (plan, «As built — T1»). **Next: T5, the corner button, modal and form** (order of the plan: T1 → T5 → T2 → T3 → T4); its look is chosen among 4–5 drawings before coding, and `useBackClose` is built and checked alone first. One branch for the whole epic, `feat/observatory-zone-time`, with commits per task; the epic branch is cut from `main` and is only needed to close. Task states: the plan's table.
 
 **Left out of the epic, to do or decide later:**
 - **One rule for past days that were only forecast.** If the cell refresh fails, the weather card, chart, thermometer and calendar can show a forecast day as past (the map's layers drop one downloaded more than 2 days ahead). Decide one rule for the four: a «provisional» label, a gap, or both. It touches what is scored. None was stored on 2026-11-29 (PRD, «Data behind each figure»).

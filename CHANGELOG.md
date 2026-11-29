@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — a point's dates up to a week ahead, back end (2026-11-29, branch `feat/observatory-zone-time`)
+
+- **`/observatory/point/snapshot`, `/point/species` and `/saved-points/{id}/species`** take a date up to today + 7, scored from the cell's stored forecast, and add `max_date`, `forecast_from` and `basis`; `last_data_date` is still the last observed day. Without a date or with a past one the figures do not change.
+- **`/point/forecast` and `/point/calendar`** use only a recent forecast with no gaps from today and with yesterday observed, as the map does: when the cell refresh has not run, the forecast gets shorter or empty and the calendar falls back to its estimate.
+- No migration, no new data, no extra Open-Meteo calls, scoring unchanged. The front end does not offer future dates yet.
+
 ### Epic summary — Meteo layers, wind, and close of `epic/observatory-meteo` (2026-11-29, v7.8.0)
 
 - **Viento in the map's Meteo tab:** the day's mean wind or maximum gust in colour with a grid of direction arrows, the three figures in the point card, a weekly band in the day selector, and «Observar» on that day. The four Meteo layers are now on.

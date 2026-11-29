@@ -445,6 +445,10 @@ GET    /api/v1/observatory/point/series        ← daily climate, v1/v2 and fact
 GET    /api/v1/observatory/point/snapshot      ← thermometer, conditions, rains on the way
 GET    /api/v1/observatory/point/species       ← compatible species with score and window
 GET    /api/v1/observatory/point/calendar      ← 7 real days and 35 ahead
+GET    /api/v1/observatory/point/forecast      ← the usable stored forecast from today, up to 16 days
+       (point/snapshot, point/species and saved-points/{id}/species: `date` up to today+7; the answer
+        has `date`, `last_data_date` (last observed), `max_date`, `forecast_from`, `basis`, `clamped`.
+        These, forecast and calendar use only a recent forecast with no gaps from today)
 GET    /api/v1/observatory/layer/probability            ← conditions per cell/band for one species (login)
 GET    /api/v1/observatory/layer/probability-excellent  ← mean of excellent species (login)
 GET  /api/v1/observatory/layer/rain                    ← accumulated mm per cell, window=24h|7d|14d|21d ending on `date` (login);

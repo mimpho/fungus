@@ -14,7 +14,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 | Stage | State |
 |---|---|
 | 0 · PRD and plan | ✅ 2026-11-29 |
-| T1 · Back end (TDD) | ⬜ |
+| T1 · Back end (TDD) | ✅ 2026-11-29 |
 | T5 · Corner button, modal and form | ⬜ |
 | T2 · Date state, slider, filters column, sheet and panel | ⬜ |
 | T3 · Weather card | ⬜ |
@@ -298,6 +298,35 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 _Filled as each task closes: what differs from the plan, what was checked and what was not._
 
 ### T1
+
+Built 2026-11-29. No migration, no new data, no new Open-Meteo call or query (the same `history` read per cell), scoring untouched.
+
+**As planned:** the contract, scenarios 1.1–1.13 and the files listed.
+
+**Differences and choices:**
+- New module `services/forecast_window.py` (`FORECAST_LAYER_DAYS`, `FORECAST_MAX_AGE_DAYS`, `forecast_limit`, `forecast_fresh_since`, `window_fields`). It was needed: `layer_probability` imports `point_species`, so the point could not import from it. `layer_probability` re-exports the names; the layers' imports did not change.
+- `prepare_up_to_a_week_ahead` (`point_series.py`), shared by snapshot and species: the climate, the last observed day and the reach.
+- The point builders apply the freshness rule themselves (they take no `fresh_since` parameter), so no caller can leave it out. The layers still take it from their router.
+- The routers only changed descriptions.
+- Two older tests fixed the previous rule (an incomplete forecast day was skipped and the forecast went on): they now expect it to end there.
+- Tests' shared rows and cases: `tests/unit/point_dates.py`. «Scored with the forecast» is checked against the same rows read as observed the day after.
+
+**Not covered by the contract, left as it was:** when there is no forest and no CREAF raster at the point, the species routes answer before scoring, with none of the date fields (`date`, `last_data_date` and `clamped` were not there either). The front takes its limits from the snapshot.
+
+**Front uses of `clamped`:** searched in all of `src/`: the field of the API is not read anywhere (the matches are comments about other clamps).
+
+**For T2:** today's front would show a future date asked by the map's «Observar» with forecast figures and no label saying so, if this back end were deployed without it. The one branch for the whole epic avoids it; it matters only if the epic were cut after T1.
+
+**Checked (2026-11-29):**
+- `python -m pytest tests/unit/`: 1418 passed (1357 before). The new scenarios were seen failing first (55 failures: no `max_date`, dates cut to yesterday, forecast used when stale, broken or without yesterday). `ruff check app/`: clean (local ruff 0.15.10; CI installs the latest).
+- On real climate of 5 cells of the local database, old code against new: 460 answers (snapshot, species, calendar, forecast and series; no date and five past dates) identical apart from the three added keys. Forecast rows placed as complete and fresh.
+- On a cell's ORM rows as stored (their own `fetched_at`): a future date is answered and `max_date` is today + 7.
+- Compute time, median over those 5 cells and 202 species, old → new, three alternated runs: snapshot of one species 1.1 → 1.2 ms; species 45.2–45.4 → 45.2–45.5 ms; at today + 7 (new only) 1.2 ms and 46.3–47.1 ms. No habitat rasters in it.
+
+**Not checked:** no API started, so no HTTP times and nothing against Open-Meteo, the ICGC or the rasters; the ensemble's time; integration tests (there is no `tests/integration/` folder); Render and production.
+
+**Local data for T2:** the plan's QA note expects an old forecast in the local database. On 2026-11-29 the cell looked at had one downloaded on 2026-11-28, still recent; it ages again unless refreshed.
+
 ### T5
 ### T2
 ### T3
