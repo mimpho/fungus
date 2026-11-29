@@ -541,4 +541,6 @@ Written on 2026-11-28 with the answers; to be reviewed against what is built.
 
 **Epic:** the three cuts delivered, or the ones left consciously moved elsewhere; deployment readiness checked; retrospective held (one, at the close, covering the rain delivery too).
 
+**Retrospective (2026-11-29):** held with Marcos; five changes to `system/workflows.spec.md` («retro v7.8»).
+
 **Close review (2026-11-29):** the three cuts are built; wind's deploy is pending. Unticked boxes are checks not recorded or only possible after the deploy; the open ones are carried in `memory/pending.md`, item 5. Cut 1's boxes were never ticked here: rain was delivered in v7.6.0 (plan, «Release checks» and «Deploy of v7.6.0»). Moved elsewhere on purpose: the wind history and the weather of previous years (backlog), Top 10 («Zonas» tab).

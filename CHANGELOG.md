@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Viento in the map's Meteo tab:** the day's mean wind or maximum gust in colour with a grid of direction arrows, the three figures in the point card, a weekly band in the day selector, and «Observar» on that day. The four Meteo layers are now on.
 - Back end: `/observatory/layer/wind`, `layer=wind` in `/observatory/layer/weeks`, and the capture of three more figures per cell. **Migration 024** (three nullable columns), applied by Render at start-up. No new variables or services. Backend 7.8.0.
 - **The layer starts incomplete:** the new figures are stored from the deploy on; the history of past days stays in the backlog. Merged by day, knowing it shows empty until a cell refresh runs.
+- **Retrospective:** the workflow now asks to check the stored data at kick-off, to say what happens if a deployment constraint is not met, to check processes and quota before local loads, to commit the version before the PR, and to record checks point by point.
+- **Noted for calibration, nothing changed:** the scoring reads the day's maximum wind, not its mean (`memory/pending.md`, «Scoring v2»).
 - **The epic delivered its three layers:** rain (v7.6.0), temperature (v7.7.0) and wind (v7.8.0). Top 10 stays out.
 
 ### Added — wind layer on the map (2026-11-29, branch `feat/observatory-meteo-wind`)

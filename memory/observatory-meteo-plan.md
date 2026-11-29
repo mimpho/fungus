@@ -760,7 +760,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
 | 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
 | 3 · Front end (`ready: true` last, after its QA) | ✅ 2026-11-29: built, checked by Claude in the browser, Marcos's QA (it goes well), turned on; 🟡 a real phone not reported (see «Browser check») |
-| 4 · Release | 🟡 2026-11-29: version 7.8.0 and docs in the branch; pending: retrospective, PRs, deploy and checks |
+| 4 · Release | 🟡 2026-11-29: version 7.8.0 and docs in the branch, retrospective held; pending: PRs, deploy and checks |
 
 ### 1. Capture: scenarios
 
