@@ -1,22 +1,19 @@
 import { useApp } from '../../../contexts/AppContext'
-import { fill } from '../../../lib/thermometer'
-import { METEO_LAYERS, WIND_SCALE, canOpenLayer, meteoLayer } from '../../../lib/meteoLayers'
-import { DayBar, layerDays } from '../DayBar'
-import { LayerLegend } from './LayerLegend'
+import { METEO_LAYERS, canOpenLayer } from '../../../lib/meteoLayers'
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
 
 /**
  * The Meteo tab's content: the segmented control Condiciones · Lluvia · Temp. · Viento and the chosen
- * segment's controls. Layers not built yet carry «Pronto» and `aria-disabled`; in a development build
- * they still open their placeholder panels (src/lib/meteoLayers.js). `conditions` is the Condiciones
- * content (species field, day bar, legend), `rain` Lluvia's (RainPanel) and `temperature` Temp.'s
- * (TemperaturePanel); the placeholder shares the same day (`date`, `onDateChange`). `hiddenNote`: a line
- * over a built layer saying why the map does not draw it (Hábitat · De la seta is shown).
+ * segment's controls. A layer that is not ready carries «Pronto» and `aria-disabled`, and only a
+ * development build opens it (src/lib/meteoLayers.js). `conditions` is the Condiciones content (species
+ * field, day bar, legend), `rain` Lluvia's (RainPanel), `temperature` Temp.'s (TemperaturePanel) and
+ * `wind` Viento's (WindPanel). `hiddenNote`: a line over a layer saying why the map does not draw it
+ * (Hábitat · De la seta is shown).
  */
-export function MeteoPanel({ kind, onKind, conditions, rain, temperature, date, onDateChange, hiddenNote = null }) {
+export function MeteoPanel({ kind, onKind, conditions, rain, temperature, wind, hiddenNote = null }) {
   const { t } = useApp()
-  const built = { conditions, rain, temperature }
+  const panels = { conditions, rain, temperature, wind }
   return (
     <div className="flex flex-col gap-3">
       <div role="group" aria-label={t.obsMeteoKind} className="flex gap-[2px] p-[3px] rounded-[10px] bg-cream/[0.08]">
@@ -39,28 +36,10 @@ export function MeteoPanel({ kind, onKind, conditions, rain, temperature, date, 
           )
         })}
       </div>
-      {kind in built && hiddenNote && (
+      {hiddenNote && (
         <p role="status" data-testid="meteo-hidden-note" className="px-3 py-2 rounded-lg bg-cream/[0.08] text-[13px] leading-snug text-cream">{hiddenNote}</p>
       )}
-      {kind in built ? built[kind] : (
-        <PreviewPanel kind={kind} date={date} onDateChange={onDateChange} />
-      )}
-    </div>
-  )
-}
-
-/**
- * Placeholder panel of a layer not built yet (development builds only): its own legend, with the shared
- * day, and no data. epic/observatory-meteo wires the data and the map.
- */
-function PreviewPanel({ kind, date, onDateChange }) {
-  const { t, lang } = useApp()
-  const days = layerDays()
-  return (
-    <div className="px-1 flex flex-col gap-3">
-      <DayBar lastDate={days.lastDate} maxDate={days.maxDate} forecastFrom={days.forecastFrom} date={date} onChange={onDateChange} />
-      <LayerLegend scale={WIND_SCALE} />
-      <p className="text-[11px] text-cream/80">{fill(t.obsMeteoPreview, { capa: t[meteoLayer(kind)?.label] }, lang)}</p>
+      {panels[kind]}
     </div>
   )
 }

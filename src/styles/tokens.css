@@ -183,10 +183,11 @@
   --meteo-temp-9:   #dc5a2e;
   --meteo-temp-10:  #a82226;
   --meteo-temp-11:  #5e0f24;
-  --meteo-wind-1:   #d7efe9;
-  --meteo-wind-2:   #6cc4b0;
-  --meteo-wind-3:   #2f8f9d;
-  --meteo-wind-4:   #3a4fa0;
+  --meteo-wind-1:   #9fdccb;
+  --meteo-wind-2:   #4fb3ad;
+  --meteo-wind-3:   #2f79a8;
+  --meteo-wind-4:   #4a45a5;
+  --meteo-wind-5:   #5b1f72;
 
   /* The day selector's weekly bars of Condiciones: the five score bands, from green to red. `good` takes
      the lighter gold here: the bar's dark one disappears on the map's surface. */

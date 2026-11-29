@@ -1,14 +1,16 @@
 // The day bar's weekly figures as one filled line down to 0, like the charts of the observed zone:
 // rain in blue, conditions coloured by height with the five score bands. The temperature is a band
 // instead, from the coldest day's minimum to the warmest day's maximum with the mean line on it,
-// coloured by height with the layer's scale. The forecast has a fainter fill and a dashed line.
+// coloured by height with the layer's scale. The wind is a band too, in one colour: from the mean wind,
+// its line, up to the highest gust. The forecast has a fainter fill and a dashed line.
 import { useId } from 'react'
 import { addDays, daysBetween } from '../../lib/layerDays'
 import { smoothArea, smoothPath, smoothPoints } from '../../lib/chartData'
-import { BARS_PX, RAIN_FULL_MM, temperatureY } from '../../lib/dayBar'
+import { BARS_PX, RAIN_FULL_MM, WIND_FULL_KMH, bandY } from '../../lib/dayBar'
 import { TEMPERATURE_SCALE } from '../../lib/meteoLayers'
 
 const BLUE = '#2f7fe8' // ACC_BLUE of the observed zone's chart
+const WIND_BAND = 'var(--meteo-wind-2)'
 // Colour by score, from the bottom up: the stops of the zone chart's score line, at the middle of each
 // band so each band reads as its own colour
 const SCORE_STOPS = [[0, 'low'], [15, 'low'], [42.5, 'mid'], [62.5, 'ok'], [77.5, 'good'], [92.5, 'high'], [100, 'high']]
@@ -20,6 +22,7 @@ const LAYERS = {
   rain: { full: RAIN_FULL_MM, point: (value, days) => (value / days) * 7 },
   conditions: { full: 100, point: value => value },
   temperature: { point: value => value },
+  wind: { point: value => value },
 }
 const W = 1000 // width of the drawing's own coordinates; it is stretched to the bar's
 
@@ -41,7 +44,8 @@ function points(weeks, layer, first, total, today, at) {
       const to = Math.min(total, daysBetween(first, p.end) + 1)
       if (to <= from) continue
       const { value, days, low, high } = p.data ?? {}
-      out.push({ x: (at(from) + at(to)) / 2, v: value == null || !days ? null : LAYERS[layer].point(value, days), low, high })
+      // the wind's band rises from its line
+      out.push({ x: (at(from) + at(to)) / 2, v: value == null || !days ? null : LAYERS[layer].point(value, days), low: layer === 'wind' ? value : low, high })
     }
   }
   return out
@@ -63,12 +67,12 @@ function bandPath(all, x, y) {
   return d
 }
 
-function TemperatureBand({ pts, id, forecastStart, total, at }) {
-  const { marks } = TEMPERATURE_SCALE
-  const min = marks[0], max = marks[marks.length - 1]
+/** A band with its line. `min` / `max`: what its height spans. `stops`: [offset 0-1, colour] when the
+ * colour belongs to the height; without them the band has the one colour `flat`. */
+function Band({ pts, id, layer, forecastStart, total, at, min, max, stops = null, flat = null }) {
   const all = [{ ...pts[0], x: 0 }, ...pts, { ...pts[pts.length - 1], x: 100 }]
   const x = i => (all[i].x / 100) * W
-  const y = v => temperatureY(v, min, max)
+  const y = v => bandY(v, min, max)
   const split = forecastStart < total ? (at(Math.max(0, forecastStart)) / 100) * W : W
   const band = bandPath(all, x, y)
   const line = smoothPath(all.map(p => p.v), x, y)
@@ -76,7 +80,7 @@ function TemperatureBand({ pts, id, forecastStart, total, at }) {
   const lone = all.map((p, i) => (p.v != null && all[i - 1]?.v == null && all[i + 1]?.v == null ? i : null)).filter(i => i !== null)
   const stems = lone.map(i => `M${x(i).toFixed(1)},${y(all[i].low).toFixed(1)}V${y(all[i].high).toFixed(1)}`).join('')
   const dots = lone.map(i => `M${x(i).toFixed(1)},${y(all[i].v).toFixed(1)}h0.01`).join('')
-  const paint = `url(#${id}colour)`
+  const paint = stops ? `url(#${id}colour)` : flat
   const stroke = { stroke: 'var(--color-cream)', strokeWidth: 2, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }
   const drawing = (clip, opacity, dash) => (
     <g clipPath={`url(#${id}${clip})`}>
@@ -87,14 +91,14 @@ function TemperatureBand({ pts, id, forecastStart, total, at }) {
     </g>
   )
   return (
-    <svg data-testid="day-bar-area" data-layer="temperature" className="absolute inset-x-0 top-0 w-full overflow-visible" height={BARS_PX} viewBox={`0 0 ${W} ${BARS_PX}`} preserveAspectRatio="none">
+    <svg data-testid="day-bar-area" data-layer={layer} className="absolute inset-x-0 top-0 w-full overflow-visible" height={BARS_PX} viewBox={`0 0 ${W} ${BARS_PX}`} preserveAspectRatio="none">
       <defs>
-        {/* the colour belongs to the height, as on the map's legend */}
-        <linearGradient id={`${id}colour`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BARS_PX} y2={0}>
-          {marks.map((mark, i) => (
-            <stop key={mark} offset={(mark - min) / (max - min)} style={{ stopColor: TEMPERATURE_SCALE.colors[i] }} />
-          ))}
-        </linearGradient>
+        {stops && (
+          // the colour belongs to the height, as on the map's legend
+          <linearGradient id={`${id}colour`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BARS_PX} y2={0}>
+            {stops.map(([offset, colour]) => <stop key={offset} offset={offset} style={{ stopColor: colour }} />)}
+          </linearGradient>
+        )}
         <clipPath id={`${id}past`}><rect x="0" y="-4" width={split} height={BARS_PX + 8} /></clipPath>
         <clipPath id={`${id}ahead`}><rect x={split} y="-4" width={W - split} height={BARS_PX + 8} /></clipPath>
       </defs>
@@ -108,7 +112,13 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at }
   const id = useId().replace(/:/g, '')
   const pts = points(weeks, layer, first, total, today, at)
   if (!pts.length) return null
-  if (layer === 'temperature') return <TemperatureBand pts={pts} id={id} forecastStart={forecastStart} total={total} at={at} />
+  const band = { pts, id, layer, forecastStart, total, at }
+  if (layer === 'temperature') {
+    const { marks, colors } = TEMPERATURE_SCALE
+    const min = marks[0], max = marks[marks.length - 1]
+    return <Band {...band} min={min} max={max} stops={marks.map((mark, i) => [(mark - min) / (max - min), colors[i]])} />
+  }
+  if (layer === 'wind') return <Band {...band} min={0} max={WIND_FULL_KMH} flat={WIND_BAND} />
   // the line reaches both ends of the axis
   const all = [{ x: 0, v: pts[0].v }, ...pts, { x: 100, v: pts[pts.length - 1].v }]
   const values = all.map(p => p.v)

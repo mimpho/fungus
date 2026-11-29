@@ -14,7 +14,8 @@ export const METEO_LAYERS = [
   { id: 'conditions', param: 'condiciones', label: 'obsLayerProbability', short: 'obsLayerProbability', ready: true },
   { id: 'rain', param: 'lluvia', label: 'obsLayerRain', short: 'obsLayerRain', ready: true },
   { id: 'temperature', param: 'temperatura', label: 'obsLayerTemperature', short: 'obsMeteoTempShort', ready: true },
-  { id: 'wind', param: 'viento', label: 'obsLayerWind', short: 'obsLayerWind', ready: false },
+  // Until its QA passes, wind is open only in development builds
+  { id: 'wind', param: 'viento', label: 'obsLayerWind', short: 'obsLayerWind', ready: SHOW_PREVIEWS },
 ]
 
 export const DEFAULT_METEO_LAYER = 'conditions'
@@ -86,7 +87,22 @@ export const TEMPERATURE_SCALE = {
   marks: TEMPERATURE_MARKS, labelStep: 2, unit: '°C',
 }
 
-export const WIND_SCALE = {
-  colors: ['var(--meteo-wind-1)', 'var(--meteo-wind-2)', 'var(--meteo-wind-3)', 'var(--meteo-wind-4)'],
-  min: 0, max: 60, unit: 'km/h',
+// ── Wind: one day's mean wind or maximum gust (the direction goes in arrows and in the card) ──
+
+/** The selector's values, in its order. `field`: the cell's figure in the answer. */
+export const WIND_VALUES = [
+  { id: 'mean', field: 'mean', label: 'obsMeteoWindMean', title: 'obsMeteoWindMeanTitle' },
+  { id: 'gust', field: 'gust', label: 'obsMeteoWindGust', title: 'obsMeteoWindGustTitle' },
+]
+export const DEFAULT_WIND_VALUE = 'mean'
+
+// One colour per mark, calm almost transparent → teal → blue → violet (the legend; the map paints the
+// same values as literals, see windLayer.js)
+const WIND_COLORS = [1, 2, 3, 4, 5].map(n => `var(--meteo-wind-${n})`)
+
+/** One fixed scale per value, in km/h, never fitted to the data on screen; the marks sit evenly on
+ * the legend. */
+export const WIND_SCALES = {
+  mean: { colors: WIND_COLORS, marks: [5, 10, 20, 30, 40], unit: 'km/h' },
+  gust: { colors: WIND_COLORS, marks: [30, 50, 70, 90, 110], unit: 'km/h' },
 }
