@@ -211,9 +211,10 @@ export function sortRows(rows, lang) {
 
 /**
  * The line under the zone's sheet title: how many species in season have excellent conditions and how many good or very good
- * ones («Ara: 2 excel·lents · 5 bones»). `until` is the day the user picked (null = the last day: «Ara»). Null with no rows.
+ * ones («Ara: 2 excel·lents · 5 bones»). `day` is the zone's date when it is not «now» (null: «Ara») and
+ * `forecast` says that its figures come from the forecast. Null with no rows.
  */
-export function seasonSummary(rows, until, t, lang) {
+export function seasonSummary(rows, day, t, lang, forecast = false) {
   if (!rows.length) return null
   const live = rows.filter(r => r.inSeason)
   const excellent = live.filter(r => r.band.key === 'high').length
@@ -221,7 +222,7 @@ export function seasonSummary(rows, until, t, lang) {
   const parts = []
   if (excellent) parts.push(fill(excellent === 1 ? t.obsSpSumExcOne : t.obsSpSumExcMany, { n: excellent }, lang))
   if (good) parts.push(fill(good === 1 ? t.obsSpSumGoodOne : t.obsSpSumGoodMany, { n: good }, lang))
-  const prefix = until ? fill(t.obsSpSumOn, { date: until }, lang) : t.obsSpSumNow
+  const prefix = day ? fill(forecast ? t.obsSpSumForecast : t.obsSpSumOn, { date: day }, lang) : t.obsSpSumNow
   return `${prefix} ${parts.length ? parts.join(' · ') : t.obsSpSumNone}`
 }
 

@@ -203,6 +203,16 @@ export function buildFormula(snap, t, lang) {
   return `${t.obsThFormulaName} = ${parts.join(' × ')} = ${snap.score}.`
 }
 
+/**
+ * The strings for a day that is not «now» (a past or a future one): every key with an `_on` variant, which
+ * is the one without «now», «last night» or «recent», takes it.
+ */
+export function datedStrings(t) {
+  const out = { ...t }
+  for (const key of Object.keys(t)) if (key.endsWith('_on')) out[key.slice(0, -3)] = t[key]
+  return out
+}
+
 /** Everything the thermometer card shows, from one snapshot. */
 export function buildThermometer(snap, t, lang) {
   const band = getScoreBand(snap.score)

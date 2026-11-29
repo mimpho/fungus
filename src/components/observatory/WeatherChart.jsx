@@ -104,7 +104,7 @@ function legendFor(tab, layers, species, t, future = []) {
 }
 
 /** The drawing itself: one SVG per tab, with the events of the window on top. */
-function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = false }) {
+function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, compact = false }) {
   const { t, lang } = useApp()
   // Compact (phone): no gutter for the axis numbers; they are written inside the plot, at its left, and
   // the names of the bands go at its right, so the plot starts where the card's content starts
@@ -119,6 +119,8 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
   // Days ahead are only drawn on the score tab; the plot makes room for them after the real days
   const ahead = tab === 'score' ? future : []
   const F = ahead.length
+  // A future date of the zone is marked among the days ahead
+  const marked = mark ? ahead.findIndex(f => f.date === mark) : -1
   const NT = N + F
   const strip = tab === 'score' && layers.limit
   const rightAxis = tab === 'rain' && layers.acc
@@ -171,7 +173,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
     const dx = e.clientX - d.x0
     if (!d.moved && Math.abs(dx) < 4) { pick(e); return }
     if (!d.moved) { d.moved = true; setPanning(true); setHover(null) }
-    d.latest = dragWindow(d.start, 'move', -dx / d.step0, pan.length)
+    d.latest = dragWindow(d.start, 'move', -dx / d.step0, pan.bounds)
     pan.onDraft(d.latest)
   }
 
@@ -389,6 +391,12 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
             {fcRuns.fcN < F && <path d={smoothPath(fcRuns.es, cx, y)} style={stroke(`url(#${gid}s)`, 3, '2 6', 0.5)} />}
           </g>
         )}
+        {marked >= 0 && (
+          <g data-testid="chart-date-mark">
+            <line x1={cx(N + marked)} x2={cx(N + marked)} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1.5)} />
+            <circle cx={cx(N + marked)} cy={y(ahead[marked].score)} r={5} style={{ fill: `var(--ui-score-${getScoreBand(ahead[marked].score).key}-bar)`, stroke: CREAM, strokeWidth: 2 }} />
+          </g>
+        )}
         {tab === 'score' && R > 0 && (
           <rect x={LEFT + step * (N - R)} y={TOP} width={step * R} height={BOTTOM - TOP} fill={CREAM} fillOpacity="0.035" />
         )}
@@ -510,7 +518,7 @@ function DataTable({ days }) {
  * Viento over a window of days ending at the last day with data. Triggers and brakes are drawn as
  * numbered circles with the same numbers as the list at the foot of its card. `vm` is prepareSeries().
  */
-export function WeatherChart({ vm, timeline, speciesName, range, future = [], tail = [] }) {
+export function WeatherChart({ vm, timeline, speciesName, range, future = [], tail = [], mark = null }) {
   const { t } = useApp()
   const uid = useId()
   // On a phone the card keeps the page's side margin like the others, but its padding is smaller and the plot itself runs out into that padding (almost to the card's edges), so it is as wide as it can be,
@@ -521,7 +529,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
   const [showTable, setShowTable] = useState(false)
   const boxRef = useRef(null)
   const width = useWidth(boxRef)
-  const pan = timeline ? { win: timeline.win, length: timeline.series.length, onDraft: timeline.onDraft, onCommit: timeline.onCommit } : null
+  const pan = timeline ? { win: timeline.win, bounds: timeline.bounds, onDraft: timeline.onDraft, onCommit: timeline.onCommit } : null
   const toggle = key => setLayers(l => ({ ...l, [key]: !l[key] }))
 
   const available = { score: ['events', 'limit'], rain: ['events', 'acc'], temp: ['events'], hum: ['events'], wind: [] }[tab]
@@ -577,7 +585,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
       <div className="space-y-3">
         <div ref={boxRef} className={phone ? '-mr-3 min-w-0' : 'w-full min-w-0'}>
           {vm.hasData ? (
-            <Chart vm={vm} tab={tab} layers={layers} range={range} width={width} future={future} tail={tail} pan={pan} compact={phone} />
+            <Chart vm={vm} tab={tab} layers={layers} range={range} width={width} future={future} tail={tail} mark={mark} pan={pan} compact={phone} />
           ) : (
             <p className="text-sm text-cream/70 py-8 text-center">{t.obsChNoDataWindow}</p>
           )}

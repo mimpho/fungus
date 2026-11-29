@@ -34,6 +34,7 @@ import { useMapCorner } from '../hooks/useMapCorner'
 import { MAP_COLUMN, MAP_FIELD, METEO_PANEL_PX, BESIDE_COLUMN_PX, LEFT_CREDITS_MAX_PX, LOCATE_GAP_PX, LOCATE_PX } from '../lib/mapColumn'
 import { useKeepOverview } from '../hooks/useKeepOverview'
 import { todayIso } from '../lib/layerDays'
+import { handOffDay } from '../lib/zoneDate'
 import { formatDay } from '../lib/thermometer'
 import { MeteoPanel } from '../components/observatory/nav/MeteoPanel'
 import { RainPanel } from '../components/observatory/nav/RainPanel'
@@ -296,7 +297,6 @@ export default function Observatory() {
   const [mapInst, setMapInst] = useState(null) // the Leaflet map, for the desktop zoom buttons
   const [drawing, setDrawing] = useState(false) // the map is working out a layer's picture
   const [headerSlot, setHeaderSlot] = useState(null) // where the zone puts its title: the header of the layer
-  const [filtersSlot, setFiltersSlot] = useState(null) // and its active filters: a bar under that header, so they stay in view while the zone scrolls
   // A zone opened from the list inside another one takes the focus: the button that had opened the list is gone
   const focusZone = useRef(false)
   const takeOver = useBackTakeOver()
@@ -512,10 +512,11 @@ export default function Observatory() {
   }
 
   function handleObserve(point) {
-    // From the map the zone opens on the Meteo day: its window ends there, or on the last day with real data when
-    // the day is a forecast one. From the list inside a zone, the next point keeps that zone's date and days
-    const lastReal = layerDays(rainShown ? rain.data : temperatureShown ? temperature.data : windShown ? wind.data : layer.data).lastDate
-    const zoneUntil = !zoneOpen && (probabilityOn || rainOn || temperatureOn || windOn) && layerDate ? (layerDate > lastReal ? lastReal : layerDate) : undefined
+    // From the map the zone opens on the Meteo day, a forecast one too; on «now» for the map's default day, the
+    // last one with data and today (`handOffDay`). From the list inside a zone, the next point keeps that zone's date and days
+    const lastDate = layerDays(rainShown ? rain.data : temperatureShown ? temperature.data : windShown ? wind.data : layer.data).lastDate
+    const mapDay = !zoneOpen && (probabilityOn || rainOn || temperatureOn || windOn) ? layerDate : null
+    const zoneUntil = handOffDay(mapDay, { lastDate, today: todayIso() }) ?? undefined
     if (!samePoint(observed, point)) {
       focusZone.current = zoneOpen
       // Chosen in the list over a zone, the new one takes the list's history entry: Back goes to the previous zone
@@ -540,7 +541,6 @@ export default function Observatory() {
       speciesId={layerSpecies}
       onSpeciesChange={setLayerSpecies}
       headerSlot={headerSlot}
-      filtersSlot={filtersSlot}
     />
   )
   // Condiciones, the first segment of the Meteo panel. `layerOn`: the layer is on (its data is then on its way or here)
@@ -839,7 +839,6 @@ export default function Observatory() {
               onClose={closeZone}
               drop={zoneDrop}
               setHeaderSlot={setHeaderSlot}
-              setFiltersSlot={setFiltersSlot}
               autoFocus={focusZone.current}
               onAutoFocused={() => { focusZone.current = false }}
             >
