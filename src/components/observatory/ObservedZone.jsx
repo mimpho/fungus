@@ -76,8 +76,13 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
     [speciesList.data, activeId],
   )
   const snap = usePointData(fetchPointSnapshot, point, { species: activeId, date }, { keepPrevious: true })
-  // One request per species brings the whole series: the chart's window over it asks for nothing
-  const series = usePointData(fetchPointSeries, point, { days: MAX_API_DAYS, species: activeId })
+  // One request per species brings the whole series: the chart's window over it asks for nothing. Its climate is
+  // also the weather card's past days
+  const series = usePointData(fetchPointSeries, point, { days: MAX_API_DAYS, species: activeId }, { keepPrevious: true })
+  // The weather does not depend on the species: the last days seen stay while another one's series arrives, or if it fails
+  const [climate, setClimate] = useState(null)
+  const seriesDays = series.data?.days ?? null
+  useEffect(() => { if (seriesDays) setClimate(seriesDays) }, [seriesDays])
   // The first day of the series and the reach of the forecast do not depend on the species or the date: the last
   // ones seen stay while a new answer arrives, or if it fails
   const [firstDay, setFirstDay] = useState(null)
@@ -173,7 +178,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           )}
           {chart}
           {/* One under the other: the left column is narrower than the page (the species filter takes the right one) */}
-          <ForecastSection point={point} zoneName={title} />
+          <ForecastSection point={point} zoneName={title} zone={zone} limits={limits} series={series} climate={climate} onPick={day => onWindow(day, days)} />
           <CalendarSection cal={calendar} speciesName={activeName} />
         </div>
         {!single && (

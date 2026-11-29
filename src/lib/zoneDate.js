@@ -55,6 +55,18 @@ export function zoneDate(hasta, limits, today) {
 }
 
 /**
+ * Whether tapping a day (a weather card, the chart) can make it the zone's date: from the oldest day that can be chosen to the
+ * last one with data, today (it means «now») and the days the forecast reaches. `limits` are
+ * zoneLimits()'s; without them nothing can be picked.
+ */
+export function isSelectable(iso, limits, today) {
+  if (!limits) return false
+  if (iso === today) return true
+  if (iso > today) return iso <= limits.maxDate
+  return iso >= limits.floor && iso <= limits.lastDate
+}
+
+/**
  * What «Observar» writes in `hasta` for the day the map shows (`day` null = the map's default): nothing for the
  * last day with data and for today, which open the zone on «now»; any other day as it is (the zone clamps it).
  */
