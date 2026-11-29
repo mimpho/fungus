@@ -64,7 +64,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 | Up to 7 days ahead | In the whole zone, from the stored forecast. **Needs back end** |
 | Weather card on past dates | See «Weather card» |
 | Calendar by months | Month pager, tappable days, summary per month |
-| «Mi rincón» in the header | A header button replaces the card |
+| The corner's card | A card, to be read, with «Ver mi rincón»; editing stays in its dialog. See «Corner card» |
 | ES / CA / EN, light and dark | Desktop, phone upright, short landscape |
 
 ### Out — explicitly excluded
@@ -109,7 +109,8 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 
 | | Desktop (from 1024 px) | Phone upright | Short landscape |
 |---|---|---|---|
-| Header (changed 2026-11-29) | One line: toponym · corner button · × | Under 640 px two lines: toponym · ×, then the corner button | From 640 px wide, one line, as desktop |
+| Header (changed 2026-11-29) | One line: toponym · × | As desktop | As desktop |
+| Corner card (changed 2026-11-29) | Top of the right column; scrolls away, the filters under it stick | First thing of the page, above everything; scrolls away | As phone |
 | Filters | Right column, sticky under the header: date slider, then the species | Bottom sheet over the page | Side panel from the right, folded by default |
 | Species list | Under the filters, in the same column, scrolls inside | Inside the sheet, under the slider | Inside the panel, under the slider, which stays fixed while the list scrolls |
 | Folded | Does not fold | A closed bar: species and date | One floating button: species and date |
@@ -128,18 +129,20 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 
 The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging covers long jumps, the magnifier and «Hoy» stay. Differences: it runs from the floor to the forecast's reach, it tells «now» from «yesterday», it drops the weekly figures of all Catalonia (they are not the point's), and its forecast stretch is marked. The server is asked once the finger rests or lifts, as today. No separate date picker.
 
-### Corner button
+### Corner card
 
-| State | Button | Tap |
+**Changed 2026-11-29 (Marcos, on seeing T5 built):** the header button of the first design hid the corner's notes and photos, which the card showed at a glance. The card stays; the header has no corner action, also when it comes back going up. It replaces «Corner button» and the answer to question 4. Chosen among three sizes: **A, complete**.
+
+| State | Card | Its button |
 |---|---|---|
-| Saved points still loading | Space reserved, same size | Nothing: it never invites to save what is saved |
-| Not saved | Heart, «Guardar rincón» | Opens the form directly |
-| Saved | The kind's pin, «Ver mi rincón», quiet (drawing B, 2026-11-29) | Opens a modal with what the card holds today: name, kind, place, notes, species, photos, «Editar» and «Mis rincones» |
-| Just saved | Turns into «Ver mi rincón» | No other modal opens |
-| Saved points failed | «Reintentar», same size | Asks for them again |
+| Saved points still loading | Title and reserved blocks | None: it never invites to save what is saved |
+| Saved points failed | The common notice with «Reintentar» | — |
+| Not saved | «Guardar rincón» and the text that invites | «Guardar rincón» opens the form directly |
+| Saved | «Mi rincón», «Mis rincones», pin, kind, name, place, notes, species, photos | «Ver mi rincón» opens the dialog to be read; «Editar» is inside it |
+| Just saved | Turns into the saved card | No other modal opens |
 
-- **Changed 2026-11-29 (replaces the answer to question 4):** the button shows its text at every width; on the phone it has its own line. One size in every state (188 × 44 px). Not saved is solid white (olive in light); saved is a quiet button with the kind's pin.
-- The text that today invites to save moves into the form.
+- Photos and species open from the card too, over the page. A photo changed in one view changes in the other.
+- The card's height depends on what the corner has; it does not keep one height between states.
 - Stacked dialogs (modal → edit, photos, photo viewer, list) need what closes and where Back, Esc and focus return, written in the plan before coding.
 - The corner's species describe the place; opening the modal does not change the species filter.
 
@@ -207,7 +210,7 @@ The summaries of past and future months leave the dimmed days out. A month with 
 **Flow 4 — On the phone, and the corner**
 1. A bar at the bottom shows species and date. A tap opens the sheet at its middle height, with the page visible above.
 2. The user moves the slider, releases, and sees the page above change. Dragging up gives more room to the species list.
-3. «Guardar rincón» in the header opens the form; once saved, the same button opens the corner.
+3. «Guardar rincón» in the corner's card opens the form; once saved, the card shows the corner and «Ver mi rincón» opens it.
 
 ---
 
@@ -244,7 +247,7 @@ Full stack. **No migration, no new data.**
 | T2 | The zone's date state, slider, filters column, sheet and panel; chart timeline in step; hand-off from the map; pills out | No. The future stretch needs T1 |
 | T3 | Weather card: past and future views | No beyond T1 |
 | T4 | Calendar by months | No |
-| T5 | Corner button, modal and form | No |
+| T5 | Corner card, modal and form | No |
 
 **One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. It reaches `main` through `epic/observatory-zone-time`, cut from `main`: squash into the epic, then the epic's PR into `main` with a merge commit. **Why:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
 
@@ -257,9 +260,9 @@ Full stack. **No migration, no new data.**
 - [ ] From +1 to +7 the thermometer and the species list (saved points too) are computed for the chosen day and say they are forecast; with a shorter forecast the slider ends where it ends. Back-end tests cover: a past date, the last day with data, a future day, past the reach, a gap and a stale forecast.
 - [ ] The weather card matches its table on a past date, «now», +3, +7 and a day without data.
 - [ ] The calendar matches its tables: paging moves nothing else, 6 rows in every month, and the three summaries, including the current month in its last days.
-- [ ] The corner button matches its states; Back, Esc and focus work through the stacked dialogs.
+- [ ] The corner card matches its states; Back, Esc and focus work through the stacked dialogs.
 - [ ] No extra Open-Meteo calls come from changing the date (checked in the code and in the local log).
-- [ ] The slider's, the weather card's, the calendar's and the corner button's heights do not change between their states.
+- [ ] The slider's, the weather card's and the calendar's heights do not change between their states.
 - [ ] Every new text in ES, CA and EN; sizes in px where controls line up; colours from `src/styles/tokens.css`.
 - [ ] Text contrast ≥ 4.5:1 in light and dark, measured per task on the real surface, calendar cells and dimmed days included; touch targets of 44 px for the new buttons. The size of the calendar cells on a 360 px phone is measured and noted.
 - [ ] Checked at 1440 × 900, 1024 px wide, a desktop under 48 rem high, 375 × 812, 360 × 740, 924 × 412 and 740 × 360.

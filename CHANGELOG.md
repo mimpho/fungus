@@ -9,13 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed — the observed zone's corner moves to the header (2026-11-29, branch `feat/observatory-zone-time`)
+### Changed — the observed zone's corner, its dialog and Back (2026-11-29, branch `feat/observatory-zone-time`)
 
-- **«Guardar rincón» / «Ver mi rincón» in the zone's header** replace the corner's card. Not saved, it opens the form; saved, it opens the corner to be read, with «Editar», which turns the same window into the form, and «Mis rincones». While the saved points load it only holds its place; if they fail, it offers «Reintentar». ES / CA / EN.
-- **The zone's header** has two lines under 640 px and hides on scroll, coming back on the way up, like the site's. The site's header now runs on the same hook (`useRevealHeader`).
-- **Browser Back** closes the zone's corner dialogs one step at a time, with the photo viewer and species card over them (`useBackClose`). Closing by ×, Esc or Back returns the focus to what opened the dialog; every Observatory dialog now takes and returns the focus.
+- **The corner's card** is first on the page on a phone and on top of the right column on desktop; it scrolls away and the species filter stays. A saved corner offers **«Ver mi rincón»**: it opens to be read, with «Editar», which turns the same window into the form. While the saved points load the card only holds its place; if they fail, it offers «Reintentar». ES / CA / EN.
+- **The zone's header** hides on scroll and comes back on the way up, like the site's. The site's header now runs on the same hook (`useRevealHeader`).
+- **Browser Back** closes the corner's dialogs one step at a time, with the photo viewer and species card over them (`useBackClose`). Closing by ×, Esc or Back returns the focus to what opened the dialog; every Observatory dialog now takes and returns the focus.
 - Choosing another saved point from inside a zone keeps the zone's date and chart length.
-- Fixed: the «Añadir foto» slot made the corner dialog scroll sideways on a phone.
+- Fixed: the «Añadir foto» slot made the corner dialog scroll sideways on a phone; a photo changed in the corner's form did not change in its card.
 - Not yet checked on a real phone.
 
 ### Changed — a point's dates up to a week ahead, back end (2026-11-29, branch `feat/observatory-zone-time`)

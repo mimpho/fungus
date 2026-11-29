@@ -4,15 +4,13 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
-## The observed zone's header: two lines under 640 px, hidden on scroll, corner button with text (2026-11-29, `feat/observatory-zone-time`, T5)
+## The observed zone's corner stays a card; the header is one line and hides on scroll (2026-11-29, `feat/observatory-zone-time`, T5)
 
-**Decision (Marcos, on drawings):** under 640 px the corner button has its own line under the toponym; from 640 px it sits beside the ×. The header hides going down and returns going up, as the site's. The button shows its text everywhere: «Guardar rincón», «Ver mi rincón», «Reintentar»; look «B» (white to invite, quiet once saved).
+**Decision (Marcos):** the corner is a complete card, to be read, first on the page in one column and on top of the right column from 1024 px. It scrolls away; the filters under it stick. «Ver mi rincón» opens the dialog, where «Editar» lives. The header (toponym and ×) hides going down and returns going up, as the site's, and carries no corner action.
 
-**Why:** it leaves the toponym the whole width and keeps the action readable on a phone; hiding the header gives the height back.
+**Why:** a header button, which the PRD proposed and was built first, hid the notes and photos that the card showed at a glance.
 
-**Discarded:** the PRD's one line with an icon on the phone (its question 4); five other looks (filled pill, plain like the ×, dashed outline, medallion, and B beside a one-line header); a two-line header that turns into one line when it comes back.
-
-**Chosen by Claude while building:** the cut at 640 px, so a short landscape screen does not give a third of its height to the header.
+**Discarded:** the header button (one line with an icon on the phone; then two lines under 640 px, which was built in `023856e`); a summary card and a minimal one.
 
 ---
 

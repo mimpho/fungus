@@ -15,7 +15,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 |---|---|
 | 0 · PRD and plan | ✅ 2026-11-29 |
 | T1 · Back end (TDD) | ✅ 2026-11-29 |
-| T5 · Corner button, modal and form | 🟡 built 2026-11-29; real phone and the open QA points pending |
+| T5 · Corner card, modal and form | 🟡 built 2026-11-29; real phone and the open QA points pending |
 | T2 · Date state, slider, filters column, sheet and panel | ⬜ |
 | T3 · Weather card | ⬜ |
 | T4 · Calendar by months | ⬜ |
@@ -161,7 +161,7 @@ Cache headers are not touched: the species routes stay `no-store`, the others ke
 - The button reserves its size while the saved points load (and if they fail: the failure and retry are settled in the task).
 - Under 640 px the dialogs are bottom sheets, as `ObsModal` does today.
 - Its look is chosen among 4–5 drawings before coding.
-- **Changed 2026-11-29 on seeing them:** two header lines under 640 px, header hidden on scroll, «Ver mi rincón», drawing B (see «As built — T5»). It replaces A1's «icon only under 1024 px».
+- **Changed twice on 2026-11-29:** first the header button on two lines; then, seeing it built, back to the corner's card with «Ver mi rincón» (PRD, «Corner card», size A). **The final design is in «As built — T5»**: in the table above, read «the card's button» for «the header button».
 
 | # | Given | When | Then |
 |---|---|---|---|
@@ -332,11 +332,11 @@ Built 2026-11-29. No migration, no new data, no new Open-Meteo call or query (th
 
 Built 2026-11-29. Front end only: no back-end change, no migration, no new request.
 
-**Changed by Marcos on seeing the drawings** (the PRD carries it): the header button is not an icon beside the toponym on the phone.
-- Under 640 px the header has two lines: toponym and ×, then the button. From 640 px, one line with the button beside the ×.
-- The header leaves with the scroll and comes back going up, as the site's does.
-- The saved state reads «Ver mi rincón». The button's text shows at every width. Look: drawing B (white to invite; quiet once saved).
-- Not asked, chosen while building: the cut at 640 px (so a short landscape screen keeps one line), and the load failure as a «Reintentar» button of the same size (proposed with the drawings, no objection).
+**The design changed while building (Marcos; the PRD carries the result):**
+1. First, a button in the header: two lines under 640 px, the header hidden on scroll, «Ver mi rincón», drawing B. Built (commit `023856e`).
+2. Seeing it, back to the corner's card, because the button hid the notes and photos. **Final, size A (complete):** the card is first on the page in one column and on top of the right column from 1024 px; it scrolls away and only the species filter sticks (the date filter joins it in T2). The header is one line, toponym and ×, hidden on scroll and back going up, with no corner action.
+
+**The card** (`CornerCard.jsx`): saved, it shows the corner and «Ver mi rincón» opens the dialog; not saved, it invites and «Guardar rincón» opens the form; loading, it holds a place; failed, the common notice with «Reintentar». `CornerDetails` (`CornerView.jsx`) is shared with the dialog. Its height follows the corner's content.
 
 **`useBackClose`** (`hooks/useBackClose.jsx`, logic in `lib/backStack.js`, no React): works with React Router 6.30.3, so no other way was tried. As the plan says, plus:
 - Overlays are told apart by the router's history index, not by location state: the page's `replace` writes drop the state.
@@ -347,38 +347,35 @@ Built 2026-11-29. Front end only: no back-end change, no migration, no new reque
 - T2 uses `useBackClose` for the sheet and the panel; what opens over them must be inside a `BackCloseScope` to take its turn.
 
 **Other differences from the plan:**
-- `CornerCard.jsx` is gone: its body is `CornerView.jsx`; the button and its three Back levels are `CornerButton.jsx`.
 - New `ZoneLayer.jsx` (the layer and its header, taken out of `Observatory.jsx` so that scrolling does not render the map) and `hooks/useRevealHeader.js`, now used by `Layout.jsx` too: **the site's header runs on the shared hook**. The filter bar and the right column follow `--zone-head-shown`. T2 keeps that variable for what sticks.
 - `hooks/useDialogFocus.js`: every `ObsModal`, the photo viewer and the species card take the focus and give it back.
+- `useCornerPhotos`: a change made in one view of a corner's photos is applied to the others (card and dialog). Photo changes do not move `updated_at`; the card and the edit form had the same stale list before.
 - `observe` accepts `replace`; from the list inside a zone the next point keeps `hasta` and `dias`.
-- The text that invited to save is a line over the form, from the header only (the map's form is unchanged). `obsSaveCardTitle` removed, `obsCornerOpen` added.
-- Fixed on the way: the hidden file input of «Añadir foto» widened the dialog on a phone (360 → 421 px).
-- In the view dialog, «Editar» uses `--nav-active` and the place name `cream/70`: with the shared primary colour and `cream/60` they were under 4.5:1.
+- Fixed on the way: the hidden file input of «Añadir foto» widened the dialog on a phone (360 → 421 px); the viewer lost the focus when its step changed.
+- Contrast: «Ver mi rincón» and «Editar» use `--nav-active`; the card's kind, place, notes and invitation use a stronger cream (they were 3.0–4.3 in places).
 
-**How it was checked (2026-11-29):** `npm run build`. Vite only on port 5173, no API, no Open-Meteo calls, no database. A throwaway page (removed) ran the real app against a fake API in the browser pane; before it, another one ran the hook with the real `useObservatoryView` under StrictMode. Back was `history.back()` from code.
+**How it was checked (2026-11-29):** `npm run build`. Vite only on port 5173, no API, no Open-Meteo calls, no database. Throwaway pages (removed) ran the real app against a fake API in the browser pane; before them, another one ran the hook with the real `useObservatoryView` under StrictMode. Back was `history.back()` from code. The rows below are of the final design unless they say otherwise.
 
 | QA point | Result |
 |---|---|
-| Hook: change date then Back; sheet + card then Back twice; close by × then Back leaves the zone; reload with overlays open | ✅ done |
-| Hook: three levels, replace of one dialog by another, close and reopen at once, two quick Backs, a refusing dialog, a foreign entry on top, Forward after a close | ✅ done (after the last change to the rewrite rule only the first sequence and two jumps were run again on the throwaway page) |
-| 5.1 loading / not saved / saved / failed with retry | ✅ done: 188 × 44 px in the four; loading opens nothing; retry keeps the focus |
-| 5.2 stack table by × , Esc and Back: destination, focus, history index | ✅ done (photo viewer over view and over edit, species card over view, confirmation, list, other point on the same date and dias, Back to the previous zone) |
-| 5.2 save a new corner, save an edit, remove | ✅ done |
-| 5.2 catalogue photo viewer over the species card, closed by Back and by Esc | ✅ done |
-| 5.2 tap outside a dialog; dragging the phone's sheet down | ⬜ not done (both call the same close as ×) |
-| 5.2 Back while tagging or deleting a photo; focus after deleting a photo; uploading | ⬜ not done |
-| A species card link that leaves the page (family, zone) from over the corner | ⬜ not done |
-| 5.3 long toponym at 360 px: truncates, button and × keep 44 px | ✅ done |
-| Header hides and returns (360 and 1440 px), right column follows (18–882 px hidden, 118–882 shown) | ✅ done, positions read after a painted frame |
-| Header returns when its button is reached with the keyboard | ✅ done (360 px) |
-| The site's header on `/especies` after sharing the hook | 🟡 partly: transform hidden going down and back to 0 going up at 1440 px; not on a phone, nor the floating menu button |
-| Map's point panel unchanged (edit, remove, keep, photo strip; no history entries) | ✅ done |
-| ES / CA / EN | 🟡 partly: ES all flows; CA header and view sheet; EN header only |
-| Light and dark, contrast on the real surface | 🟡 partly: button not saved 5.38 dark / 4.93 light; saved 6.85 dark / 11.46 light; view dialog all ≥ 4.5 after the fix. Retry not measured apart (same style as saved), nor focus rings |
-| Contrast of the shared primary button (the form's «Guardar» / «Guardar cambios») | ❌ failed, from before: 4.22 dark / 3.91 light as measured on «Editar» with the same classes; not changed |
-| 1440 × 900, 1440 × 700 (column not sticky, as before), 1024 × 768, 768 × 1024, 640 and 639 wide, 360 × 740, 924 × 412, 740 × 360 | ✅ done (header and button) |
-| 375 × 812 | ⬜ not done |
-| Heights between states | ✅ done: header 121 px under 640, 100 px from 640 |
+| Hook: change date then Back; sheet + card then Back twice; close by × then Back leaves the zone; reload with overlays open | ✅ done (throwaway hook page) |
+| Hook: three levels, replace of one dialog by another, close and reopen at once, two quick Backs, a refusing dialog, a foreign entry on top, Forward after a close | ✅ done (after the last change to the rewrite rule only the first sequence and two jumps were run again) |
+| 5.1 loading / not saved / saved / failed with retry, as the card | ✅ done: loading has no action; retry recovers |
+| 5.2 stack table by × , Esc and Back from the card and the dialog: destination, focus, history index | ✅ done: view, edit, confirmation, viewer, species card, list; from the card too (viewer, species card, list) |
+| 5.2 save a new corner, remove, other point from the list on the same date and dias, Back to the previous zone | ✅ done |
+| 5.2 save an edit; the catalogue photo viewer over the species card; tap outside; sheet drag (synthetic touch) ; Back while tagging or deleting, also with a delete running; a species card link that leaves the page (family and its ×, confusable species, zone) | ✅ done with the header-button build; that part of the dialogs did not change, not run again |
+| A photo deleted in the dialog disappears from the card, with no new request | ✅ done |
+| Uploading a photo; tagging seen from the other view | ⬜ not done |
+| Card first in its column; scrolls away; the species filter sticks (18–882 px with the header hidden, 118–882 shown); the returning header brings no card | ✅ done at 1440 × 900 (positions) and 360 × 740 (screenshots) |
+| 5.3 long toponym at 360 px: truncates, × keeps 44 px | 🟡 partly: seen truncated at 360; the × was measured (44 px) on the build before, its code unchanged since T5's first version of the layer |
+| 1440 × 900, 1024 × 768, 768 × 1024, 924 × 412, 740 × 360, 375 × 812, 360 × 740: card widths, nothing overflows | ✅ done |
+| A desktop under 48 rem high | ⬜ not done on this build (the column does not stick there, as before; A2 is T2's) |
+| ES / CA / EN, card saved and not saved | ✅ done; the dialogs in the three at 360 px on the build before |
+| Card contrast, light and dark | ✅ done: lowest 4.69 dark, 4.93 light |
+| Contrast of the shared primary button (the form's «Guardar» / «Guardar cambios») | ❌ failed, from before: 4.22 dark / 3.91 light; not changed |
+| Header returns when its × is reached with the keyboard | 🟡 done with the header-button build, not run again |
+| The site's header on `/especies` after sharing the hook | 🟡 partly: hidden going down and back going up at 1440 and 375 px; not on a real phone, nor the floating menu button |
+| Map's point panel unchanged (edit, remove, keep, photo strip; no history entries) | ✅ done with the header-button build |
 | Browser's own Back button, pressed by hand | ⬜ not done (Chrome may skip entries added without a tap) |
 | Real phone: dialogs, Back gesture, header with a finger; installed iPhone app (status strip) | ⬜ not done |
 | Safari, screen reader | ⬜ not done |
