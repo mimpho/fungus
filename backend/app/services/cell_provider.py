@@ -89,7 +89,7 @@ ConnectorFactory = Callable[[str, float, float, float | str | None], OpenMeteoCo
 
 
 def _default_factory(cell_id, lat, lon, elevation):
-    return OpenMeteoConnector(cell_id, lat, lon, elevation)
+    return OpenMeteoConnector(cell_id, lat, lon, elevation, wind_detail=True)
 
 
 # ── Pure helpers ──────────────────────────────────────────────────────────────
@@ -122,6 +122,9 @@ def build_rows(
             "precipitation_mm": r.precipitation_mm,
             "humidity_pct": r.humidity_pct,
             "wind_kmh": r.wind_kmh,
+            "wind_mean_kmh": r.wind_mean_kmh,
+            "wind_gust_kmh": r.wind_gust_kmh,
+            "wind_dir_deg": r.wind_dir_deg,
             "source": "archive" if final else "forecast",
         }
 

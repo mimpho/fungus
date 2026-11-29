@@ -79,7 +79,7 @@ function tipLines(tab, d, t, lang) {
   if (tab === 'rain') return [[t.obsChRainDay, `${fmt(c.precipitation_mm, lang)} mm`], [t.obsChRainAcc, `${fmt(d.acc, lang)} mm`]]
   if (tab === 'temp') return [[t.obsChMax, `${fmt(c.temp_max_c, lang)} °C`], [t.obsChAvg, `${fmt(c.temp_avg_c, lang)} °C`], [t.obsChMin, `${fmt(c.temp_min_c, lang)} °C`], [t.obsChSoil, `${fmt(c.soil_temp_c, lang)} °C`]]
   if (tab === 'hum') return [[t.obsChHumidity, `${c.humidity_pct} %`]]
-  return [[t.obsChWindMean, `${c.wind_kmh} km/h`]]
+  return [[t.obsChWindMax, `${c.wind_kmh} km/h`]]
 }
 
 function legendFor(tab, layers, species, t, future = []) {
@@ -100,7 +100,7 @@ function legendFor(tab, layers, species, t, future = []) {
     return out
   }
   if (tab === 'hum') return [{ color: ACC_BLUE, label: t.obsChHumidity }, { color: GOOD, label: t.obsChHumOptimum, box: true, faint: true }, { color: WARN, label: t.obsChBrakeLine, dash: true }]
-  return [{ color: WIND_LINE, label: t.obsChWindMean }]
+  return [{ color: WIND_LINE, label: t.obsChWindMax }]
 }
 
 /** The drawing itself: one SVG per tab, with the events of the window on top. */

@@ -8,10 +8,11 @@ export const BARS_PX = 60 // height of the weekly figures' drawing
 // otherwise get a dozen pixels, too few to read or to put a finger on
 export const FORECAST_STRETCH = 4
 export const RAIN_FULL_MM = 60 // rain a week that fills the height; more is cut
+export const WIND_FULL_KMH = 60 // the wind band's height, from 0; a stronger gust is cut
 
-/** Height (0 = top, BARS_PX = bottom) of a temperature on the band, which spans the layer's scale; beyond it, cut. */
-export function temperatureY(celsius, min, max) {
-  return BARS_PX - ((Math.max(min, Math.min(max, celsius)) - min) / (max - min)) * BARS_PX
+/** Height (0 = top, BARS_PX = bottom) of a figure on a band that spans `min` to `max`; beyond them, cut. */
+export function bandY(figure, min, max) {
+  return BARS_PX - ((Math.max(min, Math.min(max, figure)) - min) / (max - min)) * BARS_PX
 }
 
 /**

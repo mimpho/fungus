@@ -11,6 +11,8 @@ import { cellFill, ALPHA_SCALE_BY_BASEMAP } from '../../lib/layerColors'
 import { reliefOverlay } from '../../lib/reliefLayer'
 import { rainOverlay, RAIN_ALPHA_BY_BASEMAP } from '../../lib/rainLayer'
 import { temperatureOverlay, TEMPERATURE_ALPHA_BY_BASEMAP } from '../../lib/temperatureLayer'
+import { windOverlay, WIND_ALPHA_BY_BASEMAP } from '../../lib/windLayer'
+import { windArrowsLayer } from '../../lib/windArrows'
 import { habitatOverlay } from '../../lib/habitatLayer'
 import { forestTypeOverlay, FOREST_ALPHA_SCALE_BY_BASEMAP } from '../../lib/forestLayer'
 import { pinSvg } from '../../lib/cornerKinds'
@@ -51,6 +53,7 @@ const meanScore = s => {
 // All between the tiles (200) and the markers (400, where the corners are): no layer ever covers a point.
 const LAYER_PANE = 'obsLayer' // Meteo: the conditions layer (350)
 const FOREST_PANE = 'obsForest' // Bosque: over the conditions (355), so both can be read at once
+const ARROWS_PANE = 'obsArrows' // Meteo: the wind's arrows (357)
 const LABELS_PANE = 'obsLabels' // place names of the dark maps: over both layers (360)
 // Reserved for epic/observatory-zones-of-interest and the Top 10: 370 and 380
 // How the layer mixes with the base map: on the relief it multiplies the grey shading; on the satellite
@@ -144,10 +147,11 @@ function afterPaint(work) {
  * is coloured by the score of its own elevation; without it every scored cell is a rectangle
  * coloured by its score. `rainLayer` is the answer of /layer/rain: it takes the same pane, drawn by
  * rainLayer.js with plain alpha. `temperatureLayer` = { data (the answer of /layer/temperature), raster
- * (elevation), value ('max' | 'avg' | 'min') } is drawn the same way by temperatureLayer.js. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
+ * (elevation), value ('max' | 'avg' | 'min') } is drawn the same way by temperatureLayer.js, and `windLayer` =
+ * { data (the answer of /layer/wind), value ('mean' | 'gust') } by windLayer.js, with its arrows over it. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
  * the forest is not one the species fits or the soil pH is not its own. Neither takes clicks, so picking a point works over the layer.
  */
-export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
+export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, windLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
   const { t, setCreditsOpen } = useApp()
   const elRef      = useRef(null)
   const mapRef     = useRef(null)
@@ -188,6 +192,10 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
     })
     map.createPane(LAYER_PANE).style.zIndex = 350
     map.createPane(FOREST_PANE).style.zIndex = 355
+    // The wind's arrows: over the colours, under the place names and the markers
+    const arrows = map.createPane(ARROWS_PANE)
+    arrows.style.zIndex = 357
+    arrows.style.pointerEvents = 'none'
     map.createPane(LABELS_PANE).style.zIndex = 360
     if (leafletZoom) L.control.zoom({ position: 'bottomright' }).addTo(map)
     if (initial.current) map.setView([initial.current.lat, initial.current.lon], initial.current.zoom ?? OBSERVED_ZOOM)
@@ -306,7 +314,9 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       ? { kind: 'rain', cells: rainLayer.cells, paint: () => rainOverlay(rainLayer, { alpha: RAIN_ALPHA_BY_BASEMAP[basemap] ?? 1 }) }
       : temperatureLayer
         ? { kind: 'temperature', cells: temperatureLayer.data.cells, paint: () => temperatureOverlay(temperatureLayer.data, temperatureLayer.raster, temperatureLayer.value, { alpha: TEMPERATURE_ALPHA_BY_BASEMAP[basemap] ?? 1 }) }
-        : null
+        : windLayer
+          ? { kind: 'wind', cells: windLayer.data.cells, paint: () => windOverlay(windLayer.data, windLayer.value, { alpha: WIND_ALPHA_BY_BASEMAP[basemap] ?? 1 }) }
+          : null
     if (weather) {
       if (!baseReady || !weather.cells?.length) { replace(null); setDrawing('layer', false); return undefined }
       let cancelled = false
@@ -366,7 +376,25 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       setDrawing('layer', false)
     })
     return () => { cancel(); setDrawing('layer', false) }
-  }, [layer, elevation, habitat, habitatMap, rainLayer, temperatureLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layer, elevation, habitat, habitatMap, rainLayer, temperatureLayer, windLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The wind's arrows change with the day and the base map (their colour), not with the value painted:
+  // they have an effect of their own
+  const windData = windLayer?.data ?? null
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !baseReady || !windData) return undefined
+    let arrows = null
+    const cancel = afterPaint(() => {
+      try {
+        arrows = windArrowsLayer(windData, ARROWS_PANE, basemap)
+        arrows?.addTo(map)
+      } catch (err) {
+        console.warn('Wind arrows: drawing failed', err)
+      }
+    })
+    return () => { cancel(); arrows?.remove() }
+  }, [windData, basemap, baseReady])
 
   // Forest type layer: the forest raster painted by dominant type; `forestTypes` = { raster, active }
   useEffect(() => {

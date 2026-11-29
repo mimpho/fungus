@@ -150,7 +150,7 @@ export const fetchProbabilityLayer = (species, { date, signal } = {}) =>
 export const fetchExcellentLayer = ({ date, signal } = {}) =>
   request('/layer/probability-excellent', { signal, params: { date } })
 
-/** The day selector's weekly figures for all of Catalonia: `layer` 'rain' | 'conditions' | 'temperature' (`species` only for conditions). */
+/** The day selector's weekly figures for all of Catalonia: `layer` 'rain' | 'conditions' | 'temperature' | 'wind' (`species` only for conditions). */
 export const fetchMeteoWeeks = (layer, { species, signal } = {}) =>
   request('/layer/weeks', { signal, params: { layer, species } })
 
@@ -161,6 +161,10 @@ export const fetchRainLayer = (window, { date, signal } = {}) =>
 /** Minimum, average and maximum air temperature (°C) of every stored cell on `date`, at each cell's mean elevation. */
 export const fetchTemperatureLayer = ({ date, signal } = {}) =>
   request('/layer/temperature', { signal, params: { date } })
+
+/** Mean wind, maximum gust (km/h) and dominant direction of every stored cell on `date`. */
+export const fetchWindLayer = ({ date, signal } = {}) =>
+  request('/layer/wind', { signal, params: { date } })
 
 /**
  * A class raster ('forest' or 'substrate'): its description (classes, bounds, size) and its bytes,

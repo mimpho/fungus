@@ -1,8 +1,8 @@
-# Plan — Meteo layers (`epic/observatory-meteo`): rain (cut 1) and temperature (cut 2, at the end)
+# Plan — Meteo layers (`epic/observatory-meteo`): rain (cut 1), temperature (cut 2) and wind (cut 3, at the end)
 
 > Technical plan. Product contract: [`observatory-meteo-prd.md`](observatory-meteo-prd.md).
 > Written 2026-11-27. **Status: ✅ approved by Marcos on 2026-11-27, with P1–P4 as proposed.** No feature branch before the epic exists and holds these docs.
-> Everything down to «Cut 2 — Temperature» is about rain. Temperature is planned at the end; wind when it is taken up.
+> Everything down to «Cut 2 — Temperature» is about rain. Temperature and wind are planned at the end.
 
 ---
 
@@ -588,7 +588,7 @@ Login required. No migration, no Open-Meteo calls. The three values come in one 
 | 0 · Specification and plan | ✅ 2026-11-28 |
 | 1 · Back end (TDD) | ✅ 2026-11-28 (see «As built — stage 1») |
 | 2 · Front end: map, panel, day selector band, URL and point card (`ready: true` is the last step, after its QA) | ✅ 2026-11-28: built, Marcos's QA passed, turned on (see «As built — stage 2») |
-| 3 · Release (version, QA, docs, into `main`) | 🟡 2026-11-28: the layer is in `main` (PRs #214 and #215) without the version and these docs, which follow in `chore/observatory-meteo-temperature-release`; then the tag and the checks after the deploy (see «How it reached `main`») |
+| 3 · Release (version, QA, docs, into `main`) | 🟡 2026-11-28: in `main` and tagged `v7.7.0` (PRs #214–#217); the checks after the deploy are not recorded yet (see «How it reached `main`») |
 
 ### 1. Back end: scenarios
 
@@ -653,6 +653,9 @@ No migration, variable, bucket or Open-Meteo load. Back end before or with the f
 - The branch was pushed and merged before the release commit existed: PR #214 into the epic (`94e2a33`, one parent) and PR #215, epic → `main` (`1c319ca`, a merge commit with two parents). `main` held exactly the tree of the last pushed commit (`a8801f7`). Both PRs kept GitHub's default «Merge pull request #214…» title; history is not rewritten.
 - **Read right after (public, no session):** the deployed API answered `/health` ok, rasters ok, **version 7.6.0**, and `/observatory/layer/temperature` answered 401, so the route is deployed. The web and the layer with a session were not checked by Claude.
 - **To close (Marcos chose it):** the release commit goes to the epic from `chore/observatory-meteo-temperature-release`, cut from the epic, and from there to `main` by a second PR with a merge commit. **`v7.7.0` is tagged on that second merge**, not on `1c319ca`. **Discarded:** a PR straight into `main` (leaves the epic behind) and tagging `1c319ca` (the tag would say 7.7.0 and the API 7.6.0).
+- **Done as chosen (2026-11-28):** PR #216 put the release commit (version and docs) into the epic (`827e2db`) and PR #217 took the epic into `main` with a merge commit, `2a56f004ea68af425bc7e21f725ed4b9344b48e2`. Tag `v7.7.0` is pushed on that merge. Checked in git on 2026-11-28: the tag is in `origin` on that hash and `origin/main` holds it.
+- **`/health`:** when the tag was set it answered ok, still version 7.6.0 (Marcos). Read again later the same day (public, no session, by Claude): ok, **version 7.7.0**, rasters ok. In that answer `last_ingest` was 2026-11-27 00:08 UTC, with no stale zones and `weather_outdated: 0`; why it showed no later ingest was not looked into.
+- **PR titles:** the squashes into the epic of #214 (`94e2a33`) and #216 (`827e2db`) and the merges into `main` of #215 and #217 kept GitHub's «Merge pull request …» title, against `system/workflows.spec.md`. To review: the repository's default squash message.
 
 ### Release checks (2026-11-28, on the branch, before the PRs)
 
@@ -671,3 +674,224 @@ No migration, variable, bucket or Open-Meteo load. Back end before or with the f
 | The palette's green reads as «favourable»; colour blindness not tested | Misreading | Legend with numbers; revisit in QA |
 | Weekly temperatures on Render (not measured) | A slow band | Cached; the day can be chosen without it |
 | Local data is a snapshot | Forecast checks fail after 2 days | Fixtures in tests; look at the dates before blaming the code |
+
+---
+
+# Cut 3 — Wind
+
+> Written 2026-11-28 from the PRD's answers W1–W7 and N1–N6. **Status: ✅ approved by Marcos on 2026-11-29, with P-W1 to P-W6 as proposed.**
+
+## Decisions this plan adds to the PRD (approved)
+
+| # | Decision | Discarded |
+|---|---|---|
+| P-W1 | **Cuts** (km/h): mean **5 · 10 · 20 · 30 · 40+**, gust **30 · 50 · 70 · 90 · 110+**, evenly spaced on the legend, same five colours. In the sample the mean reaches its marks about as often as the accepted palette did on the maximum (80 · 21 · 3.5 · 0.6 · 0.1 %); the gust is close (72 · 15 · 4.1 · 1.3 %, and under 0.6 % at 110) | Gust 20 · 40 · 60 · 80 · 100+ (paints 95 % of the days from the first mark); mean 5 · 10 · 15 · 20 · 30+ (more strong colour: 7.9 % at 15) |
+| P-W2 | **Average** is the default value | Gust |
+| P-W3 | Direction in **eight points**. Between cells it is the weighted mean of unit vectors, never of degrees. Where they nearly cancel (resultant under 0.2) there is no arrow and the card says «variable» | Sixteen points (more than the data supports); the nearest cell's direction |
+| P-W4 | Arrows: one every **48 px** of screen to start with (tuned in QA), all the same size, light with a dark edge, redrawn when the map stops moving | Size by speed (the colour already says it); animation |
+| P-W5 | The «data from» day and the weekly band count a day only when **at least half the loaded cells** have the figures: a cell first loaded after the deploy brings months of history and must not speak for all Catalonia. The map and the card still show whatever cells have | Any cell counts (temperature's rule) |
+| P-W6 | `ready: true` goes in the same delivery. The merge into `main` is made **late in the day, before the 00:40 UTC cell refresh**, and the figures are checked next morning. Until then the layer is empty | A second delivery to switch it on (against N4); merging by day |
+
+## Technical decisions
+
+### Capture
+
+- Migration 024: `wind_mean_kmh`, `wind_gust_kmh`, `wind_dir_deg` in `climate_cell_history`, integer and nullable.
+- The cells' connector also asks for `wind_speed_10m_mean`, `wind_gusts_10m_max` and `wind_direction_10m_dominant`, on both APIs. The zones' ingest asks for the same variables as today.
+- `DailyWeatherData` gains the three, default `None`; a missing value stays `None`. `windspeed_10m_max` keeps its behaviour, and so does the scoring.
+- The upsert writes them. **They do not join the column list the other layers select** (`_METRICS` in `cell_store.py` is used both to write and to read: it is split), so those reads use no more memory.
+- Estimates of quota: unchanged constants (`REFRESH_COST` rounds up and covers the heavier forecast request).
+
+### Wind days, states and estimate
+
+- A day needs the three figures; with any null it is missing for the three.
+- Past days: `layer_days.past_day`. Today and later: `forecast_chain`, and the row must also have the three.
+- `measured`, `estimated`, `no_data` with the shared neighbours and minimum of 3. Mean and gust: weighted mean, no altitude. Direction: P-W3.
+
+### Endpoint
+
+```
+GET /api/v1/observatory/layer/wind?date=YYYY-MM-DD
+```
+
+The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; null with none) and per cell `status`, `mean`, `gust`, `dir` (degrees the wind comes from). Cached in `layer_cache` with `("wind", today, date, data_signature)`. Its own light query: past rows with the three columns, date, source and download time; rows from today on whole, plus the three.
+
+`GET /layer/weeks?layer=wind`: per day, the mean over the cells of the mean and of the gust (no estimate; P-W5). Per week and part: `value` = mean of the daily means, `high` = the highest of the daily gusts, `days`. Computed when asked; `private, no-cache`.
+
+### Map
+
+- `src/lib/windLayer.js` (pure): rain's blend, footprints, hatching and clip; colour, value and direction at a point.
+- Colours, literal hex in the painter and the same in `--meteo-wind-1`…`5` of `tokens.css` (replacing the four placeholders; `gen:css-vars` is not run), one per mark: `#9fdccb`, `#4fb3ad`, `#2f79a8`, `#4a45a5`, `#5b1f72`. From 0 to the first mark it fades in from transparent; the first is faint. Alpha per base map tuned in the browser.
+- Arrows: a canvas layer of its own, over the colour and under the markers, with the screen grid of P-W4; no arrow outside Catalonia or without direction. Removed with the layer and while Hábitat hides it. It does not take clicks.
+- Colour repaints after `afterPaint`, as the other layers; arrows redraw on `moveend` and never during a drag or zoom.
+
+### Point card, panel, URL
+
+- `PointWind.jsx`: «≈ N km/h» of the painted value, large; beside it the other value with its name and «del NO» with a small arrow. Under it the day, «previsión» / «incluye previsión», «estimado con celdas vecinas». States: loading, measured, estimated, no data, before `data_from`, outside every cell. Headline 40 px + 34 px in all. Screen readers get both values with their names.
+- `WindPanel.jsx`, `WindPresets.jsx`; the development preview panel and its text go, since no layer is left unbuilt.
+- Band: mean line with the area up to `high`, on a fixed 0–60 km/h axis, cut above (to check in QA).
+- ⓘ: one figure per cell of about 8 × 11 km, not corrected by altitude or relief; the arrows between cells are interpolated; a second text for the band.
+- `capa=viento`, `dia`, `viento=racha`; `viento` goes when the layer is not wind.
+- Chart labels (W7): `obsChWindMean`, `obsChTitle_wind` and `obsTlWind` say «máximo» / «máxima diaria»; every other wind text of the zone is read before changing.
+
+## Files
+
+| File | Change | Stage |
+|---|---|---|
+| `backend/migrations/versions/024_cell_wind_detail.py`, `models/climate_cell.py` | Three columns | 1 |
+| `connectors/base.py`, `connectors/open_meteo.py`, `services/cell_provider.py`, `services/cell_store.py` | Ask, parse, store | 1 |
+| `services/layer_wind.py` (new), `meteo_weeks.py`, `cell_store.py`, `routers/observatory_layer.py` | Layer and weeks | 2 |
+| `backend/tests/unit/` | New and extended | 1, 2 |
+| `system/project.spec.md`, `docs/backend_architecture.md` | Endpoints and columns | 2 |
+| `src/lib/windLayer.js` and the arrow layer (new), `meteoLayers.js` | Painter, arrows, scales | 3 |
+| `src/hooks/useWindLayer.js` (new), `useMeteoWeeks.js`, `services/observatoryService.js` | Requests | 3 |
+| `ObservatoryMap.jsx`, `DayArea.jsx`, `DayBar.jsx`, `lib/dayBar.js` | Layer, arrows, band | 3 |
+| `nav/WindPanel.jsx`, `nav/WindPresets.jsx` (new), `nav/MeteoPanel.jsx`, `nav/LayerLegend.jsx`, `PointPanel.jsx`, `PointWind.jsx` (new) | Panel and card | 3 |
+| `pages/Observatory.jsx`, `lib/observatoryView.js`, `hooks/useObservatoryView.js` | State, URL, «Observar» | 3 |
+| `styles/tokens.css`, `data/i18n.js`, the chart's and timeline's labels | Tokens, ES / CA / EN | 3 |
+
+## One branch
+
+`feat/observatory-meteo-wind`, with commits per stage (code, then docs). Into the epic by squash, then the epic's PR into `main` with a merge commit.
+
+| Stage | State |
+|---|---|
+| 0 · Specification and plan | ✅ 2026-11-29 |
+| 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
+| 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
+| 3 · Front end (`ready: true` last, after its QA) | ✅ 2026-11-29: built, checked by Claude in the browser, Marcos's QA (it goes well), turned on; 🟡 a real phone not reported (see «Browser check») |
+| 4 · Release | 🟡 2026-11-29: version 7.8.0 and docs in the branch, retrospective held; pending: PRs, deploy and checks |
+
+### 1. Capture: scenarios
+
+| # | Given | When | Then |
+|---|---|---|---|
+| W1.1 | An answer with the three variables | A cell is loaded or refreshed | The rows hold them, rounded |
+| W1.2 | One of them null or absent | Same | Stored null, not 0; the rest of the row is written as today |
+| W1.3 | The zones' ingest | It asks | Same variables as before |
+| W1.4 | A stored archive day | A forecast row arrives | Nothing is replaced, the new columns neither |
+| W1.5 | The reads of conditions, rain and temperature | Built | They do not select the three columns |
+| W1.6 | The existing tests of scoring and layers | Run | Pass unchanged |
+
+### As built — wind capture (2026-11-29)
+
+- As planned. The three new variables are asked only with `wind_detail=True`, which only the cells' default connector factory sets: the zones' ingest and the scripts ask as before. A direction is kept in 0–359 (360 becomes 0).
+- In `cell_store.py`, `_WIND_DETAIL` is written by the upsert and left out of `_METRICS`. The per-point read (`history`, a whole-row read of one cell) does load the three columns.
+- Quota constants unchanged.
+- **Checks:** 16 new tests (W1.1–W1.5; 11 failed before the code, the 5 about what must not change already passed); 1,311 tests pass and ruff is clean on `app/` and the touched files. The existing tests of scoring and layers pass unchanged (W1.6); the one change to an old test is the migration 023 one, which also asserted there was no 024: that check moved to the 024 test. The SQL of 024, generated offline, is three `ADD COLUMN … INTEGER`.
+- **Not checked:** the migration applied to a database; the upsert against a real database; a real answer parsed by the connector (the names were checked with the two requests of the specification); quota use.
+- **Careful locally:** with this code the database must be at 024 (`alembic upgrade head`, on purpose, host checked first); without it the point endpoints and the cell loads fail.
+
+### 2. Layer back end: scenarios
+
+| # | Given | When | Then |
+|---|---|---|---|
+| W2.1 | Cells with the day stored | Asked | `measured`, with the stored mean, gust and direction |
+| W2.2 | No `date` / future / beyond reach | Asked | As the other layers |
+| W2.3 | Past rows by download date; a broken forecast chain | Asked | As temperature (T1.3, T1.4) |
+| W2.4 | A day before the capture | Asked | Every cell `no_data`; `data_from` says from when |
+| W2.5 | One of the three null | Asked | The cell is missing for the three |
+| W2.6 | A gap with 3 neighbours / with 2 | Asked | `estimated` / `no_data` |
+| W2.7 | Neighbours at 350° and 10° / opposite ones | Estimated | North, not south / no direction |
+| W2.8 | One cell with long history, the rest without | `data_from` and weeks | That cell alone does not start either; the map shows it |
+| W2.9 | A week with one gusty day; the current week; an empty one | Weeks | `high` is that day's; split in `real` and `forecast`; nulls and `days` 0 |
+| W2.10 | No session / a bad date / a provider that always fails | Asked | 401 / 422 / no Open-Meteo call |
+
+### As built — wind layer back end (2026-11-29)
+
+- As planned: `services/layer_wind.py`, `wind_daily` and `wind_weeks_answer` in `meteo_weeks.py`, `GET /layer/wind` and `layer=wind` in `/layer/weeks`.
+- **Not in the plan:** `data_from` cannot come from the layer's read, which only loads some weeks. It is its own aggregate query (`wind_data_from_statement`), cached with the answer. It counts stored rows without the download rules, so a stale forecast row counts for it.
+- A forecast day without the wind detail is missing, and the days after it still count (the forecast's continuity is the other layers', which does not look at these columns).
+- An estimate whose neighbours' directions nearly cancel out keeps `mean` and `gust` with `dir` null.
+- Light reads: past days with only the three columns, date, source and download time (`wind_statement`); from today on whole rows plus the three (`wind_ahead_statement`).
+- **Checks:** 46 more tests (W2.1–W2.10 and the old-date case); 1,357 pass, ruff clean on `app/` and the touched tests. Two old tests changed: the weeks one used `layer=wind` as its unknown layer (now `snow`), and the old-dates list and fake store gained wind. Rain, conditions and temperature figures are asserted as before.
+- **Not checked:** any query against a real database (the local one is not at 024, so the new SQL, `data_from` included, is only compiled in the tests); the endpoint over HTTP with a session; time and memory, locally or on Render.
+
+### Local check with real data (2026-11-29)
+
+- Migration 024 applied to the local database (host checked first). A cell refresh was started from Marcos's IP and **stopped on purpose at 92 of the 426 cells** (Marcos preferred part of the cells): about 276 weighted calls by the budget's 3 per cell; real use not measured. The refresh takes the least recently refreshed cells first, so another run goes on with the rest.
+- Seen: the connector parses real answers and the upsert stores them; 2,300 rows with the three figures, none with only some; directions 0–359. In 2 rows the gust is below the stored maximum sustained wind (the provider's figures, not looked into).
+- The new queries run: for the last past day and for today, 92 `measured` (all equal to their stored row), 20 `estimated`, 314 `no_data`; a day 60 days back reads with its bounds and is all `no_data`. The read and two answers took 0.17 s on the Mac.
+- As designed, with fewer than half the cells `data_from` is null and the weeks are empty (P-W5): **neither has been seen with figures on real data.**
+- **Not checked:** the estimate with `dir` null on real data (none came up); the endpoint over HTTP with a session; Render.
+
+### 3. Front end: scenarios
+
+| # | Given | When | Then |
+|---|---|---|---|
+| W3.1 | Wind chosen | — | Average painted with arrows, selector, band, legend; no species field |
+| W3.2 | The gust | Tapped | Repainted with no new request; same arrows; the card swaps the large value |
+| W3.3 | — | The map is dragged or zoomed | Arrows keep their spacing once it stops; none outside Catalonia |
+| W3.4 | A point | Picked, day changed | Value and direction follow; the value matches the colour and the direction the arrows beside it |
+| W3.5 | Estimated, no data, before capture, loading, forecast, variable | — | Said in the card, same height; the panel names the first day with data |
+| W3.6 | `?capa=viento&viento=racha&dia=…` | Opened | That layer, value and day |
+| W3.7 | — | «Observar» | As the other layers |
+| W3.8 | Hábitat · De la seta | Shown | Colour and arrows hidden, with the note |
+| W3.9 | The observed zone's wind tab and timeline | ES / CA / EN | They say maximum |
+| W3.10 | — | QA | ES / CA / EN, light and dark, three base maps, contrast ≥ 4.5:1; 1440 × 900, 375 × 812, 360 × 740, 924 × 412, 740 × 360; a real phone moving the map with arrows on |
+
+The front end has no tests: the pure pieces (value, vector mean, compass point, arrow grid) are checked with a throwaway script against hand-computed values.
+
+**Data for local QA.** The local database is a snapshot without the new figures. It needs migration 024 applied locally on purpose (`alembic upgrade head`, after confirming the host is local) and one cell refresh from Marcos's IP, which uses his Open-Meteo quota (about 1,270 calls by the budget's estimate) and gives the last 10 days and the forecast. **Claude asks before running it.** From `backend/`: `alembic upgrade head`, then `python -m scripts.ingest_cells refresh --max-calls 1500` (the script never migrates and writes where `DATABASE_URL` / `backend/.env` points).
+
+### As built — wind front end (2026-11-29, before the browser QA)
+
+- As planned: `lib/windLayer.js`, `lib/windArrows.js`, `hooks/useWindLayer.js`, `nav/WindPanel.jsx`, `nav/WindPresets.jsx`, `PointWind.jsx`; the preview panel of `MeteoPanel` and its text are gone.
+- **Until its QA passes**, `ready` is `SHOW_PREVIEWS`: on in development builds (the link `capa=viento` works there), off in production. It becomes `true`, and `SHOW_PREVIEWS` is reviewed, as the last step.
+- Arrows: their own pane (`obsArrows`, 357), over the colours and **under the place names** and markers. They are redrawn on `moveend` and `resize`; a zoom hides them (`leaflet-zoom-hide`).
+- A direction at a spot is blended from the cells' unit vectors with the colour's weights; a cell estimated without direction counts as pointing nowhere.
+- The URL's `viento=racha` needed a `write` function in `LAYER_PARAM`: the page's value is `gust`.
+- The band reuses temperature's, generalised (`Band`), in one colour (`--meteo-wind-2`), 0–60 km/h.
+- «Since when» shows on a day before `data_from`; with `data_from` null only an answer with no cell at all says there is no data.
+- Chart and timeline labels (W7) say maximum; the column of the data table too (`obsChColWind`). The forecast cards' plain «viento» was left as it was.
+- **Checks:** `npm run build` passes; every wind text exists in the three languages; a throwaway script checked the pure pieces against hand-computed values (figures at a cell's centre and halfway, vectors either side of north and opposite, compass points, colour equal to the card's figure, arrow grid, URL, «since»).
+- **Not seen at that point:** anything in a browser; see the check below.
+
+### Browser check (2026-11-29, by Claude, built-in browser, Marcos's session, 92 of 426 local cells with wind)
+
+The local API ran with `OBSERVATORY_CELL_REFRESH_BUDGET=0` and `WEATHER_DAILY_CALL_BUDGET=0` (temporary `api-no-jobs` entry in `.claude/launch.json`, untracked; removed on 2026-11-29). Its log shows that night's two jobs spending nothing: the weather refresh skipped the 214 zones (budget 0) and the cell refresh ended in 0.06 s. `localStorage` was put back as it was.
+
+- **Seen:** colour, arrows and hatching; arrows gone over cells without data; panel at 1440 × 900 and 375 × 812; Average · Gust repaints with no new request and writes `viento=racha`; the card (measured, estimated, forecast, past still as forecast, no data, a point in the sea), headline 83.5 px (84.5 estimated), as temperature's; direction in the card matching the arrows beside it; a day before the capture all hatched with no arrows; after a zoom and a keyboard pan the grid is redrawn, fixed to the screen; «Observar» from a forecast day opens on the last real one; the chart's wind tab and timeline say maximum; the three base maps; light theme at 1440 × 900; panel in CA (with the ⓘ) and EN, card in EN; «De la seta» switches Meteo off and the arrows go, and they return with Meteo.
+- **Only with the answers altered in the browser (invented figures):** the «since» text in panel and card, and the weekly band.
+- **Contrast** (computed, 1440 × 900): every text of the card and the panel ≥ 5.1:1 in dark and ≥ 6.3:1 in light, except two of the shared day bar: its «incluye previsión» pill, 2.55:1 dark and 3.91:1 light, and «Hoy», 4.1:1 dark (known).
+- **Found, open:** (1) **on the relief base map, which is pale, the light arrows are hard to see**; (2) on a calm day the colour is nearly invisible, the gust below its first mark (30) above all, and on the dark street map; (3) sheet scroll: 42 px at 360 × 740 (temperature had 16) and 234 px at 924 × 412 (temperature 209), the difference being about the hatching key, which shows because the local data has gaps; 0 at 375 × 812; (4) «dic» over «+7 d» in the day bar (known, shared). At 375 × 812 with the sheet open the strip of free map did not show Catalonia, the same with temperature.
+- **Not checked:** dragging the map with a mouse or a finger (the pane's synthetic drag threw the map far, with temperature too; the scripted one did not end properly and logged two Leaflet errors from the script's events); a real phone, drawing time and memory; 740 × 360; the card at 924 × 412; CA and EN on phone sizes; the light theme on phone sizes; the note of a layer hidden by Hábitat (not reached); a direction «variable» and an estimate without direction on real data.
+- **Arrows on the pale map, fixed the same day (Marcos chose option B):** on the relief base map they are dark with a light edge; satellite and streets keep the light ones with a dark edge (`arrowStyle` in `windArrows.js`; it changes P-W4's one look). Offered side by side, with real relief and satellite tiles and a flat dark ground for streets: the look as it was · B · thicker light arrows on all three · solid light arrowheads · dark arrows on all three. Seen in the app afterwards at 1440 × 900 on the three base maps, one canvas kept when the base map changes; not on a phone.
+- **Marcos's QA (2026-11-29):** «va bien». He did not say what he went through; no finding reported.
+- **Turned on after the QA (2026-11-29, Marcos):** `ready: true`. `SHOW_PREVIEWS` and `canOpenLayer` are removed: they only served the placeholder panels, and none is left; `ready` and the «Pronto» segment stay. The build passes and a production-mode bundle of `meteoLayers.js` resolves `capa=viento`. Development builds behave as during the check; **nothing looked at in a browser after this change, nor a production build in one.**
+- **Open-Meteo:** picking a point asks its elevation service (one call a point, about ten in this check), which Claude had not said beforehand. No cell was refreshed (database).
+
+## Release
+
+- No variable or service; migration 024 (PRD, «Deployment readiness (cut 3)»). Next free MINOR, expected **v7.8.0**; the backend carries the number.
+- **Everything, the version commit included, is in the branch before its PR** (temperature reached `main` before its version).
+- Wind is the last cut, so the epic closes: **its retrospective, covering rain and temperature, is held before the PR into `main`**.
+- When: **P-W6 changed by Marcos on 2026-11-29: merge by day**, accepting that the layer shows empty or incomplete until a cell refresh runs. The night timing was never about Open-Meteo's quota: if every loaded cell was refreshed that day, starting up spends nothing on cells; if one was not, the start-up recovery refreshes them all within the budget (read from the code).
+- Before the merge: `select version_num from alembic_version;` gives `023`. The morning after the first cell refresh Marcos runs, read only:
+
+```sql
+select column_name, data_type, is_nullable from information_schema.columns
+where table_name = 'climate_cell_history' and column_name like 'wind%' order by column_name;
+```
+
+```sql
+select date, count(*) as cells, count(wind_mean_kmh) as with_mean,
+  count(wind_gust_kmh) as with_gust, count(wind_dir_deg) as with_dir
+from climate_cell_history where date >= current_date - 12
+group by date order by date;
+```
+
+Expected: the first lists `wind_kmh` and the three new columns, all nullable; in the second, from about ten days back to the end of the forecast, the three counts are close to `cells`.
+
+## Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| The past is empty until the backfill | The layer looks broken six months back | The «data from» text; the backfill is in `memory/pending.md` |
+| The cell refresh stops by quota (429 block) | Cells without wind, estimated or hatched | The query above; the quota's own task |
+| Dense arrows hide names, or slow a phone (not measured) | Hard to read, stutters | Spacing tuned in QA; drawn only when the map stops; real phone |
+| Interpolated arrows read as local wind; mountains | False precision | Said in the ⓘ |
+| Cuts from 20 cells of one year, archive only | Colours too faint or too strong | Look again with production data after some months |
+| Forecast and archive may differ for the new figures (not measured) | A jump at today | Forecast tag; not measurable from stored data, which keeps one version per day |
+| How the dominant direction is computed is not documented in the pages read | A day of turning wind read as steady | Said as «dominant» in the ⓘ |
+

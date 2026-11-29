@@ -24,10 +24,9 @@ class TestTable:
         cols = MeteoDaySeries.__table__.c
         assert cols.mean.nullable and cols.p90.nullable and not cols.cells.nullable
 
-    def test_migration_023_follows_022_and_is_the_only_head(self):
+    def test_migration_023_follows_022(self):
         m = _load_migration(VERSIONS / "023_meteo_day_series.py")
         assert (m.revision, m.down_revision) == ("023", "022")
-        assert not list(VERSIONS.glob("024_*.py"))
 
     def test_the_migration_builds_the_columns_of_the_model_and_enables_rls(self, monkeypatch):
         m = _load_migration(VERSIONS / "023_meteo_day_series.py")

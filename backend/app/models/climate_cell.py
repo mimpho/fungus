@@ -98,7 +98,11 @@ class ClimateCellHistory(Base):
     soil_temp_c: Mapped[float | None] = mapped_column(Numeric(4, 1), nullable=True)
     precipitation_mm: Mapped[float] = mapped_column(Numeric(6, 2), nullable=False, default=0)
     humidity_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    wind_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    wind_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)  # the day's maximum
+    # Null for days stored before migration 024 and when the provider sent no value
+    wind_mean_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    wind_gust_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    wind_dir_deg: Mapped[int | None] = mapped_column(Integer, nullable=True)  # it comes from
 
     source: Mapped[str] = mapped_column(String, nullable=False)
     fetched_at: Mapped[datetime] = mapped_column(

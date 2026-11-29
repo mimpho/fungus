@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from app.services.layer_probability import CellClimate, forecast_limit
 from app.services.layer_rain import usable_days
 from app.services.layer_temperature import Temperatures, usable_temperatures
+from app.services.layer_wind import usable_wind
 
 BAR_WEEKS_BACK = 26
 
@@ -91,6 +92,24 @@ def temperature_weeks_answer(daily: Mapping[date, Temperatures], today: date) ->
     return _answer(daily, today, _temperature_part)
 
 
+def _wind_part(days: list[tuple[float, float]]) -> dict:
+    """A part of a week: the mean of the daily means as its line, and the highest daily gust as
+    the top of its band."""
+    if not days:
+        return {"days": 0, "value": None, "high": None}
+    return {
+        "days": len(days),
+        "value": round(mean([m for m, _ in days]), 1),
+        "high": round(max(g for _, g in days), 1),
+    }
+
+
+def wind_weeks_answer(daily: Mapping[date, tuple[float, float]], today: date) -> dict:
+    """`weeks_answer` for the wind: each part has `value` (mean of the daily mean winds) and
+    `high` (the highest daily gust)."""
+    return _answer(daily, today, _wind_part)
+
+
 def _answer(daily: Mapping, today: date, part: Part) -> dict:
     first, limit = first_bar_day(today), forecast_limit(today)
     known = [d for d, v in daily.items() if v is not None and first <= d <= limit]
@@ -136,4 +155,26 @@ def temperature_daily(
     return {
         day: Temperatures(*(total / count for total in sums))
         for day, (*sums, count) in totals.items()
+    }
+
+
+def wind_daily(
+    cells: Sequence[CellClimate], today: date, fresh_since: datetime | None
+) -> dict[date, tuple[float, float]]:
+    """{day: (mean wind, maximum gust) of all Catalonia}: the means over the cells that have the
+    day, with the wind layer's own rules for what counts as a day and no estimate. A day fewer
+    than half of the cells have is absent: a cell loaded after the capture started brings months
+    of history, and it must not speak for all of Catalonia."""
+    totals: dict[date, list] = {}
+    for c in cells:
+        days = usable_wind(c.rows, today, fresh_since)
+        for day, wind in (days.past | days.ahead).items():
+            entry = totals.setdefault(day, [0.0, 0.0, 0])
+            entry[0] += wind.mean
+            entry[1] += wind.gust
+            entry[2] += 1
+    return {
+        day: (speed / count, gust / count)
+        for day, (speed, gust, count) in totals.items()
+        if count * 2 >= len(cells)
     }

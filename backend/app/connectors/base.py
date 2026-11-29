@@ -38,6 +38,11 @@ class DailyWeatherData:
     precip_prob_pct: int | None = None  # forecast days only (max probability of the day)
     # The provider sent no rain value: `precipitation_mm` is then a 0 that nobody measured
     precipitation_missing: bool = False
+    # Asked only by the cells: daily mean, maximum gust and dominant direction (degrees the wind
+    # comes from). None = not asked or not sent; never a 0 nobody measured.
+    wind_mean_kmh: int | None = None
+    wind_gust_kmh: int | None = None
+    wind_dir_deg: int | None = None
 
 
 class WeatherConnector(ABC):
