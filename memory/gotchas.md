@@ -458,6 +458,12 @@ The Vista button (open: green fill, white text; closed: light surface, dark text
 - **The browser pane does not deliver scrolls until it paints:** after a wheel scroll, take a screenshot before reading positions with JavaScript, and switch transitions off to measure.
 - **React Router `replace` drops `location.state`;** `history.state.idx` survives it (see `lib/backStack.js`).
 
+## Frontend — testing with a fake API (found 2026-11-29, T2 of `epic/observatory-zone-time`)
+
+- **A fake that lives in its own HTML page does not survive a reload:** the app rewrites the address to `/observatorio`, and a full Vite reload then loads the real app against whatever API `.env.local` names. Inject the fake in every load (a throwaway Vite config with `transformIndexHtml`) and point `VITE_API_BASE` at a closed port for that server; restore `.claude/launch.json` afterwards.
+- **The map stays mounted under the observed zone:** `[data-testid="sheet-handle"]` and other map hooks are in the page twice or more. Scope selectors to the zone's element.
+- **With the browser pane hidden,** screenshots and long waits time out, and resizing it may not fire the media queries: reload after each resize and keep scripts short.
+
 ## Frontend — URL state, keys and animation (found 2026-11-15, T1 of `epic/observatory-species-filter`)
 
 ### ⚠️ `setSearchParams(prev => …)` gives every call of the same tick the same stale `prev`

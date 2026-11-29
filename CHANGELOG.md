@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — one date for the observed zone, its slider and filters (2026-11-29, branch `feat/observatory-zone-time`, T2)
+
+- **A date slider for the zone**, from about 165 days back to the forecast's reach (up to a week ahead, dashed). «Hoy» means «now» (the last day with data); yesterday is a day of its own. The thermometer, the species list, the chart and the URL follow it; the weather card and the calendar do not yet (T3, T4).
+- **Filters always in sight:** the right column from 1024 px (also on short desktop screens), a bottom sheet under that (closed bar, middle and tall heights) and a side panel on a short landscape screen. Esc and Back close them one step at a time. The species list leaves the page's flow, and the filter pills and their bar are gone.
+- **«Zona filtrada por»:** date and species are one card, headed by what filters the zone, with the filter's icon; the same head on desktop, in the sheet and in the side panel. A species or a date in force is a pill there, with its ×. The search and the edibility share a line, and the chosen species stays at the top of the list, outlined; choosing it again takes it off.
+- **The app's filter icon** is now two sliders instead of a funnel, in the zone and in the lists' search bar (catalogue, zones, «Mis rincones»).
+- **A search in the zone also finds species that do not fit the point,** under «No encaja en esta zona», with a note that it is not for identifying a mushroom. They can be chosen, and the chosen one stays at the top with its label.
+- **The chart** shares the date: its window ends on it and is drawn shorter near the start of the series without changing its length; a future date is marked among the days ahead.
+- **«Observar» keeps a future map day.** The map's default day, its last day with data and today open the zone on «now».
+- Figures of a day that is not «now» say so, with no «now», «last night» or «recent» (ES / CA / EN); future ones say they come from the forecast.
+- **Experiment:** the point's score, simplified, behind the zone's slider (`localStorage` `fungus-zone-curve` = `off` hides it).
+- Fixed: with a species chosen on the map, Esc closed neither the zone nor its dialogs (the folded species card counted as an open one).
+- Checked in the browser against a fake API; not yet on a real phone nor against the real API.
+
 ### Changed — the observed zone's corner, its dialog and Back (2026-11-29, branch `feat/observatory-zone-time`)
 
 - **The corner's card** is first on the page on a phone and on top of the right column on desktop; it scrolls away and the species filter stays. A saved corner offers **«Ver mi rincón»**: it opens to be read, with «Editar», which turns the same window into the form. While the saved points load the card only holds its place; if they fail, it offers «Reintentar». ES / CA / EN.

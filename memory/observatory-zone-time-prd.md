@@ -99,6 +99,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 - **`dias` is the chart's alone.** The slider never changes it. If the window does not fit before D (near the floor, or near the start of the series), the chart draws fewer days and keeps `dias`; moving forward brings them back. So a 180-day window no longer blocks going back.
 - **Chart timeline and chart drag:** moving the window's end sets the zone's date; dragging it to the end means «now». Stretching its start only changes `dias`. With a future D, stretching does not move D.
 - **Species:** unchanged meaning. It affects the thermometer, chart, calendar and species list, not the weather card.
+- **Species that do not fit the point (added 2026-11-29, Marcos, during T2):** a search in the zone's list also finds them, last, under «No encaja en esta zona», with a note that it comes from the point's altitude, forest and soil and **is not for identifying a mushroom**. Without a search they are not listed. They can be chosen; the chosen one stays at the top with «No encaja aquí». Never «does not grow here»: it is the model's estimate. The reason (altitude, forest or soil) is not said in the list.
 - **From the map:** «Observar» keeps the map's day when it is a future one, up to +7. The map's default day (the last with data) opens the zone at «now», not at «yesterday». The map's today, a forecast position, also opens «now»: the thermometer may differ from the map's figure for today (question 1).
 
 ---
@@ -128,6 +129,8 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 ### Date slider
 
 The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging covers long jumps, the magnifier and «Hoy» stay. Differences: it runs from the floor to the forecast's reach, it tells «now» from «yesterday», it drops the weekly figures of all Catalonia (they are not the point's), and its forecast stretch is marked. The server is asked once the finger rests or lifts, as today. No separate date picker.
+
+**Being tried (2026-11-29, Marcos):** a simplified graph of **the point's** score behind the slider, from data the zone already loads (plan, «As built — T2»). Chosen from drawings: slider like the map's, dashed forecast stretch, two-line closed bar.
 
 ### Corner card
 

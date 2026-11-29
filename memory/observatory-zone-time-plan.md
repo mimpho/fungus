@@ -16,7 +16,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 | 0 · PRD and plan | ✅ 2026-11-29 |
 | T1 · Back end (TDD) | ✅ 2026-11-29 |
 | T5 · Corner card, modal and form | 🟡 built 2026-11-29; real phone and the open QA points pending |
-| T2 · Date state, slider, filters column, sheet and panel | ⬜ |
+| T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); real phone and the open QA points not recorded |
 | T3 · Weather card | ⬜ |
 | T4 · Calendar by months | ⬜ |
 | R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
@@ -382,5 +382,84 @@ Built 2026-11-29. Front end only: no back-end change, no migration, no new reque
 | Against the real API | ⬜ not done |
 
 ### T2
+
+Built 2026-11-29. Front end only: no back-end change, no migration, no new request (see «Series» below).
+
+**Chosen from drawings (Marcos):** slider **D1** (the map's, without the weekly bars), forecast stretch **F2** (dashed track), closed bar **B2** (two lines). The landscape button is the compact form of B2. He also asked to **try a simplified score graph** behind the slider: built as an experiment, not decided yet.
+
+**As planned:** `lib/zoneDate.js` as the only reader of the date rules; the chart window rules; the hand-off table; `DayBar` adapted with new props only; `useBackClose` for sheet and panel inside a `BackCloseScope`; `useSheetDrag` and `SheetHandle`; the pills and `filtersSlot` removed; A1–A3.
+
+**Differences and choices:**
+- **Series:** its request moved from `ChartSection` to `ObservedZone` now (planned for T3): the slider needs its first day. Same one request per species.
+- A link to a future day when there is no forecast opens «now» (the slider ends at «Hoy», its last position), not an explicit yesterday. A past day between a stale cell's last day and today goes to that last day.
+- `dragWindow`, `keyWindow` and `centreOn` take `{ length, days, floor }`; a stretched window is marked `stretched` and only then is `dias` written; `toNow` marks End.
+- Dated wording: every i18n key with an `_on` variant takes it on a past or future date (`datedStrings`). Only relative words changed; tenses mostly stay.
+- Under the species list's title, the chosen species has its own bar with a × (without the pills, a species hidden by the edibility selector would not show).
+- The column is always sticky; under 600 px of room it scrolls inside (A2).
+- Landscape: the panel's × is in the slider's first row. The panel is `min(360px, 60vw)`.
+- The slider's «previsión» and «Hoy» pills use full cream in the zone (the map's colours gave 2.7 and 4.4:1); the map's are unchanged.
+- **Bug fixed outside T2's files:** `SpeciesSlot.jsx` registered «a dialog is above» whenever a species was chosen, open or not, so Esc did nothing in the zone. Now only while the card is open.
+- New files: `components/observatory/zone/` (`ZoneFilters`, `ZoneDayBar`, `FiltersSheet`, `FiltersPanel`, `ZoneSummary`, `useZoneEscape`, `curve/ScoreCurve`). The summary line of the plan's «`ZoneDayBar` wiring» is `ZoneDayBar.jsx`.
+- `tokens.css` was not touched.
+
+**Filters' head, added after the first build (2026-11-29).** Marcos missed a title that says these are filters. Chosen among five drawings: **3, «Zona filtrada por»** over the species and the date, with the filter's icon (`IC.filter`) at the right, in place of the drawing's chevron and ×. One card for date and species, with thin lines between its parts; the same head (`ZoneFilterHeader.jsx`, which replaces `ZoneSummary`) on the closed and open sheet, the column, the panel (its × takes the icon's place) and the panel's button. A past date reads «3 sep», without «Hasta el». The list's part is headed «Cambiar de seta» / «Elegir una seta», with «Quitar» (replacing the chosen species' bar), the season summary and ⓘ. The panel's × left the slider's row, so `DayBar` has no `trailing` prop. This replaces, in the notes above, the species' own bar and the panel's × placement.
+
+Checked with the fake API: head and card at 1440 × 900 and 360 × 740 and the light sheet at 375 × 812 (screenshots), the panel and its button at 740 × 360 (seen, dark); new texts ≥ 5.1:1 dark and ≥ 5.7:1 light on the sheet; Back and Esc from the middle height, and «Quitar». Not run again: the other sequences of 2.10, the tall height and drags, the panel's closing ways, 1024 and the other sizes, CA and EN, the contrast on the column and the panel.
+
+**Space after the new head:** it did not solve it. With a species at 360 × 740 the first row starts at 769 of 740 (787 before). Without one at 375 × 812 it starts at about 787 (read from the screenshot; 742 before): **less list than before**. In the 740 × 360 panel no species is in view.
+
+**Second pass on the filters (2026-11-29, Marcos, to try).** After the drawings of the space options:
+- **Pills in the head.** A filter in force is a pill with its × (the species with its photo; a date that is not «now»), as the pills in production; the rest is plain text («Setas excelentes · Hoy»). The head's left photo went. A pill's × only takes its filter off (on the closed sheet and the panel's button too, without opening them); the date's goes back to «now» and keeps `dias`. White on `--nav-active` (production's `--color-bar` is under 4.5:1). 30 px high, a 44 px target. The pills are where the head is (sticky column, closed bar, button), not in a bar under the zone's header.
+- **Search and edibility on one line** (from option L2), both 44 px, 16 px text (iOS does not zoom); the edibility's visible label went.
+- **The chosen species first in the list,** outlined, whatever the group or the search leave out; choosing it again takes it off. Under the line: the season summary and ⓘ. «Cambiar de seta», «Quitar» and the species' own bar went (the list's heading is for screen readers only).
+
+This replaces, in the notes above, those parts and the `ZoneFilterHeader` without pills. Not applied: removing the graph in landscape (not asked).
+
+Checked with the fake API: pills' × on the closed sheet (neither opens it, the other filter stays); pick, pinned with a search with no match, unpick from the pinned row; «Hoy»; Back from the middle height; placeholder and edibility text fit at 360; pills ≥ 4.9:1 light, 5.4:1 dark, target wider than the ×. Screenshots at 360 × 740, 740 × 360 (button and panel) and 1440 × 900 (the column's list: 484 px). **First row of the list:** at 360 × 740 it starts at 667 (73 of its 84 px in view; it was off screen); in the 740 × 360 panel at 338 (only its top edge). **Open:** with a future date, «3 dic · previsión» cuts the species' name in its pill at 360 and on the panel («Boleto ne…»). Not run again: tall height and drags, the panel's closing ways and its pills' ×, 1024, 768, 375, 924, CA and EN, Esc.
+
+**Two changes on seeing it (2026-11-29, Marcos):** (1) beside the species' pill a future date's pill is only the day («3 dic»); alone it keeps «· previsión», and the head's accessible name keeps it always. This closes the «Open» of the second pass. (2) **The filter icon is the sliders one everywhere:** the shared `IC.filter` (`helpers.jsx`) is now lucide's `SlidersHorizontal` instead of the funnel. It changes the zone's head and `SearchFilterBar` (catalogue, zones, «Mis rincones»); there was no other funnel in `src/`. Checked: both pill texts at 360 × 740 (no cut with «Boleto negro»; a longer name still truncates), the icon seen in the zone's closed bar and on `/especies` at 375; `/zonas` and «Mis rincones» not seen.
+
+**Species that do not fit the point (2026-11-29, added to T2; PRD, «Date rules», Species).** Chosen among three: **A, only while searching** (discarded: a block always at the end, up to well over a hundred rows; a folded block). `SpeciesPanel.jsx`: the catalogue's species that the point's list does not have (`buildPickerRows` minus the answer's ids), filtered by the same search, after the out-of-season ones; dimmed, no score, card button kept. With no list (loading, error, no forest) nothing is said. This also pins a chosen species that does not fit (chosen on the map, or here), which the second pass did not. No back-end change and no new request: the front relies on the point's list being every species that fits (`species_for_point`: altitude, forest, forest × soil over `MIN_FACTOR`). Scoring a chosen one needs nothing new: the server multiplies its score by the point's fit (read in `routers/observatory.py`; the breakdown shows «Encaje con el punto»); all 202 species of the local database have a temperature range, which the server requires (production not checked).
+
+Known: the chart's temperature band is not drawn for a species outside the list (its thresholds come from the list). The search also matches Latin synonyms, so «boletus» finds species now in other genera. Checked with the fake API (three species fit): search with matches in both blocks, only outside and none; no block without a search; choosing one outside (pinned, labelled, pill, search cleared); the phone's tall sheet at 360 with a species chosen from the URL; block heading and note ≥ 4.7:1 dark, 6.1:1 light (its cards use the dimming of the out-of-season ones, not measured). Not checked: thermometer and chart of one of them against a real API, CA and EN on screen.
+
+**Marcos, 2026-11-29, after trying it in the browser against his local API:** «ya lo tenemos», and asked for the commit. A general approval: no point was reported one by one, so every ⬜ and 🟡 below stands, the real phone among them. The score graph is in the approved version; he did not rule on it by itself, so it stays behind its switch. The table below is of the first build; the later passes say what was checked after each change.
+
+**Experiment, the score graph** (`zone/curve/ScoreCurve.jsx`): past from the series (one figure per week counted back from yesterday), forecast days from the calendar's answer, drawn with the map's `DayArea`, 40 px high. No request of its own. Switch: `localStorage` `fungus-zone-curve` = `off`. **Recipe to remove:** delete `zone/curve/`; in `ZoneDayBar.jsx` remove the import, `withCurve`, `last` and the `curve` prop (`height` = `BASE_PX`; the `series` and `calendar` props go too, and in `ObservedZone.jsx`'s `slider`); in `DayBar.jsx` the `curve` prop (`barsPx` = `zoneBar ? 0 : BARS_PX`); in `DayArea.jsx` the `height` prop.
+
+**Heights measured (px):** slider 156 in «now», past, future and while dragging (116 without the graph, worked out, not measured). Sheet: closed 76; middle 471 at 375 × 812, 440 at 360 × 740, 594 at 768 × 1024; tall 800 at 812. Column 360 wide at 1024. Panel 360 wide; its button 52 high.
+
+**How it was checked (2026-11-29):** `npm run build`; a throwaway script for `zoneDate`, the window functions and the URL (45 of 45); a throwaway fake API in the browser pane, Vite only. Touch drags were synthetic. The script, the fake and its config were removed.
+
+⚠️ **One slip while testing:** the first fake lived in its own HTML page. The page reloaded by itself (probably a full Vite reload) and loaded the real app against an API already running on port 8000 (not started by this task), signed in with the local session: the point's reads for 41.7679, 2.3978, the layers, favourites and saved points. No direct Open-Meteo call from the browser was seen; whether that API spent quota (a cell or an elevation not stored) was **not checked**. The fake was then injected in every load, with the API base on a closed port (`memory/gotchas.md`).
+
+| QA point | Result |
+|---|---|
+| 2.1 ‹ from «now» · 2.2 › from yesterday | ✅ done |
+| 2.3 to the end of the slider, by key and by mouse drag | ✅ done: thermometer and species say forecast; the chart marks the day |
+| 2.4 before the floor, past the reach, `hasta` = today | ✅ done: clamped, clamped, dropped; history replaced (`idx` 0) |
+| 2.5 answer without `max_date` | ✅ done: no future days |
+| 2.6 `dias` 180 down to the floor | ✅ done (16 days drawn, `dias` 180) |
+| 2.7 stretch the start with a future date | ✅ done by keyboard (and in the script) |
+| 2.8 «Volver a hoy», End | ✅ done |
+| 2.9 hand-off: default, last day, today, past, future, Meteo off | ✅ done; the saved points list inside a zone keeps `hasta` and `dias` ✅ |
+| 2.10 sheet, date changed, Back | ✅ done; also tall → middle → bar by Back, Esc, handle and drag, species card first, the date stays |
+| 2.11 the map's day selector | ✅ done: same look, 96 px, 60 px graph, week mark (fake weekly figures, Condiciones only) |
+| Chart pointer drag and timeline drag | ⬜ not done (keys and the script only) |
+| Landscape panel: ×, Esc, Back, tap outside, species card; focus back to the button; not dimmed | ✅ done |
+| Slider drag: magnifier, same height, no request while dragging; then only snapshot and species | ✅ done (synthetic pointer) |
+| No extra Open-Meteo calls from changing the date | 🟡 partly: code and the fake's request log; not in a back end's log |
+| Saved point's species asked with the date | ✅ done |
+| ES / CA / EN | 🟡 partly: CA and EN at 360 px, slider, bar, summary and thermometer texts fit, no raw key; the column and the panel not seen in CA / EN |
+| Contrast, light and dark, T2's new texts | ✅ done after the pill fix: ≥ 5.5 dark, ≥ 6.1 light (closed bar, slider, panel button, forecast pill) |
+| Contrast of the species list on the sheet and panel | ❌ failed, from before: rows in dark 2.4–2.6 (2.6–2.7 in the old column card; the sheet's surface makes it a little worse); light «Excelente» 3.8, «Comestibilidad» 3.9 |
+| Sizes: 1440 × 900, 1024 × 768, desktop under 48 rem (1440 × 700, 1100 × 520), 375 × 812 | ✅ done with screenshots, no sideways overflow in the measured ones |
+| Sizes: 768 × 1024, 360 × 740, 924 × 412, 740 × 360 | 🟡 partly: measured, no screenshot (the pane was hidden); **landscape not seen** |
+| The closed bar covers no content | ✅ done at 360 × 740 |
+| Middle height and landscape panel show the list | 🟡 partly, after the second pass: 360 × 740 shows the first row almost whole; the 740 × 360 panel only its edge |
+| List loading or in error inside the column; slider while the limits are unknown | ⬜ not done |
+| Real phone: sheet drags, slider drags, edge gestures, Back, landscape panel | ⬜ not done |
+| Real API, Safari, screen reader, browser's own Back button | ⬜ not done |
+
 ### T3
 ### T4

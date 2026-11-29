@@ -4,6 +4,20 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The observed zone's date lives in `hasta`, with today meaning «now», and one module reads its rules (2026-11-29, `feat/observatory-zone-time`, T2)
+
+**Decision:** `lib/zoneDate.js` is the only place that turns `hasta` and the limits into «now», past or future, and clamps it, once the limits are known. The chart draws its window up to that date (shorter near the start) and writes `dias` only when an edge is stretched. The slider is `DayBar` with new props (`nowDay` switches the zone's behaviour), so the map's use does not change. The filters have three layouts (column, sheet, panel) around the same slider and list. A simplified graph of the point's score behind the slider is being tried (experiment with a switch), not decided.
+
+**Why:** the PRD's «Date rules»; the same value moved by the slider, the chart and the map's hand-off must not be interpreted in three places.
+
+**The head (later the same day):** date and species are one card headed «Zona filtrada por» with the summary and the filter's icon, the same piece on the column, the sheet and the panel. **Why:** nothing said these were filters, and desktop and phone should read alike; it matches the map's «Mapa filtrado por». **Discarded:** an eyebrow «Estás viendo», a «Filtrar la zona» title, the questions «¿Cuándo?» and «¿Qué seta?», a full sentence as title; a chevron at the right (the sheet's handle already says it opens).
+
+**Second pass (to try):** a filter in force is a pill with its × inside that head, the chosen species is pinned and outlined at the top of the list, and search and edibility share a line. **Why:** each filter is reset in one tap, as with production's pills, and the list gains height. **Discarded:** a «Quitar» button over the list; the other space options (selector folded behind a button, slider shrinking on scroll, taller middle height, «Fecha» / «Seta» tabs).
+
+**Filter icon:** the app's filter icon (`IC.filter`) is the sliders one, no longer the funnel, for every use of it. **Why (Marcos):** it is the more familiar filter icon.
+
+**Discarded (from drawings):** slider with arrows beside the track, with «Hoy» under the date, or as a month ruler; forecast stretch as a band, one dot per day, hatching or the map's plain «+7 d»; closed bar in two halves, with direct-exit pills, as one sentence or as a floating card.
+
 ## The observed zone's corner stays a card; the header is one line and hides on scroll (2026-11-29, `feat/observatory-zone-time`, T5)
 
 **Decision (Marcos):** the corner is a complete card, to be read, first on the page in one column and on top of the right column from 1024 px. It scrolls away; the filters under it stick. «Ver mi rincón» opens the dialog, where «Editar» lives. The header (toponym and ×) hides going down and returns going up, as the site's, and carries no corner action.
