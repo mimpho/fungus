@@ -1,0 +1,280 @@
+# PRD — One date for the whole observed zone (`epic/observatory-zone-time`)
+
+> Product Requirements Document. Written before the first feature branch.
+> Last updated: 2026-11-29
+>
+> Status: **approved by Marcos on 2026-11-29**, with the four open questions answered. The technical plan (`observatory-zone-time-plan.md`) comes next.
+> **Marked in the text:** «Decided» = agreed with Marcos on 2026-11-29. «Proposal» = proposed by Claude, to be settled in the plan.
+
+---
+
+## Problem / Why
+
+In the observed zone only the chart can go back in time. The weather card always starts today, and the calendar «¿Cuándo me conviene ir?» is fixed around the last day with data. Choosing a past date on the chart moves the thermometer and the species list but not the other two blocks, so the page shows two moments at once.
+
+- The user cannot ask «what had happened here before that day?» or «how was that month?».
+- On a phone (under 640 px) the chart has no timeline: dragging the chart moves the window, but there is no control to go back to today other than removing the date pill.
+- A forecast day chosen on the map is lost on «Observar»: the zone stops at the last day with real data.
+
+**Principle (Decided):** the observed zone has two filters, **date** and **species**. They are always in sight and every block that depends on them reads them. The chart keeps its own timeline because it also chooses a range; its end date and the zone's date are the same value.
+
+---
+
+## How it works today (read in the code, 2026-11-29)
+
+| Piece | Today |
+|---|---|
+| Date | `hasta` (last day of the chart's window) and `dias` (its length, 7–180) in the URL. No `hasta` = last day with data. The thermometer and the species list read `hasta`; the weather card and the calendar do not |
+| Weather card | `/point/forecast`, from today, up to 16 stored days: 7 cards and a compact trend for days 8–16. No past |
+| Calendar | `/point/calendar`: 7 real days and 35 ahead, in a Monday-first grid of 6 or 7 rows. Asked once per species, with no date; its days ahead are also the end of the score chart |
+| Series | The chart asks once for 180 days with climate and scores for the species being looked at |
+| Future dates | The map's layers reach today + 7. `/point/snapshot`, `/point/species` and a saved point's species use observed days only: a later date is cut to the last one |
+| Stored forecasts | One row per cell and day, overwritten by each download. **Past forecasts, as they were issued, are not kept** |
+| Phone | No timeline under 640 px. A short landscape screen (640 px wide or more) shows it |
+
+---
+
+## Data behind each figure
+
+Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `climate_cell_history`):
+
+| Check | Result |
+|---|---|
+| Loaded cells | 423. Their data starts between 2026-01-29 and 2026-01-31 |
+| Days without a row | None |
+| Past rows | All are archive or forecast-API rows downloaded after their day ended |
+| Rows downloaded during or before their day (provisional or stale), incomplete rows | None |
+| Mean wind on past days | None (expected to start with the cell refresh after v7.8.0; not part of this epic) |
+
+- **Scored depth:** with about 100 days of warm-up, the loaded cells can be scored from about 2026-05-11 (about 200 days on 2026-11-29). A cell loaded from scratch gets 280 days (read from the code), so about 180 scored ones.
+- **What «past» is:** Open-Meteo's archive (reanalysis) or its forecast API. It is not a station measurement, and no text may say «measured».
+- **Weather card figures:** air temperature maximum and minimum (corrected by altitude), the cell's rain, and `wind_kmh`, which is **the day's maximum sustained wind** (not the mean, not the gust). All stored for the whole history. Humidity only chooses the icon.
+
+---
+
+## Scope
+
+### In — must ship
+
+| Feature | Notes |
+|---|---|
+| One date for the zone | `hasta` is read by the thermometer, species list, weather card and calendar, and written by the zone's slider, the chart's timeline and the calendar's days |
+| Filters column and sheet | Date slider and active species, always in sight (see «Layout») |
+| Going back | To the floor of the 180-day series (see «Date rules») |
+| Up to 7 days ahead | In the whole zone, from the stored forecast. **Needs back end** |
+| Weather card on past dates | See «Weather card» |
+| Calendar by months | Month pager, tappable days, summary per month |
+| «Mi rincón» in the header | A header button replaces the card |
+| ES / CA / EN, light and dark | Desktop, phone upright, short landscape |
+
+### Out — explicitly excluded
+
+| Excluded | Reason / where it goes |
+|---|---|
+| More than 180 days, the whole year, comparing with previous years, a non-linear timeline | `memory/product-ideas.md`, section 9; related study in `memory/pending.md` |
+| Backfill of the wind history | Its own block in `memory/pending.md`. The card does not need it |
+| Any change to the scoring, including which wind it reads | |
+| A «provisional» label on past days, and treating stale past forecasts as gaps | Follow-up for the whole zone at once (see «Known limits») |
+| What the forecast said on a past date | Not stored |
+| A one-off tooltip explaining what a corner holds | Later improvement |
+| A sheet that turns transparent while the slider is dragged | Idea to try only if the sheet's two heights are not enough (see «Ideas to try») |
+| A timeline for the chart on phones | Separate decision |
+| Top 10, zones of interest, changes to the map's layers and day selector | Their own epics |
+| What can be saved in a corner | Unchanged |
+
+---
+
+## Date rules (Decided, except where marked)
+
+| Slider position | URL | Thermometer and species | Weather card | Calendar | Chart |
+|---|---|---|---|---|---|
+| A past day, yesterday included | `hasta=D` | Up to D | Past view of D | D's month, D marked | Window ends on D |
+| **Hoy** = «now» | no `hasta` | Last day with data, as today | Forecast from today, as today | Current month | Window ends on the last day with data |
+| +1 to +7 | `hasta=D` | D, from the forecast, and say so | Forecast view with D marked | D's month, D marked | Window ends on the last day with data; D marked among the score days ahead |
+
+- **Today is not a separate position:** «Hoy» is «now». With no `hasta` the figures are those of the last day with data. Choosing yesterday writes `hasta` and is a past view.
+- **Forecast reach:** the future stretch goes only as far as there is a recent forecast with no gaps, at most +7. It can be shorter than 7 days or empty.
+- **Floor:** the oldest day that can be chosen is the start of the series plus 15 days, which the weather card needs (on 2026-11-29 about 165 days back, mid-June). An older `hasta` (a link, the map's selector, which reaches further back) is raised to the floor in every block and in the URL.
+- **A later `hasta`** than the forecast reaches is lowered to the last day it reaches.
+- **`dias` is the chart's alone.** The slider never changes it. If the window does not fit before D (near the floor, or near the start of the series), the chart draws fewer days and keeps `dias`; moving forward brings them back. So a 180-day window no longer blocks going back.
+- **Chart timeline and chart drag:** moving the window's end sets the zone's date; dragging it to the end means «now». Stretching its start only changes `dias`. With a future D, stretching does not move D.
+- **Species:** unchanged meaning. It affects the thermometer, chart, calendar and species list, not the weather card.
+- **From the map:** «Observar» keeps the map's day when it is a future one, up to +7. The map's default day (the last with data) opens the zone at «now», not at «yesterday». The map's today, a forecast position, also opens «now»: the thermometer may differ from the map's figure for today (question 1).
+
+---
+
+## Layout
+
+### Order of the stack, what folds, what closes
+
+| | Desktop (from 1024 px) | Phone upright | Short landscape |
+|---|---|---|---|
+| Header | Toponym · corner button (icon and text) · × | Toponym · corner button (icon) · × | As phone |
+| Filters | Right column, sticky under the header: date slider, then the species | Bottom sheet over the page | Side panel from the right, folded by default |
+| Species list | Under the filters, in the same column, scrolls inside | Inside the sheet, under the slider | Inside the panel, under the slider, which stays fixed while the list scrolls |
+| Folded | Does not fold | A closed bar: species and date | One floating button: species and date |
+| Opens | — | A tap on the bar opens the **middle** height; dragging up opens the **tall** one | A tap on the button |
+| Closes (Decided, question 3) | — | Dragging down or the handle goes back one height, down to the closed bar; the bar never goes away. Esc and Back do the same | ×, Esc, Back, or a tap outside. The button stays |
+| Page behind | — | Middle height does not dim it | To be set in the plan |
+
+- **Same flow container** for the stacked pieces on each device: none is positioned from measured heights.
+- **Filter pills (Decided):** the pill bar under the header goes: the filters show themselves. Each one keeps its own way back (remove the species; «Hoy»).
+- **Low desktop screens:** under 48 rem of height the right column does not stick today. At least the filters must stay; how far the list shrinks is set in the plan.
+- **Narrow column:** near 1024 px it is about 320 px (estimate), under 2 px per day: ‹ › and the magnifier give the precision.
+- **Under 1024 px** the species list leaves the page's flow (today a tall card after the thermometer) for the sheet or panel.
+
+### Date slider
+
+The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging covers long jumps, the magnifier and «Hoy» stay. Differences: it runs from the floor to the forecast's reach, it tells «now» from «yesterday», it drops the weekly figures of all Catalonia (they are not the point's), and its forecast stretch is marked. The server is asked once the finger rests or lifts, as today. No separate date picker.
+
+### Corner button
+
+| State | Button | Tap |
+|---|---|---|
+| Saved points still loading | Space reserved, same size | Nothing: it never invites to save what is saved |
+| Not saved | Heart, «Guardar rincón» | Opens the form directly |
+| Saved | The kind's pin, «Mi rincón», highlighted | Opens a modal with what the card holds today: name, kind, place, notes, species, photos, «Editar» and «Mis rincones» |
+| Just saved | Turns into «Mi rincón» | No other modal opens |
+
+- «Guardar rincón» shows as text on desktop only (question 4). Without text (phone upright, short landscape) the accessible name is the text, the two states differ in shape (not only colour) and the touch area is 44 px.
+- The text that today invites to save moves into the form.
+- Stacked dialogs (modal → edit, photos, photo viewer, list) need what closes and where Back, Esc and focus return, written in the plan before coding.
+- The corner's species describe the place; opening the modal does not change the species filter.
+
+---
+
+## Weather card
+
+| | Past D | «Now» | +1 to +6 | +7 |
+|---|---|---|---|---|
+| 7 cards | D−6 to D, D marked | Today to +6 | Today to +6, D marked | +1 to +7, D marked |
+| Compact strip | «Previous days»: D−15 to D−7, not dimmed | Forecast after the cards (as today's days 8–16) | Same | Forecast after +7 |
+| Summary | Rain of the 7 days up to D | As today | To be set in the plan | To be set in the plan |
+| Footnote | Does not say that this forecast feeds the calendar | As today | As today | As today |
+
+- **States of a day (Decided):** **Past**, **Forecast** (today on) and **No data** (a gap, no figures). No «measured», no «provisional».
+- **Wind:** the day's maximum sustained wind, labelled as maximum («máx.»).
+- **Source of past days:** the series the chart already loads: no new request.
+- Cards and strip keep their height in every state.
+
+---
+
+## Calendar
+
+| Action | Effect (Decided) |
+|---|---|
+| ‹ › month pager | Changes the month **of the calendar only** |
+| Slider or timeline | The calendar goes to the date's month and marks the day |
+| Tap a day between the floor and the forecast's reach | It becomes the zone's date |
+| Tap today | «Now» |
+| Tap a day with a score outside that range | Shows its detail (score, and what it is based on); the filter does not move |
+| A day without a score | Nothing |
+
+- **Grid:** natural month, Monday first, **6 rows always**; days of the neighbouring months show their score, dimmed.
+- **Content:** past days, the score of what happened with the stored data (from the chart's series); from today on, the forecast as far as it reaches, then the estimate without forecast, each marked as today.
+- **Reach:** from the start of the series to the end of today's calendar (35 days ahead). The pager stops at the first and last month with data. The calendar's request stays without a date (the score chart needs it).
+- **No estimate «as it would have been seen then»:** the forecasts of that time are not stored.
+
+| Month shown | Summary |
+|---|---|
+| Past | Its best day and how many days reach 55 or more |
+| Current | The best day from today over the next 5 weeks, even in the next month, and the text says so |
+| Future | The best of its days with data, saying whether it is forecast or estimate |
+
+The summaries of past and future months leave the dimmed days out. A month with part of its days says that it speaks of those.
+
+---
+
+## User flows
+
+**Flow 1 — What led to that day**
+1. In an observed zone the user drags the date slider back to 3 September.
+2. The thermometer and the species list show that date. The weather card shows 28 August to 3 September and the nine days before. The calendar goes to September with the 3rd marked, and the chart's window ends there.
+3. «Hoy» brings everything back to now.
+
+**Flow 2 — Browse the calendar and pick a day**
+1. The user pages the calendar back to August. Nothing else in the zone changes.
+2. They read the month's best day and tap it.
+3. It becomes the zone's date.
+
+**Flow 3 — The days ahead**
+1. On the map the user looks at a day four days ahead and taps «Observar».
+2. The zone opens on that day: thermometer and species say they come from the forecast.
+3. They can move up to +7. Further days in the calendar show their detail without moving the date.
+
+**Flow 4 — On the phone, and the corner**
+1. A bar at the bottom shows species and date. A tap opens the sheet at its middle height, with the page visible above.
+2. The user moves the slider, releases, and sees the page above change. Dragging up gives more room to the species list.
+3. «Guardar rincón» in the header opens the form; once saved, the same button opens the corner.
+
+---
+
+## Open questions (all answered)
+
+| # | Question | Agreed answer | Owner | Status |
+|---|---|---|---|---|
+| 1 | The map has a «today» position, which is forecast. In the zone «Hoy» is «now», with the last day's figures. What does «Observar» do from the map's today? | Open the zone at «now», accepting that the thermometer may differ from the map's figure for today | Marcos | ✅ 2026-11-29 |
+| 2 | The new endpoints would only use a recent forecast with no gaps (the map's rule, read in `forecast_chain`). `/point/forecast` and `/point/calendar` show whatever forecast is stored. Should the four follow the same rule? | Yes: the card shows «No data» and the calendar falls back to its estimate. It changes what is shown when the cell refresh fails, not the formula | Marcos | ✅ 2026-11-29 |
+| 3 | Phone sheet and landscape panel: is the «Closes» row of the layout table right? | As written | Marcos | ✅ 2026-11-29 |
+| 4 | «Guardar rincón» as text: on desktop only, or on the phone too? | Desktop only; icon on phone and short landscape, leaving the room to the toponym | Marcos | ✅ 2026-11-29 |
+
+---
+
+## Known limits
+
+- If the cell refresh fails, the zone can show as past a day that was only forecast. A short failure is repaired by the next good refresh, which rewrites the last 10 days; a longer one can leave days unrepaired. The map's layers drop a past forecast downloaded more than 2 days ahead; the point services do not. None was stored on 2026-11-29. Follow-up: one rule for weather, chart, thermometer and calendar.
+- Past scores in the calendar come from the series, whose warm-up starts on another day than the calendar's: a score may differ slightly from today's card. Not measured.
+- Past scores use today's data, model and species records, not what the app showed then.
+
+## Ideas to try (not part of the Definition of Done)
+
+- While the slider is dragged, only the slider stays opaque. Doubts: nothing changes behind until the finger rests or lifts, and the sheet seems to close and come back. If tried, it is built as an experiment (own folder, one switch) and judged on a real phone.
+
+---
+
+## Tasks and what each one needs
+
+Full stack. **No migration, no new data.**
+
+| Task | Content | Back end |
+|---|---|---|
+| T1 | Dates up to today + 7 in `/point/snapshot`, `/point/species` and `/saved-points/{id}/species`: forecast basis and reach in the answer, with tests; the same forecast rule in `/point/forecast` and `/point/calendar` (question 2) | **Endpoint** |
+| T2 | The zone's date state, slider, filters column, sheet and panel; chart timeline in step; hand-off from the map; pills out | No. The future stretch needs T1 |
+| T3 | Weather card: past and future views | No beyond T1 |
+| T4 | Calendar by months | No |
+| T5 | Corner button, modal and form | No |
+
+**One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. It reaches `main` through `epic/observatory-zone-time`, cut from `main`: squash into the epic, then the epic's PR into `main` with a merge commit. **Why:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
+
+---
+
+## Definition of Done
+
+- [ ] From every date control (slider, chart timeline and drag, calendar day), the thermometer, species list, weather card, calendar, chart and URL show the same date, as in «Date rules».
+- [ ] A link with `hasta` opens that date; one before the floor or past the forecast's reach is corrected in every block and in the URL. A 180-day chart window does not stop the slider from going back.
+- [ ] From +1 to +7 the thermometer and the species list (saved points too) are computed for the chosen day and say they are forecast; with a shorter forecast the slider ends where it ends. Back-end tests cover: a past date, the last day with data, a future day, past the reach, a gap and a stale forecast.
+- [ ] The weather card matches its table on a past date, «now», +3, +7 and a day without data.
+- [ ] The calendar matches its tables: paging moves nothing else, 6 rows in every month, and the three summaries, including the current month in its last days.
+- [ ] The corner button matches its states; Back, Esc and focus work through the stacked dialogs.
+- [ ] No extra Open-Meteo calls come from changing the date (checked in the code and in the local log).
+- [ ] The slider's, the weather card's, the calendar's and the corner button's heights do not change between their states.
+- [ ] Every new text in ES, CA and EN; sizes in px where controls line up; colours from `src/styles/tokens.css`.
+- [ ] Text contrast ≥ 4.5:1 in light and dark, measured per task on the real surface, calendar cells and dimmed days included; touch targets of 44 px for the new buttons. The size of the calendar cells on a 360 px phone is measured and noted.
+- [ ] Checked at 1440 × 900, 1024 px wide, a desktop under 48 rem high, 375 × 812, 360 × 740, 924 × 412 and 740 × 360.
+- [ ] A real phone: sheet drags, slider drags, the horizontal gestures near the screen edge and the landscape panel. Each point recorded as done, failed or not done.
+- [ ] `npm run build` and the back-end tests pass.
+- [ ] `feat/observatory-zone-time` squash-merged into `epic/observatory-zone-time`; retrospective held; epic merged into `main` by PR with a merge commit and tagged.
+
+---
+
+## Deployment readiness
+
+| Item | State |
+|---|---|
+| External sources and licence | No new source. Open-Meteo, already credited; its free API is for non-commercial use |
+| Environment variables, buckets, services | None |
+| Migrations | None |
+| Bulk loads and quota | None. Future days use the forecast already stored by the cell refresh |
+| Order of the deploy | Render and Vercel deploy from the same merge and need not finish together. **If the front end is live before the back end**, today's server cuts a future date to the last day with data, which would show past figures under a future date. So the front end offers future days only when the answer says how far the forecast reaches; otherwise the slider ends at «Hoy». With that, any order works |
+| If the cell refresh has not run | The forecast ages: the future stretch shortens or disappears, and the the weather card shows «No data» for those days and the calendar falls back to its estimate |
+| Checks after the deploy | A short list, recorded point by point: past, «now», +7, a saved point, an old link, the corner, a real phone |
