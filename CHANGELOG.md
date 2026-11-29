@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — Meteo layers, wind, and close of `epic/observatory-meteo` (2026-11-29, v7.8.0)
+
+- **Viento in the map's Meteo tab:** the day's mean wind or maximum gust in colour with a grid of direction arrows, the three figures in the point card, a weekly band in the day selector, and «Observar» on that day. The four Meteo layers are now on.
+- Back end: `/observatory/layer/wind`, `layer=wind` in `/observatory/layer/weeks`, and the capture of three more figures per cell. **Migration 024** (three nullable columns), applied by Render at start-up. No new variables or services. Backend 7.8.0.
+- **The layer starts incomplete:** the new figures are stored from the deploy on; the history of past days stays in the backlog. Merged by day, knowing it shows empty until a cell refresh runs.
+- **The epic delivered its three layers:** rain (v7.6.0), temperature (v7.7.0) and wind (v7.8.0). Top 10 stays out.
+
+### Added — wind layer on the map (2026-11-29, branch `feat/observatory-meteo-wind`)
+
+- **Viento in the Meteo tab:** a selector Average · Gust, one fixed scale for each, arrows fixed to the screen that point where the wind goes (dark on the relief base map, light on the others), and hatching where a cell has no data. Own painter, `src/lib/windLayer.js`, and arrows layer, `src/lib/windArrows.js`.
+- **Point card:** the painted value large, the other and the direction beside it; says when it is estimated, forecast or without data. The link carries `capa=viento`, `dia` and `viento`. ES / CA / EN, light and dark.
+- **Fixed:** the observed zone's chart, timeline and table no longer call the stored daily maximum «medio».
+- Turned on after QA; the development-only placeholder panels and their flag are removed.
+
 ### Added — wind layer, back end (2026-11-29, branch `feat/observatory-meteo-wind`)
 
 - **`GET /observatory/layer/wind`:** the day's mean wind, maximum gust and dominant direction of every stored cell (up to a week ahead), with the first day that has them (`data_from`). A gap is estimated from the cells around it.

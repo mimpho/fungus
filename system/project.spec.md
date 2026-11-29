@@ -9,7 +9,7 @@
 
 Fungus is a mycological prediction web app for Catalonia/Spain. It combines real meteorological data, soil conditions and a scoring algorithm with a seasonal factor to predict the best zones and timing for mushroom foraging.
 
-**Current version**: v7.7 frontend · v7.7 backend (on release of the temperature delivery of `epic/observatory-meteo`)
+**Current version**: v7.8 frontend · v7.8 backend (on release of the wind delivery that closes `epic/observatory-meteo`)
 **Frontend deploy**: Vercel → `fungus-ashen.vercel.app` (branch `main`)
 **Backend deploy**: Render → `https://fungus-api.onrender.com`
 **Database**: Supabase — PostgreSQL + PostGIS (Ireland region)
@@ -533,14 +533,14 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.5 | ✅ Done | Observatory species filter: the species as a lens for the whole map (search bar in two halves, `seta` in the URL), the Hábitat tab with «De la seta», the species' sheet and the stack of bottom sheets (`epic/observatory-species-filter`, front end only) |
 | v7.6 | ✅ Done | Meteo layers, rain: accumulated rain on the map and in the point card, one day selector over six months, phone layout under 1024 px (`epic/observatory-meteo`, first delivery; full stack, migration 023) |
 | v7.7 | ✅ Done | Meteo layers, temperature: the day's air maximum, mean or minimum corrected by altitude on the map, the three in the point card, a weekly band in the day selector (`epic/observatory-meteo`, second delivery; full stack, no migration) |
+| v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| 1 | `epic/observatory-meteo` | 🚧 Rain in v7.6, temperature in v7.7 | Weather layers of the map's «Meteo» tab: rain and temperature (delivered), wind. Full stack. Top 10 goes in the «Zonas» tab, epic to decide |
-| 2 | `epic/observatory-zones-of-interest` | 🗂 Next | «Zonas de interés» markers, endpoint and data; entry point is the «Zonas» tab. Full stack |
+| 1 | `epic/observatory-zones-of-interest` | 🗂 Next | «Zonas de interés» markers, endpoint and data; entry point is the «Zonas» tab. Full stack |
 | — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ Paused | Android app (React Native + Expo SDK 54 · MapLibre · EAS Build). Paused 2026-10-10; merged into `main` without tag |
-| 3 | Shared package | 🗂 Backlog | Scoring, constants, types, i18n as monorepo internal packages |
-| 4 | SEO | 🗂 Backlog | Static prerendering + Core Web Vitals |
+| 2 | Shared package | 🗂 Backlog | Scoring, constants, types, i18n as monorepo internal packages |
+| 3 | SEO | 🗂 Backlog | Static prerendering + Core Web Vitals |
 | — | Hardening | 🗂 No date | Move generator API keys to backend FastAPI |

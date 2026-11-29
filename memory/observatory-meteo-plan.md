@@ -760,7 +760,7 @@ The window fields of the other layers, `includes_forecast`, `data_from` (P-W5; n
 | 1 · Capture (TDD) | ✅ 2026-11-29 (see «As built — wind capture») |
 | 2 · Layer back end (TDD) | ✅ 2026-11-29 (see «As built — wind layer back end») |
 | 3 · Front end (`ready: true` last, after its QA) | ✅ 2026-11-29: built, checked by Claude in the browser, Marcos's QA (it goes well), turned on; 🟡 a real phone not reported (see «Browser check») |
-| 4 · Release | ⬜ |
+| 4 · Release | 🟡 2026-11-29: version 7.8.0 and docs in the branch; pending: retrospective, PRs, deploy and checks |
 
 ### 1. Capture: scenarios
 
@@ -866,7 +866,8 @@ The local API ran with `OBSERVATORY_CELL_REFRESH_BUDGET=0` and `WEATHER_DAILY_CA
 - No variable or service; migration 024 (PRD, «Deployment readiness (cut 3)»). Next free MINOR, expected **v7.8.0**; the backend carries the number.
 - **Everything, the version commit included, is in the branch before its PR** (temperature reached `main` before its version).
 - Wind is the last cut, so the epic closes: **its retrospective, covering rain and temperature, is held before the PR into `main`**.
-- When: P-W6. Next morning Marcos runs, read only:
+- When: **P-W6 changed by Marcos on 2026-11-29: merge by day**, accepting that the layer shows empty or incomplete until a cell refresh runs. The night timing was never about Open-Meteo's quota: if every loaded cell was refreshed that day, starting up spends nothing on cells; if one was not, the start-up recovery refreshes them all within the budget (read from the code).
+- Before the merge: `select version_num from alembic_version;` gives `023`. The morning after the first cell refresh Marcos runs, read only:
 
 ```sql
 select column_name, data_type, is_nullable from information_schema.columns

@@ -532,11 +532,13 @@ Written on 2026-11-28 with the answers; to be reviewed against what is built.
 - [x] A cell row stores mean, gust and direction, null when not sent (unit tests; seen stored in the local database, 92 cells); the maximum and the scoring are unchanged (existing tests pass unchanged); the other layers' reads do not select the new columns.
 - [x] The endpoint returns the three figures of every stored cell, with tests for date limits, forecast days, days before the capture, missing and estimated cells and directions either side of north; the weekly band too (unit tests; the queries run on the local database, `data_from` and the weeks only with less than half the cells, so empty).
 - [x] Wind is `ready`: colour, arrows, panel and legend, and `capa` / `dia` / `viento` in the URL (2026-11-29; seen in a development build, in production mode only the layer list resolving `capa=viento`).
-- [ ] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data.
-- [ ] The day selector draws the weekly band from stored data only.
-- [ ] «Observar» opens the zone on the right day.
-- [ ] The observed zone no longer calls the daily maximum «medio», in ES / CA / EN.
+- [x] The card shows the painted value, the other and the direction, follows day and selector, and flags forecast, estimated and missing data (seen in the browser with local data; «variable» and an estimate without direction not seen).
+- [x] The day selector draws the weekly band from stored data only (back end by unit tests; the drawing seen only with invented figures).
+- [x] «Observar» opens the zone on the right day (seen from a forecast day).
+- [x] The observed zone no longer calls the daily maximum «medio», in ES / CA / EN (chart tab and timeline seen in ES; CA and EN texts changed, not looked at on screen).
 - [ ] ES / CA / EN, light and dark; text contrast ≥ 4.5:1 in both themes; every new control and state in its place on desktop, phone and short landscape; arrows readable on the three base maps and checked with a finger on a real phone.
 - [ ] After the deploy, the new figures seen stored in production.
 
 **Epic:** the three cuts delivered, or the ones left consciously moved elsewhere; deployment readiness checked; retrospective held (one, at the close, covering the rain delivery too).
+
+**Close review (2026-11-29):** the three cuts are built; wind's deploy is pending. Unticked boxes are checks not recorded or only possible after the deploy; the open ones are carried in `memory/pending.md`, item 5. Cut 1's boxes were never ticked here: rain was delivered in v7.6.0 (plan, «Release checks» and «Deploy of v7.6.0»). Moved elsewhere on purpose: the wind history and the weather of previous years (backlog), Top 10 («Zonas» tab).
