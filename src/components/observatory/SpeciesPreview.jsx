@@ -1,6 +1,9 @@
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { SpeciesModal } from '../modals/SpeciesModal'
 import { useDialogAboveObsModal } from './ObsModal'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { useScopedBackClose } from '../../hooks/useBackClose'
 
 /**
  * The catalogue's modal of a species, opened over the corner's form without leaving the page
@@ -10,8 +13,11 @@ import { useDialogAboveObsModal } from './ObsModal'
  */
 export function SpeciesPreview({ species, onClose }) {
   useDialogAboveObsModal()
+  useScopedBackClose(true, onClose)
+  const ref = useRef(null)
+  useDialogFocus(ref)
   return createPortal(
-    <div className="relative z-[300]">
+    <div ref={ref} tabIndex={-1} className="relative z-[300] outline-none">
       <SpeciesModal species={species} onClose={onClose} />
     </div>,
     document.body,

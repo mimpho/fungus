@@ -9,7 +9,7 @@
 
 Fungus is a mycological prediction web app for Catalonia/Spain. It combines real meteorological data, soil conditions and a scoring algorithm with a seasonal factor to predict the best zones and timing for mushroom foraging.
 
-**Current version**: v7.8 frontend · v7.8 backend (on release of the wind delivery that closes `epic/observatory-meteo`)
+**Current version**: v7.9 frontend · v7.9 backend (on release of `epic/observatory-zone-time`)
 **Frontend deploy**: Vercel → `fungus-ashen.vercel.app` (branch `main`)
 **Backend deploy**: Render → `https://fungus-api.onrender.com`
 **Database**: Supabase — PostgreSQL + PostGIS (Ireland region)
@@ -445,6 +445,10 @@ GET    /api/v1/observatory/point/series        ← daily climate, v1/v2 and fact
 GET    /api/v1/observatory/point/snapshot      ← thermometer, conditions, rains on the way
 GET    /api/v1/observatory/point/species       ← compatible species with score and window
 GET    /api/v1/observatory/point/calendar      ← 7 real days and 35 ahead
+GET    /api/v1/observatory/point/forecast      ← the usable stored forecast from today, up to 16 days
+       (point/snapshot, point/species and saved-points/{id}/species: `date` up to today+7; the answer
+        has `date`, `last_data_date` (last observed), `max_date`, `forecast_from`, `basis`, `clamped`.
+        These, forecast and calendar use only a recent forecast with no gaps from today)
 GET    /api/v1/observatory/layer/probability            ← conditions per cell/band for one species (login)
 GET    /api/v1/observatory/layer/probability-excellent  ← mean of excellent species (login)
 GET  /api/v1/observatory/layer/rain                    ← accumulated mm per cell, window=24h|7d|14d|21d ending on `date` (login);
@@ -534,6 +538,7 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.6 | ✅ Done | Meteo layers, rain: accumulated rain on the map and in the point card, one day selector over six months, phone layout under 1024 px (`epic/observatory-meteo`, first delivery; full stack, migration 023) |
 | v7.7 | ✅ Done | Meteo layers, temperature: the day's air maximum, mean or minimum corrected by altitude on the map, the three in the point card, a weekly band in the day selector (`epic/observatory-meteo`, second delivery; full stack, no migration) |
 | v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
+| v7.9 | ✅ Done | One date for the whole observed zone: slider and species filters always in sight, weather card, calendar and chart around the date, a point's dates up to a week ahead (`epic/observatory-zone-time`; full stack, no migration) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 

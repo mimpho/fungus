@@ -7,6 +7,7 @@ import FloatingMenu from './FloatingMenu'
 import { isIosApp, useFullscreen, useImmersive } from '../hooks/useImmersive'
 import { useIsPhone } from '../hooks/useIsPhone'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useRevealHeader } from '../hooks/useRevealHeader'
 import { lockScroll } from '../lib/scrollLock'
 import { CreditsModal } from './CreditsModal'
 
@@ -65,22 +66,10 @@ export default function Layout() {
   }, [mobileMenuOpen])
 
   // ── Header fixed + spacer ──────────────────────────────────────────────────
-  // Phase 1 (scroll ≤ headerH): header scrolls up naturally with the content
-  //   → translateY(-scrollY), no CSS transition (follows scroll in real time)
-  // Phase 2 (scroll > headerH):
-  //   - Scroll up   → snaps sticky: translateY(0) with smooth transition
-  //   - Scroll down → stays hidden (transform not updated)
-  // Returning to Phase 1 by scrolling up: stays visible until the natural
-  // position catches up (Math.max prevents the abrupt jump).
-  const headerRef          = useRef(null)
-  const headerHRef         = useRef(88)        // header height (for handler, avoids stale closure)
-  const headerTransformRef = useRef(0)         // current transform in px (same reason)
-  const transitionRef      = useRef('none')    // 'none' during natural scroll, animated when snapping
-  const [headerH,         setHeaderH]         = useState(0)
-  const [headerTransform, setHeaderTransform] = useState(0)
-  // Away from its own place at the top of the page, so over content. Its own state: back at the very top the
-  // transform may not change
-  const [overContent, setOverContent]         = useState(false)
+  // It leaves with the scroll and comes back going up (`useRevealHeader`); the spacer keeps its place in the page
+  const headerRef  = useRef(null)
+  const headerHRef = useRef(88)        // header height (for the scroll handler, avoids a stale closure)
+  const [headerH, setHeaderH] = useState(0)
 
   // Measure header height with ResizeObserver.
   // Also publishes --header-h as a CSS variable (available to any child component).
@@ -102,67 +91,8 @@ export default function Layout() {
     return () => ro.disconnect()
   }, [noHeader])
 
-  // Scroll handler: two phases. It moves the header or, without one, the floating menu button (whose reach is in headerHRef)
-  useEffect(() => {
-    let lastY       = window.scrollY
-    let inputActive = false
-
-    const onFocusIn  = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') inputActive = true }
-    const onFocusOut = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') inputActive = false }
-
-    const handler = () => {
-      const y = window.scrollY
-      const h = headerHRef.current
-
-      // ── Phase 1: scroll within header range ────────────────────────────────
-      // Header moves up with content (translateY = -scrollY).
-      // Scrolling down: natural position. Scrolling up: stays visible until
-      // the natural position catches up (avoids jump when returning from Phase 2).
-      if (y <= h) {
-        const naturalT = -y
-        const delta1   = y - lastY
-        const newT     = delta1 >= 0
-          ? naturalT                                          // scrolling down → natural
-          : Math.max(naturalT, headerTransformRef.current)   // scrolling up → keep visible
-        transitionRef.current      = 'none'
-        headerTransformRef.current = newT
-        setHeaderTransform(newT)
-        setOverContent(y + newT > 1)
-        lastY = y
-        return
-      }
-
-      // ── Phase 2: beyond the header ──────────────────────────────────────────
-      const delta = y - lastY
-      if (Math.abs(delta) < 4) return
-      if (inputActive) { lastY = y; return }
-      lastY = y
-      setOverContent(true)
-
-      if (delta < 0) {
-        // Scroll up → snap sticky with animation
-        transitionRef.current      = 'transform 0.25s ease'
-        headerTransformRef.current = 0
-        setHeaderTransform(0)
-      } else {
-        // Scroll down → hide (may have been visible from a previous snap)
-        if (headerTransformRef.current !== -h) {
-          transitionRef.current      = 'transform 0.25s ease'
-          headerTransformRef.current = -h
-          setHeaderTransform(-h)
-        }
-      }
-    }
-
-    window.addEventListener('scroll',    handler,    { passive: true })
-    document.addEventListener('focusin', onFocusIn)
-    document.addEventListener('focusout', onFocusOut)
-    return () => {
-      window.removeEventListener('scroll',    handler)
-      document.removeEventListener('focusin', onFocusIn)
-      document.removeEventListener('focusout', onFocusOut)
-    }
-  }, [])
+  // It moves the header or, without one, the floating menu button (whose reach is in headerHRef)
+  const { offset: headerTransform, transition: headerTransition, over: overContent } = useRevealHeader(window, headerHRef)
 
   // Four sections (Zonas is deprecated: its page stays reachable, but it is not in the row). Perfil lives in the avatar menu (UserMenu), not in this row.
   const navItems = [
@@ -230,7 +160,7 @@ export default function Layout() {
         !(mapState.fullscreen && mapState.covered) && (
           // Over the map it stays put; on the other pages it leaves and comes back with the scroll, as the header does
           <FloatingMenu navItems={navItems} raised={mapState.fullscreen}
-            scroll={fullBleed || mapState.fullscreen ? null : { offset: headerTransform, over: overContent, transition: transitionRef.current }}
+            scroll={fullBleed || mapState.fullscreen ? null : { offset: headerTransform, over: overContent, transition: headerTransition }}
             onReach={reach => { headerHRef.current = reach }} />
         )
       ) : (
@@ -239,7 +169,7 @@ export default function Layout() {
         <header
           ref={headerRef}
           className="glass-olive fixed top-0 left-0 right-0 z-40"
-          style={{ transition: transitionRef.current, transform: `translateY(${mobileMenuOpen ? 0 : headerTransform}px)` }}>
+          style={{ transition: headerTransition, transform: `translateY(${mobileMenuOpen ? 0 : headerTransform}px)` }}>
           {headerContent}
         </header>
       )}

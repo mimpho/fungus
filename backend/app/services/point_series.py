@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from app.services.elevation_correction import correct_days, elevation_delta_m
+from app.services.forecast_window import forecast_fresh_since, forecast_limit, window_fields
 from app.services.point_ensemble import Ensemble, score_series
 from app.services.point_events import build_conditions, build_explanation, find_events
 from app.services.scoring import score_label
@@ -110,6 +111,35 @@ def prepare_climate(
     return corrected, point_elevation_m if point_elevation_m is not None else cell_elevation_m
 
 
+@dataclass(frozen=True)
+class DatedClimate:
+    """A point's climate for a date that may be up to a week ahead."""
+
+    days: list[ClimateDay]  # observed, then the forecast that counts, at the point's elevation
+    elevation_m: float | None
+    last_observed: date
+    reach: date  # last day that can be asked; `last_observed` without a usable forecast
+
+
+def prepare_up_to_a_week_ahead(
+    rows: Sequence[Any],
+    today: date,
+    cell_elevation_m: float | None,
+    point_elevation_m: float | None,
+) -> DatedClimate | None:
+    """`prepare_climate` with the forecast under the rule of the map's layers: fresh, with no
+    gaps from `today`, with yesterday observed, up to a week ahead. None without observed days."""
+    prepared = prepare_climate(
+        rows, today, cell_elevation_m, point_elevation_m,
+        forecast_limit(today), forecast_fresh_since(today),
+    )
+    if prepared is None:
+        return None
+    days, elevation = prepared
+    last = max(d.date for d in days if d.date < today)
+    return DatedClimate(days, elevation, last, days[-1].date)
+
+
 def build_series(
     rows: Sequence[Any],
     today: date,
@@ -171,14 +201,14 @@ def build_snapshot(
     on: date | None = None,
     species: SpeciesParams | Ensemble | None = None,
 ) -> dict | None:
-    """Thermometer for one date (default: the last with data): v2, band, limiting factor, v1,
-    every condition behind the score and the explanation code for the grey areas."""
-    prepared = prepare_climate(rows, today, cell_elevation_m, point_elevation_m)
-    if prepared is None:
+    """Thermometer for one date (default: the last observed day; up to a week after `today`,
+    from the stored forecast): v2, band, limiting factor, v1, every condition behind the score
+    and the explanation code for the grey areas."""
+    climate = prepare_up_to_a_week_ahead(rows, today, cell_elevation_m, point_elevation_m)
+    if climate is None:
         return None
-    corrected, elevation = prepared
-    last = corrected[-1].date
-    ref = min(on, last) if on else last
+    corrected, elevation = climate.days, climate.elevation_m
+    ref = min(on, climate.reach) if on else climate.last_observed
     upto = [d for d in corrected if d.date <= ref]
     if not upto:
         return None  # the date is before the first day the cell has
@@ -194,9 +224,7 @@ def build_snapshot(
     v2 = _v2(result)
     day = next((d for d in reversed(upto) if d.date == ref), None)
     return {
-        "date": ref.isoformat(),
-        "last_data_date": last.isoformat(),
-        "clamped": bool(on and on > last),
+        **window_fields(ref, climate.last_observed, climate.reach, today, on),
         "score": v2["score"],
         "label": v2["label"],
         "limiting_factor": v2["limiting_factor"],

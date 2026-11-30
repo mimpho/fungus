@@ -1,11 +1,14 @@
 """Species for a point (T6 of feat/observatory-api). Pure, no DB."""
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 
+from app.routers.observatory import _ensemble_block
+from app.services.point_ensemble import Ensemble, Member
 from app.services.point_habitat import Habitat
+from app.services.point_series import build_snapshot
 from app.services.point_species import (
     SpeciesRecord,
     best_window,
@@ -14,6 +17,7 @@ from app.services.point_species import (
     species_for_point,
 )
 from app.services.scoring_v2 import PendingRain
+from tests.unit.point_dates import CASES, as_if_observed, day, forecast
 from tests.unit.test_point_series import TODAY, _rows
 
 REF = TODAY - timedelta(days=1)  # last day with data: 2026-10-13
@@ -384,3 +388,63 @@ class TestForestAffinityInTheRecord:
         with_it = SpeciesRecord.from_row(self._row(forest_affinity=affinity))
         assert dict(fit_parts(without, 700, beech))["forest"] == 0.0
         assert dict(fit_parts(with_it, 700, beech))["forest"] == 1.0
+
+
+# ── Dates up to a week ahead (T1 of the observed zone's date) ─────────────────
+
+MONTH_END = date(2026, 10, 28)  # a week ahead is already November
+
+
+class TestSpeciesUpToAWeekAhead:
+    @pytest.mark.parametrize("name", [None, *CASES])
+    def test_1_8_the_list_follows_the_snapshots_dates_and_rules(self, name):
+        rows, on, answered, reach, clamped = (
+            CASES[name] if name
+            else (lambda: _rows() + forecast(), None, REF, day(7), False))
+        r = species_for_point(rows(), TODAY, 667, 667, [_sp()], on=on)
+        last = max(row.date for row in rows() if row.date < TODAY)
+        assert (r["date"], r["max_date"], r["clamped"]) == (
+            answered.isoformat(), reach.isoformat(), clamped)
+        assert r["last_data_date"] == last.isoformat()
+        assert r["forecast_from"] == TODAY.isoformat()
+        assert r["basis"] == ("forecast" if answered >= TODAY else "real")
+
+    @pytest.mark.parametrize("on", [None, REF - timedelta(days=9)])
+    def test_observed_days_list_the_same_with_a_forecast_stored(self, on):
+        with_forecast = species_for_point(_rows() + forecast(), TODAY, 667, 900, [_sp()], on=on)
+        without = _run([_sp()], point_elev=900, on=on)
+        assert with_forecast["species"] == without["species"]
+        assert with_forecast["excellent"] == without["excellent"]
+
+    def test_a_future_day_scores_and_judges_with_the_days_up_to_it(self):
+        on = day(2)
+        rows = _rows() + forecast()
+        r = species_for_point(rows, TODAY, 667, 667, [_sp()], on=on)
+        expected = species_for_point(
+            as_if_observed(rows, on), on + timedelta(days=1), 667, 667, [_sp()])
+        assert r["species"] == expected["species"]
+        assert r["species"] != _run([_sp()])["species"]
+
+    def test_1_8_the_season_is_that_of_the_month_of_the_date(self):
+        rows = _rows(last=MONTH_END - timedelta(days=1)) + forecast(
+            today=MONTH_END, fetched=datetime(2026, 10, 28, 6, tzinfo=UTC))
+        november = _sp(fruiting_months=(11,), edibility="excelente")
+        now = species_for_point(rows, MONTH_END, 667, 667, [november])
+        ahead = species_for_point(
+            rows, MONTH_END, 667, 667, [november], on=MONTH_END + timedelta(days=7))
+        assert _item(now)["conditions"]["season"]["status"] == "not_met"
+        assert now["excellent"] == []
+        assert _item(ahead)["conditions"]["season"]["status"] == "met"
+        assert [i["id"] for i in ahead["excellent"]] == ["esp-1"]
+
+    def test_1_9_the_ensemble_counts_the_members_of_the_month_of_the_date(self):
+        rows = _rows(last=MONTH_END - timedelta(days=1)) + forecast(
+            today=MONTH_END, fetched=datetime(2026, 10, 28, 6, tzinfo=UTC))
+        params = _sp().params
+        ensemble = Ensemble(
+            (Member(params, (10,)), Member(params, (11,)), Member(params, (11,))))
+        counts = {}
+        for on in (None, MONTH_END + timedelta(days=7)):
+            snap = build_snapshot(rows, MONTH_END, 667, 667, on=on, species=ensemble)
+            counts[snap["date"][:7]] = _ensemble_block(ensemble, snap["date"])["count"]
+        assert counts == {"2026-10": 1, "2026-11": 2}

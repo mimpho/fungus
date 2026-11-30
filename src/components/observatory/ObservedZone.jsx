@@ -1,27 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { useSpecies } from '../../hooks/useSpecies'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { buildRows, seasonSummary, speciesName } from '../../lib/speciesList'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { fill } from '../../lib/thermometer'
 import { usePointData } from '../../hooks/usePointData'
-import { fetchPointCalendar, fetchPointForest, fetchPointSnapshot, fetchPointSpecies, fetchSavedPointSpecies } from '../../services/observatoryService'
-import { speciesRange } from '../../lib/chartData'
+import { fetchPointCalendar, fetchPointForecast, fetchPointForest, fetchPointSeries, fetchPointSnapshot, fetchPointSpecies, fetchSavedPointSpecies } from '../../services/observatoryService'
+import { MAX_API_DAYS, speciesRange } from '../../lib/chartData'
+import { zoneDate, zoneLimits } from '../../lib/zoneDate'
+import { todayIso } from '../../lib/layerDays'
 import { ENSEMBLE } from '../../lib/speciesList'
 import { formatCoords } from '../../lib/observatoryView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { PointFacts, PointFactsSkeleton } from './PointFacts'
 import { CornerCard } from './CornerCard'
 import { Thermometer, ThermometerSkeleton } from './Thermometer'
-import { SpeciesPanel } from './SpeciesPanel'
 import { ChartSection } from './ChartSection'
-import { FilterPills } from './FilterPills'
-import { DEFAULT_WINDOW } from '../../lib/observatoryView'
 import { CalendarSection } from './CalendarSection'
 import { ForecastSection } from './ForecastSection'
+import { ZoneFilters, useFiltersLayout } from './zone/ZoneFilters'
 
 const MACRO_KEY = {
   conifera: 'obsMacroConifera',
@@ -36,17 +35,20 @@ const MACRO_KEY = {
  * says that the species will not be listed. The place name is context: if it fails, coordinates
  * stand in and nothing is reported. Only the thermometer failing is an error to show.
  */
-export function ObservedZone({ point, saved, until = null, days, onWindow, speciesId = null, onSpeciesChange, onOpenList, headerSlot = null, filtersSlot = null }) {
+export function ObservedZone({ point, saved, until = null, days, onWindow, speciesId = null, onSpeciesChange, onOpenList, headerSlot = null }) {
   const { t, lang } = useApp()
   // The species is the page's (the map's active one, `seta` in the URL): the zone reads and writes the same one, so a change here stays when the zone closes
   const setSpeciesId = onSpeciesChange
-  // One column (under lg): the corner's card goes first, above the filter pills and the species filter
-  const single = !useMediaQuery('(min-width: 1024px)')
   const { species: catalog } = useSpecies()
   const pickerRows = useSpeciesRows()
-  // The thermometer and the species list are those of the window's last day (null = the last day
-  // with data). Held back a moment so that stepping with the keyboard does not ask for every day.
-  const date = useDebouncedValue(until, 250)
+  // The zone's date (`until`, the URL's `hasta`): the thermometer and the species list are its (zoneDate.js).
+  // The limits come from the series and the snapshot; until both answer, the date is sent as it is (the server
+  // cuts it to its reach) and the URL is left alone
+  const today = todayIso()
+  const [limits, setLimits] = useState(null)
+  const zone = zoneDate(until, limits, today)
+  // Held back a moment so that stepping with the keyboard does not ask for every day
+  const date = useDebouncedValue(zone.hasta, 250)
   const savedId = saved.find(point)?.id ?? null
   // A saved point asks through its own endpoint: its forest types win over the land cover
   const speciesFetcher = useMemo(
@@ -65,13 +67,40 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
   const sheetRow = useMemo(() => (speciesId ? pickerRows.find(r => r.id === speciesId) ?? null : null), [speciesId, pickerRows])
   // The line under the sheet's title when no species is chosen: what is in season at this point and how good the conditions are (nothing while the list loads)
   const listRows = useMemo(() => buildRows(speciesList.data, byId, t, lang), [speciesList.data, byId, t, lang])
-  const sheetSummary = useMemo(() => seasonSummary(listRows, until, t, lang), [listRows, until, t, lang])
+  // The summary speaks of the day the list shown is of, which may still be the previous one while a new one arrives
+  const listDay = zone.mode === 'now' ? null : speciesList.data?.date ?? zone.date
+  const listForecast = speciesList.data?.basis === 'forecast' && speciesList.data.date > speciesList.data.last_data_date
+  const sheetSummary = useMemo(() => seasonSummary(listRows, listDay, t, lang, listForecast), [listRows, listDay, listForecast, t, lang])
   const chosenRange = useMemo(
     () => speciesRange(speciesList.data?.species?.find(s => s.id === activeId)),
     [speciesList.data, activeId],
   )
   const snap = usePointData(fetchPointSnapshot, point, { species: activeId, date }, { keepPrevious: true })
+  // One request per species brings the whole series: the chart's window over it asks for nothing. Its climate is
+  // also the weather card's past days
+  const series = usePointData(fetchPointSeries, point, { days: MAX_API_DAYS, species: activeId }, { keepPrevious: true })
+  // The weather does not depend on the species: the last days seen stay while another one's series arrives, or if it fails
+  const [climate, setClimate] = useState(null)
+  const seriesDays = series.data?.days ?? null
+  useEffect(() => { if (seriesDays) setClimate(seriesDays) }, [seriesDays])
+  // The first day of the series and the reach of the forecast do not depend on the species or the date: the last
+  // ones seen stay while a new answer arrives, or if it fails
+  const [firstDay, setFirstDay] = useState(null)
+  const seriesFirst = series.data?.days?.[0]?.date ?? null
+  useEffect(() => { if (seriesFirst) setFirstDay(seriesFirst) }, [seriesFirst])
+  const lastDataDay = snap.data?.last_data_date ?? null
+  const reachDay = snap.data?.max_date ?? null
+  useEffect(() => {
+    const next = zoneLimits({ firstDay, lastDate: lastDataDay, maxDate: reachDay })
+    if (next) setLimits(next)
+  }, [firstDay, lastDataDay, reachDay])
+  // With the limits known, a date outside them is brought inside, in the URL too (history replaced)
+  useEffect(() => {
+    if (limits && zone.hasta !== until) onWindow(zone.hasta, days)
+  }, [limits, until]) // eslint-disable-line react-hooks/exhaustive-deps
   const forest = usePointData(fetchPointForest, point)
+  // The cell's stored forecast: the weather card's days from today on, and the chart's on its weather tabs
+  const forecast = usePointData(fetchPointForecast, point)
   // The calendar is asked once: its days ahead are also the end of the score chart
   const calendar = usePointData(fetchPointCalendar, point, { species: activeId })
 
@@ -92,7 +121,18 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
   // where the server has no CREAF raster.
   const hasCreaf = Object.values(habitat?.forest ?? {}).some(share => share >= 0.05)
   const macro = hasForest && d?.macrotype && !hasCreaf ? `${t[MACRO_KEY[d.macrotype]]} (ICGC 2024)` : null
-  // What the point is: one column (under lg) it opens the zone; from lg up it is the top of the left column, level with the corner's card
+  const layout = useFiltersLayout()
+  // One column (under lg): the corner's card goes first, on top of everything
+  const single = layout !== 'column'
+  const filtersEl = (
+    <ZoneFilters
+      layout={layout}
+      current={{ speciesId, photo: byId.get(speciesId)?.photo?.url ?? null, name: speciesId ? activeName : t.obsZoneAllSpecies }}
+      slider={{ zone, limits, series, calendar, onChange: day => onWindow(day, days) }}
+      species={{ state: speciesList, selected: speciesId, onSelect: setSpeciesId, summary: sheetSummary }}
+    />
+  )
+  // What the point is: one column (under lg) it opens the zone; from lg up it is the top of the left column
   const factsEl = (
     <>
       {forest.data == null && forest.status === 'loading'
@@ -102,6 +142,10 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
         <p role="note" className="rounded-xl glass-warm px-4 py-3 text-sm text-cream/90">{t.obsForestNo}</p>
       )}
     </>
+  )
+
+  const cornerEl = (
+    <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />
   )
 
   return (
@@ -115,32 +159,13 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
         headerSlot,
       )}
 
+      {single && cornerEl}
       {single && factsEl}
 
-      {single && (
-        <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />
-      )}
-
-      {/* The active filters go in a bar under the layer's header (`filtersSlot`), fixed there when the zone scrolls up to it; no bar while there are none */}
-      {/* The species filter is one of them (it changes the thermometer, the chart and the calendar, as the window does) */}
-      {filtersSlot && (until || days !== DEFAULT_WINDOW || speciesId) && createPortal(
-        <div className="max-w-7xl mx-auto px-4 pt-5 pb-0">
-          <FilterPills
-            speciesName={speciesId ? activeName : null}
-            speciesPhoto={byId.get(speciesId)?.photo?.url ?? null}
-            onClearSpecies={() => setSpeciesId(null)}
-            until={until}
-            days={days}
-            onClearWindow={() => onWindow(null, DEFAULT_WINDOW)}
-          />
-        </div>,
-        filtersSlot,
-      )}
-
       {/* Two columns from lg up. On the left the whole zone: the facts, the thermometer, the chart, the forecast and the calendar. On the right the
-          corner and the species filter, the species filter sticks under the layer's header once the corner's card has scrolled away, as tall as the
-          screen shows (its list scrolls inside). Under lg one column: the species list is a card after the thermometer */}
-      <ChartSection point={point} species={activeId} speciesName={activeName} range={chosenRange} until={until} days={days} onWindow={onWindow} calendar={calendar}>
+          corner and the filters (date and species): the corner's card scrolls away and the filters stick (see ZoneFilters). Under lg one column,
+          and the filters are over the page */}
+      <ChartSection series={series} zone={zone} limits={limits} speciesName={activeName} range={chosenRange} until={zone.hasta} days={days} onWindow={onWindow} calendar={calendar} forecast={forecast}>
         {({ chart }) => (
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_clamp(20rem,30%,30rem)] items-start lg:items-stretch">
         <div className="space-y-4 min-w-0">
@@ -150,39 +175,27 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           {snap.status === 'error' && <ObservatoryNotice error={snap.error} onRetry={snap.retry} />}
           {snap.data != null && (
             <div className={`transition-opacity ${snap.stale ? 'opacity-60' : ''}`}>
-              <Thermometer snap={snap.data} note={thermoNote} />
-            </div>
-          )}
-          {/* One column: the species list is a card of the flow, after the thermometer (from lg up it is the right column's); 46 rem (828 px) so that six cards show whole */}
-          {single && (
-            <div className="h-[46rem]">
-              <SpeciesPanel state={speciesList} selected={speciesId} onSelect={setSpeciesId} summary={sheetSummary} />
+              <Thermometer snap={snap.data} note={thermoNote} dated={zone.mode !== 'now'} />
             </div>
           )}
           {chart}
           {/* One under the other: the left column is narrower than the page (the species filter takes the right one) */}
-          <ForecastSection point={point} zoneName={title} />
-          <CalendarSection cal={calendar} speciesName={activeName} />
+          <ForecastSection fc={forecast} zoneName={title} zone={zone} limits={limits} series={series} climate={climate} onPick={day => onWindow(day, days)} />
+          <CalendarSection cal={calendar} series={series} zone={zone} limits={limits} speciesName={activeName} onPick={day => onWindow(day, days)} />
         </div>
         {!single && (
           <div className="flex flex-col gap-4 min-w-0">
-            <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />
-            {/* The species filter sticks under the layer's header (one gap below it) when the corner's card has scrolled away, as tall as the screen shows; on a screen shorter than 48rem it goes with the page, 28rem tall */}
-            <div
-              className="min-h-[16rem] h-[28rem] [@media(min-height:48rem)]:sticky [@media(min-height:48rem)]:top-[var(--col-top)] [@media(min-height:48rem)]:h-[var(--col-h)]"
-              style={{
-                '--col-top': 'calc(var(--header-h, 5.5rem) + 1rem)',
-                '--col-h': 'calc(100dvh - var(--header-h, 5.5rem) - 2rem)',
-              }}
-            >
-              <SpeciesPanel state={speciesList} selected={speciesId} onSelect={setSpeciesId} summary={sheetSummary} />
-            </div>
+            {cornerEl}
+            {layout === 'column' && filtersEl}
           </div>
         )}
       </div>
         )}
       </ChartSection>
 
+      {/* Under lg the filters are over the page: a bottom sheet, or a side panel on a short landscape screen. In a box
+          of no size, so that the spacing between the zone's blocks does not move what is fixed to the screen */}
+      {layout !== 'column' && <div className="contents">{filtersEl}</div>}
     </section>
   )
 }

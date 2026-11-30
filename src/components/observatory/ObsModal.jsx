@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { IC } from '../../lib/helpers'
 import { MODAL } from '../../lib/constants'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 /**
  * Modal of the Observatory, with the look of the site's other modals (overlay with blur, rounded
@@ -52,9 +53,11 @@ const openStack = []
  * from the bottom edge, takes the whole width, has a handle that can be dragged down to close it
  * and never gets taller than the screen less 50px (its content scrolls), so it takes only what it
  * needs. From 640px up it is the usual centred modal, of the size `size` says. `sheet={false}`
- * keeps the centred modal on a phone too.
+ * keeps the centred modal on a phone too. The focus moves in when it opens and goes back when it closes.
+ * `contentKey`: the same window showing something else (a corner's view, its form): it starts at the top and
+ * keeps the focus inside.
  */
-export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, children }) {
+export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, contentKey = null, children }) {
   const { t } = useApp()
   const titleId = useId()
   const token = useRef({})
@@ -62,7 +65,17 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)
   const startY = useRef(0)
-  const sheetRef = useRef(null)
+  const sheetRef = useRef(null) // the dialog's element, as a sheet or centred
+  useDialogFocus(sheetRef)
+  const shownKey = useRef(contentKey)
+  useEffect(() => {
+    if (shownKey.current === contentKey) return
+    shownKey.current = contentKey
+    const dialog = sheetRef.current
+    if (!dialog) return
+    dialog.scrollTop = 0
+    if (!dialog.contains(document.activeElement)) dialog.focus({ preventScroll: true })
+  }, [contentKey])
   const phone = usePhone(sheet)
   const [headerSlot, setHeaderSlot] = useState(null)
 
@@ -112,7 +125,9 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="relative w-full rounded-t-2xl overflow-y-auto pointer-events-auto"
+          tabIndex={-1}
+          data-obs-dialog=""
+          className="relative w-full rounded-t-2xl overflow-y-auto pointer-events-auto outline-none"
           style={{
             background: MODAL.bg,
             boxShadow: sheetBackdrop ? undefined : '0 -8px 32px rgba(0,0,0,0.35)',
@@ -158,10 +173,13 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} p-6 anim-scale max-h-[90vh] overflow-y-auto`}
+        tabIndex={-1}
+        data-obs-dialog=""
+        className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} p-6 anim-scale max-h-[90vh] overflow-y-auto`}
         style={{ background: MODAL.bg }}
       >
         {/* Three columns so that whatever goes in the slot (a search) is centred on the dialog, not on the space left by the title */}

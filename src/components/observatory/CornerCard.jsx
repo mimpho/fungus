@@ -1,105 +1,98 @@
-import { ChevronRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
-import { useSpeciesRows } from '../../hooks/useSpeciesRows'
-import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
+import { BackCloseScope, useBackClose } from '../../hooks/useBackClose'
 import { IC } from '../../lib/helpers'
-import { BTN_PRIMARY } from './SavedPointParts'
 import { CornerModals } from './CornerModals'
-import { CornerPhotos } from './CornerPhotos'
-import { SpeciesPills } from './SpeciesPills'
-import { notesAreSpeciesNames } from './CornerSummary'
+import { CORNER_ACTION, CornerDetails, CornerListLink } from './CornerView'
+import { ObservatoryNotice } from './ObservatoryNotice'
 
-const ACTION_BTN = `${BTN_PRIMARY} inline-flex items-center gap-2`
-// The look of the corner's cards (the saved one and the one that invites to save)
 const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden bg-coffee/40 [[data-theme=light]_&]:bg-bar/20 [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
 
 /**
- * The saved corner of the observed zone, as one more card of the page: pin of its kind and name,
- * its notes, the species it has (as tag pills), its photos and a button to edit it (bottom right; the edit dialog is where it is removed).
- * While the zone is not saved the same place holds a card that invites to save it: what it will let you add, and the button (it opens the form in a dialog).
+ * The observed point's corner, a card of the zone: on top of everything in one column, on top of the right column
+ * from lg up; it scrolls away with the page. A saved corner is read here (notes, species, photos), and «Ver mi
+ * rincón» opens it in its dialog, where «Editar» turns the same window into the form. A point not saved gets the
+ * invitation, whose button opens the form. While the saved points load the card only holds a place, so it never
+ * invites to save what is saved; if they fail, it asks for them again.
+ * In the dialog each step has its turn for the browser's Back: the window, the form over the view, the
+ * confirmation over the form. Every way out (×, Esc, Back) goes one step.
  */
 export function CornerCard({ point, saved, suggestedName, toponym = null, onOpenList }) {
   const { t } = useApp()
-  const [mode, setMode] = useState('idle')
-  const rows = useSpeciesRows()
+  const [mode, setMode] = useState('idle') // 'idle' | 'create' | 'view' | 'edit' | 'remove'
+  const actionRef = useRef(null)
   const corner = saved.find(point)
-  const species = useMemo(() => {
-    const byId = new Map(rows.map(r => [r.id, r]))
-    return (corner?.species_ids ?? []).map(id => byId.get(id) ?? { id, name: id, scientific: '', photo: null })
-  }, [rows, corner?.species_ids])
-  const close = () => setMode('idle')
-  // The place's own name, shown under the corner's when the corner has another one
-  const same = x => x && corner?.name?.trim().toLowerCase() === x.trim().toLowerCase()
-  const place = toponym && !same(toponym.name) && !same(toponym.label) ? (toponym.label ?? toponym.name) : null
 
-  if (!corner) {
-    return (
-      <>
-        <section aria-label={t.obsSaveCardTitle} data-testid="corner-save-card" className={CARD}>
-          <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsSaveCardTitle}</h2>
-          <p className="text-sm text-cream/75">{t.obsSaveCardBody}</p>
-          <div className="flex justify-end pt-1">
-            <button type="button" onClick={() => setMode('create')} className={ACTION_BTN}>
-              <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(false)}</span>
-              {t.obsSaveSubmit}
-            </button>
-          </div>
-        </section>
-        <CornerModals mode={mode} setMode={setMode} onClose={close} point={point} saved={saved} suggestedName={suggestedName} />
-      </>
-    )
-  }
+  useBackClose(mode !== 'idle', () => setMode('idle'))
+  useBackClose(mode === 'edit' || mode === 'remove', () => setMode('view'))
+  useBackClose(mode === 'remove', () => setMode('edit'))
+
+  const closeStep = () => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))
+  // A form that saved: the edit goes back to the view, a new corner closes. By then Back may have moved on
+  const onSaved = () => setMode(m => (m === 'edit' ? 'view' : m === 'create' ? 'idle' : m))
+  // From the dialog the list takes its place; closed, the focus comes back to the card's button
+  const openListFromDialog = onOpenList && (() => {
+    actionRef.current?.focus({ preventScroll: true })
+    setMode('idle')
+    onOpenList()
+  })
+
+  const state = saved.status === 'error' ? 'error' : saved.status !== 'ready' ? 'loading' : corner ? 'saved' : 'new'
+  const ready = state === 'saved' || state === 'new'
 
   return (
-    <>
-      <section aria-label={t.obsCornerSavedHere} data-testid="corner-card" className={CARD}>
-        {/* The card's title and the link to the list on the first line; below, the pin beside the corner's name,
-            its kind under it and, when the name is not the place's own, the toponym */}
-        <div className="space-y-3 min-w-0">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>
-            {onOpenList && (
-              <button
-                type="button"
-                onClick={onOpenList}
-                aria-haspopup="dialog"
-                className="shrink-0 inline-flex items-center gap-0.5 text-sm font-medium text-cream/80 hover:text-cream transition-colors"
-              >
-                {t.obsSavedListTitle}
-                <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-3 min-w-0">
-            <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />
-            <div className="min-w-0">
-              {corner.kind && corner.kind !== DEFAULT_KIND && (
-                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light">
-                  {t[kindMeta(corner.kind).labelKey]}
-                </p>
-              )}
-              <h3 data-testid="saved-badge" className="text-base font-semibold text-cream break-words">{corner.name}</h3>
-              {place && <p data-testid="saved-place" className="text-sm text-cream/60 break-words">{place}</p>}
-            </div>
-          </div>
+    // What opens over the card too (a photo, a species' card) closes with Back
+    <BackCloseScope.Provider value>
+      {/* One section and one button through «saved» and «new», so that the focus has somewhere to come back to */}
+      <section
+        aria-label={state === 'new' ? t.obsSaveCardTitle : t.obsCornerCardTitle}
+        aria-busy={state === 'loading' || undefined}
+        data-testid="corner-card"
+        data-state={state}
+        className={CARD}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-[27px] leading-tight text-cream">{state === 'new' ? t.obsSaveCardTitle : t.obsCornerCardTitle}</h2>
+          {state === 'saved' && onOpenList && <CornerListLink onClick={onOpenList} />}
         </div>
 
-        {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <p className="text-sm text-cream/75 whitespace-pre-line break-words">{corner.notes}</p>}
+        {state === 'loading' && (
+          <div role="status" aria-label={t.obsSavedLoading} className="space-y-3 animate-pulse">
+            <div className="h-[44px] rounded-xl bg-cream/[0.1]" />
+            <div className="h-[44px] rounded-xl bg-cream/[0.1]" />
+          </div>
+        )}
+        {state === 'error' && <ObservatoryNotice error={saved.error} onRetry={saved.reload} />}
+        {state === 'new' && <p className="text-sm text-cream/85">{t.obsSaveCardBody}</p>}
+        {state === 'saved' && <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="card" />}
 
-        <SpeciesPills ids={corner.species_ids} />
-
-        <CornerPhotos corner={corner} onChanged={() => saved.refresh(corner.id)} />
-
-        {/* At the bottom of the card, on the right; removing the corner is in the edit dialog */}
-        <div className="flex justify-end pt-1">
-          <button type="button" onClick={() => setMode('edit')} className={ACTION_BTN}>
-            <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.pencil}</span>
-            {t.obsSavedEdit}
-          </button>
-        </div>
+        {ready && (
+          <div className="flex justify-end pt-1">
+            <button
+              ref={actionRef}
+              type="button"
+              data-testid="corner-action"
+              aria-haspopup="dialog"
+              onClick={() => setMode(state === 'saved' ? 'view' : 'create')}
+              className={CORNER_ACTION}
+            >
+              {state === 'new' && <span aria-hidden="true" className="[&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.heart(false)}</span>}
+              {state === 'saved' ? t.obsCornerOpen : t.obsSaveZoneButton}
+            </button>
+          </div>
+        )}
       </section>
-      <CornerModals mode={mode} setMode={setMode} onClose={close} point={point} saved={saved} suggestedName={suggestedName} />
-    </>
+      <CornerModals
+        mode={mode}
+        setMode={setMode}
+        onClose={closeStep}
+        onSaved={onSaved}
+        onRemoved={() => setMode('idle')}
+        point={point}
+        saved={saved}
+        suggestedName={suggestedName}
+        view={{ toponym, onOpenList: openListFromDialog }}
+      />
+    </BackCloseScope.Provider>
   )
 }

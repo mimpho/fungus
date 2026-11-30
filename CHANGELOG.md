@@ -9,6 +9,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — one date for the whole observed zone, `epic/observatory-zone-time` (2026-11-30, v7.9.0)
+
+- **One date for the observed zone:** a slider that stays in sight (right column, bottom sheet or side panel, with the species), from about 165 days back to a week ahead. The thermometer, the species list, the weather card, the calendar, the chart and the URL read it.
+- **The weather card** shows seven days around the date, past and forecast; **the calendar** a month at a time; **the chart** has a marker for the day, and its five tabs draw the same days.
+- **The corner** is a card that opens to be read, with «Editar» inside; the browser's Back closes dialogs, sheet and panel one step at a time.
+- Back end: a point's snapshot and species up to today + 7 from the stored forecast; point forecast and calendar use only a recent forecast with no gaps. **No migration, no new data, variable or service, no new Open-Meteo calls.** Scoring unchanged. Backend 7.9.0.
+- **Released with known failures** (contrast and 44 px targets): most of Claude's browser checks ran against a fake API, and Marcos tested the open points of T2 and T5; the point-by-point record is in `memory/observatory-zone-time-plan.md` («Release»).
+
+### Changed — the observed zone's calendar, by months (2026-11-30, branch `feat/observatory-zone-time`, T4)
+
+- **«¿Cuándo me conviene ir?» shows a month at a time**, back to where the zone's data starts and ahead to five weeks, with arrows that change only the month shown. A new date takes the calendar to its month and marks it.
+- **Tapping a day** that can be chosen sets the zone's date; any other shows its score and what it comes from, and from or up to which day one can choose.
+- Past days show what happened with the stored data; forecast ones a dashed border and estimates a dotted one with «≈».
+- The sentence above speaks of the month shown: its best day and how many reach 55.
+- «Today» is the same day as in the rest of the zone. ES / CA / EN.
+- Checked in the browser against a fake API.
+
+### Added — click a day on the observed zone's chart (2026-11-29, branch `feat/observatory-zone-time`)
+
+- **A click or a tap on the chart** makes that day the zone's date, on any tab; the chart stays and its box stays open.
+- **The chart's five tabs work alike:** they draw the same days, so the marked day stays put when changing tab, and the weather ones show the forecast ahead, dotted.
+- **The chart shows how far a day can be picked:** a gold rail on its axis, and a notice with the limit and why on trying to pass it.
+- **The chart's numbered circles** open «Detonantes y frenos» on their event, and say what happened on hover.
+- **The zone's day is marked** like the date slider's cursor, with the date under it. **Its handle can be dragged** to any day in view, the days ahead included (up to a week).
+- **Dragging the chart or the timeline** moves the days under the marker; a small mark on the timeline shows the day when the window does not end on it.
+- Checked in the browser against a fake API; not yet on a real phone.
+
+### Changed — the observed zone's weather by weeks, past and forecast (2026-11-29, branch `feat/observatory-zone-time`, T3)
+
+- **«El tiempo en…»** replaces «Previsión en…»: one row of 7 days that follows the zone's date. On «Hoy» today is in the middle, marked; a past or future date is shown and marked.
+- **Arrows** move the days (3 at a time, 2 or 1 where fewer cards fit, so that one in view stays), back to the oldest day that can be chosen and forward to where the forecast ends, without changing the date. **Tapping a day** makes it the zone's date.
+- Days from today on have a dashed border and no fill; a day without data keeps its place with dashes. The wind is labelled as the day's maximum. The strip of days 8 to 16 is gone: those days are read with the arrows.
+- The summary speaks of the 7 days shown and says how many are missing.
+- Changing species no longer reloads the weather's past days.
+- Contrast: the weather tags and the secondary text of the cards reach 4.5:1 in dark. ES / CA / EN.
+- Checked in the browser against a fake API; not yet on a real phone nor against the real API.
+
+### Changed — one date for the observed zone, its slider and filters (2026-11-29, branch `feat/observatory-zone-time`, T2)
+
+- **A date slider for the zone**, from about 165 days back to the forecast's reach (up to a week ahead, dashed). «Hoy» means «now» (the last day with data); yesterday is a day of its own. The thermometer, the species list, the chart and the URL follow it; the weather card and the calendar do not yet (T3, T4).
+- **Filters always in sight:** the right column from 1024 px (also on short desktop screens), a bottom sheet under that (closed bar, middle and tall heights) and a side panel on a short landscape screen. Esc and Back close them one step at a time. The species list leaves the page's flow, and the filter pills and their bar are gone.
+- **«Zona filtrada por»:** date and species are one card, headed by what filters the zone, with the filter's icon; the same head on desktop, in the sheet and in the side panel. A species or a date in force is a pill there, with its ×. The search and the edibility share a line, and the chosen species stays at the top of the list, outlined; choosing it again takes it off.
+- **The app's filter icon** is now two sliders instead of a funnel, in the zone and in the lists' search bar (catalogue, zones, «Mis rincones»).
+- **A search in the zone also finds species that do not fit the point,** under «No encaja en esta zona», with a note that it is not for identifying a mushroom. They can be chosen, and the chosen one stays at the top with its label.
+- **The chart** shares the date: its window ends on it and is drawn shorter near the start of the series without changing its length; a future date is marked among the days ahead.
+- **«Observar» keeps a future map day.** The map's default day, its last day with data and today open the zone on «now».
+- Figures of a day that is not «now» say so, with no «now», «last night» or «recent» (ES / CA / EN); future ones say they come from the forecast.
+- The point's score, simplified, behind the zone's slider (`localStorage` `fungus-zone-curve` = `off` hides it). Built as an experiment, kept on 2026-11-30.
+- Fixed: with a species chosen on the map, Esc closed neither the zone nor its dialogs (the folded species card counted as an open one).
+- Checked in the browser against a fake API; not yet on a real phone nor against the real API.
+
+### Changed — the observed zone's corner, its dialog and Back (2026-11-29, branch `feat/observatory-zone-time`)
+
+- **The corner's card** is first on the page on a phone and on top of the right column on desktop; it scrolls away and the species filter stays. A saved corner offers **«Ver mi rincón»**: it opens to be read, with «Editar», which turns the same window into the form. While the saved points load the card only holds its place; if they fail, it offers «Reintentar». ES / CA / EN.
+- **The zone's header** hides on scroll and comes back on the way up, like the site's. The site's header now runs on the same hook (`useRevealHeader`).
+- **Browser Back** closes the corner's dialogs one step at a time, with the photo viewer and species card over them (`useBackClose`). Closing by ×, Esc or Back returns the focus to what opened the dialog; every Observatory dialog now takes and returns the focus.
+- Choosing another saved point from inside a zone keeps the zone's date and chart length.
+- Fixed: the «Añadir foto» slot made the corner dialog scroll sideways on a phone; a photo changed in the corner's form did not change in its card.
+- Not yet checked on a real phone.
+
+### Changed — a point's dates up to a week ahead, back end (2026-11-29, branch `feat/observatory-zone-time`)
+
+- **`/observatory/point/snapshot`, `/point/species` and `/saved-points/{id}/species`** take a date up to today + 7, scored from the cell's stored forecast, and add `max_date`, `forecast_from` and `basis`; `last_data_date` is still the last observed day. Without a date or with a past one the figures do not change.
+- **`/point/forecast` and `/point/calendar`** use only a recent forecast with no gaps from today and with yesterday observed, as the map does: when the cell refresh has not run, the forecast gets shorter or empty and the calendar falls back to its estimate.
+- No migration, no new data, no extra Open-Meteo calls, scoring unchanged. The front end does not offer future dates yet.
+
 ### Epic summary — Meteo layers, wind, and close of `epic/observatory-meteo` (2026-11-29, v7.8.0)
 
 - **Viento in the map's Meteo tab:** the day's mean wind or maximum gust in colour with a grid of direction arrows, the three figures in the point card, a weekly band in the day selector, and «Observar» on that day. The four Meteo layers are now on.

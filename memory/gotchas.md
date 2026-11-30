@@ -451,6 +451,19 @@ Seen on real phones: `text-3xl` is 33.75px, `w-[9.5rem]` 171px, `w-10` 45px (not
 
 The Vista button (open: green fill, white text; closed: light surface, dark text in the light theme) kept `transition-colors`. Changing the base map holds the main thread, the transition stalls near its start and the text stays white on a near-white fill: it «vanishes» in the light theme only (in dark both ends read). **Rule:** no transition on elements that swap fill and text colour together; instant. The same family on the phone: a sheet that folds with `grid-template-rows` (main thread) must not share its 300 ms with heavy work; run the heavy change after the fold (`chooseBasemapAfterFold`, `SHEET_MS + 40`).
 
+## Frontend — overlays, focus and the QA pane (found 2026-11-29, T5 of `epic/observatory-zone-time`)
+
+- **StrictMode replays a new component's effects after its parent's.** A form that focuses a field on mount takes the focus back from a parent that had just placed it elsewhere, in dev only. Tell the child not to focus instead of correcting it afterwards.
+- **`sr-only` is `position: absolute`:** without a positioned parent, a hidden file input inside a sideways row is placed against the dialog and widens it. Give its label `relative`.
+- **The browser pane does not deliver scrolls until it paints:** after a wheel scroll, take a screenshot before reading positions with JavaScript, and switch transitions off to measure.
+- **React Router `replace` drops `location.state`;** `history.state.idx` survives it (see `lib/backStack.js`).
+
+## Frontend — testing with a fake API (found 2026-11-29, T2 of `epic/observatory-zone-time`)
+
+- **A fake that lives in its own HTML page does not survive a reload:** the app rewrites the address to `/observatorio`, and a full Vite reload then loads the real app against whatever API `.env.local` names. Inject the fake in every load (a throwaway Vite config with `transformIndexHtml`) and point `VITE_API_BASE` at a closed port for that server; restore `.claude/launch.json` afterwards.
+- **The map stays mounted under the observed zone:** `[data-testid="sheet-handle"]` and other map hooks are in the page twice or more. Scope selectors to the zone's element.
+- **With the browser pane hidden,** screenshots and long waits time out, and resizing it may not fire the media queries: reload after each resize and keep scripts short.
+
 ## Frontend — URL state, keys and animation (found 2026-11-15, T1 of `epic/observatory-species-filter`)
 
 ### ⚠️ `setSearchParams(prev => …)` gives every call of the same tick the same stale `prev`

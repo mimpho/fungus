@@ -55,6 +55,11 @@ from app.services.scoring_v2 import SpeciesParams
 
 log = logging.getLogger(__name__)
 
+DATE_UP_TO_A_WEEK_AHEAD = (
+    "Default: last day with data. Up to today+7 from the stored forecast; the answer's "
+    "`max_date` says how far it reaches"
+)
+
 router = APIRouter(
     prefix="/observatory/point",
     tags=["Observatory"],
@@ -289,7 +294,7 @@ async def point_series(
 @router.get("/snapshot")
 async def point_snapshot(
     point: PointQuery = Depends(),
-    on: date | None = Query(None, alias="date", description="Default: last day with data"),
+    on: date | None = Query(None, alias="date", description=DATE_UP_TO_A_WEEK_AHEAD),
     species: str | None = Query(None),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -382,7 +387,7 @@ async def build_species_response(
 @router.get("/species")
 async def point_species(
     point: PointQuery = Depends(),
-    on: date | None = Query(None, alias="date", description="Default: last day with data"),
+    on: date | None = Query(None, alias="date", description=DATE_UP_TO_A_WEEK_AHEAD),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     store: CellStore = Depends(get_cell_store),
@@ -427,7 +432,8 @@ async def point_forecast(
     provider: CellProvider = Depends(get_cell_provider),
 ) -> dict:
     """The weather the cell's stored forecast announces, from today and up to 16 days, shifted to
-    the point's elevation. `days` is empty when the cell has no forecast yet."""
+    the point's elevation. Only a recent forecast with no gaps from today: `days` stops at the
+    first missing or old day and is empty when it does not start."""
     cell, rows = await _cell_and_rows(point, store, provider, user)
     elevation = await point_elevation(point.lat, point.lon)
     data = build_forecast(rows, _today(), cell.cell.elevation_m, elevation)

@@ -14,11 +14,15 @@ The backend returns numbers and codes; the front paints and writes the sentences
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from app.services.altitude_fit import altitude_fit, zone_band
 from app.services.cell_discovery import Grid, build_grid
+from app.services.forecast_window import FORECAST_LAYER_DAYS as FORECAST_LAYER_DAYS
+from app.services.forecast_window import FORECAST_MAX_AGE_DAYS as FORECAST_MAX_AGE_DAYS
+from app.services.forecast_window import forecast_fresh_since as forecast_fresh_since
+from app.services.forecast_window import forecast_limit, window_fields
 from app.services.forest_classes import class_weights_for
 from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
@@ -27,13 +31,6 @@ from app.services.substrate_classes import SUBSTRATE_CLASSES, ph_fit
 from app.services.zone_scores import V2_WINDOW_DAYS
 
 HISTORY_MARGIN_DAYS = 7  # a few days more than the model's window, so no day is cut
-
-# How far ahead the layer may be asked: today + 7. The cells store 16 forecast days, but the
-# further the day the less a score means, so the map stops where the forecast is still useful.
-FORECAST_LAYER_DAYS = 7
-# A forecast older than this (in UTC days) is not shown as one: the daily refresh did not reach
-# the cell. By whole days, so the answer does not change within a day and stays cacheable.
-FORECAST_MAX_AGE_DAYS = 2
 
 # Relief bands. A cell is ~8 x 11 km and in a mountain region it spans hundreds of metres, so its
 # mean elevation hides where a species can fruit. Each cell is also scored at fixed elevations
@@ -67,17 +64,6 @@ def history_start(today: date, on: date | None) -> date:
     return min(on or today, today) - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS)
 
 
-def forecast_limit(today: date) -> date:
-    """Last day the layer may be asked for."""
-    return today + timedelta(days=FORECAST_LAYER_DAYS)
-
-
-def forecast_fresh_since(today: date) -> datetime:
-    """A forecast row fetched before this instant (UTC midnight, FORECAST_MAX_AGE_DAYS before
-    `today`) is too old to count."""
-    return datetime.combine(today - timedelta(days=FORECAST_MAX_AGE_DAYS), time.min, tzinfo=UTC)
-
-
 def _real_last(days: Sequence[Any], today: date) -> date:
     """Last observed day of a prepared climate (the forecast, if any, comes after it)."""
     return max(d.date for d in days if d.date < today)
@@ -95,22 +81,6 @@ def _reference(
     last = max(_real_last(days, today) for days in ready)
     reach = max(days[-1].date for days in ready)
     return (min(on, reach) if on else last), last, reach
-
-
-def window_fields(
-    ref: date | None, last: date | None, reach: date | None, today: date, on: date | None
-) -> dict:
-    """What the answer says about the days it can show: `date` (the one scored), the last
-    observed day, the last scorable one, where the forecast starts and whether `date` is one."""
-    iso = lambda d: d.isoformat() if d else None  # noqa: E731
-    return {
-        "date": iso(ref),
-        "last_data_date": iso(last),
-        "max_date": iso(reach),
-        "forecast_from": today.isoformat(),
-        "basis": None if ref is None else ("forecast" if ref >= today else "real"),
-        "clamped": bool(on and reach and on > reach),
-    }
 
 
 def band_elevations(

@@ -103,6 +103,8 @@ git push origin vX.Y.0
 
 The tag goes only once the merge is in `origin/main`, with the commit hash written out, and it is pushed on its own (no `--tags`). A later docs PR does not move it.
 
+**One-branch epic (retro v7.9, `epic/observatory-zone-time`):** an epic may live on a single branch, `feat/<epic>`, with commits per task (code, then docs), when separate branches would cost more in integrations than they give. It has no `epic/<epic>` branch and no squash: at the close `feat/<epic>` gets the PR into `main` itself, with *Create a merge commit*, so `main` keeps its commits one by one. The PRD says at kick-off that the epic works this way. The retrospective and the release commits are on the branch before that PR. Then, all by the human: push, PR once the checks are green, and the tag as in «Epic → main». The PR title is still `chore: merge epic/<epic> — release vX.Y.0`; check that the merge box proposes it as the commit title, and not «Merge pull request #…».
+
 **Syncing a feature branch with its epic**: rebase, never merge.
 
 ```bash
@@ -215,19 +217,23 @@ Produce two documents in `memory/`:
 
 **Components with states:** a component with several states or behaviours (accordion, sticky bar, placeholder, popover) is agreed with a table of options before it is coded, with the states it has and what stays the same height; the visual iterations then adjust details, not the model.
 
+**What a drawing shows (retro v7.9):** the drawings of a component show it with the fullest content it can have, at 360 px and in the dark theme besides any other size or theme, and say what it hides or replaces. In `epic/observatory-zone-time` a header button was built that hid the corner's notes and photos, and the calendar's dark colours took several rounds once built.
+
 **Stacked components (retro of `epic/observatory-species-filter`):** when several elements share an edge (the phone's bottom sheets: tab bar, species, point), the kick-off table also gives, per device, the **order of the stack, what folds when another one opens, what only a tap on it unfolds, and what really closes**. T4 settled these live (accordion, fold instead of close, desktop column) after building positions one by one, and the stack had to be rebuilt as one column in the page's flow. Stacked elements go in the same flow container, never positioned one by one from measured heights.
 
 **Where each control sits:** the same kick-off table gives, for every new control, its place on desktop and on phone (Vista moved twice in `epic/observatory-navigation`, and on the phone it only found its place in T2).
 
 **Heavy work and transitions:** a change that holds the main thread (a new base map, a layer picture) is not started in the same click as a transition (a folding sheet, a colour swap): run it after the transition ends, and do not put `transition-colors` on elements that swap fill and text colour together. See `memory/gotchas.md`, «Frontend — transitions and busy threads».
 
-**Gestures and animation on a real device:** a drag, a swipe or a fold animation is checked with a finger on a phone before its task closes. Synthetic touch events and the QA pane (it paints no idle frames) only prove the logic.
+**Real phone (Marcos, 2026-11-30; replaces «a gesture is checked with a finger before its task closes»):** testing on a real phone is not a condition of any task, epic, release or check after a deploy, and it is not noted as pending, unless Marcos asks for it. He does his own QA on desktop and phone after publishing, and nothing waits for him to confirm it. Claude still says what it checked: synthetic touch events and the QA pane (it paints no idle frames) only prove the logic.
 
 **Local services and external quota (retro v7.8):** before starting a local service or loading data, check which processes already hold the ports (an API may be running with its scheduled jobs on), say what each process will spend of an external quota (Open-Meteo), and offer the cheapest way to get the data needed first (altered answers, part of the cells) before a full load.
 
 **Experiments:** a task that Marcos wants to see live before deciding is built as an experiment: its own folder, one hook-in line in the page and a switch (`localStorage`), with the recipe to remove it written in the plan («as built»), as in T4 of `epic/observatory-species-filter`. Anything it removes or reworks outside its scope (the old territory ranking, the phone's tab bar) is said in the plan and in the CHANGELOG, or gets its own task.
 
 **Pixel alignment:** controls that must line up with another element (a ×, a handle) use px, not `rem` (base 18 px), and fixed heights where a neighbour's position depends on them; a scroll bar changes the width of what it holds, so a sheet that must not scroll gets its height from its content with a few px of slack (`memory/gotchas.md`, «Frontend — bottom sheets»).
+
+**Open points when a task is accepted (retro v7.9):** when Marcos accepts a task, a general approval included («va bien», «lo dejamos»), Claude lists its open points in the same message, and before the next task starts each one is recorded as **checked** (by whom), **loose end** (in `memory/pending.md`) or **discarded** (Marcos). None stays only as «not done» in the plan. In `epic/observatory-zone-time` two tasks reached the release with their checks open.
 
 **Contrast per task:** a UI task of an epic with a contrast target in its PRD (≥ 4.5:1 for text) measures it in the light and the dark theme before it closes, with the real surface behind the text; it does not wait for the last task (T5 of `epic/observatory-navigation` found failures from T1–T4). Disabled items are exempt.
 

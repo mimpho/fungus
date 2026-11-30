@@ -8,15 +8,19 @@ import { ObsModal } from './ObsModal'
 import { Timeline } from './Timeline'
 import { SCORE_BANDS, getScoreBand } from '../../lib/scoreBands'
 import {
-  TABS, fmt, indexAt, labelIndexes, niceRange, smoothArea, smoothPath, smoothPoints, scaleY, ticks, tableRow,
+  TABS, fmt, indexAt, labelIndexes, niceRange, smoothArea, smoothPath, smoothPoints, scaleY, ticks, tableRow, eventText,
 } from '../../lib/chartData'
-import { formatDay } from '../../lib/thermometer'
+import { fill, formatDay } from '../../lib/thermometer'
+import { addDays } from '../../lib/layerDays'
 import { dragWindow } from '../../lib/timeline'
 import { EventsList } from './EventsList'
 
 // Literal colours: the chart is SVG drawn from numbers, the same in both themes.
 const RAIN = '#4a8fb8', AIR = '#d08a3c', SOIL = '#8a6a45', SOIL_DARK = '#5a3b1e', RANGE_RED = '#e5484d', ACC_BLUE = '#2f7fe8', GOOD = '#4a7c59', WARN = '#c98a40', WIND = '#7b8794', WIND_LINE = '#c9d0d8'
 const CREAM = 'rgb(var(--color-cream-rgb))'
+const MARK = 'var(--color-coffee-light)'
+const NOTICE_MS = 3000 // how long the notice of the limit stays after trying to pass it
+const NOTICE_PX = 240 // its widest usual width, to keep it inside the plot
 const LIMIT_COLOR = { activation: RAIN, moisture: SOIL, temperature: AIR, drying: WIND }
 const LIMIT_NAME = { activation: 'obsThFActivation', moisture: 'obsThFMoisture', temperature: 'obsThFTemperature', drying: 'obsThFHeatDry' }
 const TAB_KEY = { score: 'obsChTabScore', rain: 'obsChTabRain', temp: 'obsChTabTemp', hum: 'obsChTabHum', wind: 'obsChTabWind' }
@@ -89,6 +93,10 @@ function legendFor(tab, layers, species, t, future = []) {
     if (future.some(f => f.basis === 'estimate')) out.push({ color: CREAM, label: t.obsChLegEstimate, dots: true, opacity: 0.5 })
     return out
   }
+  // The weather tabs say what the dotted part is when there is forecast ahead
+  if (future.some(f => f.weather)) {
+    return [...legendFor(tab, layers, species, t), { color: CREAM, label: t.obsChLegForecast, dots: true }]
+  }
   if (tab === 'rain') {
     const out = [{ color: RAIN, label: t.obsChRainDay, box: true }]
     if (layers.acc) out.push({ color: ACC_BLUE, label: t.obsChRainAcc })
@@ -104,7 +112,7 @@ function legendFor(tab, layers, species, t, future = []) {
 }
 
 /** The drawing itself: one SVG per tab, with the events of the window on top. */
-function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = false }) {
+function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick, reach, onPickDay, onEvent, compact = false }) {
   const { t, lang } = useApp()
   // Compact (phone): no gutter for the axis numbers; they are written inside the plot, at its left, and
   // the names of the bands go at its right, so the plot starts where the card's content starts
@@ -112,12 +120,15 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
   const svgRef = useRef(null)
   const gid = `g${useId().replace(/:/g, '')}`
   const [hover, setHover] = useState(null)
-  // Score tab: the real days after the window (see ChartSection) go on after it, in a lighter band
-  const days = useMemo(() => (tab === 'score' && tail.length ? [...vm.days, ...tail] : vm.days), [vm.days, tail, tab])
+  // The event circle under the mouse (or with the focus): its title is shown next to it
+  const [over, setOver] = useState(null)
+  // Every tab: the real days after the window (see ChartSection) go on after it
+  const days = useMemo(() => (tail.length ? [...vm.days, ...tail] : vm.days), [vm.days, tail])
   const R = days.length - vm.days.length
   const N = days.length
-  // Days ahead are only drawn on the score tab; the plot makes room for them after the real days
-  const ahead = tab === 'score' ? future : []
+  // Then the days ahead of the last one with data, the same on every tab, so that the zone's day does not
+  // move when the tab changes. The score tab draws their score; the others their weather, where there is forecast
+  const ahead = future
   const F = ahead.length
   const NT = N + F
   const strip = tab === 'score' && layers.limit
@@ -130,11 +141,11 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
   const bw = Math.max(2, Math.min(30, step * 0.8))
 
   const g = useMemo(() => {
-    const c = days.map(d => d.climate)
+    const c = [...days.map(d => d.climate), ...ahead.map(f => f.weather)]
     const num = f => c.filter(Boolean).map(f)
     if (tab === 'score') return { lo: 0, hi: 100, step: 25, extra: [0, 30, 55, 70, 85, 100] }
     if (tab === 'rain') {
-      const maxAcc = Math.max(0, ...days.map(d => d.acc ?? 0))
+      const maxAcc = Math.max(0, ...days.map(d => d.acc ?? 0), ...ahead.map(f => (f.weather ? f.acc ?? 0 : 0)))
       return { lo: 0, hi: RAIN_MAX_MM, step: 10, accMax: Math.max(240, Math.ceil(maxAcc / 60) * 60) }
     }
     if (tab === 'temp') {
@@ -144,24 +155,51 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
     }
     if (tab === 'hum') return { ...niceRange(Math.min(...num(x => x.humidity_pct), 100), 100, 10, 40, 100), step: 10 }
     return { ...niceRange(0, Math.max(0, ...num(x => x.wind_kmh)), 5, 0, 20), step: 5 }
-  }, [days, tab, range])
+  }, [days, ahead, tab, range])
 
   const y = scaleY(g.lo, g.hi, BOTTOM, TOP)
   const yAcc = g.accMax ? scaleY(0, g.accMax, BOTTOM, TOP) : null
   const gridValues = g.extra ?? ticks(g.lo, g.hi, g.step)
   const unit = { score: '', rain: '', temp: '°', hum: '', wind: '' }[tab]
-  const xLabels = labelIndexes(NT, Math.floor(plotW / 64))
   const dateAt = i => (i < N ? days[i].date : ahead[i - N].date)
+  // Where a day is in the plot, among the days or the ones ahead; -1 when this tab does not draw it
+  const indexOfDay = iso => {
+    const i = days.findIndex(d => d.date === iso)
+    if (i >= 0) return i
+    const j = ahead.findIndex(f => f.date === iso)
+    return j >= 0 ? N + j : -1
+  }
+  // The zone's day, marked as the date slider's cursor: a line, a handle on the axis and the date under it.
+  // While its handle is dragged, the day under the pointer (`scrub`)
+  const [scrub, setScrub] = useState(null)
+  const shownMark = scrub ?? mark
+  const at = shownMark ? indexOfDay(shownMark) : -1
+  const markText = at >= 0 ? formatDay(shownMark, lang) : ''
+  const markW = Math.max(52, markText.length * 6.6 + 16)
+  const markX = at >= 0 ? Math.min(width - markW / 2, Math.max(markW / 2, cx(at))) : null
+  const markScore = at < 0 || tab !== 'score' ? null : at < N ? days[at].v2?.score ?? null : ahead[at - N].score
+  // The axis leaves out the dates the mark's would run into
+  const xLabels = labelIndexes(NT, Math.floor(plotW / 64)).filter(i => markX === null || Math.abs(cx(i) - markX) > markW / 2 + 22)
 
   // Dragging the chart moves the window over the series, like the timeline: the days follow the
-  // pointer, the window is only committed on release. A short click or touch still shows the day.
+  // pointer, the window is only committed on release. A click or a tap with no drag picks the day (if it
+  // can be the zone's date) and its box stays open where the day ends up; a gesture the browser cancels
+  // to scroll the page picks nothing.
   const panRef = useRef(null)
   const [panning, setPanning] = useState(false)
+  const picked = useRef(null)
+  useEffect(() => {
+    const i = picked.current === mark ? indexOfDay(mark) : -1
+    picked.current = null
+    setHover(i >= 0 ? i : null)
+  }, [mark]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function down(e) {
     pick(e)
     if (!pan) return
-    panRef.current = { x0: e.clientX, step0: step, start: pan.win, latest: pan.win, moved: false }
+    if (e.button > 0) return
+    // A finger shakes more than a mouse
+    panRef.current = { x0: e.clientX, y0: e.clientY, slop: e.pointerType === 'mouse' ? 4 : 8, step0: step, start: pan.win, latest: pan.win, moved: false, strayed: false }
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch (_e) { /* not essential */ }
   }
 
@@ -169,22 +207,82 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
     const d = panRef.current
     if (!d) { pick(e); return }
     const dx = e.clientX - d.x0
-    if (!d.moved && Math.abs(dx) < 4) { pick(e); return }
+    if (Math.abs(e.clientY - d.y0) >= d.slop) d.strayed = true
+    if (!d.moved && Math.abs(dx) < d.slop) { pick(e); return }
     if (!d.moved) { d.moved = true; setPanning(true); setHover(null) }
-    d.latest = dragWindow(d.start, 'move', -dx / d.step0, pan.length)
+    d.latest = dragWindow(d.start, 'move', -dx / d.step0, pan.bounds)
     pan.onDraft(d.latest)
   }
 
-  function up() {
+  function up(e) {
     const d = panRef.current
     panRef.current = null
-    if (d?.moved) { setPanning(false); pan.onCommit(d.latest) }
+    if (!d) return
+    if (d.moved) { setPanning(false); pan.onCommit(d.latest); return }
+    if (e.type !== 'pointerup' || d.strayed) return
+    const i = indexUnder(e)
+    if (i === null) return
+    const side = pastEnd(i)
+    setNotice(side ? { side, held: false } : null)
+    const day = dateAt(i)
+    if (day !== mark && onPickDay(day)) picked.current = day
+  }
+
+  // The days in view that can be picked, first and last (a rail on the axis shows them when some cannot), and
+  // the notice shown on trying to pass one of those ends: 'max' | 'min'. While the handle is held past it, the
+  // notice stays; after letting go, or after a tap, it goes by itself
+  const pickable = Array.from({ length: NT }, (_, i) => i).filter(i => canPick(dateAt(i)))
+  const first = pickable.length ? pickable[0] : null
+  const lastPick = pickable.length ? pickable[pickable.length - 1] : null
+  const railed = first !== null && (first > 0 || lastPick < NT - 1)
+  const [notice, setNotice] = useState(null) // { side, held }
+  useEffect(() => {
+    if (!notice || notice.held) return undefined
+    const id = setTimeout(() => setNotice(null), NOTICE_MS)
+    return () => clearTimeout(id)
+  }, [notice])
+  const pastEnd = i => (first === null ? null : i > lastPick ? 'max' : i < first ? 'min' : null)
+
+  // Dragging the marker's handle: the chart stays and the marker goes to the day under the pointer, no
+  // further than the days that can be picked. The date is written on release
+  const scrubbing = useRef(false)
+
+  function grab(e) {
+    if (e.button > 0) return
+    scrubbing.current = true
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch (_e) { /* not essential */ }
+  }
+
+  function slide(e) {
+    const rect = svgRef.current?.getBoundingClientRect()
+    if (!scrubbing.current || !rect) return
+    if (first === null) return
+    const under = Math.floor((e.clientX - rect.left - LEFT) / step)
+    const side = pastEnd(under)
+    setNotice(side ? { side, held: true } : null)
+    const i = Math.min(lastPick, Math.max(first, under))
+    if (!canPick(dateAt(i))) return
+    setScrub(dateAt(i))
+    setHover(i)
+  }
+
+  function drop(e) {
+    if (!scrubbing.current) return
+    scrubbing.current = false
+    setNotice(n => (n && e.type === 'pointerup' ? { side: n.side, held: false } : null))
+    const day = scrub
+    setScrub(null)
+    if (e.type !== 'pointerup' || !day || day === mark) { if (e.type !== 'pointerup') setHover(null); return }
+    if (onPickDay(day)) picked.current = day
+  }
+
+  function indexUnder(e) {
+    const rect = svgRef.current?.getBoundingClientRect()
+    return rect ? indexAt(e.clientX - rect.left, LEFT, step, NT) : null
   }
 
   function pick(e) {
-    const rect = svgRef.current?.getBoundingClientRect()
-    if (!rect) return
-    setHover(indexAt(e.clientX - rect.left, LEFT, step, NT))
+    setHover(indexUnder(e))
   }
 
   const series = useMemo(() => ({
@@ -211,6 +309,23 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
     return { fc, es, fcN }
   }, [days, ahead, N, NT, F])
 
+  // The weather ahead as series of the plot's length, each joined to the last real day so that the dashed
+  // line starts where the solid one ends; null where there is no forecast
+  const aheadRun = (key, real) => {
+    const run = Array(NT).fill(null)
+    if (!F || !ahead.some(f => f.weather)) return run
+    run[N - 1] = real[N - 1]
+    ahead.forEach((f, i) => { run[N + i] = f.weather ? (key === 'acc' ? f.acc : f.weather[key]) ?? null : null })
+    return run
+  }
+  const aheadArea = (() => {
+    const pts = [[N - 1, days[N - 1]?.climate], ...ahead.map((f, i) => [N + i, f.weather])].filter(([, w]) => w)
+    if (pts.length < 2) return ''
+    const top = pts.map(([i, w]) => [cx(i), y(w.temp_max_c)])
+    const bottom = pts.map(([i, w]) => [cx(i), y(w.temp_min_c)]).reverse()
+    return `${smoothPoints(top)}${smoothPoints(bottom, false)}Z`
+  })()
+
   // Band between each day's maximum and minimum
   const area = useMemo(() => {
     const pts = days.map((d, i) => (d.climate ? [cx(i), d.climate] : null)).filter(Boolean)
@@ -234,12 +349,14 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
     )
   })
 
-  const evMarks = layers.events ? vm.events.map(e => {
+  // The events the plot has room for, each at the middle of its days
+  const placed = layers.events ? vm.events.flatMap(e => {
     const a = days.findIndex(d => d.date >= e.start)
     let b = -1
     days.forEach((d, i) => { if (d.date <= e.end) b = i })
-    if (a < 0 || b < a) return null
-    const mid = Math.round((a + b) / 2)
+    return a < 0 || b < a ? [] : [{ e, a, b, mid: Math.round((a + b) / 2) }]
+  }) : []
+  const evMarks = placed.map(({ e, a, b, mid }) => {
     const color = e.type === 'trigger' ? GOOD : WARN
     return (
       <g key={`${e.type}-${e.start}-${e.n}`}>
@@ -249,7 +366,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
         <text x={cx(mid)} y={18} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{e.n}</text>
       </g>
     )
-  }) : null
+  })
 
   // Highest accumulated rain in the window on screen: the fill under the accumulated line goes from transparent
   // at the X axis to full blue here, so it follows the window when the timeline moves
@@ -385,12 +502,20 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
             <line x1={LEFT + step * N} x2={LEFT + step * N} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1, '4 4', 0.5)} />
             {/* On a phone one line lower: the band name «Excelente» is now at the right of the top line */}
             <text x={LEFT + step * N + 8} y={compact ? TOP + 28 : TOP + 14} fontSize="11" fontWeight="600" style={{ fill: CREAM, fillOpacity: 0.7 }}>{t.obsChFutureLabel}</text>
-            {fcRuns.fcN > 0 && <path d={smoothPath(fcRuns.fc, cx, y)} style={stroke(`url(#${gid}s)`, 3, '2 6')} />}
-            {fcRuns.fcN < F && <path d={smoothPath(fcRuns.es, cx, y)} style={stroke(`url(#${gid}s)`, 3, '2 6', 0.5)} />}
+            {tab === 'score' && fcRuns.fcN > 0 && <path d={smoothPath(fcRuns.fc, cx, y)} style={stroke(`url(#${gid}s)`, 3, '2 6')} />}
+            {tab === 'score' && fcRuns.fcN < F && <path d={smoothPath(fcRuns.es, cx, y)} style={stroke(`url(#${gid}s)`, 3, '2 6', 0.5)} />}
+            {/* The forecast of the weather tabs: dotted lines, and bars and a band that are only outlined or faint */}
+            {tab === 'rain' && ahead.map((f, i) => {
+              const v = f.weather?.precipitation_mm
+              if (!(v > 0)) return null
+              return <rect key={f.date} data-testid="chart-forecast-bar" x={cx(N + i) - bw / 2} y={y(v)} width={bw} height={Math.max(1.5, BOTTOM - y(v))} rx="1" fill={RAIN} fillOpacity="0.3" stroke={RAIN} strokeWidth="1.2" strokeDasharray="3 2" />
+            })}
+            {tab === 'rain' && layers.acc && <path d={smoothPath(aheadRun('acc', series.acc), cx, yAcc)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}
+            {tab === 'temp' && aheadArea && <path d={aheadArea} fill={`url(#${gid}t)`} fillOpacity={TEMP_BAND_OPACITY / 2} />}
+            {tab === 'temp' && <path d={smoothPath(aheadRun('temp_avg_c', series.avg), cx, y)} style={stroke(CREAM, 2.8, '2 6')} />}
+            {tab === 'hum' && <path data-testid="chart-forecast-line" d={smoothPath(aheadRun('humidity_pct', series.hum), cx, y)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}
+            {tab === 'wind' && <path data-testid="chart-forecast-line" d={smoothPath(aheadRun('wind_kmh', series.wind), cx, y)} style={stroke(WIND_LINE, 2.6, '2 6')} />}
           </g>
-        )}
-        {tab === 'score' && R > 0 && (
-          <rect x={LEFT + step * (N - R)} y={TOP} width={step * R} height={BOTTOM - TOP} fill={CREAM} fillOpacity="0.035" />
         )}
         {tab === 'score' && (
           <g>
@@ -403,15 +528,115 @@ function Chart({ vm, tab, layers, range, width, future, tail, pan, compact = fal
         ))}
 
         {evMarks}
+        {/* The rail: solid over the days that can be picked, dotted over the rest, with a stop at each end */}
+        {railed && (
+          <g data-testid="chart-pick-rail" data-from={dateAt(first)} data-to={dateAt(lastPick)}>
+            {first > 0 && <line x1={LEFT} x2={cx(first)} y1={BOTTOM} y2={BOTTOM} style={stroke(CREAM, 2, '2 4', 0.6)} />}
+            {lastPick < NT - 1 && <line x1={cx(lastPick)} x2={LEFT + plotW} y1={BOTTOM} y2={BOTTOM} style={stroke(CREAM, 2, '2 4', 0.6)} />}
+            <line x1={first > 0 ? cx(first) : LEFT} x2={lastPick < NT - 1 ? cx(lastPick) : LEFT + plotW} y1={BOTTOM} y2={BOTTOM} style={stroke(MARK, 4)} />
+            {first > 0 && <rect x={cx(first) - 1.5} y={BOTTOM - 8} width={3} height={16} rx={1.5} style={{ fill: MARK }} />}
+            {lastPick < NT - 1 && <rect x={cx(lastPick) - 1.5} y={BOTTOM - 8} width={3} height={16} rx={1.5} style={{ fill: MARK }} />}
+          </g>
+        )}
+        {notice && reach && first !== null && (
+          <line x1={cx(notice.side === 'max' ? lastPick : first)} x2={cx(notice.side === 'max' ? lastPick : first)} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1.5, '3 3', 0.85)} />
+        )}
+        {at >= 0 && (
+          <g data-testid="chart-date-mark" data-day={shownMark}>
+            <line x1={cx(at)} x2={cx(at)} y1={TOP - 6} y2={BOTTOM} style={stroke(MARK, 2.5)} />
+            {markScore !== null && <circle cx={cx(at)} cy={y(markScore)} r={4.5} style={{ fill: `var(--ui-score-${getScoreBand(markScore).key}-bar)`, stroke: CREAM, strokeWidth: 2 }} />}
+            <circle cx={cx(at)} cy={BOTTOM} r={7} style={{ fill: MARK, stroke: CREAM, strokeWidth: 2 }} />
+            <rect x={markX - markW / 2} y={BOTTOM + 8} width={markW} height={17} rx={8.5} style={{ fill: 'var(--nav-active)' }} />
+            <text x={markX} y={BOTTOM + 20.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{markText}</text>
+          </g>
+        )}
         {(hovered || hoveredAhead) && <line x1={cx(hover)} x2={cx(hover)} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1, '3 3', 0.6)} />}
         <rect
           x={LEFT} y={TOP - 6} width={plotW} height={BOTTOM - TOP + 6} fill="transparent"
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-          onPointerLeave={() => { if (!panRef.current) setHover(null) }}
+          // Only a mouse leaves: a finger «leaves» as it lifts, and the day's box must stay
+          onPointerLeave={e => { if (!panRef.current && e.pointerType === 'mouse') setHover(null) }}
           style={{ cursor: pan ? (panning ? 'grabbing' : 'grab') : undefined }}
         />
       </svg>
-      {hoveredAhead && (
+      {/* Low in the plot: the day's box takes the top */}
+      <div role="status" aria-live="polite">
+        {notice && reach && first !== null && (() => {
+          const max = notice.side === 'max'
+          const x = cx(max ? lastPick : first)
+          const left = x > width * 0.5
+          return (
+            <div
+              data-testid="chart-pick-notice"
+              className="absolute z-20 pointer-events-none w-max max-w-[260px] rounded-lg px-2.5 py-1.5 text-xs bg-modal/95 backdrop-blur-sm border border-cream/20 text-cream shadow-lg"
+              // Beside the limit's line, and never past the plot's edges on a narrow one
+              style={{ top: BOTTOM - 62, [left ? 'right' : 'left']: Math.max(0, Math.min(left ? width - x + 10 : x + 10, width - NOTICE_PX)) }}
+            >
+              <p className="font-semibold">{fill(max ? t.obsChPickMax : t.obsChPickMin, { date: max ? reach.latest : reach.floor }, lang)}</p>
+              <p className="text-cream/70">{!max ? t.obsChPickOldest : reach.latest === addDays(reach.today, 7) ? t.obsChPickWeek : t.obsChPickForecast}</p>
+            </div>
+          )
+        })()}
+      </div>
+      {/* The numbered circles are buttons: a box over each, wider than the circle for a finger */}
+      {placed.map(({ e, mid }) => {
+        const text = eventText(e, t, lang)
+        if (!text) return null
+        return (
+          <button
+            key={`${e.type}-${e.start}-${e.n}`}
+            type="button"
+            data-testid="chart-event"
+            aria-label={`${e.n}. ${text.kind}, ${text.date}: ${text.what}`}
+            className="absolute w-[28px] h-[26px] rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-cream"
+            style={{ left: cx(mid) - 14, top: 1 }}
+            onClick={() => { setOver(null); onEvent(e.n) }}
+            onPointerEnter={ev => { if (ev.pointerType === 'mouse') setOver({ n: e.n, x: cx(mid), ...text }) }}
+            onPointerLeave={() => setOver(null)}
+            onFocus={ev => { if (ev.currentTarget.matches(':focus-visible')) setOver({ n: e.n, x: cx(mid), ...text }) }}
+            onBlur={() => setOver(null)}
+          />
+        )
+      })}
+      {over && (
+        <div
+          aria-hidden="true"
+          data-testid="chart-event-tip"
+          className="absolute z-20 pointer-events-none w-max max-w-[240px] rounded-lg px-2.5 py-1.5 text-xs bg-modal/95 backdrop-blur-sm border border-cream/20 text-cream shadow-lg"
+          style={{ top: 30, [over.x > width * 0.6 ? 'right' : 'left']: over.x > width * 0.6 ? Math.max(0, width - over.x - 14) : Math.max(0, over.x - 14) }}
+        >
+          <p className="text-[11px] uppercase tracking-wide text-cream/70">{over.n}. {over.kind}</p>
+          <p className="font-semibold">{over.what}</p>
+        </div>
+      )}
+      {/* The handle's touch area: a box of its own, as `touch-action` is not honoured inside an SVG everywhere */}
+      {at >= 0 && (
+        <div
+          aria-hidden="true"
+          data-testid="chart-mark-handle"
+          className="absolute w-[44px] h-[44px] touch-none cursor-ew-resize"
+          style={{ left: cx(at) - 22, top: BOTTOM - 22 }}
+          onPointerDown={grab} onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}
+        />
+      )}
+      {hoveredAhead && tab !== 'score' && (
+        <div
+          role="status"
+          data-testid="chart-tip"
+          className="absolute z-10 pointer-events-none rounded-lg px-2.5 py-1.5 text-xs bg-modal/95 backdrop-blur-sm border border-cream/20 text-cream shadow-lg"
+          style={{ top: TOP, [tipLeft ? 'right' : 'left']: tipLeft ? width - cx(hover) + 10 : cx(hover) + 10 }}
+        >
+          <p className="font-medium mb-0.5">{formatDay(hoveredAhead.date, lang)}</p>
+          {hoveredAhead.weather && <p className="text-cream/70">{t.obsChBasisForecast}</p>}
+          {tipLines(tab, { climate: hoveredAhead.weather, acc: hoveredAhead.acc }, t, lang)
+            // The forecast has no soil temperature
+            .filter(([label]) => label !== t.obsChSoil)
+            .map(([label, value]) => (
+              <p key={label} className="flex justify-between gap-3"><span className="text-cream/70">{label}</span><span>{value}</span></p>
+            ))}
+        </div>
+      )}
+      {hoveredAhead && tab === 'score' && (
         <div
           role="status"
           data-testid="chart-tip"
@@ -510,8 +735,10 @@ function DataTable({ days }) {
  * Viento over a window of days ending at the last day with data. Triggers and brakes are drawn as
  * numbered circles with the same numbers as the list at the foot of its card. `vm` is prepareSeries().
  */
-export function WeatherChart({ vm, timeline, speciesName, range, future = [], tail = [] }) {
+export function WeatherChart({ vm, timeline, speciesName, range, future = [], tail = [], mark = null, canPick, reach = null, onPickDay }) {
   const { t } = useApp()
+  // A new object on every tap, so that the same circle asks again after the list is folded
+  const [askedEvent, setAskedEvent] = useState(null)
   const uid = useId()
   // On a phone the card keeps the page's side margin like the others, but its padding is smaller and the plot itself runs out into that padding (almost to the card's edges), so it is as wide as it can be,
   // the tabs are a selector and there is no timeline: dragging the chart moves the window
@@ -521,7 +748,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
   const [showTable, setShowTable] = useState(false)
   const boxRef = useRef(null)
   const width = useWidth(boxRef)
-  const pan = timeline ? { win: timeline.win, length: timeline.series.length, onDraft: timeline.onDraft, onCommit: timeline.onCommit } : null
+  const pan = timeline ? { win: timeline.win, bounds: timeline.bounds, onDraft: timeline.onDraft, onCommit: timeline.onCommit } : null
   const toggle = key => setLayers(l => ({ ...l, [key]: !l[key] }))
 
   const available = { score: ['events', 'limit'], rain: ['events', 'acc'], temp: ['events'], hum: ['events'], wind: [] }[tab]
@@ -577,7 +804,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
       <div className="space-y-3">
         <div ref={boxRef} className={phone ? '-mr-3 min-w-0' : 'w-full min-w-0'}>
           {vm.hasData ? (
-            <Chart vm={vm} tab={tab} layers={layers} range={range} width={width} future={future} tail={tail} pan={pan} compact={phone} />
+            <Chart vm={vm} tab={tab} layers={layers} range={range} width={width} future={future} tail={tail} mark={mark} pan={pan} canPick={canPick} reach={reach} onPickDay={onPickDay} onEvent={n => setAskedEvent({ n })} compact={phone} />
           ) : (
             <p className="text-sm text-cream/70 py-8 text-center">{t.obsChNoDataWindow}</p>
           )}
@@ -618,7 +845,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
           </div>
         )}
         {/* The numbered events of the circles, behind a button so a window with few of them leaves no empty card */}
-        {vm.hasData && <EventsList vm={vm} />}
+        {vm.hasData && <EventsList vm={vm} asked={askedEvent} />}
       </div>
 
       {showTable && (

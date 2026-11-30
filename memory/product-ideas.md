@@ -88,3 +88,19 @@
 - **What Zones still has that the Observatory lacks:** the curated names (the book routes), following a zone, and the «Cerca / Seguidas» ranking (already deprecated in favour of the Top 10 layer, 7f).
 - **What keeping both costs:** two sources of truth for the same places (the frontend mock and the database, synchronised by `seed_catalog.py`), a per-zone daily ingest that spends Open-Meteo quota the cells already cover, and the duplicated scoring of the app (phase 2).
 - **Suggested stance (no decision yet):** stop investing in Zones (no more curation or new zones) and revisit once the Observatory has the Top 10 layer, a way to follow or be alerted, and a view of named places. No removal is announced: the section can fade as the Observatory improves.
+
+## 9. A whole year of history, compared with the previous one (Marcos, 2026-11-29; idea only, not a task)
+
+- **Origin:** once the observed zone's navigation in time is in place (`memory/observatory-zone-time-prd.md`, which leaves this out), extend it to the whole year and compare with the previous year.
+- **Two separate gaps:**
+  1. **Data:** not everything that would be needed is stored. It could be gathered in batches over time, as the data has been growing with the daily ingest.
+  2. **Use:** even with the data, the zone only uses about the last half year. Keeping a longer record is interesting, and it needs its own answer in the interface.
+- **Interface (a loose idea):** some months have a weak season, and the interface could take that into account. For example, a **non-linear timeline** where low-season months take less width.
+- **Known today:** the loaded cells' data starts between 2026-01-29 and 2026-01-31 (query of 2026-11-29); the screens stop at 180 days. No code that deletes cell history was found, so it should keep growing; a previous year needs a backfill.
+- **Related:** «Weather history of previous years» in `memory/pending.md` (quota cost, estimated and not tested; an earlier idea of one line per previous year over the same axis; which series can be compared; 29 February) and «Wind history» in the same file.
+- **To define when it is taken up:**
+  - How far back: a full year, the previous one, or more.
+  - What is compared: rain and temperature, or also the score (which needs the model run over that year).
+  - Which cells are backfilled, in which batches and within what Open-Meteo quota.
+  - What «low season» means for the axis: months, the chosen species' season or the data itself (a species out of the general season must not be squeezed).
+  - How a non-linear axis shows that its scale changes, so that equal widths are not read as equal times; and how it works on a phone.

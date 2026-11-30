@@ -1,16 +1,18 @@
 """
 Forecast of a point: the weather the cell's stored forecast announces, shifted to the point.
 
-The cell keeps the Open-Meteo forecast (16 days from today). This returns it as it is, day by
-day, with the same altitude correction as the series and the calendar (air temperature and
-humidity; rain and wind stay the cell's regional value). No score here: it is the weather, the
-score of those days is the calendar's.
+The cell keeps the Open-Meteo forecast (16 days from today). This returns it day by day, with the
+same altitude correction as the series and the calendar (air temperature and humidity; rain and
+wind stay the cell's regional value), under the rule of the map's layers: only a recent one, with
+no gaps from today and with yesterday observed (point_series.forecast_chain). No score here: it
+is the weather, the score of those days is the calendar's.
 """
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
-from app.services.elevation_correction import correct_day, elevation_delta_m
+from app.services.forecast_window import forecast_fresh_since
+from app.services.point_series import prepare_climate
 from app.services.scoring_v2 import ClimateDay
 
 FORECAST_DAYS = 16
@@ -22,16 +24,17 @@ def build_forecast(
     cell_elevation_m: float | None,
     point_elevation_m: float | None,
 ) -> dict:
-    """The forecast days from `today` on (at most 16), oldest first. Empty when there is none."""
-    delta = elevation_delta_m(point_elevation_m, cell_elevation_m)
-    days = sorted(
-        (d for r in rows if r.date >= today and (d := ClimateDay.from_row(r)) is not None),
-        key=lambda d: d.date,
-    )[:FORECAST_DAYS]
+    """The forecast days from `today` on (at most 16), oldest first. Empty when there is none that
+    can be used."""
+    prepared = prepare_climate(
+        rows, today, cell_elevation_m, point_elevation_m,
+        today + timedelta(days=FORECAST_DAYS - 1), forecast_fresh_since(today),
+    )
+    days = [] if prepared is None else [d for d in prepared[0] if d.date >= today]
     return {
         "from": today.isoformat(),
         "forecast_days": len(days),
-        "days": [_entry(correct_day(d, delta)) for d in days],
+        "days": [_entry(d) for d in days],
     }
 
 

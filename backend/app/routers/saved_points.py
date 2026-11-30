@@ -227,7 +227,7 @@ async def delete_point(
 @router.get("/{point_id}/species")
 async def saved_point_species(
     point_id: int,
-    on: date | None = Query(None, alias="date", description="Default: last day with data"),
+    on: date | None = Query(None, alias="date", description=obs.DATE_UP_TO_A_WEEK_AHEAD),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     points: SavedPointStore = Depends(get_saved_point_store),

@@ -7,8 +7,9 @@
 // Anything invalid (not a number, outside Catalonia, only one of the two) falls back to the
 // default view (no observed point): the page never breaks on a bad link, and the URL is
 // rewritten (history replaced) to what the page shows.
-// The timeline window adds two more: `hasta` (last day of the window, YYYY-MM-DD; missing = the
-// last day with data) and `dias` (its length, 7–180; missing = 20).
+// The observed zone adds two more: `hasta` (its date, YYYY-MM-DD, which may be up to a week ahead; missing =
+// «now», the last day with data, and today is read as missing: see zoneDate.js) and `dias` (the chart's
+// window length, 7–180; missing = 20).
 // The Meteo tab adds what the map is showing, only while Meteo is on: `capa` (the data layer, e.g.
 // `condiciones`) and `dia` (the
 // reference day, YYYY-MM-DD; missing = the last day with data) and, with Lluvia, `acum` (the accumulated
@@ -127,13 +128,15 @@ export function withMeteo(params, meteo) {
  * View state from the URL: { point: { lat, lon } | null, until: 'YYYY-MM-DD' | null, days }.
  * `until` null means the last day with data; `days` is the window length (default 20).
  */
-export function parseView(params) {
+export function parseView(params, today = todayIso()) {
   const lat = toNumber(params.get('lat'))
   const lon = toNumber(params.get('lon'))
   const point = lat !== null && lon !== null && isInCatalonia(lat, lon)
     ? { lat: round5(lat), lon: round5(lon) }
     : null
-  return { point, until: toUntil(params.get('hasta')), days: toDays(params.get('dias')) ?? DEFAULT_WINDOW }
+  // Today is not a day of the zone's: it is «now», which is no `hasta` (zoneDate.js)
+  const until = toUntil(params.get('hasta'))
+  return { point, until: until === today ? null : until, days: toDays(params.get('dias')) ?? DEFAULT_WINDOW }
 }
 
 /**
@@ -183,7 +186,7 @@ export function formatCoords(point) {
 export function canonicalParams(params, today = todayIso()) {
   const keys = ['lat', 'lon', 'hasta', 'dias', 'capa', 'seta', 'dia', 'acum', 'temp', 'viento']
   if (!keys.some(k => params.has(k))) return null
-  const view = parseView(params)
+  const view = parseView(params, today)
   const withView = view.point
     ? withWindow(withPoint(params, view.point), { until: view.until, days: view.days })
     : withPoint(params, null)

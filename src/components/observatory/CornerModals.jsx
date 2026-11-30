@@ -1,37 +1,51 @@
+import { useEffect, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { buildChanges, buildCreate, formFromSaved } from '../../lib/savedPoints'
 import { DEFAULT_KIND } from '../../lib/cornerKinds'
 import { RemoveConfirm, SavePointForm } from './SavedPointParts'
 import { ObsModal } from './ObsModal'
 import { CornerPhotos } from './CornerPhotos'
+import { CornerView } from './CornerView'
 
 const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
 
 /**
- * The three dialogs of a corner: `mode` is 'create' (the point is not saved), 'edit' or 'remove'
- * (it is), anything else shows nothing. The caller owns `mode` so that any button can open them
- * (the zone's header and card, the map's point panel). Each form is keyed by what it edits, so
- * it can never start from another corner's values. With `setMode` the edit dialog offers «Eliminar rincón»
- * (it switches to the 'remove' dialog).
+ * The dialogs of a corner: `mode` is 'create' (the point is not saved), 'view', 'edit' or 'remove'
+ * (it is), anything else shows nothing. The last three are one window whose content changes. The
+ * caller owns `mode` so that any button can open them (the zone's header, the map's point panel)
+ * and says where each way out goes: `onClose` (×, Esc, outside, «keep it»), `onSaved` (a form that
+ * saved) and `onRemoved`; the last two are `onClose` when not given. With `setMode` the edit dialog
+ * offers «Eliminar rincón» (it switches to 'remove') and the view «Editar».
+ * `view`: what 'view' needs ({ toponym, onOpenList }).
  */
-export function CornerModals({ mode, setMode, onClose, point, saved, suggestedName }) {
+export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
   const { t } = useApp()
   const existing = saved.find(point)
+  const bodyRef = useRef(null)
+  const cameFrom = useRef(mode)
+
+  // Back from the form or from the confirmation, the focus returns to the button that led there
+  useEffect(() => {
+    const from = cameFrom.current
+    cameFrom.current = mode
+    const id = from === 'edit' && mode === 'view' ? 'edit' : from === 'remove' && mode === 'edit' ? 'remove' : null
+    if (id) bodyRef.current?.querySelector(`[data-focus="${id}"]`)?.focus()
+  }, [mode])
 
   async function create(form) {
     await saved.add(buildCreate(point, form))
-    onClose()
+    onSaved()
   }
 
   async function edit(form) {
     const changes = buildChanges(existing, form)
     if (Object.keys(changes).length) await saved.update(existing.id, changes)
-    onClose()
+    onSaved()
   }
 
   async function remove() {
     await saved.remove(existing.id)
-    onClose()
+    onRemoved()
   }
 
   if (mode === 'create' && !existing) {
@@ -53,29 +67,32 @@ export function CornerModals({ mode, setMode, onClose, point, saved, suggestedNa
       </ObsModal>
     )
   }
-  if (mode === 'edit' && existing) {
-    return (
-      <ObsModal title={t.obsSavedEditTitle} onClose={onClose} size="lg" titleNowrap>
-        <SavePointForm
-          key={`edit-${existing.id}`}
-          // Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the form between the species and the notes
-          photos={<CornerPhotos variant="form" key={`photos-${existing.id}`} corner={existing} onChanged={() => saved.refresh(existing.id)} />}
-          initial={formFromSaved(existing)}
-          cornerSpecies={existing.species_ids}
-          suggestedName={suggestedName}
-          submitLabel={t.obsSavedUpdate}
-          onRemove={setMode ? () => setMode('remove') : null}
-          onSubmit={edit}
-        />
-      </ObsModal>
-    )
-  }
-  if (mode === 'remove' && existing) {
-    return (
-      <ObsModal title={t.obsSavedRemove} onClose={onClose} titleNowrap>
-        <RemoveConfirm name={existing.name} onConfirm={remove} onCancel={onClose} />
-      </ObsModal>
-    )
-  }
-  return null
+  if (!existing || !['view', 'edit', 'remove'].includes(mode)) return null
+  const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : t.obsSavedRemove
+  // With a view behind it the confirmation keeps the window's width, so it does not jump
+  return (
+    <ObsModal key="corner" title={title} onClose={onClose} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode}>
+      <div ref={bodyRef}>
+        {mode === 'view' && (
+          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} onEdit={() => setMode('edit')} />
+        )}
+        {mode === 'edit' && (
+          <SavePointForm
+            key={`edit-${existing.id}`}
+            // Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the form between the species and the notes
+            photos={<CornerPhotos variant="form" key={`photos-${existing.id}`} corner={existing} onChanged={() => saved.refresh(existing.id)} />}
+            initial={formFromSaved(existing)}
+            cornerSpecies={existing.species_ids}
+            suggestedName={suggestedName}
+            // Back from the confirmation the focus is for «Eliminar rincón», not for the name
+            focusName={cameFrom.current !== 'remove'}
+            submitLabel={t.obsSavedUpdate}
+            onRemove={setMode ? () => setMode('remove') : null}
+            onSubmit={edit}
+          />
+        )}
+        {mode === 'remove' && <RemoveConfirm name={existing.name} onConfirm={remove} onCancel={onClose} />}
+      </div>
+    </ObsModal>
+  )
 }

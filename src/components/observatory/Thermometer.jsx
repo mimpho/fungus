@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useApp } from '../../contexts/AppContext'
 import { getScoreBand } from '../../lib/scoreBands'
-import { buildThermometer, fill } from '../../lib/thermometer'
+import { buildThermometer, datedStrings, fill } from '../../lib/thermometer'
 import { InfoTip } from './InfoTip'
 import { SCROLL_THIN } from './scrollStyles'
 
@@ -34,9 +34,13 @@ export function ThermometerSkeleton() {
 /**
  * Thermometer of the observed point: the score with its band and a sentence that says why,
  * the facts behind it, the rains still on their way, what weighs for and against, and a foldable «Desglose de puntuación» with each factor and the formula. `snap` is the /point/snapshot answer.
+ * `dated`: the zone is on a past or a future day, so no text says «now». A day after the last one with data
+ * says that its figures come from the forecast.
  */
-export function Thermometer({ snap, note = null }) {
-  const { t, lang } = useApp()
+export function Thermometer({ snap, note = null, dated = false }) {
+  const { t: strings, lang } = useApp()
+  const t = useMemo(() => (dated ? datedStrings(strings) : strings), [dated, strings])
+  const forecast = snap.basis === 'forecast' && snap.date > snap.last_data_date
   const [open, setOpen] = useState(false)
   const headingId = useId()
   const detailId = useId()
@@ -48,7 +52,9 @@ export function Thermometer({ snap, note = null }) {
     <article aria-labelledby={headingId} className="glass obs-card rounded-2xl p-5 space-y-5 min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 id={headingId} className="font-display text-2xl text-cream">{t.obsThTitle}</h3>
-        {vm.day && <p className="text-xs text-cream/50">{fill(t.obsThDataDate, { fecha: vm.day }, lang)}</p>}
+        {vm.day && (forecast
+          ? <p data-testid="thermo-forecast" className="rounded-full bg-[color-mix(in_srgb,var(--color-coffee-light)_20%,transparent)] px-2.5 py-0.5 text-xs font-semibold text-cream">{fill(t.obsThForecastDate, { fecha: vm.day }, lang)}</p>
+          : <p className="text-xs text-cream/50">{fill(t.obsThDataDate, { fecha: vm.day }, lang)}</p>)}
       </div>
 
       <div className="flex flex-wrap items-end gap-x-8 gap-y-4">

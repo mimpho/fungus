@@ -4,6 +4,104 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## A real phone is not a condition of anything unless Marcos asks (2026-11-30)
+
+**Decision (Marcos):** no task, epic, release or check after a deploy asks for a test on a real phone or lists it as pending. Replaces the rule in `system/workflows.spec.md` that a gesture was checked with a finger before its task closed.
+
+**Why:** he does his own QA on desktop and phone after publishing and does not want anything waiting for him to confirm it; he can only try a phone against production.
+
+**Accepted:** a touch fault would first show in production.
+
+---
+
+## The calendar is a month filled by score, read from the series and the calendar's answer (2026-11-30, `feat/observatory-zone-time`, T4)
+
+**Decision (Marcos, K1 and D2):** each day filled with its band's colour, the zone's day in a thick ink border, a detail line under the grid with the score large. Rules: PRD, «Calendar».
+
+**Why:** the colour of the whole day lets the good ones be seen at a glance.
+
+**Discarded:** the weather card's look with the score as a bar (Claude's recommendation), colour only on the past, dimming the days that cannot be chosen, the chosen date in a pill.
+
+**Colours in dark (W1):** white text, each band darkened only as far as it needs for 4.5:1; calendar only. **Why:** the old vivid fills failed with cream text, and Claude's first fix, toning every band towards black, made some hard to tell apart. **Discarded:** dark text on vivid fills (P1–P4), black or white per cell (R), three more saturated or re-hued white-text sets (W2–W4). Weighed afterwards and dropped (drawn only): the score coloured as in the species list, over translucent days (Marcos: leave W1).
+
+---
+
+## The zone's chart has a movable marker: the observed day is the one under it (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (Marcos):** the marker's handle can be dragged to any day in view and the chart stays; a click does the same; dragging the chart or the timeline moves the data under the marker. A date from another control puts it back in its usual place. Replaces the entry below in what a click does to the chart and in «the window's end is the observed day».
+
+**Why:** the chart cannot be dragged past today, so the days ahead were out of reach by dragging; and any day in view should be a choice without moving the chart.
+
+**Given up:** the timeline's right end always being the observed day; a small mark on the timeline says where it is. **Discarded:** keeping the old rule and sliding the chart after the release.
+
+---
+
+## A click on the zone's chart sets its date; a drag still does (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (Marcos):** a click or tap with no drag picks the day; dragging keeps writing the window's end as the date. One rule stays: the window's end is the observed day. The day is marked as the slider's cursor (M4).
+
+**Why:** a peak seen on the chart is where one wants the whole zone to look. Leaving the date alone while dragging was weighed (it matches the weather card's arrows) and dropped: the timeline moves with the chart, and its right end would no longer mean the observed day.
+
+**Discarded:** a «Ver este día» button for touch; centring the observed day always (with long windows there are not enough days after it).
+
+---
+
+## The weather card is seven days that follow the zone's date, with arrows of its own (2026-11-29, `feat/observatory-zone-time`, T3)
+
+**Decision (Marcos):** the card shows one row of 7 days around a centre, today to start with. Its arrows move them up to 3 days without touching the date, tapping a day sets it, and a date they do not hold centres them on it. Forecast (today included) is drawn dashed with no fill; the zone's day, today on «now», in gold over a tint. Full rules: PRD, «Weather card».
+
+**Step on narrow rows (Claude's proposal, accepted by Marcos 2026-11-30):** one day less than the cards that fit, 3 at most, with the row's scroll left where it was. A fixed 3 loses every card in view on a phone.
+
+**Why:** once the card is tied to the date filter, «the coming 7 days» and a second strip of previous or later days stop making sense: which days to see is given by the date. The days move only when a date is not among them, so a tapped day stays put. Steps shorter than a week show how one batch continues into the next. Today is dashed because its figures are forecast: the day has not ended.
+
+**Discarded:** the approved design (7 cards by mode plus a strip of 9 days; Marcos did not like any of its four drawings); weeks from Monday to Sunday (on a Sunday «Hoy» shows no forecast), from today, or with today sixth; fixed weeks paged one at a time (built, then dropped: the continuation did not show); today solid when chosen; arrows that change the date.
+
+---
+
+## The observed zone's date lives in `hasta`, with today meaning «now», and one module reads its rules (2026-11-29, `feat/observatory-zone-time`, T2)
+
+**Decision:** `lib/zoneDate.js` is the only place that turns `hasta` and the limits into «now», past or future, and clamps it, once the limits are known. The chart draws its window up to that date (shorter near the start) and writes `dias` only when an edge is stretched. The slider is `DayBar` with new props (`nowDay` switches the zone's behaviour), so the map's use does not change. The filters have three layouts (column, sheet, panel) around the same slider and list. A simplified graph of the point's score behind the slider is being tried (experiment with a switch), not decided.
+
+**Why:** the PRD's «Date rules»; the same value moved by the slider, the chart and the map's hand-off must not be interpreted in three places.
+
+**The head (later the same day):** date and species are one card headed «Zona filtrada por» with the summary and the filter's icon, the same piece on the column, the sheet and the panel. **Why:** nothing said these were filters, and desktop and phone should read alike; it matches the map's «Mapa filtrado por». **Discarded:** an eyebrow «Estás viendo», a «Filtrar la zona» title, the questions «¿Cuándo?» and «¿Qué seta?», a full sentence as title; a chevron at the right (the sheet's handle already says it opens).
+
+**Second pass (to try):** a filter in force is a pill with its × inside that head, the chosen species is pinned and outlined at the top of the list, and search and edibility share a line. **Why:** each filter is reset in one tap, as with production's pills, and the list gains height. **Discarded:** a «Quitar» button over the list; the other space options (selector folded behind a button, slider shrinking on scroll, taller middle height, «Fecha» / «Seta» tabs).
+
+**Filter icon:** the app's filter icon (`IC.filter`) is the sliders one, no longer the funnel, for every use of it. **Why (Marcos):** it is the more familiar filter icon.
+
+**Discarded (from drawings):** slider with arrows beside the track, with «Hoy» under the date, or as a month ruler; forecast stretch as a band, one dot per day, hatching or the map's plain «+7 d»; closed bar in two halves, with direct-exit pills, as one sentence or as a floating card.
+
+## The observed zone's corner stays a card; the header is one line and hides on scroll (2026-11-29, `feat/observatory-zone-time`, T5)
+
+**Decision (Marcos):** the corner is a complete card, to be read, first on the page in one column and on top of the right column from 1024 px. It scrolls away; the filters under it stick. «Ver mi rincón» opens the dialog, where «Editar» lives. The header (toponym and ×) hides going down and returns going up, as the site's, and carries no corner action.
+
+**Why:** a header button, which the PRD proposed and was built first, hid the notes and photos that the card showed at a glance.
+
+**Discarded:** the header button (one line with an icon on the phone; then two lines under 640 px, which was built in `023856e`); a summary card and a minimal one.
+
+---
+
+## Back closes overlays through one history stack keyed by the router's index (2026-11-29, `feat/observatory-zone-time`, T5)
+
+**Decision:** `useBackClose(open, onClose)`; one provider around the routes keeps one history entry (same URL) per open overlay. Entries carry no identity: only how many overlays are open counts. They are told apart by React Router's `history.state.idx`.
+
+**Why:** the Observatory rewrites its URL with `replace` while a dialog is open, which keeps the index and drops the location state. Counting levels means a dialog replacing another needs no history operation, and closing three at once is one `go(-3)`.
+
+**Discarded:** one marker per overlay in location state; `window.history.pushState` by hand (the router would not know the entry).
+
+## A point's forecast rule lives with the point's builders, not with their callers (2026-11-29, `feat/observatory-zone-time`)
+
+**Decision (taken while building T1, not discussed beforehand):** the limits and date fields that the map's layers and the point share moved to `services/forecast_window.py`. The point's builders (snapshot, species, forecast, calendar) apply the freshness rule themselves; the layers still receive `fresh_since` from their router.
+
+**Why:** the point could not import from `layer_probability`, which already imports `point_species`. An optional `fresh_since` that defaults to «any age» would let a new caller show a stale forecast without noticing.
+
+**Discarded:** passing `fresh_since` from the routers, as the layers do; keeping the helpers in `layer_probability`.
+
+The product decision (the point follows the map's rule) is question 2 of `observatory-zone-time-prd.md`.
+
+---
+
 ## Wind layer: mean, gust and direction captured from now on, Average · Gust on the map, a dense arrow grid (2026-11-28, `feat/observatory-meteo-wind`)
 
 **Decisions (Marcos), cut 3 of the Meteo PRD:**
@@ -1297,3 +1395,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Why:** seen on a phone, the 36 px button was too small for the room there is. Marcos chose fullscreen for the installed app knowing that on Android it hides the clock and the system icons, the reason it was set aside earlier that day. What made #194 revert #193 (too close to the top and bottom edges) is only partly addressed by the safe-area margins: to be checked on the phone. To revert: the two manifest lines.
 
 **Discarded:** keeping `standalone` and only starting the map in its fullscreen layout (the system bar stays, so it only adds empty room above the search).
+
+---
+
+## One-branch epic: its branch goes straight into `main` (2026-11-30, `epic/observatory-zone-time`)
+
+**Decision (Marcos):** the epic lived on one branch, `feat/observatory-zone-time`. After the retrospective and the release commits, that branch gets the PR into `main`, with *Create a merge commit*. There is no `epic/observatory-zone-time` branch; the name stays as the epic's.
+
+**Why:** the same commits reach `main` either way, and `main`'s ruleset asks for a PR and its checks, not for an `epic/*` branch. The branch was already pushed with those checks green.
+
+**Discarded:** cutting an epic branch from `main` and squash-merging into it (the PRD's first plan, 2026-11-29); renaming the branch to `epic/observatory-zone-time` before the PR (agreed on 2026-11-30 and dropped the same day: more steps, and whether the `epic/*` ruleset lets a push create the branch was not verified).
+
+**Effect:** `main` keeps the epic's commits one by one (code and docs per task) under the merge commit, instead of a single squashed commit.

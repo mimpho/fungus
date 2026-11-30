@@ -155,3 +155,81 @@ class TestEventsAndConditionsInTheResponse:
         for c in s["conditions"]:
             assert set(c) == {"code", "sign", "values", "hint"} and c["sign"] in ("+", "-")
         assert "explanation" in s
+
+
+# ── Dates up to a week ahead (T1 of the observed zone's date) ─────────────────
+# The helpers come from tests.unit.point_dates, which imports this module: hence the local imports.
+
+DATE_FIELDS = ("date", "last_data_date", "max_date", "forecast_from", "basis", "clamped")
+
+
+def _case(name):
+    from tests.unit.point_dates import CASES
+
+    return CASES[name]
+
+
+class TestSnapshotUpToAWeekAhead:
+    @pytest.mark.parametrize("on", [None, TODAY - timedelta(days=1), TODAY - timedelta(days=20)])
+    def test_1_1_and_1_2_observed_days_read_as_before_and_say_the_reach(self, on):
+        from tests.unit.point_dates import forecast
+
+        s = build_snapshot(_rows() + forecast(), TODAY, 667, 900, on=on)
+        observed_only = build_snapshot(_rows(), TODAY, 667, 900, on=on)
+        assert {k: v for k, v in s.items() if k not in DATE_FIELDS} == {
+            k: v for k, v in observed_only.items() if k not in DATE_FIELDS}
+        assert s["date"] == (on or TODAY - timedelta(days=1)).isoformat()
+        assert s["last_data_date"] == (TODAY - timedelta(days=1)).isoformat()
+        assert s["max_date"] == (TODAY + timedelta(days=7)).isoformat()
+        assert s["forecast_from"] == TODAY.isoformat()
+        assert s["basis"] == "real" and s["clamped"] is False
+
+    def test_1_3_today_is_scored_with_todays_forecast_row(self):
+        from tests.unit.point_dates import forecast
+
+        s = build_snapshot(_rows() + forecast(), TODAY, 667, 667, on=TODAY)
+        assert s["date"] == TODAY.isoformat() and s["basis"] == "forecast"
+        assert s["key_facts"]["last_night_min_c"] == 6.0  # the forecast's, not the 9.0 observed
+
+    @pytest.mark.parametrize(
+        "name",
+        ["today", "a week ahead", "past the reach", "a gap", "a stale forecast",
+         "yesterday missing", "a day the stale cell lacks"],
+    )
+    def test_1_3_to_1_7_the_date_answered_and_the_reach(self, name):
+        rows, on, answered, reach, clamped = _case(name)
+        s = build_snapshot(rows(), TODAY, 667, 667, on=on)
+        assert (s["date"], s["max_date"], s["clamped"]) == (
+            answered.isoformat(), reach.isoformat(), clamped)
+        assert s["basis"] == ("forecast" if answered >= TODAY else "real")
+        assert s["forecast_from"] == TODAY.isoformat()
+
+    @pytest.mark.parametrize("name", ["a stale forecast", "yesterday missing"])
+    def test_without_a_usable_forecast_and_no_date_the_reach_is_the_last_observed_day(self, name):
+        rows = _case(name)[0]
+        s = build_snapshot(rows(), TODAY, 667, 667)
+        assert s["date"] == s["last_data_date"] == s["max_date"] and s["clamped"] is False
+
+    def test_1_10_every_figure_of_a_future_day_ends_on_it(self):
+        from tests.unit.point_dates import as_if_observed, forecast
+
+        on = TODAY + timedelta(days=2)  # the day the forecast announces 25 mm
+        rows = _rows() + forecast()
+        s = build_snapshot(rows, TODAY, 667, 900, on=on)
+        expected = build_snapshot(
+            as_if_observed(rows, on), on + timedelta(days=1), 667, 900)
+        assert s["last_data_date"] == (TODAY - timedelta(days=1)).isoformat()
+        assert s["date"] == on.isoformat()
+        for key in ("score", "factors", "trend", "pending_rains", "conditions", "key_facts",
+                    "explanation", "v1"):
+            assert s[key] == expected[key], key
+        # the rain forecast for that day is on its way; seen from yesterday it is not there
+        assert (on.isoformat(), 25.0) in [(p["end"], p["total_mm"]) for p in s["pending_rains"]]
+        now = build_snapshot(rows, TODAY, 667, 900)
+        assert on.isoformat() not in [p["end"] for p in now["pending_rains"]]
+
+    def test_the_series_stays_observed_only(self):
+        from tests.unit.point_dates import forecast
+
+        w = build_series(_rows() + forecast(), TODAY, 667, 667, to=TODAY + timedelta(days=3))
+        assert w.to == w.last_data_date == TODAY - timedelta(days=1) and w.clamped is True

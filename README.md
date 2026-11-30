@@ -2,7 +2,7 @@
 
 Intelligent mushroom foraging prediction system for Spain.
 
-**Version**: v7.8 · **Frontend**: `fungus-ashen.vercel.app` · **API**: `fungus-api.onrender.com`
+**Version**: v7.9 · **Frontend**: `fungus-ashen.vercel.app` · **API**: `fungus-api.onrender.com`
 
 ---
 
@@ -149,6 +149,7 @@ POST /api/v1/images/set-order                 ← admin only
 | v7.6 | ✅ | Meteo layers, rain: accumulated rain on the map and in the point card, one day selector over six months for rain and conditions |
 | v7.7 | ✅ | Meteo layers, temperature: the day's maximum, mean or minimum on the map, corrected by altitude, and the three in the point card |
 | v7.8 | ✅ | Meteo layers, wind: the day's mean wind or maximum gust on the map with direction arrows, and all three in the point card |
+| v7.9 | ✅ | One date for the observed zone: a date slider and the species always in sight, from about 165 days back to a week ahead; weather, calendar and chart follow it |
 
 **Next epics** — ordered by priority, no version number: it is assigned when the epic is merged into `main` (see `system/workflows.spec.md`).
 

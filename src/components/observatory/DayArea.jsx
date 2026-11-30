@@ -108,7 +108,8 @@ function Band({ pts, id, layer, forecastStart, total, at, min, max, stops = null
   )
 }
 
-export function DayArea({ weeks, layer, first, total, today, forecastStart, at }) {
+/** `height`: of the conditions' and rain's drawing (the bands of temperature and wind keep the bar's). */
+export function DayArea({ weeks, layer, first, total, today, forecastStart, at, height = BARS_PX }) {
   const id = useId().replace(/:/g, '')
   const pts = points(weeks, layer, first, total, today, at)
   if (!pts.length) return null
@@ -125,11 +126,11 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at }
   const { full } = LAYERS[layer]
   const rain = layer === 'rain'
   const x = i => (all[i].x / 100) * W
-  const y = v => BARS_PX - (Math.min(v, full) / full) * BARS_PX
+  const y = v => height - (Math.min(v, full) / full) * height
   const peak = Math.max(1, ...values.map(v => v ?? 0))
   const split = forecastStart < total ? (at(Math.max(0, forecastStart)) / 100) * W : W
   const line = smoothPath(values, x, y)
-  const area = smoothArea(values, x, y, BARS_PX)
+  const area = smoothArea(values, x, y, height)
   // A figure between two parts without one has no line to be part of: it is marked with a dot
   const dots = values
     .map((v, i) => (v != null && values[i - 1] == null && values[i + 1] == null ? `M${x(i).toFixed(1)},${y(v).toFixed(1)}h0.01` : ''))
@@ -140,24 +141,24 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at }
   const fill = rain ? { fill: `url(#${id}fill)`, opacity: 1 } : { fill: paint, opacity: 0.4 }
 
   return (
-    <svg data-testid="day-bar-area" data-layer={layer} className="absolute inset-x-0 top-0 w-full overflow-visible" height={BARS_PX} viewBox={`0 0 ${W} ${BARS_PX}`} preserveAspectRatio="none">
+    <svg data-testid="day-bar-area" data-layer={layer} className="absolute inset-x-0 top-0 w-full overflow-visible" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none">
       <defs>
         {rain ? (
           // from transparent at 0 mm to full at the highest week on the bar, as in the chart
-          <linearGradient id={`${id}fill`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BARS_PX} y2={y(peak)}>
+          <linearGradient id={`${id}fill`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={height} y2={y(peak)}>
             <stop offset="0" stopColor={BLUE} stopOpacity="0.15" />
             <stop offset="1" stopColor={BLUE} stopOpacity="0.85" />
           </linearGradient>
         ) : (
           // the colour belongs to the height: red low, green high
-          <linearGradient id={`${id}colour`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BARS_PX} y2={0}>
+          <linearGradient id={`${id}colour`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={height} y2={0}>
             {SCORE_STOPS.map(([score, key]) => (
               <stop key={score} offset={score / 100} style={{ stopColor: `var(--meteo-bar-${key})` }} />
             ))}
           </linearGradient>
         )}
-        <clipPath id={`${id}past`}><rect x="0" y="-4" width={split} height={BARS_PX + 8} /></clipPath>
-        <clipPath id={`${id}ahead`}><rect x={split} y="-4" width={W - split} height={BARS_PX + 8} /></clipPath>
+        <clipPath id={`${id}past`}><rect x="0" y="-4" width={split} height={height + 8} /></clipPath>
+        <clipPath id={`${id}ahead`}><rect x={split} y="-4" width={W - split} height={height + 8} /></clipPath>
       </defs>
       <g clipPath={`url(#${id}past)`}>
         <path d={area} fill={fill.fill} fillOpacity={fill.opacity} />

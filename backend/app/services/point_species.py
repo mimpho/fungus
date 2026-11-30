@@ -16,9 +16,10 @@ from datetime import date, timedelta
 from typing import Any
 
 from app.services.altitude_fit import Fit, altitude_fit, zone_band
+from app.services.forecast_window import window_fields
 from app.services.forest_classes import clean_affinity
 from app.services.point_habitat import MIN_FACTOR, Habitat, forest_fit, soil_fit
-from app.services.point_series import prepare_climate
+from app.services.point_series import prepare_up_to_a_week_ahead
 from app.services.scoring_v2 import (
     FROST_NEED_DAYS,
     ClimateDay,
@@ -260,7 +261,8 @@ def species_for_point(
     followed: Collection[str] = frozenset(),
     habitat: Habitat | None = None,
 ) -> dict | None:
-    """Compatible species on a date with score, grade, conditions and best window.
+    """Compatible species on a date (default: the last observed day; up to a week after `today`,
+    from the stored forecast) with score, grade, conditions and best window.
 
     `forest_types`: forest types around the point, or None while they are not known (the forest
     condition is then "pending" and nobody is excluded by forest).
@@ -268,12 +270,11 @@ def species_for_point(
     the forest condition is judged on them instead of `forest_types` (which then only judges the
     species the forest cannot: meadow, garden, riparian); with soil shares the soil is a condition
     too. Both multiply the score, as in the probability layer."""
-    prepared = prepare_climate(rows, today, cell_elevation_m, point_elevation_m)
-    if prepared is None:
+    climate = prepare_up_to_a_week_ahead(rows, today, cell_elevation_m, point_elevation_m)
+    if climate is None:
         return None
-    corrected, elevation = prepared
-    last = corrected[-1].date
-    ref = min(on, last) if on else last
+    corrected, elevation = climate.days, climate.elevation_m
+    ref = min(on, climate.reach) if on else climate.last_observed
     upto = [d for d in corrected if d.date <= ref]
     window = [d for d in upto if d.date >= ref - timedelta(days=V2_WINDOW_DAYS)]
     band = zone_band(None if elevation is None else round(elevation), None, None)
@@ -333,9 +334,7 @@ def species_for_point(
                         and i["conditions"]["season"]["status"] == "met"),
                        key=lambda i: (-i["score"], i["scientific_name"]))
     return {
-        "date": ref.isoformat(),
-        "last_data_date": last.isoformat(),
-        "clamped": bool(on and on > last),
+        **window_fields(ref, climate.last_observed, climate.reach, today, on),
         "species": items,
         "excellent": excellent,
     }

@@ -4,6 +4,32 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ---
 
+## 🚀 Active: release of one date for the whole observed zone (`epic/observatory-zone-time`, v7.9.0)
+
+PRD [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md), plan [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md). T1–T5 closed (2026-11-29 and 30; plan, «As built»). Version 7.9.0 and release docs written; build and the 1418 back-end tests pass on 2026-11-30; the Definition of Done is recorded point by point in the plan, «As built — R». **Marcos, 2026-11-30: publish as it is**, with the points not met as loose ends.
+
+Retrospective held the same day (three changes to `system/workflows.spec.md`, «retro v7.9»). Release commits made on 2026-11-30. **Still to do, Marcos:** push the last commit; PR `feat/observatory-zone-time` → `main` once the checks are green, *Create a merge commit* (no `epic/*` branch; plan, «Release»); tag `v7.9.0` on the merge; the checks after the deploy, recorded point by point (past, «now», +7, a saved point, an old link, the corner).
+
+**Next after the release:** `epic/observatory-zones-of-interest` (item 3 of «Next epics»).
+
+**Loose ends of the epic (published as they are):**
+- **Contrast under 4.5:1:** the species list on the sheet and panel (dark 2.4–2.6, light 3.8–3.9; from before the epic) and the shared primary button (below).
+- **Targets under 44 px:** calendar days 35 px wide at 360 and 37 at 375; the chart's event circles, 28 × 26 (accepted).
+- **Colours outside `tokens.css`:** the calendar's are in `styles/glass.css`; the chart marker's text is a literal `#fff`.
+- **Chart:** the wind line is very pale on the light theme and its dotted forecast hardly shows; the line over it can read «12 con previsión y el resto estimados» with no day estimated (`obsChFutureNote`).
+- **Filters:** the 740 × 360 panel barely shows the species list.
+- **Not seen:** most sizes of the weather card and the calendar were only measured; the calendar was not tried with a screen reader.
+
+**Left out of the epic, to do or decide later:**
+- **Contrast of the shared primary button** (`BTN_PRIMARY`, white on `--color-bar`): 4.22 dark, 3.91 light, under 4.5:1 (measured in T5, from before; the corner's «Editar» uses `--nav-active` instead). It is used across the Observatory's forms and notices.
+- **One rule for past days that were only forecast.** If the cell refresh fails, the weather card, chart, thermometer and calendar can show a forecast day as past (the map's layers drop one downloaded more than 2 days ahead). Decide one rule for the four: a «provisional» label, a gap, or both. It touches what is scored. None was stored on 2026-11-29 (PRD, «Data behind each figure»).
+- **One-off tooltip** that explains what a corner holds, after «Guardar rincón» moves to the header (later improvement, Marcos).
+- **Sheet that turns transparent while the slider is dragged:** an idea to try only if the sheet's two heights are not enough (PRD, «Ideas to try»).
+- **A year of history and comparing years:** section 9 of [`product-ideas.md`](product-ideas.md).
+- **A reusable fake API that cannot reach the real one** (retro v7.9, R5: not adopted as a workflow rule, noted here at Marcos's request, 2026-11-30). Each task of the epic built a throwaway one to check screens without spending Open-Meteo quota; the first, in its own HTML page, reloaded into the real app and reached the local API on port 8000 with the local session (plan, «As built — T2»). The one that worked is injected in every load, with the API base on a closed port (`gotchas.md`). To do: keep one in the repo, safe by default.
+
+---
+
 ## 🟡 Production checks left from v7.2.0
 
 Nothing in the docs says these were done (reviewed 2026-11-26).
@@ -20,7 +46,9 @@ Nothing in the docs says these were done (reviewed 2026-11-26).
 3. 🔶 **Third in the order above.** `epic/observatory-zones-of-interest` (new, full stack, pins; PRD written 2026-11-12: `memory/observatory-zones-of-interest-prd.md` (a zone of interest is a public corner in the same `saved_points` table; open questions pending; supersedes 6.2–6.3 of the base-map draft PRD); its entry point is the «Zonas» tab of `epic/observatory-navigation`, no longer a pill): the «Zonas de interés» markers on the map, `fetchPointsOfInterest(bbox)` backed by an endpoint and data (the fixture of the first idea is not enough), tap a marker to observe the point. Marcos has to give the coordinates of Sercases, La Molina, El Brull, Fageda del Montseny and Puigcerdà.
 4. 🟡 Chore from `main` (small, after the close): `PointHabitat.jsx` and `obsHabSource` are still used by `PointPanel`; `TerritorySection` and `ZoneRanking` went in T4 of the species filter (2026-11-15). The phone pass and the ES/CA/EN and light/dark checks on the old pills and cards are **not done on the old shell**: they moved to `epic/observatory-navigation`, which replaces it.
 5. 🟡 **Loose ends of `epic/observatory-meteo`** (rain v7.6.0, temperature v7.7.0, wind v7.8.0; PRD and plan in `memory/observatory-meteo-*.md`; the history of each delivery is there and in the CHANGELOG).
-   - **Wind, around the deploy:** migration 024 applied by Render (`alembic_version` 023 before, 024 after); the log's `DB migrations complete`; the morning after the first cell refresh, the two read-only queries of the plan («Release»). Merged by day (2026-11-29): until a cell refresh runs the layer is empty. Not looked at before the merge: a real phone, dragging the map with the arrows, a production build in a browser, `data_from` and the weekly band with real data.
+   - **Wind, production check not complete (v7.8.0 deployed 2026-11-29; merge `73ee218`, tag `v7.8.0`).** Known that day: `/health` ok, 7.8.0, rasters ok; the three new columns exist (the query runs) and **hold nothing on the dates it reads (from 12 days back on)**, so the layer and its weeks show empty (the colours first seen on a phone were Hábitat's pine types). Not read or reported: `alembic_version` (024 expected), the log's `DB migrations complete` and its start-up cell refresh line. **In two steps, recorded here, with no docs branch for a partial check (Marcos):**
+     1. Once a cell refresh has run (first scheduled one: 2026-11-30 00:40 UTC): the two read-only queries of the plan («Release»; if still zero, the `Cell refresh finished` / `failed` log line); colour, arrows, a card against its row, the weekly band (days that at least half the cells have), a forecast day and one without data; Condiciones, rain and temperature still painting; three base maps, light and dark, ES / CA / EN; desktop, and a real phone moving the map with the arrows.
+     2. After the wind history backfill (its own block below): old days painted, with arrows and card, the weekly band over the whole bar, and `data_from`. **The check is complete only then.**
    - **Wind history** of past days: its own block below.
    - **Temperature, checks after the deploy not recorded:** those of the PRD, «Deployment readiness (cut 2)». A real phone is not confirmed either.
    - **Rain, not named in its checks:** pinch, a window resized by hand, real fullscreen, the layer base map by base map; response times on Render of old dates and of a species computed when asked.
@@ -31,6 +59,8 @@ Nothing in the docs says these were done (reviewed 2026-11-26).
 7. 🗂 **Follow-ups of the species filter** (`epic/observatory-species-filter`, closed 2026-11-15): (a) Marcos decides whether the species' sheet (T4, an experiment) stays, after trying it on a real phone; it goes by deleting `SpeciesSheet.jsx` and one line of `pages/Observatory.jsx` — `SpeciesSlot`, `SpeciesCardBody` and `SeasonStrip` are the map's own sheet again (the observed zone's sheet of 2026-11-19 was removed on 2026-11-25, so deleting the folder would now be possible); (b) compare the habitat colours with field notes of *deliciosus*, *cibarius* and *cornucopioides* and recalibrate if the map reads too green (`memory/decisions.md`, T3); (c) after the deploy: iOS Safari and Android Chrome (drags with a real finger, keyboard open), light theme, contrast of the new buttons and the favourites button; (d) a species filter inside the «Mis rincones» dialog, local to its list, as a possible follow-up; (e) the Top 10 and the zones of interest read `useActiveSpecies` when their epics start.
 
 ## 🔍 Under study — Weather history of previous years, to compare seasons (raised 2026-11-25)
+
+**See also (2026-11-29):** section 9 of [`product-ideas.md`](product-ideas.md): a whole year in the observed zone, comparing with the previous one, and a timeline that gives less width to low-season months.
 
 **Not decided, not started.** Marcos wants a history of two years, or at least the previous one, to compare how the season is going against last year. Findings of the review (nothing was changed):
 
@@ -44,6 +74,8 @@ Nothing in the docs says these were done (reviewed 2026-11-26).
 ## 🗂 Wind history — mean, gust and direction of past days (2026-11-28, from cut 3 of `epic/observatory-meteo`)
 
 **Left out of the wind cut (Marcos).** The three new daily figures are stored from the deploy on; past days keep only the daily maximum. The nightly refresh rewrites the last 10 days, so a cell it reaches on its first run after the deploy also gets those days, and a cell first loaded after the deploy gets them for its whole history (read from the code, not yet seen). **To do:** a backfill of the stored cells for at least the day selector's range (about 188 days). Rough estimate, not tested: 426 cells × 188 / 14 ≈ 5,700 weighted Open-Meteo calls (≈ 8,500 for the 280 stored days), against 10,000 a day per IP; see the 429 block. Related: «Weather history of previous years» above.
+
+**After running it:** step 2 of the wind production check (item 5 of «Next epics»).
 
 ## 🟡 Species photos — missing files and a duplicate (found 2026-11-26, `fix/species-photos`)
 

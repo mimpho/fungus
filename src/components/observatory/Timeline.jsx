@@ -19,9 +19,11 @@ const pct = (i, length) => `${((i / length) * 100).toFixed(3)}%`
  * tab shows) with the window over it. Drag the window to move it, drag its edges to stretch it
  * (7–180 days), click outside to centre it there, or use the keyboard (see keyWindow). The
  * window follows the pointer live (`onDraft`) and is committed on release (`onCommit`).
- * `series` are the days of the whole answer, `win` = { a, b } the window shown.
+ * `series` are the days of the whole answer, `win` = { a, b } the window shown and `bounds` what limits
+ * it (see dragWindow). `isNow`: the zone is on «now», with nothing to go back to. `marker` is the place of the
+ * zone's day when the window's end is not it (past the strip's end for a future one).
  */
-export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLatest }) {
+export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday, isNow, marker = null }) {
   const { t, lang } = useApp()
   const length = series.length
   const dragRef = useRef(null)
@@ -51,7 +53,7 @@ export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLates
     if (Math.abs(px - lpx) <= EDGE_PX && px <= lpx + 8) mode = 'l'
     else if (Math.abs(px - rpx) <= EDGE_PX && px >= rpx - 8) mode = 'r'
     else if (px < lpx || px > rpx) {
-      start = centreOn(win, day, length)
+      start = centreOn(win, day, bounds)
       onDraft(start)
     }
     dragRef.current = { mode, x0: px, start, width, latest: start }
@@ -64,7 +66,7 @@ export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLates
     if (!drag) return
     const { px } = position(e)
     const delta = ((px - drag.x0) / drag.width) * length
-    drag.latest = dragWindow(drag.start, drag.mode, delta, length)
+    drag.latest = dragWindow(drag.start, drag.mode, delta, bounds)
     onDraft(drag.latest)
   }
 
@@ -78,7 +80,7 @@ export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLates
   }
 
   function key(e) {
-    const next = keyWindow(win, e, length)
+    const next = keyWindow(win, e, bounds)
     if (!next) return
     e.preventDefault()
     onCommit(next)
@@ -91,7 +93,7 @@ export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLates
       <div className="text-xs">
         <div className="flex items-center justify-between gap-x-3 min-h-[1.625rem]">
           <span data-testid="timeline-label" className="text-cream font-semibold">{label}</span>
-          {!atLatest && (
+          {!isNow && (
             <button
               type="button"
               onClick={onToday}
@@ -158,6 +160,16 @@ export function Timeline({ series, win, tab, onDraft, onCommit, onToday, atLates
         />
         <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}>‹</span>
         <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}>›</span>
+        {marker !== null && (
+          <span
+            aria-hidden="true"
+            data-testid="timeline-marker"
+            className="absolute top-0 bottom-[14px] w-[2.5px] -translate-x-1/2 bg-coffee-light pointer-events-none"
+            style={{ left: `${Math.min(100, ((marker + 0.5) / length) * 100).toFixed(3)}%` }}
+          >
+            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[9px] h-[9px] rounded-full bg-coffee-light border-[1.5px] border-cream" />
+          </span>
+        )}
       </div>
     </div>
   )

@@ -126,7 +126,7 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
       aria-label={t.obsSpSheetBarLabel.replace('{name}', row.name)}
       className={`relative pointer-events-auto ${column && open ? 'min-h-0 overflow-y-auto overscroll-contain' : 'overflow-hidden'} ${TINT} ${desktop ? `${column && open ? '' : 'shrink-0 '}rounded-2xl shadow-float` : 'z-[2] -mt-6 pb-6 rounded-t-[24px] shadow-bottom'}`}
     >
-      <OpenScope key={open ? 'open' : 'closed'} />
+      {open && <OpenScope />}
       {/* Folded: the photo runs to the sheet's edge (top, left and bottom of what shows), square; the sheet's rounded corner crops it */}
       <span
         aria-hidden="true"
