@@ -102,6 +102,8 @@ class ClimateCellHistory(Base):
     # Null for days stored before migration 024 and when the provider sent no value
     wind_mean_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)
     wind_gust_kmh: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Forecast days only
+    precip_prob_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
     wind_dir_deg: Mapped[int | None] = mapped_column(Integer, nullable=True)  # it comes from
 
     source: Mapped[str] = mapped_column(String, nullable=False)

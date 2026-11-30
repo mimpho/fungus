@@ -63,7 +63,10 @@ function DayContent({ d }) {
         <span className="w-5 h-full flex items-end justify-center">
           <span className="w-2.5 rounded-t-[3px] bg-[var(--ui-rain-text)]" style={{ height: d.bar }} />
         </span>
-        <span className="leading-none translate-y-[2px]">{d.rainText}</span>
+        <span className="leading-none translate-y-[2px]">
+          {d.rainText}
+          {d.chanceText && <span className="text-cream/70"> · {d.chanceText}</span>}
+        </span>
       </span>
       <span className="flex items-center gap-2 h-6 text-[12px] sm:text-xs text-cream whitespace-nowrap">
         <span className="w-5 flex items-center justify-center">

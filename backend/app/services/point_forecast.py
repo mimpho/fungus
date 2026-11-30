@@ -31,20 +31,23 @@ def build_forecast(
         today + timedelta(days=FORECAST_DAYS - 1), forecast_fresh_since(today),
     )
     days = [] if prepared is None else [d for d in prepared[0] if d.date >= today]
+    # The chance of rain is the cell's, as the rain is: it does not change with the altitude
+    chance = {r.date: getattr(r, "precip_prob_pct", None) for r in rows}
     return {
         "from": today.isoformat(),
         "forecast_days": len(days),
-        "days": [_entry(d) for d in days],
+        "days": [_entry(d, chance.get(d.date)) for d in days],
     }
 
 
-def _entry(d: ClimateDay) -> dict:
+def _entry(d: ClimateDay, chance: int | None) -> dict:
     return {
         "date": d.date.isoformat(),
         "temp_max_c": round(d.temp_max_c, 1),
         "temp_min_c": round(d.temp_min_c, 1),
         "temp_avg_c": round(d.temp_avg_c, 1),
         "precipitation_mm": round(d.precipitation_mm, 1),
+        "precip_prob_pct": chance,
         "humidity_pct": round(d.humidity_pct),
         "wind_kmh": round(d.wind_kmh),
     }
