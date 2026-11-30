@@ -1398,12 +1398,12 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 ---
 
-## One-branch epic: the branch is renamed to `epic/*` at the close, not squashed (2026-11-30, `epic/observatory-zone-time`)
+## One-branch epic: its branch goes straight into `main` (2026-11-30, `epic/observatory-zone-time`)
 
-**Decision (Marcos):** the epic lived on one branch, `feat/observatory-zone-time`. After the release commits it is renamed to `epic/observatory-zone-time` and goes into `main` by PR with *Create a merge commit*. Rename, push and deleting the old remote branch are Marcos's.
+**Decision (Marcos):** the epic lived on one branch, `feat/observatory-zone-time`. After the retrospective and the release commits, that branch gets the PR into `main`, with *Create a merge commit*. There is no `epic/observatory-zone-time` branch; the name stays as the epic's.
 
-**Why this order:** `CLAUDE.md` lets Claude commit on `feat/*` but not on `epic/*`, so every release commit comes first.
+**Why:** the same commits reach `main` either way, and `main`'s ruleset asks for a PR and its checks, not for an `epic/*` branch. The branch was already pushed with those checks green.
 
-**Discarded:** cutting `epic/observatory-zone-time` from `main` and squash-merging the branch into it (the PRD's first plan, 2026-11-29).
+**Discarded:** cutting an epic branch from `main` and squash-merging into it (the PRD's first plan, 2026-11-29); renaming the branch to `epic/observatory-zone-time` before the PR (agreed on 2026-11-30 and dropped the same day: more steps, and whether the `epic/*` ruleset lets a push create the branch was not verified).
 
 **Effect:** `main` keeps the epic's commits one by one (code and docs per task) under the merge commit, instead of a single squashed commit.

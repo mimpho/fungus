@@ -8,7 +8,7 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 PRD [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md), plan [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md). T1–T5 closed (2026-11-29 and 30; plan, «As built»). Version 7.9.0 and release docs written; build and the 1418 back-end tests pass on 2026-11-30; the Definition of Done is recorded point by point in the plan, «As built — R». **Marcos, 2026-11-30: publish as it is**, with the points not met as loose ends.
 
-Retrospective held the same day (three changes to `system/workflows.spec.md`, «retro v7.9»). Release commits made on 2026-11-30. **Still to do, Marcos:** push the branch, so that CI checks the last commit; then the one branch, `feat/observatory-zone-time`, is renamed to `epic/observatory-zone-time` and goes into `main` by PR with *Create a merge commit* (plan, «Release»); tag `v7.9.0` on the merge; the checks after the deploy, recorded point by point (past, «now», +7, a saved point, an old link, the corner).
+Retrospective held the same day (three changes to `system/workflows.spec.md`, «retro v7.9»). Release commits made on 2026-11-30. **Still to do, Marcos:** push the last commit; PR `feat/observatory-zone-time` → `main` once the checks are green, *Create a merge commit* (no `epic/*` branch; plan, «Release»); tag `v7.9.0` on the merge; the checks after the deploy, recorded point by point (past, «now», +7, a saved point, an old link, the corner).
 
 **Next after the release:** `epic/observatory-zones-of-interest` (item 3 of «Next epics»).
 

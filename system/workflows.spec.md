@@ -103,13 +103,7 @@ git push origin vX.Y.0
 
 The tag goes only once the merge is in `origin/main`, with the commit hash written out, and it is pushed on its own (no `--tags`). A later docs PR does not move it.
 
-**One-branch epic (retro v7.9, `epic/observatory-zone-time`):** an epic may live on a single branch, `feat/<epic>`, with commits per task (code, then docs), when separate branches would cost more in integrations than they give. There is no squash into an epic branch: at the close that branch is renamed to `epic/<epic>`, which gets the PR into `main` (*Create a merge commit*), so `main` keeps its commits one by one. The PRD says at kick-off that the epic works this way. The retrospective and the release commits come **before** the rename, because `CLAUDE.md` lets Claude commit on `feat/*`, not on `epic/*`. Then, all by the human, one command at a time:
-
-1. Push `feat/<epic>`, so that CI checks the last commit.
-2. Rename it: `git branch -m epic/<epic>`.
-3. Push it: `git push -u origin epic/<epic>`. The `epic/*` ruleset requires a PR and the checks; whether it lets this push create the branch was not verified when the rule was written. If it refuses, say so before anything is switched off.
-4. Delete the old remote `feat/<epic>`, only once the new branch is on `origin`.
-5. PR into `main` and tag, as in «Epic → main».
+**One-branch epic (retro v7.9, `epic/observatory-zone-time`):** an epic may live on a single branch, `feat/<epic>`, with commits per task (code, then docs), when separate branches would cost more in integrations than they give. It has no `epic/<epic>` branch and no squash: at the close `feat/<epic>` gets the PR into `main` itself, with *Create a merge commit*, so `main` keeps its commits one by one. The PRD says at kick-off that the epic works this way. The retrospective and the release commits are on the branch before that PR. Then, all by the human: push, PR once the checks are green, and the tag as in «Epic → main». The PR title is still `chore: merge epic/<epic> — release vX.Y.0`; check that the merge box proposes it as the commit title, and not «Merge pull request #…».
 
 **Syncing a feature branch with its epic**: rebase, never merge.
 

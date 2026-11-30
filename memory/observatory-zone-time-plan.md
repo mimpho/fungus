@@ -7,7 +7,7 @@
 
 ## Branch, order and state
 
-One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task, code then docs. **Changed 2026-11-30 (Marcos):** no squash into an epic branch cut from `main`. After the release commits, the branch is renamed to `epic/observatory-zone-time` and gets the PR into `main`, with *Create a merge commit* (steps in «Release»).
+One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task, code then docs. **Changed 2026-11-30 (Marcos):** no squash and no `epic/observatory-zone-time` branch: this branch gets the PR into `main` itself, with *Create a merge commit* (steps in «Release»).
 
 **Order (A6):** T1 → T5 → T2 → T3 → T4. T5 takes the corner card out of the right column before T2 rebuilds that column.
 
@@ -19,7 +19,7 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 | T2 · Date state, slider, filters column, sheet and panel | ✅ closed 2026-11-30 (Marcos tested the open points; «As built — R») |
 | T3 · Weather card | ✅ closed by Marcos 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`) |
 | T4 · Calendar by months | ✅ left as it is by Marcos 2026-11-30 (general approval); the ⬜ point of its QA stands |
-| R · Release (version, QA, retrospective, docs, into `main`) | 🟡 2026-11-30: version 7.9.0, docs, Definition of Done recorded and retrospective held, release commits made; pending: push, rename, PR, tag and the checks after the deploy |
+| R · Release (version, QA, retrospective, docs, into `main`) | 🟡 2026-11-30: version 7.9.0, docs, Definition of Done recorded and retrospective held, release commits made; pending: PR into `main`, tag and the checks after the deploy |
 
 Each stage leaves the app usable: `npm run build` and the back-end tests pass before its commit.
 
@@ -280,8 +280,7 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 
 - No migration, variable or service (PRD, «Deployment readiness»). Next free MINOR, assigned at the merge: **v7.9.0** if no other epic is merged first (latest tag on 2026-11-30: `v7.8.0`).
 - Version, `CHANGELOG.md`, `README.md` and `system/project.spec.md` in the branch before its PR; retrospective before the epic's PR into `main`.
-- **Order (2026-11-30):** retrospective and release commits on `feat/observatory-zone-time` (Claude, when Marcos asks) → Marcos, one command at a time: push, so that CI checks the last commit → rename to `epic/observatory-zone-time` → push it → delete the old remote `feat/observatory-zone-time`, only once the new one is on `origin` → PR into `main`, *Create a merge commit* → tag on the merge hash.
-- **The `epic/*` ruleset** (read 2026-11-30): it requires a PR and the three checks, with no bypass actor. Whether it lets a new `epic/*` branch be created by push is **not verified**. If the push is refused, Claude says so; the ruleset is only switched off for that push by Marcos.
+- **Order (2026-11-30):** retrospective and release commits on `feat/observatory-zone-time` → Marcos: push, PR `feat/observatory-zone-time` → `main` once the checks are green, *Create a merge commit*, tag on the merge hash. The first idea of that day, renaming the branch to `epic/observatory-zone-time` before the PR, was dropped after the release push: the same commits reach `main`, and `main`'s ruleset asks for a PR and its checks, not for an `epic/*` branch.
 - `docs/observatory-zone-history-prd`: not found on 2026-11-30, neither local nor on `origin`. Nothing to delete.
 - Cadence: if the epic passes two or three weeks, the natural cut is after T2.
 
@@ -608,7 +607,7 @@ Built 2026-11-30. Front end only: no back-end change, no migration, no new reque
 | 10 | Contrast ≥ 4.5:1 and 44 px targets | ❌ failed | Species list on the sheet and panel, dark 2.4–2.6, light 3.8–3.9 (from before). Shared primary button 4.22 / 3.91 (from before). Calendar days 35 px wide at 360 and 37 at 375; the chart's event circles 28 × 26 (accepted). Not measured: the calendar's borders, the chart's new strokes, the timeline's mark |
 | 11 | The seven sizes | 🟡 not done in full | T2 and T5: tested by Marcos. T3 and T4: most sizes measured, not seen |
 | 12 | `npm run build` and back-end tests | ✅ done | Run today |
-| 13 | Retrospective, release commits, rename, merge, tag | ⬜ not done | |
+| 13 | Retrospective, release commits, merge, tag | 🟡 not done in full | Retrospective held and release commits made; merge and tag pending |
 
 **Open points of T2 and T5 (Marcos, 2026-11-30: «todo probado menos el D»).** Said of the list Claude gave him by groups, as one statement: no result point by point, and no failure reported. The ⬜ and 🟡 rows of «As built — T2» and «As built — T5» stay as the record of what Claude had not checked.
 

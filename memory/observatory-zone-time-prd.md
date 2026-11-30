@@ -278,7 +278,7 @@ Full stack. **No migration, no new data.**
 | T4 | Calendar by months | No |
 | T5 | Corner card, modal and form | No |
 
-**One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. **Changed 2026-11-30 (Marcos), replaces «squash into an epic branch cut from `main`»:** once the release commits are made, the branch is **renamed** to `epic/observatory-zone-time` and that branch gets the PR into `main`, with *Create a merge commit*. The release commits come first because `CLAUDE.md` lets Claude commit on `feat/*`, not on `epic/*`. `main` keeps the epic's commits one by one. **Why one branch:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
+**One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. **Changed 2026-11-30 (Marcos), replaces «squash into an epic branch cut from `main`»:** `feat/observatory-zone-time` gets the PR into `main` itself, with *Create a merge commit*; there is no `epic/observatory-zone-time` branch. `main` keeps the epic's commits one by one. **Why one branch:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
 
 ---
 
@@ -298,7 +298,7 @@ State on 2026-11-30, with the limits of each check: plan, «As built — R». Th
 - [ ] Text contrast ≥ 4.5:1 in light and dark, measured per task on the real surface, calendar cells and dimmed days included; touch targets of 44 px for the new buttons. The size of the calendar cells on a 360 px phone is measured and noted.
 - [ ] Checked at 1440 × 900, 1024 px wide, a desktop under 48 rem high, 375 × 812, 360 × 740, 924 × 412 and 740 × 360.
 - [x] `npm run build` and the back-end tests pass.
-- [ ] Retrospective held and release commits made on `feat/observatory-zone-time`; the branch renamed to `epic/observatory-zone-time` (changed 2026-11-30, «One branch»); merged into `main` by PR with a merge commit and tagged.
+- [ ] Retrospective held and release commits made on `feat/observatory-zone-time`; merged into `main` by its own PR with a merge commit (changed 2026-11-30, «One branch») and tagged.
 
 ---
 
