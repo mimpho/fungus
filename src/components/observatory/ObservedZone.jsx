@@ -17,6 +17,7 @@ import { ObservatoryNotice } from './ObservatoryNotice'
 import { PointFacts, PointFactsSkeleton } from './PointFacts'
 import { CornerCard } from './CornerCard'
 import { Thermometer, ThermometerSkeleton } from './Thermometer'
+import { ZoneHeaderScore } from './zone/ZoneHeaderScore'
 import { ChartSection } from './ChartSection'
 import { CalendarSection } from './CalendarSection'
 import { ForecastSection } from './ForecastSection'
@@ -122,6 +123,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
   const hasCreaf = Object.values(habitat?.forest ?? {}).some(share => share >= 0.05)
   const macro = hasForest && d?.macrotype && !hasCreaf ? `${t[MACRO_KEY[d.macrotype]]} (ICGC 2024)` : null
   const layout = useFiltersLayout()
+  const [thermoNode, setThermoNode] = useState(null) // the thermometer's card, for the header's score
   // One column (under lg): the corner's card goes first, on top of everything
   const single = layout !== 'column'
   const filtersEl = (
@@ -152,9 +154,13 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
     <section aria-label={t.obsObservedTitle} className="space-y-4">
       {/* The label and the title go in the header of the layer (`headerSlot`, as tall as the site's header) */}
       {headerSlot && createPortal(
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light">{t.obsObservedTitle}</p>
-          <h2 data-testid="zone-title" title={title} className="font-display font-bold text-[clamp(22px,2.8vw,30px)] leading-tight tracking-[0.3px] text-cream truncate">{title}</h2>
+        <div className="min-w-0 flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light">{t.obsObservedTitle}</p>
+            <h2 data-testid="zone-title" title={title} className="font-display font-bold text-[clamp(22px,2.8vw,30px)] leading-tight tracking-[0.3px] text-cream truncate">{title}</h2>
+          </div>
+          {/* From lg up the header stays put, and keeps the score in sight once the thermometer is gone */}
+          {!single && <ZoneHeaderScore node={thermoNode} snap={snap.data} stale={snap.stale} />}
         </div>,
         headerSlot,
       )}
@@ -174,7 +180,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
           {snap.data == null && snap.status === 'loading' && <ThermometerSkeleton />}
           {snap.status === 'error' && <ObservatoryNotice error={snap.error} onRetry={snap.retry} />}
           {snap.data != null && (
-            <div className={`transition-opacity ${snap.stale ? 'opacity-60' : ''}`}>
+            <div ref={setThermoNode} className={`transition-opacity ${snap.stale ? 'opacity-60' : ''}`}>
               <Thermometer snap={snap.data} note={thermoNote} dated={zone.mode !== 'now'} />
             </div>
           )}

@@ -17,6 +17,7 @@ import { CornerModals } from './CornerModals'
 import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
 import { IC } from '../../lib/helpers'
 import { getScoreBand } from '../../lib/scoreBands'
+import { ScorePill } from '../ui/ScorePill'
 
 const BODY_PAD_Y = 9 // the unfolded body's padding: pt-1 (4.5) + pb-[4px] (rounded up)
 const UNFOLDED_PAD = 60 // clear space under the unfolded sheet's content, outside the scroll (36 of it show above the sheet below it)
@@ -343,9 +344,9 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
             </p>
           ) : layerValue ? (
             <div className="h-10 flex items-center gap-2">
-              <p className={`font-display font-bold text-4xl leading-none ${getScoreBand(layerValue.score).text}`}>
-                {Math.round(layerValue.score)}<span className="text-2xl"> %</span>
-                <span className="ml-2 text-lg font-medium align-middle">{t[getScoreBand(layerValue.score).obsKey]}</span>
+              <p className="flex items-center gap-2">
+                <ScorePill score={layerValue.score} size="lg">{Math.round(layerValue.score)}<span className="text-[0.6em] ml-0.5">%</span></ScorePill>
+                <span className="font-display text-lg font-bold text-cream">{t[getScoreBand(layerValue.score).obsKey]}</span>
               </p>
               {/* What the figure is: a tooltip, not one more line in the box */}
               <InfoTip label={t.obsPointLayerInfo} block>

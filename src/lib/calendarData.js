@@ -90,9 +90,6 @@ export function monthRange(scores) {
   return days.length ? { first: monthOf(days[0]), last: monthOf(days[days.length - 1]) } : null
 }
 
-/** Opacity (%) of a band colour for a score: faint when low, strong when high. */
-export const fillPercent = score => Math.round((0.18 + 0.72 * Math.min(1, Math.max(0, score) / 85)) * 100)
-
 const BASIS_ARIA = { real: 'obsCalBasisReal', forecast: 'obsCalBasisForecast', estimate: 'obsCalBasisEstimate' }
 const BASIS_BEST = { real: 'obsCalBestReal', forecast: 'obsCalBestForecast', estimate: 'obsCalBestEstimate' }
 
@@ -111,7 +108,6 @@ function buildCell(iso, { month, today, chosen, scores, t, lang }) {
     score,
     basis: entry?.basis ?? null,
     bandKey: band?.key ?? null,
-    fill: score === null ? null : fillPercent(score),
     isToday,
     chosen: iso === chosen,
     aria: parts.join(', '),

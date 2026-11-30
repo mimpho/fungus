@@ -4,6 +4,7 @@ import { useApp } from '../contexts/AppContext'
 import { SpeciesCard, SpeciesImg, EdibilityTag, getEdibilityColor, getScoreColor, slugify } from '../lib/helpers'
 import { useSpecies } from '../hooks/useSpecies'
 import { ZoneCard } from '../components/ui/ZoneCard'
+import { ScorePill } from '../components/ui/ScorePill'
 import { LeafletMap } from '../components/map/LeafletMap'
 import { mockArticles } from '../data/articles' // MOCK PERMANENTE — artículos son contenido JSX estático, sin backend (v4.5)
 import { useZones } from '../hooks/useZones'
@@ -105,8 +106,8 @@ export default function Dashboard() {
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="text-xs text-muted uppercase tracking-wider mb-1">{t.condicionesGen}</div>
-              <div className="font-display text-4xl font-bold text-accent-positive">
-                {weatherLoading ? '–' : Math.round(topZones.reduce((acc, z) => acc + (conditionsMap[z.id]?.overallScore ?? 0), 0) / Math.max(topZones.length, 1))}
+              <div className="font-display text-4xl font-bold text-cream">
+                {weatherLoading ? '–' : <ScorePill score={Math.round(topZones.reduce((acc, z) => acc + (conditionsMap[z.id]?.overallScore ?? 0), 0) / Math.max(topZones.length, 1))} size="lg" />}
               </div>
               <div className="text-cream/70 text-xs mt-1">{t.promedioZonasTop}</div>
             </div>
@@ -136,7 +137,7 @@ export default function Dashboard() {
               <div className="font-display text-lg font-semibold text-cream truncate">{topZones[0]?.name}</div>
               <div className="text-muted text-xs mt-0.5">{topZones[0]?.province} · {topZones[0]?.elevation}m</div>
             </div>
-            <div className="font-display text-3xl font-bold text-accent-positive">{conditionsMap[topZones[0]?.id]?.overallScore}</div>
+            {conditionsMap[topZones[0]?.id]?.overallScore != null && <ScorePill score={conditionsMap[topZones[0].id].overallScore} size="lg" />}
           </div>
           <div className="bg-accent-positive-subtle rounded-lg p-3">
             <div className="text-xs text-accent-positive mb-1">{t.porQueEsMejor}</div>
@@ -228,9 +229,9 @@ export default function Dashboard() {
                         <div className={`progress-fill ${sc.bar}`} style={{ width: `${cond.overallScore}%` }} />
                       </div>
                     </div>
-                    <div className={`text-right ${sc.text} shrink-0`}>
-                      <div className="text-sm font-semibold">{cond.overallScore}<span className="text-xs font-normal opacity-60">/100</span></div>
-                      <div className="text-[10px] opacity-90 mt-0.5">{t[sc.tKey]}</div>
+                    <div className="flex flex-col items-end gap-0.5 shrink-0">
+                      <ScorePill score={cond.overallScore} />
+                      <div className="text-[10px] text-cream/80">{t[sc.tKey]}</div>
                     </div>
                   </div>
                 )

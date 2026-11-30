@@ -9,6 +9,7 @@ import { ObservatoryNotice } from './ObservatoryNotice'
 import { ObsSelect } from './ObsSelect'
 import { SpeciesPreview } from './SpeciesPreview'
 import { SpeciesRow } from './SpeciesRow'
+import { ScorePill } from '../ui/ScorePill'
 
 const ALL = 'all'
 const FIELD = 'rounded-xl bg-cream/[0.08] [[data-theme=light]_&]:bg-[var(--ui-filter-pill-bg)] px-3 py-2 text-[16px] md:text-sm text-cream placeholder:text-cream/40 [[data-theme=light]_&]:placeholder:text-cream/50 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors'
@@ -28,7 +29,7 @@ function Row({ row, selected, onSelect, onOpenCard, lang }) {
       score={row.outside
         ? selected && <span className="w-[84px] shrink-0 text-right pr-3 text-xs leading-tight text-cream">{t.obsSpNotHereShort}</span>
         : row.inSeason
-        ? <span className={`font-display text-2xl font-bold shrink-0 min-w-9 text-right pr-3 ${row.band.text}`}>{row.score}</span>
+        ? <ScorePill score={row.score} className="self-center mr-3" />
         : <span className="text-xs shrink-0 text-right pr-3 text-cream/80">{monthsText(row.months, lang)}</span>}
     />
   )
@@ -93,6 +94,7 @@ export function SpeciesPanel({ state, selected, onSelect, className = '', summar
   const outside = pinned ? unfitShown.filter(r => r.id !== pinned.id) : unfitShown
   // Choosing one moves it to the top: the list goes there to show it
   const rootRef = useRef(null)
+  const searchRef = useRef(null)
   const listRef = useRef(null)
   const lastSelected = useRef(selected)
   useEffect(() => {
@@ -116,6 +118,7 @@ export function SpeciesPanel({ state, selected, onSelect, className = '', summar
           <div className="relative flex-1 min-w-0">
             <Search size={16} aria-hidden="true" className="absolute left-[11px] top-1/2 -translate-y-1/2 text-cream/50 pointer-events-none" />
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
@@ -128,7 +131,8 @@ export function SpeciesPanel({ state, selected, onSelect, className = '', summar
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                // The focus stays on the field: the button goes with the text
+                onClick={() => { setQuery(''); searchRef.current?.focus() }}
                 aria-label={t.obsSpSearchClear}
                 className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full hover:bg-cream/10 transition-colors"
               >

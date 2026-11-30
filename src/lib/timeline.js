@@ -81,10 +81,11 @@ export const sameWindow = (x, y) => !!x && !!y && x.a === y.a && x.b === y.b
 /**
  * A window after dragging by `delta` days from `start` ({ a, b }). `mode` is 'move' (both edges), 'l' (start
  * edge) or 'r' (end edge). `bounds` = { length, days, floor }: the series' length, the window length asked for
- * (a move keeps it, drawn shorter where it does not fit) and the first index the end can reach. A stretched
- * window (7–180 days) is marked `stretched`.
+ * (a move keeps it, drawn shorter where it does not fit), the first index the end can reach and `keep`, the
+ * marker's day, which the start edge does not pass when it is inside the window. A stretched window (7–180 days)
+ * is marked `stretched`.
  */
-export function dragWindow(start, mode, delta, { length, days, floor = 0 }) {
+export function dragWindow(start, mode, delta, { length, days, floor = 0, keep = null }) {
   const min = minLength(length), max = Math.min(MAX_WINDOW, length)
   const d = Math.round(delta)
   const first = Math.max(0, floor)
@@ -94,7 +95,8 @@ export function dragWindow(start, mode, delta, { length, days, floor = 0 }) {
   }
   if (mode === 'l') {
     const b = start.b
-    const a = Math.max(0, Math.min(Math.max(start.a + d, b - max + 1), b - min + 1))
+    const reach = Math.max(0, Math.min(Math.max(start.a + d, b - max + 1), b - min + 1))
+    const a = keep !== null && keep <= b ? Math.min(reach, Math.max(0, keep)) : reach
     return a === start.a ? { a, b } : { a, b, stretched: true }
   }
   const a = start.a

@@ -5,24 +5,29 @@ import { addDays, daysBetween, todayIso } from '../../lib/layerDays'
 import { isSelectable } from '../../lib/zoneDate'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { RoundArrow } from './RoundArrow'
+import { ScorePill } from '../ui/ScorePill'
 
-// How much of its colour each kind of day takes, over the card
-const FAINT = { dark: 0.5, light: 0.3 } // an estimate
-const OUTSIDE = { dark: 0.45, light: 0.35 } // a day of a neighbouring month
-// In dark the bands have one strength each; only the lowest one fades with the score, down to this
-const LOW_MIN = 0.7
-const LOW_TOP = 29
-
-/** What `.obs-cal-fill` (glass.css) reads: the band, and how strong it is drawn in each theme. */
-function fillStyle(bandKey, { dark = 100, light }) {
-  return { '--cal-band': `var(--cal-${bandKey})`, '--cal-dark': `${Math.round(dark)}%`, '--cal-light': `${Math.round(light)}%` }
+/**
+ * What `.obs-cal-fill` (glass.css) reads: a day is a score pill, its band's solid colour and ink. An estimate and
+ * a day of a neighbouring month take only a tint of it, under the theme's ink.
+ */
+function fillStyle(bandKey, faint = null) {
+  return { '--cal-band': `var(--ui-score-${bandKey}-fill)`, ...(faint && { '--cal-faint': faint }) }
 }
 
+// How much of its colour a faint day takes, over the card
+const FAINT_ESTIMATE = '40%'
+const FAINT_OUTSIDE = '24%'
+
+const faintOf = cell => (cell.outside ? FAINT_OUTSIDE : cell.basis === 'estimate' ? FAINT_ESTIMATE : null)
+
 function cellFill(cell) {
-  if (!cell.bandKey) return undefined
-  const share = theme => (cell.basis === 'estimate' ? FAINT[theme] : 1) * (cell.outside ? OUTSIDE[theme] : 1)
-  const dark = cell.bandKey === 'low' ? LOW_MIN + (1 - LOW_MIN) * Math.min(1, cell.score / LOW_TOP) : 1
-  return fillStyle(cell.bandKey, { dark: 100 * dark * share('dark'), light: cell.fill * share('light') })
+  return cell.bandKey ? fillStyle(cell.bandKey, faintOf(cell)) : undefined
+}
+
+/** The ink of a day: its pill's over a solid fill, the theme's over a tint or an empty day. */
+function cellInk(cell) {
+  return cell.bandKey && !faintOf(cell) ? `var(--ui-score-${cell.bandKey}-ink)` : 'rgb(var(--color-cream-rgb))'
 }
 
 function Skeleton() {
@@ -31,21 +36,21 @@ function Skeleton() {
 
 /**
  * The frame of a day. Past days are filled; forecast ones add a dashed line; estimates a dotted one over a
- * faint fill. The zone's day takes a thick line, dashed when it is forecast (today included).
+ * faint fill. The zone's day takes a thick line, dashed when it is forecast (today included), in the theme's
+ * ink so that it stands out from the card.
  */
 function frame(cell) {
   const style = cell.basis === 'estimate' ? 'border-dotted' : cell.basis === 'forecast' || cell.isToday ? 'border-dashed' : 'border-solid'
-  if (cell.chosen) return `border-[3px] ${style} border-[color:var(--cal-ink)]`
-  if (cell.basis === 'forecast') return 'border-[1.5px] border-dashed border-[color:var(--cal-forecast-line)]'
-  if (cell.basis === 'estimate') return 'border-[1.5px] border-dotted border-[color:var(--cal-estimate-line)]'
+  if (cell.chosen) return `border-[3px] ${style} border-[color:rgb(var(--color-cream-rgb))]`
+  if (cell.basis === 'forecast') return 'border-[1.5px] border-dashed border-[color:color-mix(in_srgb,var(--cal-ink)_75%,transparent)]'
+  if (cell.basis === 'estimate') return 'border-[1.5px] border-dotted border-[color:color-mix(in_srgb,var(--cal-ink)_65%,transparent)]'
   return 'border-[1.5px] border-solid border-transparent'
 }
 
 function CellContent({ cell, todayLabel }) {
-  // The days of the neighbouring months are dimmed by their fill (and in light a softer ink), not by opacity: their text keeps its contrast
-  const ink = cell.outside && !cell.chosen ? 'text-[color:var(--cal-ink-outside)]' : 'text-[color:var(--cal-ink)]'
+  // The days of the neighbouring months are dimmed by their fill, not by opacity: their text keeps its contrast
   return (
-    <span aria-hidden="true" className={`absolute inset-0 flex flex-col justify-between px-px py-0.5 sm:px-1.5 sm:py-1 ${ink}`}>
+    <span aria-hidden="true" className="absolute inset-0 flex flex-col justify-between px-px py-0.5 sm:px-1.5 sm:py-1 text-[color:var(--cal-ink)]">
       {/* On a narrow phone a day is some 29 px wide inside the thick line: «Today» needs the smaller size */}
       <span data-testid="calendar-day-label" className={`font-semibold leading-tight text-left whitespace-nowrap pl-0.5 sm:pl-0 ${cell.isToday ? 'text-[10px] tracking-[-0.2px] sm:tracking-normal' : 'text-[11px]'} sm:text-xs`}>{cell.isToday ? todayLabel : cell.dayNumber}</span>
       <span className={`font-display text-lg sm:text-xl leading-none text-right whitespace-nowrap pr-0.5 sm:pr-0 ${cell.outside ? 'font-medium' : 'font-bold'}`}>
@@ -58,7 +63,7 @@ function CellContent({ cell, todayLabel }) {
 
 /** One day: a button if it has a score, so that it can be tapped to be chosen or to be read. */
 function Cell({ cell, todayLabel, tabbable, onTap }) {
-  const style = cellFill(cell)
+  const style = { ...cellFill(cell), '--cal-ink': cellInk(cell) }
   const box = `obs-cal-fill relative block w-full h-[52px] sm:h-[58px] rounded-lg ${frame(cell)}`
   const props = { 'data-testid': 'calendar-cell', 'data-day': cell.iso, 'data-basis': cell.basis ?? 'none', style }
   if (cell.score === null) {
@@ -85,7 +90,7 @@ function Legend({ t }) {
       {bandLegend(t).map(b => (
         <span key={b.key} className="inline-flex items-center gap-1.5">
           {/* At the band's full strength: a faint sample would be lost against the card */}
-          <span aria-hidden="true" className="obs-cal-fill w-3.5 h-3.5 rounded" style={fillStyle(b.key, { light: 100 })} />
+          <span aria-hidden="true" className="obs-cal-fill w-3.5 h-3.5 rounded" style={fillStyle(b.key)} />
           {b.label}
         </span>
       ))}
@@ -105,9 +110,9 @@ function Legend({ t }) {
 function Detail({ detail }) {
   return (
     <div role="status" aria-live="polite" data-testid="calendar-detail" className="flex items-center gap-3 border-t border-cream/10 pt-3 min-h-[64px]">
-      <span className="font-display text-4xl font-bold leading-none w-[2.4rem] text-center shrink-0"
-        // The band's ink, leant towards the theme's for 4.5:1
-        style={detail.bandKey ? { color: `color-mix(in srgb, var(--ui-score-${detail.bandKey}-text) 70%, rgb(var(--color-cream-rgb)))` } : undefined}>{detail.score ?? '–'}</span>
+      {detail.score === null
+        ? <span className="font-display text-4xl font-bold leading-none w-[2.4rem] text-center shrink-0 text-cream">–</span>
+        : <ScorePill score={detail.score} size="lg" />}
       <span className="min-w-0">
         <span className="block text-sm font-medium text-cream capitalize-first">{detail.title}</span>
         <span className="block text-xs text-cream/70">{detail.note}</span>

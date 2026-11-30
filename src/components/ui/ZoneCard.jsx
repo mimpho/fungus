@@ -1,6 +1,7 @@
 import { IC, getScoreColor } from '../../lib/helpers'
 import { rainOnTheWayText } from '../../lib/rainOnTheWay'
 import { useApp } from '../../contexts/AppContext'
+import { ScorePill } from './ScorePill'
 
 export function ZoneCard({ zone, isFollowed, onToggle, onClick, condOverride }) {
   const { t, lang } = useApp()
@@ -51,7 +52,9 @@ export function ZoneCard({ zone, isFollowed, onToggle, onClick, condOverride }) 
             <>
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-cream/70 text-xs">{t.condRecoleccion}</span>
-                <span className={`text-xs font-semibold ${sc.text}`}>{t[sc.tKey]}</span>
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-cream">
+                  <ScorePill score={cond.overallScore} size="sm" /> {t[sc.tKey]}
+                </span>
               </div>
               <div className="progress-bar">
                 <div className={`progress-fill ${sc.bar}`} style={{ width: `${cond.overallScore}%` }} />

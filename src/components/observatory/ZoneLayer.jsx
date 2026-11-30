@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useApp } from '../../contexts/AppContext'
 import { useRevealHeader } from '../../hooks/useRevealHeader'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 /**
  * The observed zone's layer over the whole screen (the site's header too), like a full-screen dialog, with its own
- * header: the zone's title and the ×. It leaves with the scroll and comes back going up, like the site's
- * (`useRevealHeader`); `--zone-head-shown` says how much of it is in view, for what sticks under it.
+ * header: the zone's title and the ×. From 1024px up it stays put; under that it leaves with the scroll and comes
+ * back going up, like the site's (`useRevealHeader`); `--zone-head-shown` says how much of it is in view, for what sticks under it.
  *
  * It owns the scroll's state so that scrolling does not render the page (the map is behind it): `children` comes
  * already built. The zone draws its title into the slot handed to `setHeaderSlot`.
@@ -19,7 +20,12 @@ export function ZoneLayer({ onClose, drop, setHeaderSlot, autoFocus = false, onA
   const headRef = useRef(null)
   const heightRef = useRef(88)
   const [headH, setHeadH] = useState(null)
-  const { offset, transition } = useRevealHeader(layer, heightRef)
+  const reveal = useRevealHeader(layer, heightRef)
+  // On desktop the header stays put, with the zone's score in it once the thermometer is gone; under 1024px it
+  // leaves with the scroll and comes back going up
+  const pinned = useMediaQuery('(min-width: 1024px)')
+  const offset = pinned ? 0 : reveal.offset
+  const transition = pinned ? 'none' : reveal.transition
   useEffect(() => {
     const head = headRef.current
     if (!head || typeof ResizeObserver === 'undefined') return undefined
@@ -70,7 +76,7 @@ export function ZoneLayer({ onClose, drop, setHeaderSlot, autoFocus = false, onA
         </div>
       </div>
       {/* Under lg the zone's closed filters (a bar or a floating button) are over the foot of the page: it keeps room for them */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 max-lg:pb-[calc(116px+var(--safe-bottom,0px))] space-y-6">
+      <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 max-lg:pb-[calc(136px+var(--safe-bottom,0px))] space-y-6">
         {children}
         <p className="text-xs text-cream/50 pt-4 border-t border-white/[0.06]">{t.obsDisclaimer}</p>
       </div>

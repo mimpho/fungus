@@ -5,8 +5,9 @@
 // low values are common, and "Regular" for a 7 was misleading.
 // Every place that colours or labels a score uses getScoreBand(); never
 // compare a score against a threshold elsewhere.
-// Colours: --ui-score-<key>-bar / --ui-score-<key>-text (src/styles/tokens.css),
-// classes score-bar-<key> / score-text-<key> (src/styles/semantic.css).
+// A figure is drawn with components/ui/ScorePill.jsx and a bar with the class score-bar-<key>, both in
+// --ui-score-<key>-fill (/ -ink). The chart's lines use --ui-score-<key>-bar and its band names
+// --ui-score-<key>-text (src/styles/tokens.css; classes in src/styles/semantic.css).
 // =====================================================
 
 export const SCORE_BANDS = [
@@ -17,9 +18,9 @@ export const SCORE_BANDS = [
   { key: 'low',  min: 0,  tKey: 'malo', obsKey: 'obsBandLow' },
 ]
 
-/** Band of a score: { key, min, tKey, obsKey, bar, text } — bar/text are the CSS classes. */
+/** Band of a score: { key, min, tKey, obsKey, bar } — bar is its CSS class. */
 export function getScoreBand(score) {
   const s = Number.isFinite(score) ? score : 0
   const band = SCORE_BANDS.find(b => s >= b.min) ?? SCORE_BANDS[SCORE_BANDS.length - 1]
-  return { ...band, bar: `score-bar-${band.key}`, text: `score-text-${band.key}` }
+  return { ...band, bar: `score-bar-${band.key}` }
 }
