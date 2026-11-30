@@ -104,3 +104,13 @@
   - Which cells are backfilled, in which batches and within what Open-Meteo quota.
   - What «low season» means for the axis: months, the chosen species' season or the data itself (a species out of the general season must not be squeezed).
   - How a non-linear axis shows that its scale changes, so that equal widths are not read as equal times; and how it works on a phone.
+
+## 10. What to store and what to compute: Open-Meteo data and derived answers (Marcos, 2026-11-30; ideas only, not tasks)
+
+- **Rule agreed while measuring the layers' speed** (`memory/observatory-layer-speed-prd.md`): store all raw weather data, because every Open-Meteo call saved is future money. Store a computed answer only when it is expensive, asked often and final. Compute the rest on the fly. Reading our own database is cheap (39 ms for ~65,000 rows); what costs is CPU on Render.
+- **Past data costs nothing once stored.** The nightly ingest (~3 weighted calls per cell, ~1,200 a day for 423 cells, against 10,000 per IP) is the price of the record growing. Past days only need asking again in three cases:
+  - days before the stored history (it starts on 2026-01-29; see section 9);
+  - the last 8 provisional days, which the refresh already re-fetches until they are archive;
+  - figures we did not store, as happened with the wind detail.
+- **Idea: store a few more daily variables than the model uses today.** The wind case showed that a figure added later leaves its past days empty and needs a backfill. Candidates to weigh (not checked against Open-Meteo's daily API or our columns): shortwave radiation, soil moisture, dew point, evapotranspiration. Cost: a few columns per row, and maybe a little more quota per call (Open-Meteo weights calls by the number of variables).
+- **Idea: the 237 zones could read their weather from the cells.** Zones have their own ingest into `climate_history`, separate from `climate_cell_history`. If each zone falls inside a stored cell, it could read the cell's rows (with the altitude correction the point endpoints already apply) and save that daily quota. To check first: whether a zone needs more precision than a cell of ~8 × 11 km, and what else reads `climate_history` (scores cache, Home, ranking).
