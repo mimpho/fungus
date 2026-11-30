@@ -596,6 +596,11 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 - A view fitted into too little room may not hold what was fitted, so «is it still in view?» is not enough to fit it again later: remember the fitted view and compare.
 - The browser's console keeps the errors of half-edited versions loaded by Vite's HMR: check their `?t=` or open a fresh tab before chasing them.
 
+## Frontend — a sheet that resizes on blur, and focus in the QA pane (found 2026-11-30, `fix/observatory-zone-readability`)
+
+- **A tap blurs the field before its click arrives.** A bottom sheet that shrinks on blur moves what was tapped from under the finger. Wait for the press to end (`useSheetSearch` in `FiltersSheet.jsx`).
+- **In the browser pane while idle, `element.focus()` from a script moved `document.activeElement` but React's `onFocus` did not run.** Test focus behaviour with a real click (`computer` → `left_click`).
+
 ## Scoring v2 — the «warm» state depends on where the calculation starts (found 2026-11-27)
 
 ### ⚠️ Two warm-up lengths can give the same day different scores

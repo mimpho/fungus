@@ -4,6 +4,42 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The timeline's frame covers the days the chart draws (2026-11-30, `fix/observatory-zone-readability`)
+
+**Decision (Marcos, from a table, option A):** the frame on the strip under the chart runs from the window's start to the last day drawn, or to the strip's end; the line under it says those dates. What is chosen and dragged is still the window (`dias`).
+
+**Why:** the marker can be put on any day in view, past the window's end too, and then stood outside the frame. **Discarded:** the window following the marker (the chart would move on a tap, discarded in `epic/observatory-zone-time`), stretching it to the marker (a tap would change its length), stopping the marker at the window's end (loses the days ahead).
+
+**Also:** shortening the window cannot leave the marker before it: the start handle stops at it, and from the end handle the marker goes to the first day.
+
+---
+
+## The chart's timeline shows on phones too (2026-11-30, `fix/observatory-zone-readability`)
+
+**Decision (Marcos, after trying it):** the strip under the chart is the same on every size, with its dates and «Volver a hoy» below it. Replaces «No timeline under 640 px» of `epic/observatory-zone-time`.
+
+**Why:** on a phone nothing else set how many days the chart shows. **Discarded for now:** range buttons and «Volver a hoy» instead of the strip (Claude's proposal, for the small drag handles).
+
+---
+
+## A score is a pill, and the desktop zone header stays put (2026-11-30, `fix/observatory-zone-readability`)
+
+**Decision (Marcos, from drawn options):** (1) every score is drawn as a pill, the figure on its band's solid colour, calendar included; (2) from 1024 px the observed zone's header is fixed, keeps its glass, and after the thermometer shows the score cut down to pill, band and day, with no divider from the title.
+
+**Why:** in light, «Buena», «Regular» and «Mala» written as coloured text looked alike (OKLab distance ×100 of 4.1 and 6.1 between neighbours); a colour fills an area better than strokes, and the pill gives the score its own shape. The thermometer sums up the zone, so it should not leave with the scroll.
+
+**Colours (Marcos, same day, after seeing the first build and a side-by-side):** the thermometer's tones, not saturated ones: with pills this present, saturation tired the eye, the calendar most. One set per theme, as the scale showed them at 60 % over the card (dark «Excelente» and «Buena» slightly darker, for white text at 4.5:1). In light «Buena» is a clearer yellow (`#f0b429`): with dark ink contrast is not the limit, and it had to read apart from «Regular»'s orange. Score bars use the same fills, so scale and pill match.
+
+**Dark, after QA (Marcos, four options drawn):** the scale's own tones left «Regular» and «Buena» as two browns and «Muy buena» lost in the page. «Buena» is a clear yellow (`#d9a62e`) and «Muy buena» a lime (`#9cb44c`), both with dark ink (OKLab ×100: yellow to orange 4.9 → 19.2, «Muy buena» to the page 11.2 → 34.2). Accepted: the lime draws the eye before «Excelente». Discarded: a leaf green (too near «Excelente») and a bluish one (breaks the run to green).
+
+**Light matched to dark (Marcos, same day):** each light fill takes the OKLCH hue and chroma of its dark one at its own lightness. Measured first: light «Excelente» was 7° bluer and light «Muy buena» had under half the chroma (a greyish green). «Buena» keeps `#f0b429` (same hue, the yellow he chose). A change to one theme's band is made to both.
+
+**Taken while building, open to change:** the calendar's estimates are a tint, to keep them apart from forecast days. The `--ui-score-*-bar` tokens stay for the chart's lines.
+
+**Discarded:** two sets of text colours (large and small figures); one more separated text palette; ink figures with a colour mark; for the header, the full bar in the same row, a second row, and a header that still hides on scroll.
+
+---
+
 ## A real phone is not a condition of anything unless Marcos asks (2026-11-30)
 
 **Decision (Marcos):** no task, epic, release or check after a deploy asks for a test on a real phone or lists it as pending. Replaces the rule in `system/workflows.spec.md` that a gesture was checked with a finger before its task closed.

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the observed zone's readability: score pills, header, filters and chart timeline (2026-11-30, `fix/observatory-zone-readability`)
+
+- **Every score is a pill:** the figure on its band's solid colour (`ScorePill`, tokens `--ui-score-*-fill` / `-ink`): the soft tones the thermometer's scale showed, a set per theme (the theme's ink in light; in dark, white except on «Buena» and «Muy buena»), with a clearer yellow for «Buena» and a lime «Muy buena» in both; the light ones are lighter tones of the dark ones. Thermometer and its factors, species list, point card, chart tooltip and table, saved corners, zone card and zone modal, Dashboard. In light, figures written in the band's colour were hard to tell apart.
+- **Calendar:** a day is filled with its pill's colour; estimates and the days of other months take a tint of it. A score no longer changes the strength of the fill.
+- **Observed zone, from 1024 px:** the layer's header stays put, and once the thermometer's card has scrolled away it shows the score, the band and the day; tapping it goes back to the top. Under 1024 px the header behaves as before.
+- **«Zona filtrada por»** is a heading drawn like the zone's name in the header (title font, bold, 22 px) wherever the filters are (right column, bottom sheet, floating button and side panel), so that they read as a block, with 8 px down to a filter's pill. To make room: the sheet's closed bar goes from 76 to 96 px, the floating button from 56 to 80 px and the side panel's head from 56 to 76 px.
+- **Searching a species in the bottom sheet:** with the focus on the field, the middle height (58 % of the screen, at least 440 px) grows to the fully open one; it goes back when a species is chosen or the field loses the focus. Fully open it stays as it is. Clearing the text keeps the focus on the field.
+- **The chart's timeline also shows under 640 px** (the zone time epic had left it out on phones), and on every size the window's dates and «Volver a hoy» sit under it. The strip is as wide as the chart's plot (the window's handles stick 14 px out of it).
+- **The chart's marker stays inside the timeline's frame:** the frame covers every day the chart draws (the chosen window and the days after it, up to the strip's end), and the line under the strip says those dates, as «20 días + 21 por delante» when some are past the last day with data. Shortening the window never leaves the marker before it.
+- The thermometer's scale takes its own line when it would be narrower than 22rem.
+- **Score bars** (thermometer scale and factors, zone cards, saved corners) take the pill's colours. The chart's lines and the map's colours are unchanged. Front end only.
+
 ### Epic summary — one date for the whole observed zone, `epic/observatory-zone-time` (2026-11-30, v7.9.0)
 
 - **One date for the observed zone:** a slider that stays in sight (right column, bottom sheet or side panel, with the species), from about 165 days back to a week ahead. The thermometer, the species list, the weather card, the calendar, the chart and the URL read it.
