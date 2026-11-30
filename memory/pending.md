@@ -90,11 +90,26 @@ PRD [`observatory-layer-speed-prd.md`](observatory-layer-speed-prd.md), with ope
 - **Open points.** (1) Which series get the overlay: rain (accumulated) and temperature are direct; the previous year's **score** needs the scoring model run for that year (heavier, a second phase). (2) The forecast part of the window has no previous year: the overlay covers only the past days. (3) 29 February. (4) Phone: the timeline is not shown there, so the checkboxes need a place (a menu or a row under the chart). (5) Which cells to backfill: all 423, or only those with saved points or opened by someone.
 - **Next step when it is taken up.** Marcos runs a `SELECT` on `cells` (count of loaded cells and their `loaded_from`) to size the backfill; then backend (depth + backfill script by batches), then front end (checkboxes and line-only curves for rain and temperature), then the score if it is worth it. A paid Open-Meteo plan (item 2 of the 429 section) would make the backfill much easier; related loose end: `compare_years` (inherited, see Loose ends).
 
+## 🔍 Under study — Hourly breakdown of forecast days (raised 2026-12-01)
+
+Idea, not decided as an epic. Tapping a forecast day on the point's forecast card opens a strip with its hours (every hour, or 3-hour blocks on a phone): temperature as a thin line, rain as mm bars with the chance of rain above, wind as a number with its direction.
+- **Recommended: on demand.** The server asks Open-Meteo for the hours of the cell and day opened and caches the answer 1–3 h. No migration, nothing in the nightly ingest. Forecast hours change with each model run, so storing them would age badly (same rule as the layer-speed PRD: store the raw history; forecast-only data that expires daily is fetched on demand).
+- **Rejected for now:** storing the hours in the database (about 71,000 rows renewed every night, up to 24 h old); showing it only on the map's point card.
+- **Details:** use the cell's centre, not the exact point, so the hours match the daily figures and the cache is shared; apply the same altitude correction to temperature as the daily forecast; forecast days only (today and after); if the API fails, a notice and the daily card keeps working.
+- **To check before starting:** the real weight of the hourly request against the Open-Meteo quota (estimated under 1 weighted call, sources disagree) and whether the server's daily IP quota holds if many people open days.
+- **Rough size:** about 3 tasks: endpoint with cache, the strip, texts in ES/CA/EN.
+
 ## 🗂 Wind history — mean, gust and direction of past days (2026-11-28, from cut 3 of `epic/observatory-meteo`)
 
 **Left out of the wind cut (Marcos).** The three new daily figures are stored from the deploy on; past days keep only the daily maximum. The nightly refresh rewrites the last 10 days, so a cell it reaches on its first run after the deploy also gets those days, and a cell first loaded after the deploy gets them for its whole history (read from the code, not yet seen). **To do:** a backfill of the stored cells for at least the day selector's range (about 188 days). Rough estimate, not tested: 426 cells × 188 / 14 ≈ 5,700 weighted Open-Meteo calls (≈ 8,500 for the 280 stored days), against 10,000 a day per IP; see the 429 block. Related: «Weather history of previous years» above.
 
 **After running it:** step 2 of the wind production check (item 5 of «Next epics»).
+
+## 🌧 Chance of rain on the forecast card (`feat/observatory-precip-probability`, 2026-12-01)
+
+Built on the branch, not pushed. Backend tests and `npm run build` pass. **Marcos:** apply migration 025 (`ALTER TABLE climate_cell_history ADD COLUMN precip_prob_pct integer`; Alembic `upgrade head`) before or with the deploy. The column fills from the first nightly `cell_refresh` after the deploy, and only for forecast days; past days stay null, so the figure shows only on forecast days.
+- **Not seen by Claude:** the card at 136 px (the line «12,5 mm · 70 %» may be tight), the three themes, ES/CA/EN. If it does not fit, shorten to `70%` or move it under the mm.
+- **Later, if wanted:** the same figure on the zones' forecast (zones already store `zone_forecast.precip_prob_pct`).
 
 ## 🟡 Species photos — missing files and a duplicate (found 2026-11-26, `fix/species-photos`)
 

@@ -425,6 +425,8 @@ GET  /api/v1/observatory/saved-points/{id}/species?date=YYYY-MM-DD
 
 GET  /api/v1/observatory/point/forecast?lat=&lon=
      → days: the usable forecast from today, up to 16 days; empty if there is none
+     → each day has `precip_prob_pct` (the forecast's chance of rain, 0–100, null when stored
+       without it); it is not altitude-corrected
 
 GET  /api/v1/observatory/point/calendar?lat=&lon=&date=YYYY-MM-DD&species=
      → 7 real days and 35 ahead. Counting from the last observed day, the days ahead use the
@@ -454,6 +456,8 @@ GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature|wind&spec
 ```
 
 **Cell wind (migration 024):** besides `wind_kmh` (the day's maximum sustained wind, which the scoring reads), `climate_cell_history` has `wind_mean_kmh`, `wind_gust_kmh` and `wind_dir_deg` (nullable integers; the direction is where the wind comes from). Only the cells' connector asks Open-Meteo for them. They are null on days stored before the migration, and only the wind layer and its weeks read them (`wind_statement`, `wind_ahead_statement` in `services/cell_store.py`).
+
+**Cell chance of rain (migration 025):** `climate_cell_history.precip_prob_pct` (nullable integer) keeps Open-Meteo's `precipitation_probability_max` for forecast days. Archive days and days stored before the migration are null, and the nightly refresh fills it for the forecast days. Only `/point/forecast` returns it (`point_forecast.build_forecast`); the layers' queries and the scoring do not read it, and it adds no Open-Meteo request or variable.
 
 **Day series job** (`services/day_series.py`, table `meteo_day_series`, migration 023): runs after the 00:40 cell refresh and after the start-up recovery, whether or not the refresh ran. It computes only the pending days (missing, other species or model, still as forecast, or rewritten by a refresh), each as the map computes it, newest first, saving day by day; the first run computes them all. The log line is `Day series finished: N days computed in S s`. The table is a cache and can be emptied. `/layer/weeks` answers `Cache-Control: private, no-cache` (the other GETs keep the default), so a chart received while the job runs is not reused for an hour.
 
