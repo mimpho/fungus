@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Back end: a point's snapshot and species up to today + 7 from the stored forecast; point forecast and calendar use only a recent forecast with no gaps. **No migration, no new data, variable or service, no new Open-Meteo calls.** Scoring unchanged. Backend 7.9.0.
 - **Released with known failures** (contrast and 44 px targets): most of Claude's browser checks ran against a fake API, and Marcos tested the open points of T2 and T5; the point-by-point record is in `memory/observatory-zone-time-plan.md` («Release»).
 
+### Added — `ingest_cells.py backfill`: history back to 2025 and the wind detail of past days (2026-11-30, branch `feat/observatory-history-backfill`)
+
+- **A script step for a one-off gather of history** for the loaded Catalonia cells: `python -m scripts.ingest_cells backfill [--from 2025-01-01] [--to <day>] [--limit N] [--max-calls N]`. It asks the archive API for the whole range of each cell (requests of up to 280 days, ~50 weighted calls per cell for 688 days, so ~21,000 for 423 cells, 2–3 days of the free quota) and stores it with the wind detail, so it also fills the mean wind, gust and direction of the days stored before 2026-11-29. `--to` defaults to the day before the daily refresh's window, which already writes those days with the wind detail.
+- **Resumable by cell:** a cell is done when its `loaded_from` reaches `--from`; it moves back only after every request of the cell is stored. Same budget, pace (70 calls/min) and stop on a 429 or 5 failures in a row as `load`. A backfill does not change `refreshed_at`, so it does not count as a daily refresh. `status` shows how many cells reach 2025-01-01.
+- Days stored as forecast that the archive already has (71 cells on 2026-11-07 were seen so) are replaced by their final values. Nothing in the app reads before the 180-day window yet; no migration, no new variable.
+- Tests: 6 for the provider, 10 for the step and its cost; 1,422 unit tests pass.
+
 ### Changed — the observed zone's calendar, by months (2026-11-30, branch `feat/observatory-zone-time`, T4)
 
 - **«¿Cuándo me conviene ir?» shows a month at a time**, back to where the zone's data starts and ahead to five weeks, with arrows that change only the month shown. A new date takes the calendar to its month and marks it.

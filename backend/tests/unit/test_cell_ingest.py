@@ -9,9 +9,13 @@ from app.models.climate_cell import cell_id as make_cell_id
 from app.models.climate_cell import lookup_key
 from app.services.cell_discovery import probe_lattice
 from app.services.cell_ingest import (
+    BACKFILL_FROM,
     LOAD_COST,
     PROBE_BATCH,
     REFRESH_COST,
+    backfill_cost,
+    backfill_end,
+    backfill_pending,
     catalonia_cells,
     discover,
     holes,
@@ -81,6 +85,7 @@ class FakeLoader:
     def __init__(self, fail: dict[str, Exception] | None = None) -> None:
         self.loaded: list[str] = []
         self.refreshed: list[str] = []
+        self.backfilled: list[tuple[str, date, date]] = []
         self.fail = fail or {}
 
     async def load(self, store, cell_id):
@@ -92,6 +97,12 @@ class FakeLoader:
         if cell_id in self.fail:
             raise self.fail[cell_id]
         self.refreshed.append(cell_id)
+
+    async def backfill(self, store, cell_id, start, end):
+        if cell_id in self.fail:
+            raise self.fail[cell_id]
+        self.backfilled.append((cell_id, start, end))
+        store.cells[cell_id].loaded_from = start  # what the real one does when it finishes
 
 
 def too_many_requests() -> httpx.HTTPStatusError:
@@ -216,6 +227,98 @@ class TestLoad:
         loader = FakeLoader({c.id: ProviderUnavailable("down") for c in chosen})
         stats = await load_pending(FakeStore(cells), loader, 10**6, sleep=no_sleep, pace=False)
         assert stats.failed == 5 and stats.stopped == "failures"
+
+
+END = date(2026, 11, 19)
+
+
+def loaded_since(day: date, n: int = 6) -> list[CellInfo]:
+    cells = catalonia_cells(catalonia_grid_cells(loaded=True))[:n]  # backfill skips the rest
+    for c in cells:
+        c.loaded_from = day
+    return cells
+
+
+class TestBackfillCost:
+    def test_one_request_per_280_days_each_weighted_by_its_length(self):
+        # 2025-01-01 .. 2026-11-19 is 688 days: 280 + 280 + 128 -> 20 + 20 + 10 calls
+        assert (END - BACKFILL_FROM).days + 1 == 688
+        assert backfill_cost(BACKFILL_FROM, END) == 50
+
+    def test_a_range_of_exactly_one_chunk_is_one_request(self):
+        assert backfill_cost(date(2026, 1, 1), date(2026, 1, 1) + timedelta(days=279)) == 20
+
+    def test_a_day_costs_at_least_one_call(self):
+        assert backfill_cost(date(2026, 1, 1), date(2026, 1, 1)) == 1
+
+    def test_ends_the_day_before_the_refresh_window(self):
+        # the refresh rewrites today-10 .. yesterday (REFRESH_WINDOW_DAYS = 10)
+        assert backfill_end(date(2026, 11, 30)) == date(2026, 11, 19)
+
+
+class TestBackfill:
+    async def test_only_cells_that_start_after_the_first_day_are_fetched(self):
+        cells = loaded_since(date(2026, 1, 29))
+        cells[0].loaded_from = date(2024, 12, 1)  # already reaches it
+        cells.append(CellInfo("unloaded", 41.6, 2.0, 500.0))  # never loaded: `load` does it
+        cells[1].loaded_to = None
+        loader = FakeLoader()
+        stats = await backfill_pending(
+            FakeStore(cells), loader, 10**6, BACKFILL_FROM, END, sleep=no_sleep, pace=False
+        )
+        done = {cid for cid, _, _ in loader.backfilled}
+        assert cells[0].id not in done and cells[1].id not in done
+        assert stats.backfilled == len(done) == 4
+
+    async def test_each_cell_gets_the_whole_range_and_costs_what_the_estimate_says(self):
+        cells = loaded_since(date(2026, 1, 29), 3)
+        loader = FakeLoader()
+        stats = await backfill_pending(
+            FakeStore(cells), loader, 10**6, BACKFILL_FROM, END, sleep=no_sleep, pace=False
+        )
+        assert {(s, e) for _, s, e in loader.backfilled} == {(BACKFILL_FROM, END)}
+        assert stats.calls == 3 * backfill_cost(BACKFILL_FROM, END)
+
+    async def test_budget_stops_before_overspending_and_a_second_run_resumes(self):
+        cells = loaded_since(date(2026, 1, 29), 6)
+        store, loader = FakeStore(cells), FakeLoader()
+        cost = backfill_cost(BACKFILL_FROM, END)
+        first = await backfill_pending(
+            store, loader, cost * 4 + 7, BACKFILL_FROM, END, sleep=no_sleep, pace=False
+        )
+        assert first.backfilled == 4 and first.stopped == "budget" and first.pending == 2
+        second = await backfill_pending(
+            store, loader, 10**6, BACKFILL_FROM, END, sleep=no_sleep, pace=False
+        )
+        assert second.backfilled == 2 and second.stopped is None
+        ids = [cid for cid, _, _ in loader.backfilled]
+        assert len(ids) == len(set(ids)) == 6  # nothing fetched twice
+
+    async def test_limit_caps_the_cells_of_a_run(self):
+        loader = FakeLoader()
+        stats = await backfill_pending(
+            FakeStore(loaded_since(date(2026, 1, 29))), loader, 10**6, BACKFILL_FROM, END,
+            limit=2, sleep=no_sleep, pace=False,
+        )
+        assert stats.backfilled == 2
+
+    async def test_a_429_stops_the_run_and_the_cell_stays_pending(self):
+        cells = loaded_since(date(2026, 1, 29), 4)
+        second = catalonia_cells(cells)[1].id
+        store = FakeStore(cells)
+        stats = await backfill_pending(
+            store, FakeLoader({second: too_many_requests()}), 10**6, BACKFILL_FROM, END,
+            sleep=no_sleep, pace=False,
+        )
+        assert stats.stopped == "rate-limit" and stats.backfilled == 1
+        assert store.cells[second].loaded_from == date(2026, 1, 29)
+
+    async def test_nothing_to_do_when_every_cell_reaches_the_first_day(self):
+        stats = await backfill_pending(
+            FakeStore(loaded_since(BACKFILL_FROM)), FakeLoader(), 10**6, BACKFILL_FROM, END,
+            sleep=no_sleep, pace=False,
+        )
+        assert stats.backfilled == 0 and stats.stopped is None and stats.pending == 0
 
 
 class TestRefresh:

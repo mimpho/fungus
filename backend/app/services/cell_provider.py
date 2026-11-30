@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 HISTORY_DAYS = 280  # 180 of timeline + 100 of calculation warm-up
 FORECAST_DAYS = 16
 REFRESH_WINDOW_DAYS = 10  # recent days re-fetched by the daily refresh
+BACKFILL_CHUNK_DAYS = HISTORY_DAYS  # an archive request of the size a first load already makes
 LOOKUP_CACHE_SIZE = 5000
 # After a failed resolve or load, the same point / cell is not asked again for this long (a 429
 # keeps it away for its own Retry-After). Every page asks 5 endpoints of the same point; without
@@ -81,7 +82,7 @@ class CellStore(Protocol):
     async def upsert_rows(self, rows: list[dict]) -> None: ...
     async def history(self, cell_id: str) -> list: ...
     async def mark_loaded(
-        self, cell_id: str, loaded_from: date, loaded_to: date, at: datetime
+        self, cell_id: str, loaded_from: date, loaded_to: date, at: datetime | None
     ) -> None: ...
 
 
@@ -217,6 +218,30 @@ class CellProvider:
         await store.upsert_rows(build_rows(cell_id, history, forecast, today))
         await store.mark_loaded(
             cell_id, cell.loaded_from or start, max(end, cell.loaded_to or end), self._now()
+        )
+
+    async def backfill(
+        self, store: CellStore, cell_id: str, start: date, end: date
+    ) -> None:
+        """Archive days [start, end] of a cell that is already loaded: the years before its
+        first load, and the days stored before the wind detail existed (a day is rewritten whole,
+        so it gains the three wind figures). Requests of BACKFILL_CHUNK_DAYS days, nothing from
+        the forecast: `end` must be an archive day. Resumable by cell: `loaded_from` moves back
+        to `start` only when every chunk is stored. `refreshed_at` is left as it was, so the daily
+        refresh and its start-up recovery do not take the backfill for a refresh."""
+        cell = await store.get_cell(cell_id)
+        today = self._today()
+        day = start
+        while day <= end:
+            last = min(day + timedelta(days=BACKFILL_CHUNK_DAYS - 1), end)
+            history, _ = await self._fetch(cell, day, last)
+            await store.upsert_rows(build_rows(cell_id, history, [], today))
+            day = last + timedelta(days=1)
+        await store.mark_loaded(
+            cell_id,
+            min(start, cell.loaded_from or start),
+            cell.loaded_to or end,
+            cell.refreshed_at,
         )
 
     # ── Resolution ────────────────────────────────────────────────────────────
