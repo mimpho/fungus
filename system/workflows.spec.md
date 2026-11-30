@@ -103,6 +103,14 @@ git push origin vX.Y.0
 
 The tag goes only once the merge is in `origin/main`, with the commit hash written out, and it is pushed on its own (no `--tags`). A later docs PR does not move it.
 
+**One-branch epic (retro v7.9, `epic/observatory-zone-time`):** an epic may live on a single branch, `feat/<epic>`, with commits per task (code, then docs), when separate branches would cost more in integrations than they give. There is no squash into an epic branch: at the close that branch is renamed to `epic/<epic>`, which gets the PR into `main` (*Create a merge commit*), so `main` keeps its commits one by one. The PRD says at kick-off that the epic works this way. The retrospective and the release commits come **before** the rename, because `CLAUDE.md` lets Claude commit on `feat/*`, not on `epic/*`. Then, all by the human, one command at a time:
+
+1. Push `feat/<epic>`, so that CI checks the last commit.
+2. Rename it: `git branch -m epic/<epic>`.
+3. Push it: `git push -u origin epic/<epic>`. The `epic/*` ruleset requires a PR and the checks; whether it lets this push create the branch was not verified when the rule was written. If it refuses, say so before anything is switched off.
+4. Delete the old remote `feat/<epic>`, only once the new branch is on `origin`.
+5. PR into `main` and tag, as in «Epic → main».
+
 **Syncing a feature branch with its epic**: rebase, never merge.
 
 ```bash
@@ -215,6 +223,8 @@ Produce two documents in `memory/`:
 
 **Components with states:** a component with several states or behaviours (accordion, sticky bar, placeholder, popover) is agreed with a table of options before it is coded, with the states it has and what stays the same height; the visual iterations then adjust details, not the model.
 
+**What a drawing shows (retro v7.9):** the drawings of a component show it with the fullest content it can have, at 360 px and in the dark theme besides any other size or theme, and say what it hides or replaces. In `epic/observatory-zone-time` a header button was built that hid the corner's notes and photos, and the calendar's dark colours took several rounds once built.
+
 **Stacked components (retro of `epic/observatory-species-filter`):** when several elements share an edge (the phone's bottom sheets: tab bar, species, point), the kick-off table also gives, per device, the **order of the stack, what folds when another one opens, what only a tap on it unfolds, and what really closes**. T4 settled these live (accordion, fold instead of close, desktop column) after building positions one by one, and the stack had to be rebuilt as one column in the page's flow. Stacked elements go in the same flow container, never positioned one by one from measured heights.
 
 **Where each control sits:** the same kick-off table gives, for every new control, its place on desktop and on phone (Vista moved twice in `epic/observatory-navigation`, and on the phone it only found its place in T2).
@@ -228,6 +238,8 @@ Produce two documents in `memory/`:
 **Experiments:** a task that Marcos wants to see live before deciding is built as an experiment: its own folder, one hook-in line in the page and a switch (`localStorage`), with the recipe to remove it written in the plan («as built»), as in T4 of `epic/observatory-species-filter`. Anything it removes or reworks outside its scope (the old territory ranking, the phone's tab bar) is said in the plan and in the CHANGELOG, or gets its own task.
 
 **Pixel alignment:** controls that must line up with another element (a ×, a handle) use px, not `rem` (base 18 px), and fixed heights where a neighbour's position depends on them; a scroll bar changes the width of what it holds, so a sheet that must not scroll gets its height from its content with a few px of slack (`memory/gotchas.md`, «Frontend — bottom sheets»).
+
+**Open points when a task is accepted (retro v7.9):** when Marcos accepts a task, a general approval included («va bien», «lo dejamos»), Claude lists its open points in the same message, and before the next task starts each one is recorded as **checked** (by whom), **loose end** (in `memory/pending.md`) or **discarded** (Marcos). None stays only as «not done» in the plan. In `epic/observatory-zone-time` two tasks reached the release with their checks open.
 
 **Contrast per task:** a UI task of an epic with a contrast target in its PRD (≥ 4.5:1 for text) measures it in the light and the dark theme before it closes, with the real surface behind the text; it does not wait for the last task (T5 of `epic/observatory-navigation` found failures from T1–T4). Disabled items are exempt.
 
