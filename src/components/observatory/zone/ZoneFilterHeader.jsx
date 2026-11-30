@@ -38,6 +38,10 @@ function Pill({ label, removeLabel, onRemove, photo = undefined, className = '',
  * `summary`: { speciesId, photo, name, dateText (null while the limits are unknown), pillText (a shorter one for
  * the date's pill, or null), dateActive }.
  * With `onOpen` the whole head is also a button (`openProps` go on it), behind the pills.
+ * «Zona filtrada por» is a heading like the other cards', wherever the filters are: it makes them read as a block.
+ * The heading is drawn like the zone's name in the layer's header. A filter's pill stands 8px under it; plain text
+ * sits closer. Either way the head is 64px tall (26 of heading and 38 under it), so that taking a filter off does
+ * not move what is below.
  */
 export function ZoneFilterHeader({ summary, onClearSpecies, onClearDate, trailing = null, onOpen = null, openProps = {}, className = '' }) {
   const { t } = useApp()
@@ -49,7 +53,7 @@ export function ZoneFilterHeader({ summary, onClearSpecies, onClearDate, trailin
   }
   const { speciesId, photo, name, dateText, pillText, dateActive } = summary
   return (
-    <div ref={rootRef} tabIndex={-1} data-testid="zone-filter-header" className={`relative w-full min-w-0 flex items-center gap-2 text-left outline-none ${className}`}>
+    <div ref={rootRef} tabIndex={-1} data-testid="zone-filter-header" className={`relative w-full min-w-0 flex items-center text-left outline-none ${className}`}>
       {onOpen && (
         <button
           type="button"
@@ -60,22 +64,24 @@ export function ZoneFilterHeader({ summary, onClearSpecies, onClearDate, trailin
           {...openProps}
         />
       )}
-      {/* What is not a pill lets the taps through to the button behind */}
-      <div className={`relative min-w-0 flex-1 flex flex-col gap-[2px] ${onOpen ? 'pointer-events-none' : ''}`}>
-        <span className="truncate text-[11px] leading-[16px] uppercase tracking-[1.4px] font-medium text-muted">{t.obsZoneFilteredBy}</span>
-        <div className="h-[30px] flex items-center gap-2 min-w-0 text-[15px] font-medium text-cream">
-          {speciesId
-            ? <Pill testId="zone-pill-species" className="min-w-0 shrink" photo={photo} label={name} removeLabel={t.obsZoneRemoveSpecies} onRemove={clear(onClearSpecies)} />
-            : <span className="min-w-0 truncate">{name}</span>}
-          {dateText && !speciesId && !dateActive && <span aria-hidden="true" className="-mx-1">·</span>}
-          {dateText && (dateActive
-            ? <Pill testId="zone-pill-date" className="shrink-0" label={pillText ?? dateText} removeLabel={t.obsZoneRemoveDate} onRemove={clear(onClearDate)} />
-            : <span data-testid="zone-filter-date" className="shrink-0">{dateText}</span>)}
+      <div className={`w-full min-w-0 flex items-start gap-2 ${onOpen ? 'pointer-events-none' : ''}`}>
+        {/* What is not a pill lets the taps through to the button behind */}
+        <div className={`relative min-w-0 flex-1 flex flex-col ${onOpen ? 'pointer-events-none' : ''}`}>
+          <h3 className="truncate font-display font-bold text-[22px] leading-[26px] tracking-[0.3px] text-cream">{t.obsZoneFilteredBy}</h3>
+          <div className={`h-[30px] flex items-center gap-2 min-w-0 text-[15px] font-medium text-cream ${speciesId || dateActive ? 'mt-[8px]' : 'mt-[2px] mb-[6px]'}`}>
+            {speciesId
+              ? <Pill testId="zone-pill-species" className="min-w-0 shrink" photo={photo} label={name} removeLabel={t.obsZoneRemoveSpecies} onRemove={clear(onClearSpecies)} />
+              : <span className="min-w-0 truncate">{name}</span>}
+            {dateText && !speciesId && !dateActive && <span aria-hidden="true" className="-mx-1">·</span>}
+            {dateText && (dateActive
+              ? <Pill testId="zone-pill-date" className="shrink-0" label={pillText ?? dateText} removeLabel={t.obsZoneRemoveDate} onRemove={clear(onClearDate)} />
+              : <span data-testid="zone-filter-date" className="shrink-0">{dateText}</span>)}
+          </div>
         </div>
+        {trailing
+          ? <span className="relative self-center">{trailing}</span>
+          : <span aria-hidden="true" className="relative pointer-events-none shrink-0 mt-[3px] text-cream [&>svg]:w-[20px] [&>svg]:h-[20px]">{IC.filter}</span>}
       </div>
-      {trailing
-        ? <span className="relative">{trailing}</span>
-        : <span aria-hidden="true" className="relative pointer-events-none shrink-0 text-cream [&>svg]:w-[20px] [&>svg]:h-[20px]">{IC.filter}</span>}
     </div>
   )
 }

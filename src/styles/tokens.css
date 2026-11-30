@@ -144,6 +144,20 @@
   --ui-score-low-bar:        #ef4444;   /* red — <30 (Malo)           */
   --ui-score-low-text:       #f87171;   /* light red                  */
 
+  /* Score fills: the pill (components/ui/ScorePill.jsx), the calendar's days and every score bar. Soft tones,
+     a set per theme; each has its own ink, ≥4.5:1. Dark: white, except on the yellow and the lime, set apart
+     from the orange and from the page, which take the dark ink. */
+  --ui-score-high-fill:      #328462;
+  --ui-score-high-ink:       #ffffff;
+  --ui-score-good-fill:      #9cb44c;
+  --ui-score-good-ink:       #2b2a1f;
+  --ui-score-ok-fill:        #d9a62e;
+  --ui-score-ok-ink:         #2b2a1f;
+  --ui-score-mid-fill:       #af6226;
+  --ui-score-mid-ink:        #ffffff;
+  --ui-score-low-fill:       #ab4742;
+  --ui-score-low-ink:        #ffffff;
+
   /* Observatory map navigation (epic/observatory-navigation). The floating controls of the map share
      one surface; the active tab, the open Vista button and the panel switch use the tokens below. */
   --map-surface:          var(--color-search-bg);
@@ -312,6 +326,18 @@
   --ui-score-low-bar:        #dc2626;   /* mid red          */
   --ui-score-low-text:       #b91c1c;   /* dark red         */
   --meteo-bar-good:          var(--ui-score-good-bar);
+  /* Score fills — light: lighter tones of the dark theme's (the same hue and chroma in OKLCH), under the theme's
+     ink (≥5:1). `ok` keeps a stronger yellow, apart from `mid`'s orange */
+  --ui-score-high-fill:      #6dbd98;
+  --ui-score-high-ink:       #2b2a1f;
+  --ui-score-good-fill:      #a3bc54;
+  --ui-score-good-ink:       #2b2a1f;
+  --ui-score-ok-fill:        #f0b429;
+  --ui-score-ok-ink:         #2b2a1f;
+  --ui-score-mid-fill:       #ed9b62;
+  --ui-score-mid-ink:        #2b2a1f;
+  --ui-score-low-fill:       #e67c74;
+  --ui-score-low-ink:        #2b2a1f;
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */

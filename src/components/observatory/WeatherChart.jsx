@@ -7,6 +7,7 @@ import { useIsPhone } from '../../hooks/useIsPhone'
 import { ObsModal } from './ObsModal'
 import { Timeline } from './Timeline'
 import { SCORE_BANDS, getScoreBand } from '../../lib/scoreBands'
+import { ScorePill } from '../ui/ScorePill'
 import {
   TABS, fmt, indexAt, labelIndexes, niceRange, smoothArea, smoothPath, smoothPoints, scaleY, ticks, tableRow, eventText,
 } from '../../lib/chartData'
@@ -41,6 +42,10 @@ const TEMP_BAND_OPACITY = 0.55
 // Middle of each score band (see scoreBands.js), bottom to top; the ends repeat the first and last colour
 const SCORE_STOPS = [[0, 'low'], [15, 'low'], [42.5, 'mid'], [62.5, 'ok'], [77.5, 'good'], [92.5, 'high'], [100, 'high']]
 const HEIGHT = 300, TOP = 30, BOTTOM = 272, LEFT_DEFAULT = 40
+// The room at the plot's right: more when the rain tab draws the accumulated rain's axis there
+const RIGHT_DEFAULT = 12, RIGHT_AXIS = 44
+// On a phone the plot's box runs this far into the card's padding (`-mr-3`, 0.75rem of the 18px root)
+const PHONE_BLEED = 13.5
 const RAIN_MAX_MM = 40
 
 const stroke = (color, width, dash, opacity = 1) => ({ stroke: color, strokeWidth: width, strokeDasharray: dash, strokeOpacity: opacity, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round' })
@@ -134,7 +139,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
   const strip = tab === 'score' && layers.limit
   const rightAxis = tab === 'rain' && layers.acc
   const height = HEIGHT + (strip ? 26 : 0)
-  const right = rightAxis ? 44 : 12
+  const right = rightAxis ? RIGHT_AXIS : RIGHT_DEFAULT
   const plotW = Math.max(60, width - LEFT - right)
   const step = plotW / NT
   const cx = i => LEFT + step * i + step / 2
@@ -644,7 +649,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
           style={{ top: TOP, [tipLeft ? 'right' : 'left']: tipLeft ? width - cx(hover) + 10 : cx(hover) + 10 }}
         >
           <p className="font-medium mb-0.5">{formatDay(hoveredAhead.date, lang)}</p>
-          <p className="font-display font-bold text-2xl leading-none mb-1" style={{ color: `var(--ui-score-${getScoreBand(hoveredAhead.score).key}-text)` }}>{hoveredAhead.score}</p>
+          <p className="mb-1"><ScorePill score={hoveredAhead.score} /></p>
           {futureTipLines(hoveredAhead, t, lang).map(([label, value]) => (
             <p key={label} className="flex justify-between gap-3"><span className="text-cream/70">{label}</span><span>{value}</span></p>
           ))}
@@ -659,7 +664,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
         >
           <p className="font-medium mb-0.5">{formatDay(hovered.date, lang)}</p>
           {tab === 'score' && hovered.v2 && (
-            <p className="font-display font-bold text-2xl leading-none mb-1" style={{ color: `var(--ui-score-${getScoreBand(hovered.v2.score).key}-text)` }}>{hovered.v2.score}</p>
+            <p className="mb-1"><ScorePill score={hovered.v2.score} /></p>
           )}
           {tipLines(tab, hovered, t, lang).map(([label, value]) => (
             <p key={label} className="flex justify-between gap-3"><span className="text-cream/70">{label}</span><span>{value}</span></p>
@@ -714,7 +719,7 @@ function DataTable({ days }) {
           {rows.map(r => (
             <tr key={r.date} className="even:bg-cream/[0.06]">
               <th scope="row" className="px-2 py-2 font-medium whitespace-nowrap text-left">{r.day}</th>
-              <td className="px-2 py-2 font-semibold" style={r.score != null ? { color: `var(--ui-score-${getScoreBand(r.score).key}-text)` } : undefined}>{r.score ?? '–'}</td>
+              <td className="px-2 py-2 font-semibold">{r.score != null ? <ScorePill score={r.score} size="sm" /> : '–'}</td>
               <td className="px-2 py-2">{fmt(r.rain, lang)}</td>
               <td className="px-2 py-2">{fmt(r.max, lang)}</td>
               <td className="px-2 py-2">{fmt(r.min, lang)}</td>
@@ -741,7 +746,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
   const [askedEvent, setAskedEvent] = useState(null)
   const uid = useId()
   // On a phone the card keeps the page's side margin like the others, but its padding is smaller and the plot itself runs out into that padding (almost to the card's edges), so it is as wide as it can be,
-  // the tabs are a selector and there is no timeline: dragging the chart moves the window
+  // and the tabs are a selector. The timeline is the desktop's
   const phone = useIsPhone()
   const [tab, setTab] = useState('score')
   const [layers, setLayers] = useState({ events: true, limit: false, acc: true })
@@ -810,7 +815,11 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
           )}
         </div>
 
-        {!phone && <Timeline tab={tab} {...timeline} />}
+        {/* As wide as the plot above it, from its left edge to its right one */}
+        <Timeline tab={tab} {...timeline} inset={{
+          marginLeft: phone ? 0 : LEFT_DEFAULT,
+          marginRight: (tab === 'rain' && layers.acc ? RIGHT_AXIS : RIGHT_DEFAULT) - (phone ? PHONE_BLEED : 0),
+        }} />
 
         {vm.hasData && (
           <div className="border-t border-cream/10 pt-3 space-y-3">

@@ -5,6 +5,7 @@ import { useSpecies } from '../../hooks/useSpecies'
 import { useCornerInsights } from '../../hooks/useCornerInsights'
 import { speciesName } from '../../lib/speciesList'
 import { getScoreBand } from '../../lib/scoreBands'
+import { ScorePill } from '../ui/ScorePill'
 import { formatCoords, samePoint } from '../../lib/observatoryView'
 import { applyCornerFilters, comarcasOf, DEFAULT_SORT, forestOf, forestsOf, SORTS } from '../../lib/cornerFilters'
 import { DEFAULT_KIND, KINDS, kindMeta, pinSvg } from '../../lib/cornerKinds'
@@ -43,7 +44,9 @@ function CardMeter({ info, label }) {
     <>
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-cream/70 text-xs truncate pr-2">{label}</span>
-        <span data-testid="saved-score" className={`text-xs font-semibold ${band.text}`}>{info.score} · {t[band.obsKey]}</span>
+        <span data-testid="saved-score" className="flex items-center gap-1.5 text-xs font-semibold text-cream">
+          <ScorePill score={info.score} size="sm" /> {t[band.obsKey]}
+        </span>
       </div>
       <div className="progress-bar" aria-hidden="true">
         <div className={`progress-fill ${band.bar}`} style={{ width: `${Math.min(100, Math.max(0, info.score))}%` }} />

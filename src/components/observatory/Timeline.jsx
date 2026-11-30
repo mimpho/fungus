@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { getScoreBand } from '../../lib/scoreBands'
-import { fill } from '../../lib/thermometer'
+import { fill, formatDay } from '../../lib/thermometer'
+import { addDays } from '../../lib/layerDays'
 import {
   centreOn, dayWithYear, dragWindow, keyWindow, minLength, monthMarks, monthName, weeklyBars,
 } from '../../lib/timeline'
@@ -16,27 +17,36 @@ const pct = (i, length) => `${((i / length) * 100).toFixed(3)}%`
 
 /**
  * The strip under the chart: the whole series of the point as weekly bars (of what the active
- * tab shows) with the window over it. Drag the window to move it, drag its edges to stretch it
+ * tab shows) with a frame over the days the chart draws: the window and the ones after it (`after`:
+ * { real, ahead }; the days ahead are past the strip's end), so that the chart's marker stays inside. Drag the window to move it, drag its edges to stretch it
  * (7–180 days), click outside to centre it there, or use the keyboard (see keyWindow). The
  * window follows the pointer live (`onDraft`) and is committed on release (`onCommit`).
  * `series` are the days of the whole answer, `win` = { a, b } the window shown and `bounds` what limits
  * it (see dragWindow). `isNow`: the zone is on «now», with nothing to go back to. `marker` is the place of the
- * zone's day when the window's end is not it (past the strip's end for a future one).
+ * zone's day when the window's end is not it (past the strip's end for a future one). `inset`: the side margins
+ * that make the strip as wide as the chart's plot; the window's handles stick 14px out of it.
  */
-export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday, isNow, marker = null }) {
+export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday, isNow, marker = null, after = { real: 0, ahead: 0 }, inset }) {
   const { t, lang } = useApp()
   const length = series.length
   const dragRef = useRef(null)
   const bars = useMemo(() => weeklyBars(series, tab), [series, tab])
   const marks = useMemo(() => monthMarks(series), [series])
-  const n = win.b - win.a + 1
+  // The frame's last day on the strip; what is dragged is still the window, which ends `after.real` days before
+  const end = Math.min(length - 1, win.b + after.real)
+  const n = end - win.a + 1
 
-  const from = series[win.a]?.date, to = series[win.b]?.date
-  const label = `${dayWithYear(from, lang)} – ${dayWithYear(to, lang)} · ${fill(t.obsChNDaysOption, { n }, lang)}`
-  const aria = fill(t.obsTlAria, { n, from: dayWithYear(from, lang), to: dayWithYear(to, lang) }, lang)
+  const from = series[win.a]?.date
+  const to = series[end] && (after.ahead ? addDays(series[end].date, after.ahead) : series[end].date)
+  const days = fill(t.obsChNDaysOption, { n }, lang) + (after.ahead ? ` + ${fill(t.obsTlAhead, { n: after.ahead }, lang)}` : '')
+  // Of one year, it is written once
+  const sameYear = from && to && from.slice(0, 4) === to.slice(0, 4)
+  const dates = `${sameYear ? formatDay(from, lang) : dayWithYear(from, lang)} – ${dayWithYear(to, lang)}`
+  const label = `${dates} · ${days}`
+  const aria = fill(t.obsTlAria, { n: n + after.ahead, from: dayWithYear(from, lang), to: dayWithYear(to, lang) }, lang)
 
   const left = win.a / length * 100
-  const right = (win.b + 1) / length * 100
+  const right = (end + 1) / length * 100
 
   function position(e) {
     const r = e.currentTarget.getBoundingClientRect()
@@ -53,7 +63,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
     if (Math.abs(px - lpx) <= EDGE_PX && px <= lpx + 8) mode = 'l'
     else if (Math.abs(px - rpx) <= EDGE_PX && px >= rpx - 8) mode = 'r'
     else if (px < lpx || px > rpx) {
-      start = centreOn(win, day, bounds)
+      start = centreOn(win, day - after.real / 2, bounds)
       onDraft(start)
     }
     dragRef.current = { mode, x0: px, start, width, latest: start }
@@ -88,23 +98,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
 
   return (
     <div className="space-y-1.5">
-      {/* Two lines, always: the dates (with «back to today» at the right, which only comes and goes
-          inside its own fixed-height line) and the hint below */}
-      <div className="text-xs">
-        <div className="flex items-center justify-between gap-x-3 min-h-[1.625rem]">
-          <span data-testid="timeline-label" className="text-cream font-semibold">{label}</span>
-          {!isNow && (
-            <button
-              type="button"
-              onClick={onToday}
-              className="shrink-0 px-2.5 py-0.5 rounded-xl glass obs-btn text-cream text-xs font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
-            >
-              {t.obsTlToday}
-            </button>
-          )}
-        </div>
-        <p className="text-cream/60">{t[TAB_LABEL[tab]]} · {t.obsTlHint}</p>
-      </div>
+      <p className="text-xs text-cream/60">{t[TAB_LABEL[tab]]} · {t.obsTlHint}</p>
 
       <div
         role="slider"
@@ -115,12 +109,13 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         aria-valuenow={win.b}
         aria-valuetext={label}
         data-testid="timeline"
+        style={inset}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
         onKeyDown={key}
-        className="relative h-[104px] mx-3.5 touch-none cursor-grab active:cursor-grabbing select-none outline-none focus-visible:ring-2 focus-visible:ring-cream/50 rounded-md"
+        className="relative h-[104px] touch-none cursor-grab active:cursor-grabbing select-none outline-none focus-visible:ring-2 focus-visible:ring-cream/50 rounded-md"
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-[18px] rounded-md bg-cream/[0.08]" />
         {marks.map(m => (
@@ -136,7 +131,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         ))}
         {bars.map(b => {
           if (b.fraction === null) return null
-          const inside = b.i0 + b.n > win.a && b.i0 <= win.b
+          const inside = b.i0 + b.n > win.a && b.i0 <= end
           const color = tab === 'score' ? `var(--ui-score-${getScoreBand(b.value).key}-bar)` : BAR_COLOR[tab]
           return (
             <span
@@ -165,10 +160,31 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
             aria-hidden="true"
             data-testid="timeline-marker"
             className="absolute top-0 bottom-[14px] w-[2.5px] -translate-x-1/2 bg-coffee-light pointer-events-none"
-            style={{ left: `${Math.min(100, ((marker + 0.5) / length) * 100).toFixed(3)}%` }}
+            // Inside the strip with its dot (9px): a day past the strip's end stays at its right edge
+            style={{ left: `clamp(4.5px, ${(((marker + 0.5) / length) * 100).toFixed(3)}%, calc(100% - 4.5px))` }}
           >
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[9px] h-[9px] rounded-full bg-coffee-light border-[1.5px] border-cream" />
           </span>
+        )}
+      </div>
+
+      {/* The window's dates, under the strip, with «back to today» at the right: it comes and goes inside the
+          row's own fixed height */}
+      <div className="flex items-center justify-between gap-x-3 min-h-[1.625rem] text-xs">
+        {/* On a phone the dates and the days take a line each */}
+        <span data-testid="timeline-label" className="text-cream font-semibold">
+          <span className="block sm:inline">{dates}</span>
+          <span className="hidden sm:inline"> · </span>
+          <span className="block sm:inline">{days}</span>
+        </span>
+        {!isNow && (
+          <button
+            type="button"
+            onClick={onToday}
+            className="shrink-0 px-2.5 py-0.5 rounded-xl glass obs-btn text-cream text-xs font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
+          >
+            {t.obsTlToday}
+          </button>
         )}
       </div>
     </div>

@@ -65,7 +65,9 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
   const offset = shown && zoneDay && base ? dayIndex(shown.all, zoneDay) - base.b : 0
   const bounds = limits ? { floor: limits.floor, maxDate: limits.maxDate } : {}
   // While the window is dragged, the day under the marker, which is what the release will write
-  const mark = draft && shown && base && draft.b !== base.b ? markerDay(shown.all, draft, offset, bounds) : zoneDay
+  // The marker never falls before the window: one shortened from its end takes it along to its first day
+  const offsetIn = w => Math.max(offset, w.a - w.b)
+  const mark = draft && shown && base && draft.b !== base.b ? markerDay(shown.all, draft, offsetIn(draft), bounds) : zoneDay
 
   function leave() {
     setHeld(null)
@@ -76,7 +78,7 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
   function commit(next) {
     if (next.toNow) { setHeld(null) }
     if (!shown || (sameWindow(next, committed) && !next.toNow)) { setDraft(null); return }
-    const written = commitOf(shown.all, next, committed, { until, days }, { offset, ...bounds, today: todayIso() })
+    const written = commitOf(shown.all, next, committed, { until, days }, { offset: offsetIn(next), ...bounds, today: todayIso() })
     if (written.until === until && written.days === days && next.b === committed.b) { setDraft(null); return }
     setDraft(next)
     if (!next.toNow) setHeld({ from: until, for: written.until, end: shown.all[next.b].date })
@@ -119,14 +121,16 @@ export function ChartSection({ series, zone, limits = null, speciesName, range, 
   const timeline = shown && {
     series: shown.all,
     win: shown.win,
-    bounds: { length: shown.all.length, days, floor: floorIndex },
+    bounds: { length: shown.all.length, days, floor: floorIndex, keep: zoneDay ? dayIndex(shown.all, zoneDay) : null },
+    // What the chart draws after the window: real days (on the strip) and days past the last one with data
+    after: { real: tail.length, ahead: future.length },
     onDraft: setDraft,
     onCommit: commit,
     onToday: leave,
     // Something to go back from: another date, or a window that «now» does not put there
     isNow: zone.mode === 'now' && (!shown || shown.win.b === shown.all.length - 1),
-    // The timeline marks the day only where its window's end does not say it
-    marker: shown && mark && dayIndex(shown.all, mark) !== shown.win.b && !(zone.mode === 'now' && shown.win.b === shown.all.length - 1) ? dayIndex(shown.all, mark) : null,
+    // The timeline marks the day only where the right edge of what it draws does not say it
+    marker: shown && mark && !(tail.length === 0 && (dayIndex(shown.all, mark) === shown.win.b || (zone.mode === 'now' && shown.win.b === shown.all.length - 1))) ? dayIndex(shown.all, mark) : null,
   }
 
   const dim = vm ? '' : 'opacity-60'

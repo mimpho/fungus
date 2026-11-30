@@ -4,6 +4,7 @@ import { useApp } from '../../contexts/AppContext'
 import { getScoreBand } from '../../lib/scoreBands'
 import { buildThermometer, datedStrings, fill } from '../../lib/thermometer'
 import { InfoTip } from './InfoTip'
+import { ScorePill } from '../ui/ScorePill'
 import { SCROLL_THIN } from './scrollStyles'
 
 // Same five bands and proportions as the score scale everywhere else (30/25/15/15/15)
@@ -58,8 +59,8 @@ export function Thermometer({ snap, note = null, dated = false }) {
       </div>
 
       <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-        <div className="flex items-end gap-2">
-          <span data-testid="thermo-score" className={`font-display text-6xl font-bold leading-[0.8] ${vm.band.text}`}>{vm.score}</span>
+        <div className="flex items-end gap-2.5">
+          <ScorePill data-testid="thermo-score" score={vm.score} size="xl" />
           <span>
             <span data-testid="thermo-band" className="block font-display text-2xl font-bold leading-[0.75] text-cream">{vm.bandLabel}</span>
             <span className="flex items-center gap-1 text-xs text-cream/50 mt-1">
@@ -69,12 +70,12 @@ export function Thermometer({ snap, note = null, dated = false }) {
           </span>
         </div>
 
-        <div className="flex-1 min-w-[16rem] space-y-2" aria-hidden="true">
+        <div className="flex-1 min-w-[min(22rem,100%)] space-y-2" aria-hidden="true">
           <div className="relative grid gap-[3px] h-2.5" style={{ gridTemplateColumns: TEMPLATE }}>
             {SEGMENTS.map((s, i) => (
               <div
                 key={s.key}
-                className={`score-bar-${s.key} opacity-60 ${i === 0 ? 'rounded-l-full' : ''} ${i === SEGMENTS.length - 1 ? 'rounded-r-full' : ''}`}
+                className={`score-bar-${s.key} ${i === 0 ? 'rounded-l-full' : ''} ${i === SEGMENTS.length - 1 ? 'rounded-r-full' : ''}`}
               />
             ))}
             <div
@@ -84,7 +85,7 @@ export function Thermometer({ snap, note = null, dated = false }) {
           </div>
           <div className="grid gap-[3px] text-[11px] text-cream/50" style={{ gridTemplateColumns: TEMPLATE }}>
             {SEGMENTS.map(s => (
-              <span key={s.key} className={s.key === vm.band.key ? `${vm.band.text} font-semibold` : ''}>{t[s.tKey]}</span>
+              <span key={s.key} className={s.key === vm.band.key ? 'text-cream font-semibold' : ''}>{t[s.tKey]}</span>
             ))}
           </div>
         </div>
@@ -138,7 +139,7 @@ export function Thermometer({ snap, note = null, dated = false }) {
               <li key={c.code} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2.5 text-sm">
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white ${c.sign === '+' ? 'score-bar-good' : 'score-bar-low'}`}
+                  className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${c.sign === '+' ? 'score-fill-good' : 'score-fill-low'}`}
                 >
                   {c.sign === '+' ? '+' : '−'}
                 </span>
@@ -179,8 +180,8 @@ export function Thermometer({ snap, note = null, dated = false }) {
                   <span className="text-sm font-medium text-cream">
                     {f.name} <span className="text-xs font-normal text-cream/50">{f.weight}</span>
                   </span>
-                  <span className="text-right leading-tight">
-                    <span className={`block font-display text-2xl font-bold ${band.text}`}>{f.display ?? f.score}</span>
+                  <span className="flex flex-col items-end gap-0.5 leading-tight">
+                    <ScorePill score={f.score}>{f.display ?? f.score}</ScorePill>
                     {f.points != null && (
                       <span data-testid={`thermo-points-${f.key}`} title={t.obsThPointsTitle} className="block text-[11px] text-cream/50 tabular-nums">
                         {f.points > 0 ? '+' : f.points < 0 ? '−' : ''}{Math.abs(f.points)} {t.obsThPointsUnit}

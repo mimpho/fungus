@@ -196,8 +196,8 @@ export function getEdibilityColor(com) {
 // getScoreColor — score thermometer colors (kept for existing callers)
 // =====================================================
 export function getScoreColor(s) {
-  const { bar, text, tKey } = getScoreBand(s)
-  return { bar, text, tKey }
+  const { bar, tKey } = getScoreBand(s)
+  return { bar, tKey }
 }
 
 // =====================================================

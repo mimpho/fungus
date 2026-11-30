@@ -44,16 +44,24 @@
 .calendar-inactive    { background-color: var(--ui-surface-subtle); color: var(--ui-text-muted); }
 
 /* ── OI score ─────────────────────────────────────────────────────────────── */
-.score-text-high  { color: var(--ui-score-high-text); }
-.score-text-good  { color: var(--ui-score-good-text); }
-.score-text-ok    { color: var(--ui-score-ok-text); }
-.score-text-mid   { color: var(--ui-score-mid-text); }
-.score-text-low   { color: var(--ui-score-low-text); }
-.score-bar-high   { background-color: var(--ui-score-high-bar); }
-.score-bar-good   { background-color: var(--ui-score-good-bar); }
-.score-bar-ok     { background-color: var(--ui-score-ok-bar); }
-.score-bar-mid    { background-color: var(--ui-score-mid-bar); }
-.score-bar-low    { background-color: var(--ui-score-low-bar); }
+.score-fill-high  { background-color: var(--ui-score-high-fill); color: var(--ui-score-high-ink); }
+.score-fill-good  { background-color: var(--ui-score-good-fill); color: var(--ui-score-good-ink); }
+.score-fill-ok    { background-color: var(--ui-score-ok-fill);   color: var(--ui-score-ok-ink); }
+.score-fill-mid   { background-color: var(--ui-score-mid-fill);  color: var(--ui-score-mid-ink); }
+.score-fill-low   { background-color: var(--ui-score-low-fill);  color: var(--ui-score-low-ink); }
+/* The pill's shape. Its size is in em, so each size only sets the type */
+.score-pill       { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap;
+                    min-width: 1.75em; padding: 0.12em 0.28em; border-radius: 0.28em; line-height: 1; font-weight: 700;
+                    font-variant-numeric: lining-nums tabular-nums; }
+.score-pill-sm    { font-size: 12px; padding: 0.25em 0.4em; border-radius: 0.45em; }
+.score-pill-md    { font-family: 'Cormorant Garamond', serif; font-size: 24px; }
+.score-pill-lg    { font-family: 'Cormorant Garamond', serif; font-size: 36px; }
+.score-pill-xl    { font-family: 'Cormorant Garamond', serif; font-size: 54px; min-width: 1.25em; padding: 0.08em 0.16em; border-radius: 0.2em; }
+.score-bar-high   { background-color: var(--ui-score-high-fill); }
+.score-bar-good   { background-color: var(--ui-score-good-fill); }
+.score-bar-ok     { background-color: var(--ui-score-ok-fill); }
+.score-bar-mid    { background-color: var(--ui-score-mid-fill); }
+.score-bar-low    { background-color: var(--ui-score-low-fill); }
 
 /* ── Star / follow accent ─────────────────────────────────────────────────── */
 .ui-star-on   { background-color: var(--ui-star-bg); color: var(--ui-star-text); }

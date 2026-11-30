@@ -113,6 +113,7 @@ src/
 │   │   └── Lightbox.jsx
 │   └── ui/
 │       ├── ZoneCard.jsx
+│       ├── ScorePill.jsx        ← how every score is drawn: the figure on its band's fill (`--ui-score-*-fill` / `-ink`, both themes)
 │       ├── Tabs.jsx
 │       ├── FilterPanel.jsx
 │       ├── SearchFilterBar.jsx

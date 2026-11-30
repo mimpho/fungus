@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
+import { ScorePill } from '../ui/ScorePill'
 import { IC, EdibilityTag, getScoreColor, resolveUrl } from '../../lib/helpers'
 import { useSpecies } from '../../hooks/useSpecies'
 import { MODAL, MONTHS } from '../../lib/constants'
@@ -163,8 +164,8 @@ export function ZoneModal({ zone, onClose }) {
             <div className="flex items-center gap-4 surface-subtle rounded-xl p-4">
               <div className="flex-1">
                 <div className="flex justify-between items-center mb-2">
-                  <span className={`text-sm font-semibold ${sc.text}`}>{t[sc.tKey]}</span>
-                  <span className="font-display text-xl font-bold text-cream">{conditions.overallScore}<span className="text-xs text-cream/40 font-sans">/100</span></span>
+                  <span className="text-sm font-semibold text-cream">{t[sc.tKey]}</span>
+                  <span className="flex items-baseline gap-1"><ScorePill score={conditions.overallScore} /><span className="text-xs text-cream/40">/100</span></span>
                 </div>
                 <div className="progress-bar h-[8px]">
                   <div className={`progress-fill ${sc.bar}`} style={{ width: `${conditions.overallScore}%`, height: '8px' }} />
@@ -225,7 +226,6 @@ export function ZoneModal({ zone, onClose }) {
             ) : (
               <div className="space-y-2">
                 {available.map(e => {
-                  const ss = getScoreColor(e.score)
                   return (
                     <div key={e.id} onClick={() => setSelectedSpecies(e)}
                       className="surface-hover flex items-center gap-3 rounded-xl p-3 transition-all cursor-pointer group">
@@ -239,7 +239,7 @@ export function ZoneModal({ zone, onClose }) {
                         <EdibilityTag edibility={e.edibility} variant="glass" />
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <div className={`font-semibold text-sm ${ss.text}`}>{e.score}</div>
+                        <ScorePill score={e.score} size="sm" />
                         <div className="text-cream/40 text-[10px]">~{e.dias} días</div>
                         <svg className="w-3 h-3 text-cream/50 group-hover:text-muted transition-colors ml-auto mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                       </div>

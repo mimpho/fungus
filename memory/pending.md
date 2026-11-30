@@ -4,13 +4,24 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ---
 
-## 🚀 Active: release of one date for the whole observed zone (`epic/observatory-zone-time`, v7.9.0)
+## 🚀 Active: the observed zone's readability (`fix/observatory-zone-readability`, from `main`)
 
-PRD [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md), plan [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md). T1–T5 closed (2026-11-29 and 30; plan, «As built»). Version 7.9.0 and release docs written; build and the 1418 back-end tests pass on 2026-11-30; the Definition of Done is recorded point by point in the plan, «As built — R». **Marcos, 2026-11-30: publish as it is**, with the points not met as loose ends.
+Built, tried by Marcos while building and closed on 2026-11-30 (CHANGELOG; `decisions.md`); front end only, no version bump, no tag. Build passes. **Still to do, Marcos:** push; PR into `main`.
 
-Retrospective held the same day (three changes to `system/workflows.spec.md`, «retro v7.9»). Release commits made on 2026-11-30. **Still to do, Marcos:** push the last commit; PR `feat/observatory-zone-time` → `main` once the checks are green, *Create a merge commit* (no `epic/*` branch; plan, «Release»); tag `v7.9.0` on the merge; the checks after the deploy, recorded point by point (past, «now», +7, a saved point, an old link, the corner).
+**Loose ends (published as they are):**
+- **Not seen by Claude:** the point's card on the map, the chart's tooltip, the zone card's modal, the Dashboard's top cards and, with the final colours, the zone cards and «Mis rincones». The profile writes only the band's word.
+- **Colours** (accepted): the contrast of the calendar's tinted days was not measured, and in dark those of «Buena» and «Muy buena» stay close.
+- **Short landscape (740 × 360):** with the bigger heading the side panel shows no species card without scrolling (it already showed little).
+- **Searching in the sheet:** the date slider stays above the field, so an on-screen keyboard may cover part of the results. Hiding the slider while searching was proposed and not decided.
+- **Timeline:** near the strip's end, dragging the right handle left changes the chart and its dates before the frame's edge moves (up to the 21 days ahead; read from the code, not tried). The line under the strip says the days drawn, not the chosen length. On a touch screen a swipe that starts on the strip does not scroll the page (`touch-none`), and a 20-day window is almost all handles.
 
-**Next after the release:** `epic/observatory-zones-of-interest` (item 3 of «Next epics»).
+**Next after it:** `epic/observatory-zones-of-interest` (item 3 of «Next epics»).
+
+---
+
+## `epic/observatory-zone-time` (v7.9.0, released)
+
+Merged into `main` (PR #220, `3a554bc`) and tagged `v7.9.0` (seen in `origin`, 2026-11-30). **Not recorded:** the checks after the deploy (past, «now», +7, a saved point, an old link, the corner).
 
 **Loose ends of the epic (published as they are):**
 - **Contrast under 4.5:1:** the species list on the sheet and panel (dark 2.4–2.6, light 3.8–3.9; from before the epic) and the shared primary button (below).
