@@ -7,7 +7,7 @@
 
 ## Branch, order and state
 
-One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task, code then docs. Into `epic/observatory-zone-time` by squash, then the epic's PR into `main` with a merge commit.
+One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task, code then docs. **Changed 2026-11-30 (Marcos):** no squash into an epic branch cut from `main`. After the release commits, the branch is renamed to `epic/observatory-zone-time` and gets the PR into `main`, with *Create a merge commit* (steps in «Release»).
 
 **Order (A6):** T1 → T5 → T2 → T3 → T4. T5 takes the corner card out of the right column before T2 rebuilds that column.
 
@@ -15,11 +15,11 @@ One branch, `feat/observatory-zone-time` (PRD, «One branch»): commits per task
 |---|---|
 | 0 · PRD and plan | ✅ 2026-11-29 |
 | T1 · Back end (TDD) | ✅ 2026-11-29 |
-| T5 · Corner card, modal and form | 🟡 built 2026-11-29; the open QA points pending |
-| T2 · Date state, slider, filters column, sheet and panel | 🟡 built and accepted by Marcos 2026-11-29 (general approval); the open QA points not recorded |
+| T5 · Corner card, modal and form | ✅ closed 2026-11-30 (Marcos tested the open points; «As built — R») |
+| T2 · Date state, slider, filters column, sheet and panel | ✅ closed 2026-11-30 (Marcos tested the open points; «As built — R») |
 | T3 · Weather card | ✅ closed by Marcos 2026-11-30 (`6368ef5`; the chart's changes asked along the way in `176df11`) |
 | T4 · Calendar by months | ✅ left as it is by Marcos 2026-11-30 (general approval); the ⬜ point of its QA stands |
-| R · Release (version, QA, retrospective, docs, into `main`) | ⬜ |
+| R · Release (version, QA, retrospective, docs, into `main`) | 🟡 2026-11-30: version 7.9.0, docs, Definition of Done recorded and retrospective held, release commits made; pending: push, rename, PR, tag and the checks after the deploy |
 
 Each stage leaves the app usable: `npm run build` and the back-end tests pass before its commit.
 
@@ -278,8 +278,11 @@ The front end has no tests: `zoneDate.js` and the window functions are checked w
 
 ## Release
 
-- No migration, variable or service (PRD, «Deployment readiness»). Next free MINOR, assigned at the merge.
+- No migration, variable or service (PRD, «Deployment readiness»). Next free MINOR, assigned at the merge: **v7.9.0** if no other epic is merged first (latest tag on 2026-11-30: `v7.8.0`).
 - Version, `CHANGELOG.md`, `README.md` and `system/project.spec.md` in the branch before its PR; retrospective before the epic's PR into `main`.
+- **Order (2026-11-30):** retrospective and release commits on `feat/observatory-zone-time` (Claude, when Marcos asks) → Marcos, one command at a time: push, so that CI checks the last commit → rename to `epic/observatory-zone-time` → push it → delete the old remote `feat/observatory-zone-time`, only once the new one is on `origin` → PR into `main`, *Create a merge commit* → tag on the merge hash.
+- **The `epic/*` ruleset** (read 2026-11-30): it requires a PR and the three checks, with no bypass actor. Whether it lets a new `epic/*` branch be created by push is **not verified**. If the push is refused, Claude says so; the ruleset is only switched off for that push by Marcos.
+- `docs/observatory-zone-history-prd`: not found on 2026-11-30, neither local nor on `origin`. Nothing to delete.
 - Cadence: if the epic passes two or three weeks, the natural cut is after T2.
 
 ## Risks
@@ -458,7 +461,7 @@ Known: the chart's temperature band is not drawn for a species outside the list 
 
 **Marcos, 2026-11-29, after trying it in the browser against his local API:** «ya lo tenemos», and asked for the commit. A general approval: no point was reported one by one, so every ⬜ and 🟡 below stands, the real phone among them. The score graph is in the approved version; he did not rule on it by itself, so it stays behind its switch. The table below is of the first build; the later passes say what was checked after each change.
 
-**Experiment, the score graph** (`zone/curve/ScoreCurve.jsx`): past from the series (one figure per week counted back from yesterday), forecast days from the calendar's answer, drawn with the map's `DayArea`, 40 px high. No request of its own. Switch: `localStorage` `fungus-zone-curve` = `off`. **Recipe to remove:** delete `zone/curve/`; in `ZoneDayBar.jsx` remove the import, `withCurve`, `last` and the `curve` prop (`height` = `BASE_PX`; the `series` and `calendar` props go too, and in `ObservedZone.jsx`'s `slider`); in `DayBar.jsx` the `curve` prop (`barsPx` = `zoneBar ? 0 : BARS_PX`); in `DayArea.jsx` the `height` prop.
+**The score graph** (`zone/curve/ScoreCurve.jsx`; built as an experiment, **kept by Marcos on 2026-11-30**, the code unchanged: its folder, switch and recipe stay): past from the series (one figure per week counted back from yesterday), forecast days from the calendar's answer, drawn with the map's `DayArea`, 40 px high. No request of its own. Switch: `localStorage` `fungus-zone-curve` = `off`. **Recipe to remove:** delete `zone/curve/`; in `ZoneDayBar.jsx` remove the import, `withCurve`, `last` and the `curve` prop (`height` = `BASE_PX`; the `series` and `calendar` props go too, and in `ObservedZone.jsx`'s `slider`); in `DayBar.jsx` the `curve` prop (`barsPx` = `zoneBar ? 0 : BARS_PX`); in `DayArea.jsx` the `height` prop.
 
 **Heights measured (px):** slider 156 in «now», past, future and while dragging (116 without the graph, worked out, not measured). Sheet: closed 76; middle 471 at 375 × 812, 440 at 360 × 740, 594 at 768 × 1024; tall 800 at 812. Column 360 wide at 1024. Panel 360 wide; its button 52 high.
 
@@ -584,3 +587,54 @@ Built 2026-11-30. Front end only: no back-end change, no migration, no new reque
 | Species changed: month kept, dimmed, same card · failed calendar, retry | ✅ done |
 | Seen on screen | ✅ final colours: 1440 × 900 dark (a past month with a past day chosen, whole number in view; a future month) and light. 360 × 740 seen with the earlier colours; other sizes measured only |
 | Real API, screen reader | ⬜ not done |
+
+### R — release
+
+**Checked 2026-11-30** on `5f61385` (clean tree). `git fetch`: `origin/main` has nothing the branch lacks; the branch is 20 commits ahead of it and 13 ahead of its remote. `npm run build` passes; back-end unit tests 1418 passed; `ruff check app/` clean (local 0.15.10). There is no `backend/tests/integration/` folder. Nothing new was checked in a browser and no local service was started or stopped. Evidence for the screens is that of «As built — T1…T4», mostly against a fake API, plus Marcos's own tests of T2 and T5 (below).
+
+**Definition of Done (PRD), point by point.** «Done» keeps the limits of the check it cites.
+
+| # | Point | State | What is missing or failed |
+|---|---|---|---|
+| 1 | Every date control moves every block and the URL | ✅ done | Slider, calendar day, weather day, chart marker, click and drag driven by Claude (fake API); the timeline drag and the calendar following the chart tested by Marcos |
+| 2 | Links with `hasta`, correction, 180-day window | ✅ done | 2.4, 2.6 and the weather card by Claude (fake API); the calendar from a link tested by Marcos |
+| 3 | +1 to +7 computed and labelled; back-end tests | ✅ done | UI against the fake API; tests run today |
+| 4 | Weather card as «Weather card» | ✅ done | Fake API. «Arrows leave date and URL alone» was last checked on the 3-day step version |
+| 5 | Calendar as its tables | ✅ done | Fake API. The past month's summary and the current month in its last days: script only |
+| 6 | Corner states; Back, Esc, focus | ✅ done | The browser's own Back button and the rows run only on the header-button build tested by Marcos |
+| 7 | No extra Open-Meteo calls (code **and** local log) | ✅ done | Code: no new connector call or front request (diff against `origin/main`). Local log: checked by Marcos |
+| 8 | Same heights between states | ✅ done | Slider measured on T2's first build; weather card with the sliding days at 360, 768, 1024 and 1440 in ES only (all sizes on the weekly version); calendar at seven widths |
+| 9 | Texts in ES / CA / EN; px; colours from `tokens.css` | 🟡 not done in full | The three dictionaries have the same 1012 keys. T2's CA / EN on screen tested by Marcos; waived for T3. The calendar's colours are in `styles/glass.css`, not `tokens.css`, and the chart marker's text is a literal `#fff`. px sizes not reviewed as a whole |
+| 10 | Contrast ≥ 4.5:1 and 44 px targets | ❌ failed | Species list on the sheet and panel, dark 2.4–2.6, light 3.8–3.9 (from before). Shared primary button 4.22 / 3.91 (from before). Calendar days 35 px wide at 360 and 37 at 375; the chart's event circles 28 × 26 (accepted). Not measured: the calendar's borders, the chart's new strokes, the timeline's mark |
+| 11 | The seven sizes | 🟡 not done in full | T2 and T5: tested by Marcos. T3 and T4: most sizes measured, not seen |
+| 12 | `npm run build` and back-end tests | ✅ done | Run today |
+| 13 | Retrospective, release commits, rename, merge, tag | ⬜ not done | |
+
+**Open points of T2 and T5 (Marcos, 2026-11-30: «todo probado menos el D»).** Said of the list Claude gave him by groups, as one statement: no result point by point, and no failure reported. The ⬜ and 🟡 rows of «As built — T2» and «As built — T5» stay as the record of what Claude had not checked.
+
+| Group | Points | State |
+|---|---|---|
+| A (could be tried with a fake API) | Timeline drag; calendar following the chart and a link; species list loading or failed; 768, 360, 924 and 740; column and panel in CA / EN; after the later filter passes, tall sheet, drags, ways of closing, Esc and other widths; filter icon on `/zonas` and in «Mis rincones»; photo upload and its tags seen from the other view; corner card on a low desktop; dialog sequences run only on the earlier design; long toponym, header by keyboard and on `/especies` | ✅ tested by Marcos |
+| B (needs the real API) | Thermometer and chart of a species that does not fit; Open-Meteo local log, the accidental request to port 8000 included | ✅ tested by Marcos |
+| C (by hand) | The browser's own Back button | ✅ tested by Marcos |
+| D | Safari and screen reader | Discarded by Marcos: not tried, not pending |
+
+Not part of those groups, so unchanged: the failed contrast points (point 10).
+
+**Published as it is (Marcos, 2026-11-30):** the points not met (9, 10, 11) and what was seen and not fixed (below) do not hold the release. They go to `memory/pending.md` as loose ends.
+
+**Retrospective (2026-11-30):** held with Marcos on Claude's observations: design changes while building (corner, weather card and its arrows, the chart's click, the calendar's colours), decisions taken late (the chart's marker and its limit, species that do not fit, the filters' head), two tasks reaching the release with open checks, and a throwaway fake API per task, one of which reached the real one. Three changes to `system/workflows.spec.md` («retro v7.9»): one-branch epics, the open points of a task closed on its acceptance, and what a drawing shows. **Not taken (Marcos):** defining at kick-off how each block reads and writes a shared filter; a reusable fake API that cannot reach the real one.
+
+**Deployment readiness (PRD).**
+
+| Item | State |
+|---|---|
+| No new external source | ✅ no new connector call in the diff |
+| No variable, bucket or service | ✅ no change in `config.py`, `.env.example`, CI or front dependencies |
+| No migration | ✅ no file under `backend/migrations` against `origin/main` |
+| No bulk load or quota | ✅ read in the code |
+| Any deploy order works | ✅ 2.5 (answer without `max_date`: no future days), fake API |
+| Cell refresh not run | ✅ back-end tests (stale, gap, calendar's fallback); gap cards with the fake API |
+| Checks after the deploy: past, «now», +7, a saved point, an old link, the corner | ⬜ after the merge, recorded point by point |
+
+**Seen and not fixed:** the wind line is very pale on the light theme and its dotted forecast hardly shows; the line over the chart can read «12 con previsión y el resto estimados» with no day estimated; calendar days 35 px wide at 360; the calendar not tried with a screen reader; the 740 × 360 panel barely shows the species list.

@@ -4,17 +4,29 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ---
 
-## 🚀 Active: one date for the whole observed zone (`epic/observatory-zone-time`)
+## 🚀 Active: release of one date for the whole observed zone (`epic/observatory-zone-time`, v7.9.0)
 
-PRD approved 2026-11-29: [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md). Technical plan: [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md), approved 2026-11-29. **T1 (back end) done 2026-11-29** (plan, «As built — T1»). **T5 (corner card, view and edit dialog, `useBackClose`) built 2026-11-29, not closed** (plan, «As built — T5»; the design went to a header button and back to the card on the same day; the PRD has the result). **To close T5:** the browser's own Back button, and its other ⬜ points: uploading a photo, a desktop under 48 rem. **T2 (date, slider, filters) built, accepted by Marcos and committed 2026-11-29, not closed** (plan, «As built — T2»). **To close T2:** chart drags, the real API (a species that does not fit among them), the new filter icon on `/zonas` and in «Mis rincones», CA / EN after the later passes, and the plan's other ⬜ points. Known: the 740 × 360 panel barely shows the list. The score graph stays behind its switch (approved as seen, not ruled on by itself). **T3 (weather card) closed 2026-11-30** (`6368ef5`; the chart's changes asked along the way in `176df11`; plan, «As built — T3»). **T4 (calendar by months) done and committed 2026-11-30** (plan, «As built — T4»): Marcos left it as it is; not tried against the real API point by point, and days are 35 px wide at 360. **Then the release (R).** One branch for the whole epic, `feat/observatory-zone-time`, with commits per task; the epic branch is cut from `main` and is only needed to close. Task states: the plan's table.
+PRD [`observatory-zone-time-prd.md`](observatory-zone-time-prd.md), plan [`observatory-zone-time-plan.md`](observatory-zone-time-plan.md). T1–T5 closed (2026-11-29 and 30; plan, «As built»). Version 7.9.0 and release docs written; build and the 1418 back-end tests pass on 2026-11-30; the Definition of Done is recorded point by point in the plan, «As built — R». **Marcos, 2026-11-30: publish as it is**, with the points not met as loose ends.
+
+Retrospective held the same day (three changes to `system/workflows.spec.md`, «retro v7.9»). Release commits made on 2026-11-30. **Still to do, Marcos:** push the branch, so that CI checks the last commit; then the one branch, `feat/observatory-zone-time`, is renamed to `epic/observatory-zone-time` and goes into `main` by PR with *Create a merge commit* (plan, «Release»); tag `v7.9.0` on the merge; the checks after the deploy, recorded point by point (past, «now», +7, a saved point, an old link, the corner).
+
+**Next after the release:** `epic/observatory-zones-of-interest` (item 3 of «Next epics»).
+
+**Loose ends of the epic (published as they are):**
+- **Contrast under 4.5:1:** the species list on the sheet and panel (dark 2.4–2.6, light 3.8–3.9; from before the epic) and the shared primary button (below).
+- **Targets under 44 px:** calendar days 35 px wide at 360 and 37 at 375; the chart's event circles, 28 × 26 (accepted).
+- **Colours outside `tokens.css`:** the calendar's are in `styles/glass.css`; the chart marker's text is a literal `#fff`.
+- **Chart:** the wind line is very pale on the light theme and its dotted forecast hardly shows; the line over it can read «12 con previsión y el resto estimados» with no day estimated (`obsChFutureNote`).
+- **Filters:** the 740 × 360 panel barely shows the species list.
+- **Not seen:** most sizes of the weather card and the calendar were only measured; the calendar was not tried with a screen reader.
 
 **Left out of the epic, to do or decide later:**
-- **To check, Marcos:** on 2026-11-29, during T2's tests, the app reached the local API on port 8000 once, with the local session (point reads of 41.7679, 2.3978). Its log says whether it asked Open-Meteo for anything.
 - **Contrast of the shared primary button** (`BTN_PRIMARY`, white on `--color-bar`): 4.22 dark, 3.91 light, under 4.5:1 (measured in T5, from before; the corner's «Editar» uses `--nav-active` instead). It is used across the Observatory's forms and notices.
 - **One rule for past days that were only forecast.** If the cell refresh fails, the weather card, chart, thermometer and calendar can show a forecast day as past (the map's layers drop one downloaded more than 2 days ahead). Decide one rule for the four: a «provisional» label, a gap, or both. It touches what is scored. None was stored on 2026-11-29 (PRD, «Data behind each figure»).
 - **One-off tooltip** that explains what a corner holds, after «Guardar rincón» moves to the header (later improvement, Marcos).
 - **Sheet that turns transparent while the slider is dragged:** an idea to try only if the sheet's two heights are not enough (PRD, «Ideas to try»).
 - **A year of history and comparing years:** section 9 of [`product-ideas.md`](product-ideas.md).
+- **A reusable fake API that cannot reach the real one** (retro v7.9, R5: not adopted as a workflow rule, noted here at Marcos's request, 2026-11-30). Each task of the epic built a throwaway one to check screens without spending Open-Meteo quota; the first, in its own HTML page, reloaded into the real app and reached the local API on port 8000 with the local session (plan, «As built — T2»). The one that worked is injected in every load, with the API base on a closed port (`gotchas.md`). To do: keep one in the repo, safe by default.
 
 ---
 

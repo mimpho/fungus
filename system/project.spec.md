@@ -9,7 +9,7 @@
 
 Fungus is a mycological prediction web app for Catalonia/Spain. It combines real meteorological data, soil conditions and a scoring algorithm with a seasonal factor to predict the best zones and timing for mushroom foraging.
 
-**Current version**: v7.8 frontend · v7.8 backend (on release of the wind delivery that closes `epic/observatory-meteo`)
+**Current version**: v7.9 frontend · v7.9 backend (on release of `epic/observatory-zone-time`)
 **Frontend deploy**: Vercel → `fungus-ashen.vercel.app` (branch `main`)
 **Backend deploy**: Render → `https://fungus-api.onrender.com`
 **Database**: Supabase — PostgreSQL + PostGIS (Ireland region)
@@ -538,6 +538,7 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.6 | ✅ Done | Meteo layers, rain: accumulated rain on the map and in the point card, one day selector over six months, phone layout under 1024 px (`epic/observatory-meteo`, first delivery; full stack, migration 023) |
 | v7.7 | ✅ Done | Meteo layers, temperature: the day's air maximum, mean or minimum corrected by altitude on the map, the three in the point card, a weekly band in the day selector (`epic/observatory-meteo`, second delivery; full stack, no migration) |
 | v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
+| v7.9 | ✅ Done | One date for the whole observed zone: slider and species filters always in sight, weather card, calendar and chart around the date, a point's dates up to a week ahead (`epic/observatory-zone-time`; full stack, no migration) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 

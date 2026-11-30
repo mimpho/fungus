@@ -1395,3 +1395,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Why:** seen on a phone, the 36 px button was too small for the room there is. Marcos chose fullscreen for the installed app knowing that on Android it hides the clock and the system icons, the reason it was set aside earlier that day. What made #194 revert #193 (too close to the top and bottom edges) is only partly addressed by the safe-area margins: to be checked on the phone. To revert: the two manifest lines.
 
 **Discarded:** keeping `standalone` and only starting the map in its fullscreen layout (the system bar stays, so it only adds empty room above the search).
+
+---
+
+## One-branch epic: the branch is renamed to `epic/*` at the close, not squashed (2026-11-30, `epic/observatory-zone-time`)
+
+**Decision (Marcos):** the epic lived on one branch, `feat/observatory-zone-time`. After the release commits it is renamed to `epic/observatory-zone-time` and goes into `main` by PR with *Create a merge commit*. Rename, push and deleting the old remote branch are Marcos's.
+
+**Why this order:** `CLAUDE.md` lets Claude commit on `feat/*` but not on `epic/*`, so every release commit comes first.
+
+**Discarded:** cutting `epic/observatory-zone-time` from `main` and squash-merging the branch into it (the PRD's first plan, 2026-11-29).
+
+**Effect:** `main` keeps the epic's commits one by one (code and docs per task) under the merge commit, instead of a single squashed commit.

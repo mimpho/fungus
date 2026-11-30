@@ -148,7 +148,7 @@ Two read-only queries run by Marcos on production on 2026-11-29 (`cells`, `clima
 
 The map's day selector (`DayBar`) adapted: ‹ › move **one day**, dragging covers long jumps, the magnifier and «Hoy» stay. Differences: it runs from the floor to the forecast's reach, it tells «now» from «yesterday», it drops the weekly figures of all Catalonia (they are not the point's), and its forecast stretch is marked. The server is asked once the finger rests or lifts, as today. No separate date picker.
 
-**Being tried (2026-11-29, Marcos):** a simplified graph of **the point's** score behind the slider, from data the zone already loads (plan, «As built — T2»). Chosen from drawings: slider like the map's, dashed forecast stretch, two-line closed bar.
+**Kept (Marcos, 2026-11-30; tried since 2026-11-29):** a simplified graph of **the point's** score behind the slider, from data the zone already loads (plan, «As built — T2»). Chosen from drawings: slider like the map's, dashed forecast stretch, two-line closed bar.
 
 ### Corner card
 
@@ -278,25 +278,27 @@ Full stack. **No migration, no new data.**
 | T4 | Calendar by months | No |
 | T5 | Corner card, modal and form | No |
 
-**One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. It reaches `main` through `epic/observatory-zone-time`, cut from `main`: squash into the epic, then the epic's PR into `main` with a merge commit. **Why:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
+**One branch (Decided, 2026-11-29), as for temperature and wind:** `feat/observatory-zone-time` holds the whole epic: this PRD, the plan, the five tasks and the release, with commits per task (code, then docs). It continues from `docs/observatory-zone-history-prd`, which gets no PR of its own. **Changed 2026-11-30 (Marcos), replaces «squash into an epic branch cut from `main`»:** once the release commits are made, the branch is **renamed** to `epic/observatory-zone-time` and that branch gets the PR into `main`, with *Create a merge commit*. The release commits come first because `CLAUDE.md` lets Claude commit on `feat/*`, not on `epic/*`. `main` keeps the epic's commits one by one. **Why one branch:** separate branches cost too much time in integrations. The version is assigned when the epic is merged. If it grows past two or three weeks, it is cut at the last coherent delivery (see «Cadence» in `system/workflows.spec.md`).
 
 ---
 
 ## Definition of Done
 
-- [ ] From every date control (slider, chart timeline and drag, calendar day, weather card day), the thermometer, species list, weather card, calendar, chart and URL show the same date, as in «Date rules».
-- [ ] A link with `hasta` opens that date; one before the floor or past the forecast's reach is corrected in every block and in the URL. A 180-day chart window does not stop the slider from going back.
-- [ ] From +1 to +7 the thermometer and the species list (saved points too) are computed for the chosen day and say they are forecast; with a shorter forecast the slider ends where it ends. Back-end tests cover: a past date, the last day with data, a future day, past the reach, a gap and a stale forecast.
-- [ ] The weather card matches «Weather card» on a past date, «now», +3, +7 and a day without data; its arrows leave the date and the URL alone.
-- [ ] The calendar matches its tables: paging moves nothing else, 6 rows in every month, and the three summaries, including the current month in its last days.
-- [ ] The corner card matches its states; Back, Esc and focus work through the stacked dialogs.
-- [ ] No extra Open-Meteo calls come from changing the date (checked in the code and in the local log).
-- [ ] The slider's, the weather card's and the calendar's heights do not change between their states.
+State on 2026-11-30, with the limits of each check: plan, «As built — R». The unticked points on texts and colours, contrast and targets, and sizes do not hold the release (Marcos, 2026-11-30).
+
+- [x] From every date control (slider, chart timeline and drag, calendar day, weather card day), the thermometer, species list, weather card, calendar, chart and URL show the same date, as in «Date rules».
+- [x] A link with `hasta` opens that date; one before the floor or past the forecast's reach is corrected in every block and in the URL. A 180-day chart window does not stop the slider from going back.
+- [x] From +1 to +7 the thermometer and the species list (saved points too) are computed for the chosen day and say they are forecast; with a shorter forecast the slider ends where it ends. Back-end tests cover: a past date, the last day with data, a future day, past the reach, a gap and a stale forecast.
+- [x] The weather card matches «Weather card» on a past date, «now», +3, +7 and a day without data; its arrows leave the date and the URL alone.
+- [x] The calendar matches its tables: paging moves nothing else, 6 rows in every month, and the three summaries, including the current month in its last days.
+- [x] The corner card matches its states; Back, Esc and focus work through the stacked dialogs.
+- [x] No extra Open-Meteo calls come from changing the date (checked in the code and in the local log).
+- [x] The slider's, the weather card's and the calendar's heights do not change between their states.
 - [ ] Every new text in ES, CA and EN; sizes in px where controls line up; colours from `src/styles/tokens.css`.
 - [ ] Text contrast ≥ 4.5:1 in light and dark, measured per task on the real surface, calendar cells and dimmed days included; touch targets of 44 px for the new buttons. The size of the calendar cells on a 360 px phone is measured and noted.
 - [ ] Checked at 1440 × 900, 1024 px wide, a desktop under 48 rem high, 375 × 812, 360 × 740, 924 × 412 and 740 × 360.
-- [ ] `npm run build` and the back-end tests pass.
-- [ ] `feat/observatory-zone-time` squash-merged into `epic/observatory-zone-time`; retrospective held; epic merged into `main` by PR with a merge commit and tagged.
+- [x] `npm run build` and the back-end tests pass.
+- [ ] Retrospective held and release commits made on `feat/observatory-zone-time`; the branch renamed to `epic/observatory-zone-time` (changed 2026-11-30, «One branch»); merged into `main` by PR with a merge commit and tagged.
 
 ---
 

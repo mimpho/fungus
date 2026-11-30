@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — one date for the whole observed zone, `epic/observatory-zone-time` (2026-11-30, v7.9.0)
+
+- **One date for the observed zone:** a slider that stays in sight (right column, bottom sheet or side panel, with the species), from about 165 days back to a week ahead. The thermometer, the species list, the weather card, the calendar, the chart and the URL read it.
+- **The weather card** shows seven days around the date, past and forecast; **the calendar** a month at a time; **the chart** has a marker for the day, and its five tabs draw the same days.
+- **The corner** is a card that opens to be read, with «Editar» inside; the browser's Back closes dialogs, sheet and panel one step at a time.
+- Back end: a point's snapshot and species up to today + 7 from the stored forecast; point forecast and calendar use only a recent forecast with no gaps. **No migration, no new data, variable or service, no new Open-Meteo calls.** Scoring unchanged. Backend 7.9.0.
+- **Released with known failures** (contrast and 44 px targets): most of Claude's browser checks ran against a fake API, and Marcos tested the open points of T2 and T5; the point-by-point record is in `memory/observatory-zone-time-plan.md` («Release»).
+
 ### Changed — the observed zone's calendar, by months (2026-11-30, branch `feat/observatory-zone-time`, T4)
 
 - **«¿Cuándo me conviene ir?» shows a month at a time**, back to where the zone's data starts and ahead to five weeks, with arrows that change only the month shown. A new date takes the calendar to its month and marks it.
@@ -48,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **The chart** shares the date: its window ends on it and is drawn shorter near the start of the series without changing its length; a future date is marked among the days ahead.
 - **«Observar» keeps a future map day.** The map's default day, its last day with data and today open the zone on «now».
 - Figures of a day that is not «now» say so, with no «now», «last night» or «recent» (ES / CA / EN); future ones say they come from the forecast.
-- **Experiment:** the point's score, simplified, behind the zone's slider (`localStorage` `fungus-zone-curve` = `off` hides it).
+- The point's score, simplified, behind the zone's slider (`localStorage` `fungus-zone-curve` = `off` hides it). Built as an experiment, kept on 2026-11-30.
 - Fixed: with a species chosen on the map, Esc closed neither the zone nor its dialogs (the folded species card counted as an open one).
 - Checked in the browser against a fake API; not yet on a real phone nor against the real API.
 
