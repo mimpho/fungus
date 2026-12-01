@@ -47,7 +47,7 @@ export function ObservatoryNotice({ error, onRetry }) {
       {kind === 'auth' && (
         <button
           onClick={() => setAuthModal('login')}
-          className="px-4 py-2 rounded-xl bg-bar hover:bg-[#a0834d] text-white text-sm font-medium transition-all"
+          className="px-4 py-2 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
         >
           {t.iniciarSesion}
         </button>

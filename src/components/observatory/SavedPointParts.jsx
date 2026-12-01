@@ -5,7 +5,7 @@ import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
 
-export const BTN_PRIMARY = 'px-4 py-2 rounded-xl bg-bar hover:bg-[#a0834d] disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
+export const BTN_PRIMARY = 'px-4 py-2 rounded-xl bg-bar hover:bg-bar-hover disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
 export const BTN_SECONDARY = 'px-4 py-2 rounded-xl glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] disabled:opacity-60 transition-all'
 const LABEL = 'block text-xs font-medium text-cream/70 mb-2'
 const FIELD = 'w-full rounded-xl bg-cream/[0.08] px-3 py-2.5 text-base md:text-sm text-cream placeholder:text-cream/40 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors'

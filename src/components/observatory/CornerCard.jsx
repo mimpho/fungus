@@ -6,7 +6,7 @@ import { CornerModals } from './CornerModals'
 import { CORNER_ACTION, CornerDetails, CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 
-const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden bg-coffee/40 [[data-theme=light]_&]:bg-bar/20 [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
+const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
 
 /**
  * The observed point's corner, a card of the zone: on top of everything in one column, on top of the right column

@@ -125,7 +125,7 @@ export default function VerifyEmail() {
               {user && !user.email_verified && (
                 <Link
                   to="/perfil"
-                  className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-[#a0834d]
+                  className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-bar-hover
                              text-white text-sm font-medium transition-all"
                 >
                   {t.verifyEmailResendFromProfile ?? 'Solicitar nuevo enlace'}

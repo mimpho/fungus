@@ -296,7 +296,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
       </div>
 
       {corner && (
-        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden bg-coffee/40 [[data-theme=light]_&]:bg-bar/20 [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
+        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
           {/* The title (with the pencil to edit on its right), then the pin beside the kind and the name */}
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>

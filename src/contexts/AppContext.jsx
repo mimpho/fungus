@@ -61,7 +61,7 @@ export function AppProvider({ children }) {
       }
       document.documentElement.setAttribute('data-theme', resolved)
       // The installed app's status bar takes this colour: the Observatory's bars (--map-surface) in each theme.
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#ffffff' : '#4c5240')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#ffffff' : '#51543d')
     }
     apply()
     const mq = window.matchMedia('(prefers-color-scheme: light)')

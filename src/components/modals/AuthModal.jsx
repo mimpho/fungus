@@ -282,7 +282,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-[#a0834d] text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-bar-hover text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading
               ? '...'

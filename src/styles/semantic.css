@@ -77,3 +77,6 @@
   --color-muted-rgb: 255, 255, 255;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45), 0 0 2px rgba(0, 0, 0, 0.35);
 }
+
+/* ── Featured card — highlighted blocks (Desa el racó, the saved corner) ──── */
+.surface-featured { background-color: var(--surface-featured); }

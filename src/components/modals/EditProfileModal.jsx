@@ -118,7 +118,7 @@ export function EditProfileModal({ onClose }) {
             className={`w-full py-3 rounded-xl text-sm font-medium transition-all disabled:cursor-not-allowed ${
               saved
                 ? 'bg-accent-positive-subtle text-accent-positive'
-                : 'bg-bar hover:bg-[#a0834d] text-white disabled:opacity-60'
+                : 'bg-bar hover:bg-bar-hover text-white disabled:opacity-60'
             }`}
           >
             {saved

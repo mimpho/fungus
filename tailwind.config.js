@@ -28,6 +28,7 @@ export default {
         'coffee-light': 'var(--color-coffee-light)',   // no opacity usage
         'green-f':      'var(--color-green-f)',         // fixed, no opacity usage
         bar:            withOpacity('--color-bar-rgb'),
+        'bar-hover':    'var(--color-bar-hover)',
         modal:          withOpacity('--color-modal-rgb'),
         'bg-deep':      'var(--color-bg-deep)',
         'search-bg':    'var(--color-search-bg)',

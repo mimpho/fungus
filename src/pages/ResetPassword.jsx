@@ -117,7 +117,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-[#a0834d] text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-bar-hover text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? '...' : t.resetSave}
             </button>
@@ -148,7 +148,7 @@ export default function ResetPassword() {
               <button
                 type="button"
                 onClick={() => setAuthModal('forgot')}
-                className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-[#a0834d] text-white text-sm font-medium transition-all"
+                className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
               >
                 {t.resetRequestNew}
               </button>

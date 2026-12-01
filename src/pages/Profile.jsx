@@ -93,7 +93,7 @@ export default function Profile() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => setAuthModal('register')}
-              className="px-6 py-3 rounded-xl bg-bar hover:bg-[#a0834d] text-white text-sm font-medium transition-all"
+              className="px-6 py-3 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
             >
               {t.registrarse ?? 'Registrarse'}
             </button>

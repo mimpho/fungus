@@ -15,16 +15,16 @@ export const COLORS = {
   // Verde forestal
   green:        'var(--color-green-f)',      // #4a7c59
   // Score intermedio
-  bar:          'var(--color-bar)',          // #887b4b
+  bar:          'var(--color-bar)',          // #6a7443
   // Fondos
   bgDeep:       'var(--color-bg-deep)',      // #0f1f18
-  modal:        'var(--color-modal)',        // #30372a
+  modal:        'var(--color-modal)',        // #3b3c38
 };
 
 // Paleta modal — compartida por ZoneModal, SpeciesModal, ArticleModal, FamilyModal
 export const MODAL = {
-  bg:      'var(--color-modal)',    // #30372a
-  overlay: 'var(--modal-overlay)', // #232522d9
+  bg:      'var(--color-modal)',    // #3b3c38
+  overlay: 'var(--modal-overlay)', // rgb(47 48 45 / 75%)
 };
 
 // Colores de markers en el mapa Leaflet por tipo de bosque
