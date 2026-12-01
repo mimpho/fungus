@@ -606,3 +606,26 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 ### ⚠️ Two warm-up lengths can give the same day different scores
 `warm[k]` depends on the activation of the 21 days before, which depends on earlier `warm` values, so the chain has no fixed length. The map starts 100 days before the date (`V2_WINDOW_DAYS`); `build_series` and any one-pass series start earlier for later days. On the local data (26 weeks, 425 cells, mean of the excellent species): mean difference 0.05 points, 0.57 % of cell-days above 2, maximum 16.3 (one species 6 vs 36). To match the map, compute each day with its own 100-day window. The comment on `V2_WINDOW_DAYS` («same scores as a 1 April warm-up») was measured on zones on 2026-10-10 and does not hold for every cell.
 
+---
+
+## Open-Meteo — a slow archive API stops the whole nightly cell refresh (found 2026-12-01, `feat/observatory-precip-probability`)
+
+**What happened:** after the deploy of migration 025 no forecast row got its `precip_prob_pct` because the 00:40 UTC cell refresh did not run: the last forecast download stayed at 2026-11-30 00:45 UTC. Render's log: `Cell refresh failed: Expecting value: line 1 column 1 (char 0)` at 00:40:29, and after a manual restart `Start-up cell refresh finished: ... refreshed=0 failed=5 pending=423 stopped=failures`, each cell with three `Open-Meteo request failed` warnings 17 s apart. Zone refresh at 00:31 had worked.
+
+**Cause (outside our code):** the archive API (`archive-api.open-meteo.com`) was slow and erroring. From Marcos's Mac, a cell's archive request took 5.6 s, 21.6 s and then answered 500, while the same cell's forecast request took 0.19 s. A Mac IP that had spent no quota behaved the same, so it was neither Render's IP nor our daily quota (no `rate limit` line, no 429).
+
+**Why it stops everything:** every cell's refresh asks the archive first (the refresh window starts 10 days back and `ARCHIVE_CUTOFF_DAYS` is 8), with a 15 s timeout and three tries, so a cell gives up after about 50 s; `MAX_CONSECUTIVE_FAILURES` = 5 stops the run after about 4 minutes, with the forecast of all 423 cells not refreshed. Separately, an empty or non-JSON answer is not turned into `ProviderUnavailable`: it raises `ValueError` out of `_get_json` and aborts the whole refresh instead of failing one cell.
+
+**How to tell it from the other causes, in this order:**
+1. `SELECT max(fetched_at) FROM climate_cell_history WHERE source = 'forecast';` — older than today's 00:40 UTC means the refresh did not store anything.
+2. Render's log around 00:40 UTC: `Cell refresh finished` (it ran), `Cell refresh failed` (exception, read it), `Cell refresh not due (or paused, or disabled)` (skipped: look for a 429 pause), `Cell <id> failed:` (provider errors; the pause between them tells timeouts from refusals).
+3. The cell's own two requests with `curl -w '%{http_code} %{time_total}'` from a machine that is not Render: the archive one (`/v1/archive`, hourly `soil_temperature_0_to_7cm`) and the forecast one. A slow or 500 archive with a fast forecast is this case.
+4. A restart of the service re-runs the start-up recovery once; do not restart in a loop, each try spends calls and stops after five failures.
+
+**What it is not:** the free tier's quota (no 429 line), Render's IP (another IP saw the same), or the migration. Whether a paid plan would have avoided it is not known: Open-Meteo's pricing page gives the free API no uptime guarantee and no reserved servers, but a public issue (open-meteo #1248, February 2025) reports archive timeouts on the customer API too.
+
+**Effects while it lasts:** the map keeps yesterday's forecast, the scoring and layers still work on stored data, and a new column that the refresh fills (like `precip_prob_pct`) stays null until a refresh succeeds. Rows of past days are not harmed.
+
+**Not fixed yet (idea, see `pending.md`):** let an archive failure not stop the cell (those 2–3 days are already stored as forecast rows and a later night replaces them) and treat a non-JSON answer as that cell's failure.
+
+---
