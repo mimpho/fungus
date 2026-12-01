@@ -16,6 +16,8 @@ _METRICS = (
 # Written with the rest, but left out of `_METRICS`, which is also what the layers that read the
 # whole map select: they have no use for these, and the memory of those reads counts on Render
 _WIND_DETAIL = ("wind_mean_kmh", "wind_gust_kmh", "wind_dir_deg")
+# The forecast's chance of rain: written with the rest, read only by the point's forecast
+_FORECAST_EXTRAS = ("precip_prob_pct",)
 _BATCH = 500  # rows per INSERT (asyncpg caps bind parameters at 32,767)
 
 
@@ -25,7 +27,7 @@ def upsert_rows_statement(rows: list[dict]):
     table = ClimateCellHistory.__table__
     return stmt.on_conflict_do_update(
         index_elements=["cell_id", "date"],
-        set_={col: stmt.excluded[col] for col in (*_METRICS, *_WIND_DETAIL)}
+        set_={col: stmt.excluded[col] for col in (*_METRICS, *_WIND_DETAIL, *_FORECAST_EXTRAS)}
         | {"fetched_at": func.now()},
         where=~((table.c.source == "archive") & (stmt.excluded.source == "forecast")),
     )

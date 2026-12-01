@@ -140,9 +140,8 @@ class TestStorage:
         for name in COLUMNS:
             assert name not in sql
 
-    def test_migration_024_follows_023_and_is_the_only_head(self):
+    def test_migration_024_follows_023(self):
         versions = Path(__file__).parents[2] / "migrations" / "versions"
-        assert not list(versions.glob("025_*.py"))
         path = versions / "024_cell_wind_detail.py"
         spec = importlib.util.spec_from_file_location("m_024", path)
         module = importlib.util.module_from_spec(spec)

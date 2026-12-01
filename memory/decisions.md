@@ -4,6 +4,14 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The forecast's chance of rain is stored per cell and shown on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
+
+**Decision (Marcos, from a table, «forecast card of the point»):** keep `precipitation_probability_max` for the cells' forecast days (`climate_cell_history.precip_prob_pct`) and write it next to the millimetres on each forecast day, as `· 70 %`.
+
+**Why:** the millimetres say how much, not how likely; the figure was already in the forecast request and was thrown away, so it costs no Open-Meteo call. **Also:** past days show nothing (a stored 0 % is shown); it is not altitude-corrected and neither the layers nor the scoring read it. **Discarded for now:** showing it on the map's layers, and on the zones' forecast (zones already store it).
+
+---
+
 ## The timeline's frame covers the days the chart draws (2026-11-30, `fix/observatory-zone-readability`)
 
 **Decision (Marcos, from a table, option A):** the frame on the strip under the chart runs from the window's start to the last day drawn, or to the strip's end; the line under it says those dates. What is chosen and dragged is still the window (`dias`).

@@ -125,6 +125,7 @@ def build_rows(
             "wind_mean_kmh": r.wind_mean_kmh,
             "wind_gust_kmh": r.wind_gust_kmh,
             "wind_dir_deg": r.wind_dir_deg,
+            "precip_prob_pct": r.precip_prob_pct,
             "source": "archive" if final else "forecast",
         }
 

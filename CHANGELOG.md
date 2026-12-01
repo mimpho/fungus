@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — the forecast's chance of rain on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
+
+- **Stored:** Open-Meteo's `precipitation_probability_max` was already requested for the forecast and thrown away for cells. Now `climate_cell_history.precip_prob_pct` (nullable integer, migration 025) keeps it for forecast days; archive days and days stored before the migration stay null. No new Open-Meteo request or variable.
+- **Shown:** each forecast day on the point's forecast card writes `· 70 %` (muted) next to the millimetres, and the day's spoken label adds «probabilidad de lluvia 70 %» (ES, CA, EN). Past days show nothing; a 0 % is shown. `/point/forecast` returns `precip_prob_pct` per day (not altitude-corrected).
+- **Not used by** the layers or the scoring (`climate_statement` and the layer queries do not read it).
+
 ### Changed — the observed zone's readability: score pills, header, filters and chart timeline (2026-11-30, `fix/observatory-zone-readability`)
 
 - **Every score is a pill:** the figure on its band's solid colour (`ScorePill`, tokens `--ui-score-*-fill` / `-ink`): the soft tones the thermometer's scale showed, a set per theme (the theme's ink in light; in dark, white except on «Buena» and «Muy buena»), with a clearer yellow for «Buena» and a lime «Muy buena» in both; the light ones are lighter tones of the dark ones. Thermometer and its factors, species list, point card, chart tooltip and table, saved corners, zone card and zone modal, Dashboard. In light, figures written in the band's colour were hard to tell apart.

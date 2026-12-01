@@ -90,11 +90,36 @@ PRD [`observatory-layer-speed-prd.md`](observatory-layer-speed-prd.md), with ope
 - **Open points.** (1) Which series get the overlay: rain (accumulated) and temperature are direct; the previous year's **score** needs the scoring model run for that year (heavier, a second phase). (2) The forecast part of the window has no previous year: the overlay covers only the past days. (3) 29 February. (4) Phone: the timeline is not shown there, so the checkboxes need a place (a menu or a row under the chart). (5) Which cells to backfill: all 423, or only those with saved points or opened by someone.
 - **Next step when it is taken up.** Marcos runs a `SELECT` on `cells` (count of loaded cells and their `loaded_from`) to size the backfill; then backend (depth + backfill script by batches), then front end (checkboxes and line-only curves for rain and temperature), then the score if it is worth it. A paid Open-Meteo plan (item 2 of the 429 section) would make the backfill much easier; related loose end: `compare_years` (inherited, see Loose ends).
 
+## 🔍 Under study — Hourly breakdown of forecast days (raised 2026-12-01, design agreed in principle)
+
+Idea, not yet an epic. Tapping a forecast day on the point's forecast card opens a strip with its hours (every hour, or 3-hour blocks on a phone): temperature as a thin line, rain as mm bars with the chance of rain above, wind as a number with its direction.
+
+**Recommended design (Marcos's idea, 2026-12-01): a shared cache in the database, filled on first request.**
+- The first request for a cell asks Open-Meteo once for its 16 forecast days (hourly temperature, rain, chance of rain, wind) and stores the answer in a small table, one row per cell: `cell_hourly_forecast(cell_id, fetched_at, hours)`. Every later user, on any instance, reads it from there.
+- **Validity, no nightly deletion:** an entry holds while `fetched_at` is after the cell's `refreshed_at` (set by the nightly refresh); otherwise it is asked again and overwritten. The nightly ingest does not change.
+- **Why it beats the others:** it pays only for the cells someone looks at (at most one call per cell per day, 423 at the very most), survives restarts (an in-memory cache does not), and leaves the nightly budget alone.
+- **To handle:** one single request when several users are the first for a cell at once; if Open-Meteo fails, the strip is not shown (an old entry may be served) and the daily card keeps working; the hours come from a later model run than the stored daily figures, so their sum may differ a little from the card's mm (decide whether to say so).
+- **Details:** the cell's centre, not the exact point, so the cache is shared; the same altitude correction to temperature as the daily forecast; forecast days only.
+
+**Alternatives set aside:**
+- **On-demand in memory** (first proposal): the same calls, but lost at each restart or sleep of the server, so few users would ever find it warm.
+- **Stored by the nightly ingest** (JSON column per forecast row, no extra rows): coherent with the daily figures and no daytime calls, but it adds hourly variables to a request that already costs about 3 weighted calls per cell (about 1,270 of the 1,500 budget, by `REFRESH_COST`; Claude's count), so it may not fit. Worth reconsidering if the first step below shows room.
+- 71,000 or more rows in the database, or only on the map's point card.
+
+**First step:** measure the weight of one request for one cell with the hourly variables over 16 days against Open-Meteo's daily quota (sources disagree; Claude cannot make the request from its environment, so Marcos runs it). It also decides whether the nightly option fits.
+**Rough size:** about 4 tasks: the table and its migration, the endpoint with the single request, the strip, the texts in ES/CA/EN.
+
 ## 🗂 Wind history — mean, gust and direction of past days (2026-11-28, from cut 3 of `epic/observatory-meteo`)
 
 **Left out of the wind cut (Marcos).** The three new daily figures are stored from the deploy on; past days keep only the daily maximum. The nightly refresh rewrites the last 10 days, so a cell it reaches on its first run after the deploy also gets those days, and a cell first loaded after the deploy gets them for its whole history (read from the code, not yet seen). **To do:** a backfill of the stored cells for at least the day selector's range (about 188 days). Rough estimate, not tested: 426 cells × 188 / 14 ≈ 5,700 weighted Open-Meteo calls (≈ 8,500 for the 280 stored days), against 10,000 a day per IP; see the 429 block. Related: «Weather history of previous years» above.
 
 **After running it:** step 2 of the wind production check (item 5 of «Next epics»).
+
+## 🌧 Chance of rain on the forecast card (`feat/observatory-precip-probability`, 2026-12-01)
+
+Built on the branch, not pushed. Backend tests and `npm run build` pass. **Marcos:** apply migration 025 (`ALTER TABLE climate_cell_history ADD COLUMN precip_prob_pct integer`; Alembic `upgrade head`) before or with the deploy. The column fills from the first nightly `cell_refresh` after the deploy, and only for forecast days; past days stay null, so the figure shows only on forecast days.
+- **Not seen by Claude:** the card at 136 px (the line «12,5 mm · 70 %» may be tight), the three themes, ES/CA/EN. If it does not fit, shorten to `70%` or move it under the mm.
+- **Later, if wanted:** the same figure on the zones' forecast (zones already store `zone_forecast.precip_prob_pct`).
 
 ## 🟡 Species photos — missing files and a duplicate (found 2026-11-26, `fix/species-photos`)
 

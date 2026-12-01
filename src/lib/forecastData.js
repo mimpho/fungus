@@ -73,7 +73,7 @@ function buildDay(iso, raw, { t, lang, today, marked, selectable }) {
       gap: true,
       tmax: null, tmin: null, rain: null, wind: null,
       kind: null, tag: null, tagLabel: null,
-      maxText: DASH, minText: DASH, rainText: `${DASH} mm`, windText: DASH,
+      maxText: DASH, minText: DASH, rainText: `${DASH} mm`, chanceText: null, windText: DASH,
       bar: 0,
       aria: fill(t.obsFcAriaNoData, { day: spoken }, lang),
     }
@@ -87,6 +87,9 @@ function buildDay(iso, raw, { t, lang, today, marked, selectable }) {
   }
   const tag = tagOf(day)
   const rainText = day.rain ? `${formatNumber(day.rain, lang)} mm` : '0 mm'
+  // The forecast's chance of rain: only forecast days have it (null elsewhere); a 0 % is a real value
+  const chance = Number.isFinite(raw.precip_prob_pct) ? Math.round(raw.precip_prob_pct) : null
+  const chanceAria = chance === null ? '' : `, ${fill(t.obsFcAriaChance, { prob: chance }, lang)}`
   return {
     ...base,
     ...day,
@@ -97,13 +100,14 @@ function buildDay(iso, raw, { t, lang, today, marked, selectable }) {
     maxText: day.tmax === null ? DASH : `${Math.round(day.tmax)}°`,
     minText: day.tmin === null ? DASH : `${Math.round(day.tmin)}°`,
     rainText,
+    chanceText: chance === null ? null : `${chance} %`,
     windText: day.wind === null ? DASH : fill(t.obsFcWindMax, { wind: Math.round(day.wind) }, lang),
     bar: barHeight(day.rain),
     aria: fill(t.obsFcAriaDay, {
       day: spoken,
       max: day.tmax === null ? DASH : Math.round(day.tmax),
       min: day.tmin === null ? DASH : Math.round(day.tmin),
-      rain: day.rain ? rainText : t.obsFcNoRain,
+      rain: (day.rain ? rainText : t.obsFcNoRain) + chanceAria,
       wind: day.wind === null ? DASH : Math.round(day.wind),
       tag: tag ? `, ${t[TAG_KEY[tag]]}` : '',
     }, lang),
