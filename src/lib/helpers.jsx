@@ -174,19 +174,19 @@ export const IC = {
 // =====================================================
 export function getEdibilityColor(com) {
   const m = {
-    excelente:     { bg: 'edib-excelente',  text: 'text-[var(--ui-edib-excelente-text)]',  dot: 'edib-dot-excelente',  tKey: 'edib_excelente',
+    excelente:     { bg: 'edib-excelente',  text: 'text-[var(--ui-edib-ink)]',  dot: 'edib-dot-excelente',  tKey: 'edib_excelente',
                      solidBg: 'edib-solid-excelente',  solidText: 'text-white' },
-    bueno:         { bg: 'edib-comestible', text: 'text-[var(--ui-edib-comestible-text)]', dot: 'edib-dot-comestible', tKey: 'edib_comestible',
+    bueno:         { bg: 'edib-comestible', text: 'text-[var(--ui-edib-ink)]', dot: 'edib-dot-comestible', tKey: 'edib_comestible',
                      solidBg: 'edib-solid-comestible', solidText: 'text-white' },
-    comestible:    { bg: 'edib-comestible', text: 'text-[var(--ui-edib-comestible-text)]', dot: 'edib-dot-comestible', tKey: 'edib_comestible',
+    comestible:    { bg: 'edib-comestible', text: 'text-[var(--ui-edib-ink)]', dot: 'edib-dot-comestible', tKey: 'edib_comestible',
                      solidBg: 'edib-solid-comestible', solidText: 'text-white' },
-    precaucion:    { bg: 'edib-precaucion', text: 'text-[var(--ui-edib-precaucion-text)]', dot: 'edib-dot-precaucion', tKey: 'edib_precaucion',
+    precaucion:    { bg: 'edib-precaucion', text: 'text-[var(--ui-edib-ink)]', dot: 'edib-dot-precaucion', tKey: 'edib_precaucion',
                      solidBg: 'edib-solid-precaucion', solidText: 'text-white' },
-    no_comestible: { bg: 'edib-neutral',    text: 'text-[var(--ui-edib-neutral-text)]',    dot: 'edib-dot-neutral',    tKey: 'edib_no_comestible',
+    no_comestible: { bg: 'edib-neutral',    text: 'text-[var(--ui-edib-ink)]',    dot: 'edib-dot-neutral',    tKey: 'edib_no_comestible',
                      solidBg: 'edib-solid-neutral',    solidText: 'text-white' },
-    toxico:        { bg: 'edib-toxico',     text: 'text-[var(--ui-edib-toxico-text)]',     dot: 'edib-dot-toxico',     tKey: 'edib_toxico',
+    toxico:        { bg: 'edib-toxico',     text: 'text-[var(--ui-edib-ink)]',     dot: 'edib-dot-toxico',     tKey: 'edib_toxico',
                      solidBg: 'edib-solid-toxico',     solidText: 'text-white' },
-    mortal:        { bg: 'edib-mortal',     text: 'text-[var(--ui-edib-mortal-text)]',     dot: 'edib-dot-mortal',     tKey: 'edib_mortal',
+    mortal:        { bg: 'edib-mortal',     text: 'text-[var(--ui-edib-ink)]',     dot: 'edib-dot-mortal',     tKey: 'edib_mortal',
                      solidBg: 'edib-solid-mortal',     solidText: 'text-white' },
   };
   return m[com] || m.no_comestible;
@@ -280,7 +280,7 @@ export function fakeConditions() {
 // variant="glass"   → semi-transparent background (lists)
 // variant="onImage" → solid background (over photos)
 // =====================================================
-export function EdibilityTag({ edibility, variant = 'glass', showDot = false, className = '' }) {
+export function EdibilityTag({ edibility, variant = 'glass', showDot = true, className = '' }) {
   const { t } = useApp();
   const cc = getEdibilityColor(edibility);
   const label = t[cc.tKey] || cc.tKey;

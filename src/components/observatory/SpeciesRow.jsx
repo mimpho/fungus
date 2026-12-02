@@ -75,7 +75,7 @@ export function SpeciesRow({
               </span>
               <span className={`block text-xs truncate italic ${option ? 'text-cream/80' : 'text-cream/60 opacity-80 [[data-theme=light]_&]:text-cream/70 [[data-theme=light]_&]:opacity-100'}`}>{row.scientific}</span>
               <span className="mt-0.5 flex items-center gap-1.5">
-                <span className={`inline-block text-[11px] px-1.5 py-px rounded-full ${edib.bg} ${edib.text}`}>{t[edib.tKey]}</span>
+                <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-px rounded-full ${edib.bg} ${edib.text}`}><span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${edib.dot}`} />{t[edib.tKey]}</span>
                 <button
                   type="button"
                   onClick={() => onOpenCard(row.id)}

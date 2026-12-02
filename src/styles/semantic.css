@@ -10,12 +10,12 @@
 .bg-accent-positive-subtle   { background-color: var(--ui-accent-positive-subtle); }
 
 /* ── Edibility badges ─────────────────────────────────────────────────────── */
-.edib-excelente  { background-color: var(--ui-edib-excelente-bg);  color: var(--ui-edib-excelente-text); }
-.edib-comestible { background-color: var(--ui-edib-comestible-bg); color: var(--ui-edib-comestible-text); }
-.edib-precaucion { background-color: var(--ui-edib-precaucion-bg); color: var(--ui-edib-precaucion-text); }
-.edib-neutral    { background-color: var(--ui-edib-neutral-bg);    color: var(--ui-edib-neutral-text); }
-.edib-toxico     { background-color: var(--ui-edib-toxico-bg);     color: var(--ui-edib-toxico-text); }
-.edib-mortal     { background-color: var(--ui-edib-mortal-bg);     color: var(--ui-edib-mortal-text); }
+.edib-excelente  { background-color: var(--ui-edib-excelente-bg);  color: var(--ui-edib-ink); }
+.edib-comestible { background-color: var(--ui-edib-comestible-bg); color: var(--ui-edib-ink); }
+.edib-precaucion { background-color: var(--ui-edib-precaucion-bg); color: var(--ui-edib-ink); }
+.edib-neutral    { background-color: var(--ui-edib-neutral-bg);    color: var(--ui-edib-ink); }
+.edib-toxico     { background-color: var(--ui-edib-toxico-bg);     color: var(--ui-edib-ink); }
+.edib-mortal     { background-color: var(--ui-edib-mortal-bg);     color: var(--ui-edib-ink); }
 
 /* ── Edibility dots (solid color, no background) ──────────────────────────── */
 .edib-dot-excelente  { background-color: var(--ui-edib-excelente-dot); }
