@@ -111,9 +111,11 @@ Idea, not yet an epic. Tapping a forecast day on the point's forecast card opens
 
 ## 🗂 Wind history — mean, gust and direction of past days (2026-11-28, from cut 3 of `epic/observatory-meteo`)
 
-**Left out of the wind cut (Marcos).** The three new daily figures are stored from the deploy on; past days keep only the daily maximum. The nightly refresh rewrites the last 10 days, so a cell it reaches on its first run after the deploy also gets those days, and a cell first loaded after the deploy gets them for its whole history (read from the code, not yet seen). **To do:** a backfill of the stored cells for at least the day selector's range (about 188 days). Rough estimate, not tested: 426 cells × 188 / 14 ≈ 5,700 weighted Open-Meteo calls (≈ 8,500 for the 280 stored days), against 10,000 a day per IP; see the 429 block. Related: «Weather history of previous years» above.
+**Left out of the wind cut (Marcos).** The three new daily figures are stored from the deploy on; past days keep only the daily maximum. The nightly refresh rewrites the last 10 days, so a cell it reaches on its first run after the deploy also gets those days. **Seen 2026-11-30 (Marcos's `SELECT`):** of 124,595 rows up to 2026-11-20, only 423 have the wind figures (one day for the 423 cells); the first stored day is 2026-01-29.
 
-**After running it:** step 2 of the wind production check (item 5 of «Next epics»).
+**Script written, not run (2026-11-30, branch `feat/observatory-history-backfill`):** `python -m scripts.ingest_cells backfill`, which also gathers 2025 (see the changelog). Same range for both jobs: `--from 2025-01-01` up to the day before the refresh's window, in one request per 280 days. Estimate: ~50 weighted calls per cell, ~21,150 for 423 cells (the project once measured a third of the formula, ~7,000; the free plan has no usage page, so it cannot be told). **To do, Marcos, from his Mac, at night with `caffeinate -i`** (the quota is per IP, so it does not compete with Render): `backfill --limit 10` first; then `backfill --max-calls 9000` once a day until `status` says «history back to 2025-01-01: 423 of 423». The `DATABASE_URL` goes in front of the command, never exported (see 2026-11-05).
+
+**After running it:** step 2 of the wind production check (item 5 of «Next epics»): old days painted with arrows and card, the weekly band over the whole bar, and `data_from` moving back to 2026-01-29. Related: «Weather history of previous years» above (the data it needs for 2025 will be there; the interface is still to do).
 
 ## 🌧 Chance of rain on the forecast card (`feat/observatory-precip-probability`, 2026-12-01)
 

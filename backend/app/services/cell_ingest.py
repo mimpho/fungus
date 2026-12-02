@@ -19,7 +19,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Protocol
 
 import httpx
@@ -34,7 +34,13 @@ from app.services.cell_discovery import (
     select_cells,
     weighted_calls,
 )
-from app.services.cell_provider import FORECAST_DAYS, HISTORY_DAYS, REFRESH_WINDOW_DAYS, CellInfo
+from app.services.cell_provider import (
+    BACKFILL_CHUNK_DAYS,
+    FORECAST_DAYS,
+    HISTORY_DAYS,
+    REFRESH_WINDOW_DAYS,
+    CellInfo,
+)
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +54,22 @@ MAX_CONSECUTIVE_FAILURES = 5
 # forecast request.
 LOAD_COST = weighted_calls(HISTORY_DAYS) + 1
 REFRESH_COST = weighted_calls(REFRESH_WINDOW_DAYS) + weighted_calls(FORECAST_DAYS + 1)
+
+BACKFILL_FROM = date(2025, 1, 1)  # how far back the history is gathered (a whole year before 2026)
+
+
+def backfill_cost(start: date, end: date) -> int:
+    """Weighted calls of one cell: one archive request per BACKFILL_CHUNK_DAYS days."""
+    days = (end - start).days + 1
+    full, rest = divmod(days, BACKFILL_CHUNK_DAYS)
+    return full * weighted_calls(BACKFILL_CHUNK_DAYS) + (weighted_calls(rest) if rest else 0)
+
+
+def backfill_end(today: date) -> date:
+    """Last day to backfill: those the daily refresh rewrites (and since the wind detail was
+    stored, with it) start REFRESH_WINDOW_DAYS back, so the backfill stops the day before."""
+    return today - timedelta(days=REFRESH_WINDOW_DAYS + 1)
+
 
 Resolver = Callable[[Sequence[Point]], Awaitable[list[tuple[float, float, float]]]]
 Sleep = Callable[[float], Awaitable[None]]
@@ -64,6 +86,7 @@ class IngestStore(Protocol):
 class CellLoader(Protocol):
     async def load(self, store, cell_id: str) -> None: ...
     async def refresh_recent(self, store, cell_id: str) -> None: ...
+    async def backfill(self, store, cell_id: str, start: date, end: date) -> None: ...
 
 
 @dataclass
@@ -73,6 +96,7 @@ class IngestStats:
     new_cells: int = 0
     loaded: int = 0
     refreshed: int = 0
+    backfilled: int = 0
     failed: int = 0
     pending: int = 0  # still to do when the run ended
     stopped: str | None = None  # "budget" | "rate-limit" | "failures" | None (finished)
@@ -80,7 +104,8 @@ class IngestStats:
     def summary(self) -> str:
         return (
             f"calls~{self.calls} probed={self.probed} new_cells={self.new_cells} "
-            f"loaded={self.loaded} refreshed={self.refreshed} failed={self.failed} "
+            f"loaded={self.loaded} refreshed={self.refreshed} backfilled={self.backfilled} "
+            f"failed={self.failed} "
             f"pending={self.pending} stopped={self.stopped or 'no'}"
         )
 
@@ -207,6 +232,35 @@ async def load_pending(
     await _work(
         store, loader, cells, LOAD_COST, max_calls, lambda cid: loader.load(store, cid),
         stats, "loaded", sleep, pace,
+    )
+    return stats
+
+
+async def backfill_pending(
+    store: IngestStore,
+    loader: CellLoader,
+    max_calls: int,
+    start: date,
+    end: date,
+    *,
+    limit: int | None = None,
+    sleep: Sleep = asyncio.sleep,
+    pace: bool = True,
+) -> IngestStats:
+    """Fetches [start, end] again for the loaded Catalonia cells whose history starts after
+    `start`: years before the first load, and (the range runs over the days stored without the
+    wind detail) those days too. A cell that reaches `start` is done, so a run that stops by
+    budget or a 429 is repeated as it is. Order: by id, as `load` does."""
+    stats = IngestStats()
+    cells = [
+        c for c in catalonia_cells(await store.list_cells())
+        if c.loaded_to is not None and (c.loaded_from is None or c.loaded_from > start)
+    ]
+    if limit is not None:
+        cells = cells[:limit]
+    await _work(
+        store, loader, cells, backfill_cost(start, end), max_calls,
+        lambda cid: loader.backfill(store, cid, start, end), stats, "backfilled", sleep, pace,
     )
     return stats
 

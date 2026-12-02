@@ -296,7 +296,7 @@ class SqlCellStore:
         return [(c, by_cell.get(c.id, [])) for c in cells]
 
     async def mark_loaded(
-        self, cell_id: str, loaded_from: date, loaded_to: date, at: datetime
+        self, cell_id: str, loaded_from: date, loaded_to: date, at: datetime | None
     ) -> None:
         await self.db.execute(
             update(Cell)

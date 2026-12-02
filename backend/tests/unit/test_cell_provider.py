@@ -105,6 +105,7 @@ class FakeStore:
     async def mark_loaded(self, cell_id, loaded_from, loaded_to, at):
         c = self.cells[cell_id]
         c.loaded_from, c.loaded_to = loaded_from, loaded_to
+        c.refreshed_at = at
 
 
 def _provider(log=None, fail=False, max_new=60, max_per_user=10):
@@ -534,3 +535,63 @@ class TestLocalResolution:
         store = _stored_grid(loaded=False)
         result = await provider.get(store, 41.012, 1.130)
         assert log["resolve"] == [] and len(log["fetch"]) == 1 and result.source == "live"
+
+
+class TestBackfill:
+    """Years before the first load and the days stored without the wind detail."""
+
+    FIRST, LAST = date(2025, 1, 1), date(2026, 3, 31)  # 455 days: chunks of 280 + 175
+
+    def _loaded_cell(self):
+        provider, log = _provider()
+        store = FakeStore()
+        refreshed = datetime(2026, 10, 14, 0, 40, tzinfo=UTC)
+        store.cells["c1"] = CellInfo(
+            "c1", 41.7, 2.4, 600.0, loaded_from=date(2026, 1, 29), loaded_to=date(2026, 10, 13),
+            refreshed_at=refreshed,
+        )
+        store.rows[("c1", date(2026, 2, 1))] = {"source": "archive", "date": date(2026, 2, 1)}
+        return provider, log, store, refreshed
+
+    async def test_fetches_the_range_in_chunks_of_a_first_load(self):
+        provider, log, store, _ = self._loaded_cell()
+        await provider.backfill(store, "c1", self.FIRST, self.LAST)
+        spans = [(f[4], f[5]) for f in log["fetch"]]
+        assert spans == [
+            (date(2025, 1, 1), date(2025, 10, 7)),   # 280 days
+            (date(2025, 10, 8), date(2026, 3, 31)),  # the rest
+        ]
+        assert {d for (_, d) in store.rows if d <= self.LAST} >= {self.FIRST, self.LAST}
+        assert len([k for k in store.rows if k[1] <= self.LAST]) == 455  # one row a day
+
+    async def test_the_days_are_stored_as_final_archive_days(self):
+        provider, _, store, _ = self._loaded_cell()
+        await provider.backfill(store, "c1", self.FIRST, self.LAST)
+        fetched = {k: r for k, r in store.rows.items() if k[1] != date(2026, 2, 1)}
+        assert {r["source"] for r in fetched.values()} == {"archive"}
+
+    async def test_the_history_now_starts_at_the_first_day_and_the_end_is_kept(self):
+        provider, _, store, _ = self._loaded_cell()
+        await provider.backfill(store, "c1", self.FIRST, self.LAST)
+        assert store.cells["c1"].loaded_from == self.FIRST
+        assert store.cells["c1"].loaded_to == date(2026, 10, 13)
+
+    async def test_it_does_not_count_as_a_refresh(self):
+        provider, _, store, refreshed = self._loaded_cell()
+        await provider.backfill(store, "c1", self.FIRST, self.LAST)
+        assert store.cells["c1"].refreshed_at == refreshed
+
+    async def test_a_failure_leaves_the_history_where_it_was(self):
+        provider, _ = _provider(fail=True)
+        store = FakeStore()
+        store.cells["c1"] = CellInfo(
+            "c1", 41.7, 2.4, 600.0, loaded_from=date(2026, 1, 29), loaded_to=date(2026, 10, 13)
+        )
+        with pytest.raises(ProviderUnavailable):
+            await provider.backfill(store, "c1", self.FIRST, self.LAST)
+        assert store.cells["c1"].loaded_from == date(2026, 1, 29)
+
+    async def test_a_range_inside_the_stored_history_does_not_move_it_back(self):
+        provider, _, store, _ = self._loaded_cell()
+        await provider.backfill(store, "c1", date(2026, 2, 10), date(2026, 3, 1))
+        assert store.cells["c1"].loaded_from == date(2026, 1, 29)
