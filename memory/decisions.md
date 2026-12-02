@@ -1504,3 +1504,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Effect:** the pill's «Aceptable» and the map's differ in tone. `BAND_HEX` must follow the fills, `MAP_HEX` is theirs plus the yellow.
 
+---
+
+## Edibility badges: 42 % tint and solid badges in the score tones (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, with a four-strength comparison):** the tinted badges (dot) take 42 % of their band's colour, not 16 %; the solid ones (over photos) use the small-pill score fills as literals with white ink.
+
+**Why:** at 16 % «Comestible», «Precaución» and «Tóxica» hardly differed on the dark card, and the old solid set (emerald, teal, amber, orange, red) had two near-identical oranges and no link to the scores.
+
+**Discarded:** 30 % (still close between neighbours) and 55 % (heavy); a dark ink on the yellow solid badge (kept as an option if «Precaución» and «Comestible», both dark olives in white ink, are still too alike).
+
+**Unverified:** the 42 % tint in light, with the dark ink.
+

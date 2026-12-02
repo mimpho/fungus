@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — edibility badges: stronger tint and solid badges in the score tones (2026-12-02, `feat/design-system`)
+
+- The tinted badge's background is 42 % of its band's colour (was 16 %; the neutral «No comestible» 30 %), so «Comestible», «Precaución» and «Tóxica» tell apart. The cream (dark) or dark (light) ink stays above 5:1 in dark.
+- `--ui-edib-*-solid` (the badges over photos in `/especies` and the Dashboard) are now the small-pill score fills (`#318462`, `#6b7d2e`, `#897501`, `#ab642c`, `#d2433f`), literals with white ink in both themes; «Precaución» and «Tóxica» are no longer two oranges. `components/observatory/SpeciesCard.jsx` still uses the solid variant but nothing imports it.
+
 ### Changed — score colours in dark: white ink, a set for small pills and a lighter map yellow (2026-12-02, `feat/design-system`)
 
 - **Dark scores take a white ink on all five bands** (replaces the dark ink of the entry below). The fills reach 3:1 with white (WCAG large text: `md`, `lg`, `xl`, the calendar, the figures): `#4fa07c`, `#889b4d`, `#ab9202`, `#cc824b`, `#f5645d`; `--ui-score-*-bar` are the same.
