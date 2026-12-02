@@ -25,7 +25,7 @@
   --color-modal: #3b3c38;
   --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
-  --color-coffee-light: #c4a06b;
+  --color-coffee-light: #d4b57c;   /* the gold of accents: 5.3:1 on stone (was #c4a06b, 4.2:1); on the ground no gold reaches 4.5:1, so text there is cream */
   --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light has its own cream (#e8e2d4) */
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
@@ -138,7 +138,7 @@
 
   /* Nav active state */
   --ui-nav-active-bg:        rgba(217, 206, 161, 0.10);
-  --ui-nav-active-text:      #d9cea1;
+  --ui-nav-active-text:      var(--color-muted);   /* was #d9cea1, one digit off --color-muted */
   /* Nav / general hover */
   --ui-nav-hover-bg:         rgba(255, 255, 255, 0.05);
 
@@ -339,7 +339,7 @@
   --color-cream-rgb:  43, 42, 31;     /* #2b2a1f */
   --color-muted-rgb:  107, 96, 69;    /* #6b6045 */
   --color-modal-rgb:  255, 255, 255;  /* white panel */
-  /* Light keeps its own olives (#758847, #667739: more chroma than the ramp's olive-500) as literals until the palette decision (T4) */
+  /* Light keeps #758847 for --color-bar (decoration and fills without white text: 3.9:1 with white); its text-bearing olives (--nav-active, --color-bar-hover) are olive-500 since T4 */
   --color-bar:        #758847;        /* light theme variant, more olive-green (barLight in shared/colors.ts) */
   --color-bar-rgb:    117, 136, 71;   /* #758847 — was 117, 136, 75, a typo that drew #75884b */
   --color-coffee-rgb: 107, 79, 42;    /* #6b4f2a */
@@ -347,8 +347,8 @@
   /* ── Semantic UI tokens — light ─────────────────────────────────────────── */
 
   /* Positive accent — dark green readable on light backgrounds */
-  --ui-accent-positive:        #059669;
-  --ui-accent-positive-subtle: rgba(5, 150, 105, 0.10);
+  --ui-accent-positive:        #047857;   /* 5.1:1 on the cream (was #059669, 3.5:1) */
+  --ui-accent-positive-subtle: rgba(4, 120, 87, 0.10);
 
   /* Star / follow accent — amber-700 on a pale amber tint: yellow-400 on light is unreadable */
   --ui-star-bg:   rgb(199 151 55 / 12%);
@@ -426,7 +426,7 @@
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */
-  --nav-active:           #667739;   /* olive darker than --color-bar (#758847, 3.9:1): 4.9:1 with white text */
+  --nav-active:           var(--olive-500);   /* olive darker than --color-bar (#758847, 3.9:1): 5.0:1 with white text (was #667739, 4.9:1) */
   --switch-on:            var(--color-bar);
   --switch-off:           rgba(var(--color-cream-rgb), 0.35);
   --switch-thumb-on:      #ffffff;
@@ -445,6 +445,6 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
-  --color-bar-hover:      #667739;
+  --color-bar-hover:      var(--olive-500);   /* was #667739 */
 }
 /* [generated:light-theme:end] */

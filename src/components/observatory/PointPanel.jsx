@@ -318,7 +318,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
             <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />
             <div className="min-w-0">
               {corner.kind && corner.kind !== DEFAULT_KIND && (
-                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light">{t[kindMeta(corner.kind).labelKey]}</p>
+                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-cream">{t[kindMeta(corner.kind).labelKey]}</p>
               )}
               <h3 className="text-sm font-semibold leading-tight text-cream break-words">{corner.name}</h3>
             </div>
