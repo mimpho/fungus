@@ -13,6 +13,8 @@ import {
 } from '../../lib/chartData'
 import { fill, formatDay } from '../../lib/thermometer'
 import { addDays } from '../../lib/layerDays'
+import { rainRgba } from '../../lib/rainLayer'
+import { RAIN_SCALES } from '../../lib/meteoLayers'
 import { dragWindow } from '../../lib/timeline'
 import { EventsList } from './EventsList'
 
@@ -373,13 +375,15 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
     )
   })
 
-  // Highest accumulated rain in the window on screen: the fill under the accumulated line goes from transparent
-  // at the X axis to full blue here, so it follows the window when the timeline moves
+  // Highest accumulated rain in the window on screen: the fill and the line take the map's rain colours up to this peak,
+  // so they follow the window when the timeline moves
   const accPeak = Math.max(0, ...series.acc.filter(v => v != null))
   // Same idea for humidity and wind: the fill goes from transparent at the X axis to full colour at
   // the highest value of the window
   const peakOf = values => Math.max(0, ...values.filter(v => v != null))
   const humPeak = peakOf(series.hum), windPeak = peakOf(series.wind)
+  // The accumulated line wears the map's rain colours (see the gradient `l`); plain blue when there is nothing to paint
+  const accLine = accPeak > 0 ? `url(#${gid}l)` : ACC_BLUE
   const fadeDefs = (id, color, peak) => peak > 0 && (
     <defs>
       <linearGradient id={`${gid}${id}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BOTTOM} y2={y(peak)}>
@@ -415,9 +419,13 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
         {tab === 'wind' && fadeDefs('w', WIND_LINE, windPeak)}
         {tab === 'rain' && layers.acc && yAcc && accPeak > 0 && (
           <defs>
-            <linearGradient id={`${gid}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={yAcc(0)} y2={yAcc(accPeak)}>
-              <stop offset="0" stopColor={ACC_BLUE} stopOpacity="0" />
-              <stop offset="1" stopColor={ACC_BLUE} stopOpacity="1" />
+            {/* The map's 21-day rain scale (the accumulated rain is that of 21 days), opaque: the colour at a height is the colour the map gives that many mm.
+                Blue below its 40 mm mark (the scale's light blue reads white on the dark card). The line wears it, the fill too at a low opacity (as the score's) */}
+            <linearGradient id={`${gid}l`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={yAcc(0)} y2={yAcc(accPeak)}>
+              {[0, ...RAIN_SCALES['21d'].marks.filter(m => m < accPeak), accPeak].map(mm => {
+                const [r, g, b] = rainRgba(Math.max(mm, RAIN_SCALES['21d'].marks[2]), RAIN_SCALES['21d'].marks)
+                return <stop key={mm} offset={(mm / accPeak).toFixed(4)} stopColor={`rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`} />
+              })}
             </linearGradient>
           </defs>
         )}
@@ -487,10 +495,10 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
         ))}
 
         {tab === 'rain' && layers.acc && yAcc && accPeak > 0 && (
-          <path d={smoothArea(series.acc, cx, yAcc, BOTTOM)} fill={`url(#${gid}a)`} />
+          <path d={smoothArea(series.acc, cx, yAcc, BOTTOM)} fill={`url(#${gid}l)`} fillOpacity="0.32" />
         )}
         {tab === 'rain' && bars('precipitation_mm', RAIN_MAX_MM, RAIN)}
-        {tab === 'rain' && layers.acc && <path d={smoothPath(series.acc, cx, yAcc)} style={stroke(ACC_BLUE, 2.4)} />}
+        {tab === 'rain' && layers.acc && <path d={smoothPath(series.acc, cx, yAcc)} style={stroke(accLine, 2.4)} />}
 
         {tab === 'temp' && (
           <g>
@@ -515,7 +523,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
               if (!(v > 0)) return null
               return <rect key={f.date} data-testid="chart-forecast-bar" x={cx(N + i) - bw / 2} y={y(v)} width={bw} height={Math.max(1.5, BOTTOM - y(v))} rx="1" fill={RAIN} fillOpacity="0.3" stroke={RAIN} strokeWidth="1.2" strokeDasharray="3 2" />
             })}
-            {tab === 'rain' && layers.acc && <path d={smoothPath(aheadRun('acc', series.acc), cx, yAcc)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}
+            {tab === 'rain' && layers.acc && <path d={smoothPath(aheadRun('acc', series.acc), cx, yAcc)} style={stroke(accLine, 2.6, '2 6')} />}
             {tab === 'temp' && aheadArea && <path d={aheadArea} fill={`url(#${gid}t)`} fillOpacity={TEMP_BAND_OPACITY / 2} />}
             {tab === 'temp' && <path d={smoothPath(aheadRun('temp_avg_c', series.avg), cx, y)} style={stroke(CREAM, 2.8, '2 6')} />}
             {tab === 'hum' && <path data-testid="chart-forecast-line" d={smoothPath(aheadRun('humidity_pct', series.hum), cx, y)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}

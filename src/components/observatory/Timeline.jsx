@@ -150,11 +150,11 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         })}
         <span
           aria-hidden="true"
-          className="absolute top-0 bottom-[18px] border-y-2 border-bar bg-cream/[0.06] pointer-events-none"
+          className="absolute top-0 bottom-[18px] border-y-2 border-cream/80 bg-cream/[0.06] pointer-events-none"
           style={{ left: `${left}%`, width: `${right - left}%` }}
         />
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}>‹</span>
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}>›</span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0L0 5l7 5z" fill="currentColor" /></svg></span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 0l7 5-7 5z" fill="currentColor" /></svg></span>
         {marker !== null && (
           <span
             aria-hidden="true"
