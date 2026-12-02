@@ -366,17 +366,17 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
 
       {/* The two things to do with a point: look at it (the zone below the map) and keep it. Saved already: the corner above has its own «Editar». */}
       <div className="grid gap-2">
-        <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
         {!corner && (
           <button
             type="button"
             onClick={() => setMode('create')}
-            className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-card-outline text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+            className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           >
             <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(false)}</span>
             {t.obsSaveZoneButton}
           </button>
         )}
+        <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
       <CornerModals mode={mode} setMode={setMode} onClose={() => setMode('idle')} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />

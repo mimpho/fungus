@@ -69,17 +69,17 @@ export function SpeciesCardBody({ row, species, lens, onLower = null, onClear, r
         </div>
       )}
       <div className="grid gap-2">
-        <BigCta title={t.obsSpSheetFull} subtitle={t.obsCtaFichaSub} onClick={onView} disabled={!species} scenes={FICHA_SCENES} testId="species-open-card" />
         <button
           type="button"
           onClick={() => toggleFavorite(species)}
           disabled={!species}
           aria-pressed={saved}
-          className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-card-outline text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:opacity-60"
         >
           <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(saved)}</span>
           {saved ? t.obsSpSheetSaved : t.obsSpSheetSave}
         </button>
+        <BigCta title={t.obsSpSheetFull} subtitle={t.obsCtaFichaSub} onClick={onView} disabled={!species} scenes={FICHA_SCENES} testId="species-open-card" />
       </div>
     </div>
   )

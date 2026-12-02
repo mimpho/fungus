@@ -113,14 +113,28 @@ export const SeasonScene = () => (
     {Array.from({ length: 12 }, (_, i) => {
       const col = i % 6, row = Math.floor(i / 6)
       const on = i >= 7 && i <= 10
-      return <rect key={i} x={9 + col * 10.6} y={27 + row * 13} width="9" height="10.5" rx="3" fill={on ? '#4fa07c' : '#ddd3b8'} />
+      return <rect key={i} x={9 + col * 10.6} y={27 + row * 13} width="9" height="10.5" rx="3" fill={on ? '#c4a06b' : '#ddd3b8'} />
     })}
     <rect x="10" y="55" width="30" height="3.5" rx="1.75" fill="#cfc4a4" />
   </>
 )
 
-/** The edibility shield of the icons. */
-export const EdibleScene = () => <image href="/assets/images/icons/excellent.png" {...IMG} />
+/** Telling an edible mushroom from a toxic one: two tiles, a tick on the green one and a cross on the red one (the score colours). */
+export const EdibleScene = () => (
+  <>
+    {PLATE}
+    {[[10, '#4fa07c'], [43, '#f5645d']].map(([x, c], i) => (
+      <g key={x}>
+        <rect x={x} y="16" width="27" height="40" rx="6" fill={c} />
+        <path d={`M${x + 4.5} 34c0-8 4-12 9-12s9 4 9 12z`} fill="#efe6cf" />
+        <rect x={x + 11} y="34" width="5" height="6" rx="1.5" fill="#efe6cf" />
+        <circle cx={x + 13.5} cy="48" r="6.5" fill="#f1ead8" />
+        <path d={i === 0 ? `M${x + 10.5} 48l2.2 2.4 4-4.8` : `M${x + 11} 45.5l5 5M${x + 16} 45.5l-5 5`} fill="none" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    ))}
+    <rect x="10" y="59" width="60" height="3" rx="1.5" fill="#cfc4a4" />
+  </>
+)
 
 export const FICHA_SCENES = [MushroomScene, CardScene, SeasonScene, EdibleScene]
 

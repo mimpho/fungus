@@ -414,10 +414,10 @@
   --switch-thumb-shadow:  0 1px 2px rgba(0, 0, 0, 0.35);
   --count-badge-bg:       var(--color-coffee-light);   /* #8b6030 */
   --count-badge-text:     #ffffff;                     /* 5.3:1 on #8b6030 */
-  --surface-featured:     color-mix(in srgb, var(--color-bar) 20%, transparent);
-  --surface-featured-action: var(--nav-active);
-  --surface-olive:        var(--map-surface);   /* light keeps one surface for the map's cards */
-  --surface-ground:       var(--map-surface);
+  --surface-featured:     var(--surface-ground);   /* the saved-corner card: the earth, as in dark */
+  --surface-featured-action: var(--ground-600);   /* its button: the darker earth, as in dark */
+  --surface-olive:        color-mix(in srgb, var(--color-bar) 38%, var(--map-surface));   /* the zone's filters and the species' sheet: the green at 38 % over the cream, opaque */
+  --surface-ground:       color-mix(in srgb, var(--ground-500) 38%, var(--map-surface));   /* the point's sheet: the earth at 38 % over the cream, opaque; the species' sheet does the same with the green (TINT) */
   --btn-card:             var(--nav-active);   /* light keeps the olive button with white text */
   --btn-card-hover:       color-mix(in srgb, var(--nav-active) 88%, black);
   --btn-card-ink:         #ffffff;
@@ -425,7 +425,7 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
-  --surface-filters:      var(--glass-white);   /* light keeps the translucent white of .glass */
+  --surface-filters:      var(--surface-olive);
   --color-bar-hover:      #667739;
 }
 /* [generated:light-theme:end] */

@@ -274,7 +274,7 @@ const BAND_SCALE = { colors: LEGEND_BANDS.map(b => b.hex), stepped: true }
 
 function Surface({ kind, label, children }) {
   // What the map paints for each family in each theme: stone = --map-surface (cream in light), olive = the species' sheet (TINT: the olive in
-  // dark, the pale green over the map surface in light), ground = --surface-ground (the map surface in light)
+  // dark, the green at 38 % over the map surface in light), ground = --surface-ground (the earth over the map surface in light)
   const bg = { stone: 'var(--map-surface)', olive: null, ground: 'var(--surface-ground)' }[kind]
   return (
     <div>
@@ -421,28 +421,28 @@ function RestComponents() {
 // layers: bottom first; [dark, light]. `large`: ≥ 24 px (or 18.66 px bold), target 3:1 instead of 4.5:1.
 const T = 'var(--color-cream)'
 const FEATURED = ['var(--surface-featured)']
-const OLIVE_LIGHT = ['var(--map-surface)', 'rgba(var(--color-bar-rgb), 0.2)']
+const OLIVE_LIGHT = ['var(--map-surface)', 'rgba(var(--color-bar-rgb), 0.38)']
 const PAIRS = [
   { group: 'Texto sobre las superficies', rows: [
     ['Crema sobre piedra (paneles del mapa)', T, ['var(--map-surface)']],
     ['Crema sobre olivo (hoja de la seta, filtros)', T, ['var(--surface-olive)'], OLIVE_LIGHT],
-    ['Crema sobre tierra (hoja del punto)', T, ['var(--surface-ground)'], ['var(--map-surface)']],
+    ['Crema sobre tierra (hoja del punto)', T, ['var(--surface-ground)'], ['var(--surface-ground)']],
     ['Crema sobre la tarjeta destacada (rincón guardado)', T, ['var(--gradient-b)', ...FEATURED]],
     ['Crema sobre el modal', T, ['var(--modal-surface)']],
     ['Crema al 50 % (--ui-text-muted) sobre piedra', 'var(--ui-text-muted)', ['var(--map-surface)']],
     ['Texto atenuado (--color-muted) sobre piedra', 'var(--color-muted)', ['var(--map-surface)']],
     ['Dorado (--color-coffee-light) sobre piedra', 'var(--color-coffee-light)', ['var(--map-surface)']],
-    ['Dorado (--color-coffee-light) sobre tierra', 'var(--color-coffee-light)', ['var(--surface-ground)'], ['var(--map-surface)']],
+    ['Dorado (--color-coffee-light) sobre tierra', 'var(--color-coffee-light)', ['var(--surface-ground)'], ['var(--surface-ground)']],
   ] },
   { group: 'Botones', rows: [
     ['Blanco sobre la pestaña activa (--nav-active)', '#ffffff', ['var(--nav-active)']],
     ['Blanco sobre el botón primario (bg-bar)', '#ffffff', ['var(--color-bar)']],
     ['Blanco sobre el botón primario, hover', '#ffffff', ['var(--color-bar-hover)']],
-    ['Blanco del .btn-card sobre tierra', 'var(--btn-card-ink)', ['var(--surface-ground)', 'var(--btn-card)'], ['var(--map-surface)', 'var(--btn-card)']],
+    ['Blanco del .btn-card sobre tierra', 'var(--btn-card-ink)', ['var(--surface-ground)', 'var(--btn-card)'], ['var(--surface-ground)', 'var(--btn-card)']],
     ['Blanco del .btn-card sobre olivo', 'var(--btn-card-ink)', ['var(--surface-olive)', 'var(--btn-card)'], [...OLIVE_LIGHT, 'var(--btn-card)']],
     ['Blanco del .btn-card sobre piedra', 'var(--btn-card-ink)', ['var(--map-surface)', 'var(--btn-card)']],
-    ['Crema del .btn-card-outline sobre tierra', T, ['var(--surface-ground)'], ['var(--map-surface)']],
-    ['Crema del .btn-secondary sobre tierra', T, ['var(--surface-ground)', 'var(--btn-secondary)'], ['var(--map-surface)', 'var(--btn-secondary)']],
+    ['Crema del .btn-card-outline sobre tierra', T, ['var(--surface-ground)'], ['var(--surface-ground)']],
+    ['Crema del .btn-secondary sobre tierra', T, ['var(--surface-ground)', 'var(--btn-secondary)'], ['var(--surface-ground)', 'var(--btn-secondary)']],
     ['Crema del .btn-secondary sobre olivo', T, ['var(--surface-olive)', 'var(--btn-secondary)'], [...OLIVE_LIGHT, 'var(--btn-secondary)']],
     ['Blanco sobre la acción de la tarjeta destacada', '#ffffff', ['var(--surface-featured-action)']],
     ['Texto del contador «Ver listado»', 'var(--count-badge-text)', ['var(--count-badge-bg)']],
