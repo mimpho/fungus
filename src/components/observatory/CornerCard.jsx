@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { BackCloseScope, useBackClose } from '../../hooks/useBackClose'
-import { IC } from '../../lib/helpers'
+import { BigCta } from './BigCta'
+import { SAVE_SCENES } from './BigCtaScenes'
 import { CornerModals } from './CornerModals'
-import { CORNER_ACTION, CORNER_ACTION_SECONDARY, CornerDetails, CornerListLink } from './CornerView'
+import { CORNER_ACTION_SECONDARY, CornerDetails, CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 
 const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
@@ -38,7 +39,6 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
   })
 
   const state = saved.status === 'error' ? 'error' : saved.status !== 'ready' ? 'loading' : corner ? 'saved' : 'new'
-  const ready = state === 'saved' || state === 'new'
 
   return (
     // What opens over the card too (a photo, a species' card) closes with Back
@@ -49,12 +49,15 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         aria-busy={state === 'loading' || undefined}
         data-testid="corner-card"
         data-state={state}
-        className={CARD}
+        className={state === 'new' ? 'min-w-0' : CARD}
       >
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-[27px] leading-tight text-cream">{state === 'new' ? t.obsSaveCardTitle : t.obsCornerCardTitle}</h2>
-          {state === 'saved' && onOpenList && <CornerListLink onClick={onOpenList} />}
-        </div>
+        {/* A point not saved gets no card around it: the call to action is the card, on the ground (khaki) surface */}
+        {state !== 'new' && (
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>
+            {state === 'saved' && onOpenList && <CornerListLink onClick={onOpenList} />}
+          </div>
+        )}
 
         {state === 'loading' && (
           <div role="status" aria-label={t.obsSavedLoading} className="space-y-3 animate-pulse">
@@ -63,10 +66,21 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
           </div>
         )}
         {state === 'error' && <ObservatoryNotice error={saved.error} onRetry={saved.reload} />}
-        {state === 'new' && <p className="text-sm text-cream/85">{t.obsSaveCardBody}</p>}
+        {state === 'new' && (
+          <BigCta
+            buttonRef={actionRef}
+            testId="corner-action"
+            haspopup="dialog"
+            className="cta-big--card"
+            title={t.obsSaveZoneButton}
+            subtitle={t.obsCtaSaveSub}
+            scenes={SAVE_SCENES}
+            onClick={() => setMode('create')}
+          />
+        )}
         {state === 'saved' && <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="card" />}
 
-        {ready && (
+        {state === 'saved' && (
           <div className="flex justify-end pt-1">
             <button
               ref={actionRef}
@@ -74,10 +88,9 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
               data-testid="corner-action"
               aria-haspopup="dialog"
               onClick={() => setMode(state === 'saved' ? 'view' : 'create')}
-              className={state === 'saved' ? CORNER_ACTION_SECONDARY : CORNER_ACTION}
+              className={CORNER_ACTION_SECONDARY}
             >
-              {state === 'new' && <span aria-hidden="true" className="[&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.heart(false)}</span>}
-              {state === 'saved' ? t.obsCornerOpen : t.obsSaveZoneButton}
+              {t.obsCornerOpen}
             </button>
           </div>
         )}

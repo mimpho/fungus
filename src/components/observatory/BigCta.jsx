@@ -9,15 +9,17 @@ import { useApp } from '../../contexts/AppContext'
  * in turn in a 12 s loop. With «reduce motion» only the first one is drawn, still, and nothing moves.
  * The first entrance, in order: the first scene falls in, the text rises, the arrow slides in from the right.
  */
-export function BigCta({ title, subtitle, onClick, disabled = false, scenes, testId, className = '' }) {
+export function BigCta({ title, subtitle, onClick, disabled = false, scenes, testId, className = '', buttonRef, haspopup }) {
   const { lang } = useApp()
   return (
     <button
+      ref={buttonRef}
       type="button"
+      aria-haspopup={haspopup}
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
-      className={`cta-big ${className}`}
+      className={`cta-big cta-big--n${scenes.length} ${className}`}
     >
       <svg className="cta-big__ill" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
         {scenes.map((Scene, i) => (

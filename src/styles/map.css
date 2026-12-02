@@ -132,6 +132,8 @@
   transition: filter 0.15s ease; outline: none;
 }
 .cta-big:hover:not(:disabled) { filter: brightness(1.12); }
+/* The call to action as a whole card (the saved corner's invitation): the ground surface the featured card has, the theme's own ink, no shadow */
+.cta-big--card { background: var(--surface-featured); color: var(--color-cream); border-radius: 16px; box-shadow: none; min-height: 96px; }
 .cta-big:focus-visible { box-shadow: 0 0 0 2px rgba(248, 242, 236, 0.6); }
 .cta-big:disabled { opacity: 0.6; cursor: default; }
 .cta-big__ill { position: absolute; left: 13px; top: 50%; width: 80px; height: 80px; overflow: visible; transform: translateY(-52%) rotate(-7deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
@@ -150,6 +152,14 @@
   5%       { opacity: 1; transform: translateY(0); }
   20%      { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
   25%, 100% { opacity: 0; transform: translateY(20px); }
+}
+.cta-big--n5 .cta-big__scene { animation-name: cta-fall-5; animation-duration: 15s; }
+.cta-big--n5 .cta-big__scene--4 { animation-delay: 12s; }
+@keyframes cta-fall-5 {
+  0%       { opacity: 0; transform: translateY(-20px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  4%       { opacity: 1; transform: translateY(0); }
+  16%      { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  20%, 100% { opacity: 0; transform: translateY(20px); }
 }
 .cta-big__title { animation: cta-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.45s both; }
 .cta-big__sub   { animation: cta-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.6s both; }

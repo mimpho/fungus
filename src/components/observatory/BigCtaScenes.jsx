@@ -17,23 +17,23 @@ export const MapScene = () => <image href="/assets/images/icons/map.png" {...IMG
 export const ScoreScene = () => (
   <>
     {PLATE}{HEAD(22)}
-    <rect x="11" y="52" width="9" height="10" rx="2" fill="#a0514b" />
+    <rect x="11" y="52" width="9" height="10" rx="2" fill="#db726a" />
     <rect x="22" y="47" width="9" height="15" rx="2" fill="#d58b54" />
     <rect x="33" y="42" width="9" height="20" rx="2" fill="#ccab54" />
     <rect x="44" y="37" width="9" height="25" rx="2" fill="#9eb263" />
-    <rect x="55" y="33" width="9" height="29" rx="2" fill="#448165" />
+    <rect x="55" y="33" width="9" height="29" rx="2" fill="#4fa07c" />
     <path d="M9 62H68" stroke="#bdb293" strokeWidth="1.5" />
-    <circle cx="60" cy="22" r="13" fill="#448165" stroke="#f1ead8" strokeWidth="2.5" />
-    <text x="60" y="27.5" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontWeight="600" fontSize="16" fill="#fff">82</text>
+    <circle cx="60" cy="22" r="13" fill="#4fa07c" stroke="#f1ead8" strokeWidth="2.5" />
+    <text x="60" y="27.5" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontWeight="600" fontSize="16" fill="#2b2a1f">82</text>
   </>
 )
 
 /** The calendar's days in the colour of their band, one marked. */
 export const CalendarScene = () => {
   const rows = [
-    ['#a0514b', '#d58b54', '#ccab54', '#ccab54'],
-    ['#ccab54', '#9eb263', '#9eb263', '#448165'],
-    ['#9eb263', '#448165', '#448165', '#9eb263'],
+    ['#db726a', '#d58b54', '#ccab54', '#ccab54'],
+    ['#ccab54', '#9eb263', '#9eb263', '#4fa07c'],
+    ['#9eb263', '#4fa07c', '#4fa07c', '#9eb263'],
   ]
   return (
     <>
@@ -100,7 +100,7 @@ export const CardScene = () => (
     <rect x="39" y="26" width="29" height="3.5" rx="1.75" fill="#cfc4a4" />
     <rect x="39" y="32" width="24" height="3.5" rx="1.75" fill="#cfc4a4" />
     <rect x="39" y="38" width="27" height="3.5" rx="1.75" fill="#cfc4a4" />
-    <rect x="10" y="48" width="30" height="9" rx="4.5" fill="#448165" />
+    <rect x="10" y="48" width="30" height="9" rx="4.5" fill="#4fa07c" />
     <rect x="15" y="51.3" width="20" height="2.4" rx="1.2" fill="#f1ead8" />
     <rect x="10" y="59" width="56" height="3" rx="1.5" fill="#cfc4a4" />
   </>
@@ -113,7 +113,7 @@ export const SeasonScene = () => (
     {Array.from({ length: 12 }, (_, i) => {
       const col = i % 6, row = Math.floor(i / 6)
       const on = i >= 7 && i <= 10
-      return <rect key={i} x={9 + col * 10.6} y={27 + row * 13} width="9" height="10.5" rx="3" fill={on ? '#448165' : '#ddd3b8'} />
+      return <rect key={i} x={9 + col * 10.6} y={27 + row * 13} width="9" height="10.5" rx="3" fill={on ? '#4fa07c' : '#ddd3b8'} />
     })}
     <rect x="10" y="55" width="30" height="3.5" rx="1.75" fill="#cfc4a4" />
   </>
@@ -123,3 +123,101 @@ export const SeasonScene = () => (
 export const EdibleScene = () => <image href="/assets/images/icons/excellent.png" {...IMG} />
 
 export const FICHA_SCENES = [MushroomScene, CardScene, SeasonScene, EdibleScene]
+
+// ── «Guardar rincón» ────────────────────────────────────────────────────────
+
+const PIN = 'M46 12c-11 0-19 8.2-19 18 0 13.5 19 32 19 32s19-18.5 19-32c0-9.8-8-18-19-18z'
+
+/** A map of folded paper (three panels, no compass) with a pin a little to the right: the point is remembered (the first thing a saved corner gives). */
+export const PinScene = () => (
+  <>
+    <g strokeLinejoin="round" stroke="#bccb94" strokeWidth="1.5">
+      <path d="M5 21L27 14V62L5 69z" fill="#dfe7c0" />
+      <path d="M27 14L51 21V69L27 62z" fill="#cfdba6" />
+      <path d="M51 21L74 14V62L51 69z" fill="#dfe7c0" />
+    </g>
+    <path d="M5 40c8-1 14 4 22 1 8-3 16 3 24 2 8-1 14-5 23-3" stroke="#a9cbd0" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+    <path d="M9 58c8-6 14-2 20-8" stroke="#b5703f" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 3" fill="none" />
+    <path d="M55 30c4-6 9-6 13 0z" fill="#9eb263" />
+    <path d="M9 30c3-5 7-5 10 0z" fill="#9eb263" />
+    <ellipse cx="46" cy="56" rx="7" ry="2.2" fill="#000" opacity=".18" />
+    <g transform="translate(46 56) scale(.6) translate(-46 -62)">
+      <path d={PIN} fill="#a0514b" stroke="#f1ead8" strokeWidth="3.5" strokeLinejoin="round" />
+      <circle cx="46" cy="30" r="7" fill="#f1ead8" />
+    </g>
+  </>
+)
+
+/** Mushrooms tagged to the corner: a card with the chips of the species found here. */
+export const TagScene = () => (
+  <>
+    {PLATE}{HEAD(26)}
+    <rect x="10" y="25" width="26" height="11" rx="5.5" fill="#4fa07c" />
+    <rect x="39" y="25" width="26" height="11" rx="5.5" fill="#ccab54" />
+    <rect x="10" y="39" width="20" height="11" rx="5.5" fill="#9eb263" />
+    <rect x="33" y="39" width="26" height="11" rx="5.5" fill="#d58b54" />
+    {[[17, 30.5], [46, 30.5], [17, 44.5], [40, 44.5]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="#f1ead8" />)}
+    <rect x="10" y="55" width="40" height="3.5" rx="1.75" fill="#cfc4a4" />
+  </>
+)
+
+/** A note with a pencil. */
+export const NoteScene = () => (
+  <>
+    {PLATE}{HEAD(20)}
+    <rect x="10" y="26" width="52" height="3.5" rx="1.75" fill="#cfc4a4" />
+    <rect x="10" y="33" width="44" height="3.5" rx="1.75" fill="#cfc4a4" />
+    <rect x="10" y="40" width="48" height="3.5" rx="1.75" fill="#cfc4a4" />
+    <rect x="10" y="47" width="30" height="3.5" rx="1.75" fill="#cfc4a4" />
+    <g transform="rotate(38 56 52)">
+      <rect x="52" y="30" width="8" height="30" rx="2" fill="#ccab54" />
+      <path d="M52 60h8l-4 8z" fill="#efe6cf" />
+      <path d="M54.5 64.5h3l-1.5 3.5z" fill="#4b4a33" />
+      <rect x="52" y="30" width="8" height="5" rx="2" fill="#a0514b" />
+    </g>
+  </>
+)
+
+/** Photos of the place: two prints, the front one a bit of forest with a mushroom. */
+export const PhotoScene = () => (
+  <>
+    <g transform="rotate(15 48 35)">
+      <rect x="28" y="12" width="40" height="46" rx="4" fill="#f1ead8" stroke="#d8cdb0" strokeWidth="1.5" />
+      <rect x="32" y="16" width="32" height="30" rx="2" fill="#c9b98f" />
+    </g>
+    <g transform="rotate(7 32 42)">
+      <rect x="9" y="16" width="46" height="52" rx="4" fill="#f1ead8" stroke="#d8cdb0" strokeWidth="1.5" />
+      <rect x="13" y="20" width="38" height="36" rx="2" fill="#bcd2d0" />
+      <path d="M13 44c8-8 14-8 20-3 6-6 12-6 18 0v15H13z" fill="#4fa07c" />
+      <path d="M13 50c9-5 17-4 24 0 5-3 9-3 14 0v6H13z" fill="#2f5d3f" />
+      <circle cx="43" cy="28" r="4.5" fill="#f0c95a" />
+      <path d="M26 53c0-6 3-8.5 6.500-8.5S39 47 39 53z" fill="#b5703f" />
+      <rect x="30" y="52" width="5" height="4" rx="1.5" fill="#efe6cf" />
+      <rect x="13" y="60" width="22" height="3.5" rx="1.75" fill="#cfc4a4" />
+    </g>
+    {/* The camera is turned the other way round than the board (rotate(-7deg) in map.css) so that it reads level */}
+    <g transform="rotate(7 60 66)">
+      <rect x="55" y="52" width="9" height="5" rx="2" fill="#4b4a33" />
+      <rect x="44" y="55" width="32" height="22" rx="5" fill="#4b4a33" />
+      <circle cx="60" cy="66" r="7.5" fill="#a9cbd0" />
+      <circle cx="60" cy="66" r="3.5" fill="#4b4a33" />
+      <circle cx="70" cy="60" r="1.6" fill="#f0c95a" />
+    </g>
+  </>
+)
+
+/** The corner as yours: a small map of the place, a pin on it and a heart stamped on its corner. */
+export const HeartScene = () => (
+  <>
+    {PLATE}
+    <rect x="10" y="20" width="54" height="40" rx="6" fill="#d9e3bd" />
+    <path d="M10 48c10-9 18-7 26-12s16-9 28-6v24a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#b9cc8d" />
+    <path d="M12 56c12-4 18-12 30-12 8 0 14 4 22 2" stroke="#efe6cf" strokeWidth="3" strokeLinecap="round" fill="none" />
+    <path d="M33 25c-5 0-8.5 3.7-8.5 8 0 6.5 8.5 15 8.5 15s8.5-8.5 8.5-15c0-4.3-3.5-8-8.5-8z" fill="#4b4a33" stroke="#f1ead8" strokeWidth="2" strokeLinejoin="round" />
+    <circle cx="33" cy="33" r="3" fill="#f1ead8" />
+    <circle cx="62" cy="20" r="13" fill="#a0514b" stroke="#f1ead8" strokeWidth="2.5" />
+    <path d="M62 28.5c-6-3.8-8.5-7-8.5-10 0-2.5 1.9-4.2 4.1-4.2 1.8 0 3.4 1 4.4 2.8 1-1.8 2.6-2.8 4.4-2.8 2.2 0 4.1 1.7 4.1 4.2 0 3-2.5 6.2-8.5 10z" fill="#f1ead8" />
+  </>
+)
+
+export const SAVE_SCENES = [PinScene, TagScene, NoteScene, PhotoScene, HeartScene]
