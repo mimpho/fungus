@@ -1516,3 +1516,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Unverified:** the 42 % tint in light, with the dark ink.
 
+---
+
+## Rain chart in the map's colours; the timeline's window in cream (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, tried live):** the accumulated rain's line and fill use the map's 21-day scale as opaque colours with the fill at 32 %; the timeline window's grips and frame are `cream` at 80 % with triangular glyphs.
+
+**Why:** a fill that goes from transparent to blue blends with the card and looked washed out; the score chart already works as opaque colours under a low fill opacity. Olive and then gold grips added colour to a control that should read as one white-ish window.
+
+**Discarded:** the scale's translucent stops for the fill; gold grips (they competed with the day marker); pure white (heavier than any text).
+
+**Unverified:** both in light, and the rain tab with a very low and a very high peak in the window.
+

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the rain chart wears the map's colours, and the timeline's window is cream (2026-12-02, `feat/design-system`)
+
+- **Accumulated rain** (the rain tab of the weather chart): the line and its fill take the colour the map's 21-day rain scale gives that many mm (blue up to 40 mm, violet at 60, garnet from 120), as opaque colours; the fill is drawn at 32 % like the score's. The scale's light blue is left out: it reads white on the dark card. The legend's swatch stays plain blue.
+- **Timeline window** (`Timeline.jsx`, the strip under the weather chart): the two grips are now filled triangles instead of the ‹ › text, and the grips and the frame above and below are `cream` at 80 % (the legends' text tone; dark ink in light), so the window reads as one control apart from the gold day marker.
+
 ### Changed — edibility badges: stronger tint and solid badges in the score tones (2026-12-02, `feat/design-system`)
 
 - The tinted badge's background is 42 % of its band's colour (was 16 %; the neutral «No comestible» 30 %), so «Comestible», «Precaución» and «Tóxica» tell apart. The cream (dark) or dark (light) ink stays above 5:1 in dark.
