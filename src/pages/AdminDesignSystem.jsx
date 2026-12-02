@@ -204,9 +204,11 @@ function RampSection({ rootRef }) {
 
 // ── 2. Semantic tokens by role ───────────────────────────────────────────────────────────────────────────────────────────
 const TOKEN_GROUPS = [
-  { title: 'Superficies', tokens: ['--surface-stone', '--surface-olive', '--surface-ground', '--map-surface', '--map-bar-surface', '--surface-filters', '--surface-featured', '--surface-featured-action', '--modal-surface', '--color-search-bg'] },
+  { title: 'Superficies', tokens: ['--surface-stone', '--surface-olive', '--surface-ground', '--map-surface', '--surface-featured', '--surface-featured-action', '--modal-surface', '--color-search-bg'] },
   { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text'] },
   { title: 'Scores (relleno, tinta, barra y texto)', tokens: SCORE_BANDS.flatMap(b => [`--ui-score-${b.key}-fill`, `--ui-score-${b.key}-fill-sm`, `--ui-score-${b.key}-ink`, `--ui-score-${b.key}-bar`, `--ui-score-${b.key}-text`]) },
+  { title: 'Fijos en los dos temas (mapa, ilustración)', tokens: ['--color-white', '--map-ink', '--map-control-bg', '--cta-arrow-bg', '--ink-dark'] },
+  { title: 'Gráficas de la zona observada', tokens: ['--chart-rain', '--chart-air', '--chart-soil', '--chart-soil-dark', '--chart-range-red', '--chart-acc-blue', '--chart-good', '--chart-warn', '--chart-wind', '--chart-wind-line'] },
   { title: 'Texto y acentos', tokens: ['--color-cream', '--color-muted', '--color-coffee-light', '--ui-text-muted', '--ui-nav-active-text', '--ui-accent-positive', '--ui-star-text', '--ui-rain-text'] },
 ]
 
