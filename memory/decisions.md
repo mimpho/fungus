@@ -1552,3 +1552,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** tokens for black shadows (one value, no theme, no role to retune); the five score colours of the big call to action's scenes as `var(--ui-score-*-fill)` (in light the scene would change colour).
 
 **Unverified:** the Observatory (map, charts, filters, calendar, big call to action) in dark and light by eye.
+
+---
+
+## Palette decisions: gold, ground, light olives and the positive green (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos, recommendation applied):** gold `#d4b57c` in dark and cream for text on the ground; the ground stays `ground-500`; light's `--nav-active` and `--color-bar-hover` are `olive-500` and `--color-bar` keeps `#758847` for fills without white text; light positive green `#047857`; status colours listed on the page, not changed.
+
+**Why:** each change reaches 4.5:1 where text sits on it (gold on stone 5.3, olive with white 5.0, positive on cream 5.1). Darkening the ground to fix its muted text would have equalled `ground-600`, the saved-corner button, and lost that contrast. No gold reaches 4.5:1 on the ground (best 3.3), so text there is cream.
+
+**Discarded:** a lighter gold `#ddc795` (too close to `--color-muted`); `olive-400` for light (4.1:1, still under); deriving the status colours from the score fills (the dark green would drop from 5.4:1 to 3.3:1 on stone).
+
+**Unverified:** by eye, in dark and light: the lighter gold on the switch, badge and strip, the olive buttons in light, and the positive green where it is used (15 places).

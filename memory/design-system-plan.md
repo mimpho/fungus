@@ -14,7 +14,7 @@
 | T1 | Ramps and semantic layer in `tokens.css`, same values | Done 2026-12-02 (see As built) |
 | T2 | `/admin/design-system`, the Observatory's components first | Done 2026-12-02 (see As built, T2) |
 | T3 | Observatory: hardcoded colours and duplicate tokens | Done 2026-12-03 (see As built, T3) |
-| T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Pending |
+| T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Done 2026-12-03 (see As built, T4) |
 | T5 | The rest of the app, or a follow-up epic | Decided at the close of T4 |
 | T6 | Docs and close | Pending |
 
@@ -49,3 +49,9 @@
 - **Design-system page:** two token groups added («Fijos en los dos temas», «Gráficas de la zona observada»); the two removed tokens leave the list. Channel tokens (`--map-gold-rgb`, `--map-earth-rgb`, `--map-ink-rgb`) are not listed: they are not colours on their own.
 - **Check:** every custom property resolved in the browser before and after, dark and light: 256 before, 272 after, zero differences, 18 new, 2 removed (the merged ones). `npm run build` clean; no console errors on the start page or on `/admin/design-system`. **Not captured:** a before/after of the Observatory components' computed colours (the token values are identical by construction, but no baseline of the components was taken); the Observatory itself (map, charts, filters, calendar) was not opened by Claude.
 - **For T4:** the chart colours are literals copied as tokens, not a palette; the five scene scores in `BigCtaScenes.jsx` stay dark in light; `--count-badge-text` (`#22281d`) and `--ink-dark` (`#2b2a1f`) are two close dark inks.
+
+## As built — T4 (2026-12-03)
+- **Decisions (Marcos, from a side-by-side of options with measured contrast; recommendation applied):** (1) the accent gold `--color-coffee-light` dark `#c4a06b` → `#d4b57c` (5.3:1 on stone, was 4.2); `--ui-nav-active-text` now `var(--color-muted)` in dark (it was one digit off); the gold label on the point's sheet (`PointPanel.jsx`) is cream, because no gold reaches 4.5:1 on the ground. (2) The ground (`ground-500`) is kept: cream 4.75. (3) Light's text-bearing olives, `--nav-active` and `--color-bar-hover`, are `var(--olive-500)` (5.0:1 with white, was `#667739` 4.9); `--color-bar` stays `#758847` for what carries no white text. (4) Light `--ui-accent-positive` `#059669` → `#047857` (5.1:1 on the cream, was 3.5), subtle tint to match; dark unchanged. (5) Status colours (positive, warning, rain, star) are listed as a group on the page, values untouched.
+- **Check:** token snapshot before/after (272 tokens, dark and light): only the intended ones moved — dark `--color-coffee-light` (and `--count-badge-bg`, `--switch-on`, which point to it) and `--ui-nav-active-text`; light `--nav-active`, `--color-bar-hover`, the `--btn-card*` family (they point to `--nav-active`) and `--ui-accent-positive` (+ subtle). `npm run build` clean; no console errors on `/admin/design-system`.
+- **Side effects to look at:** the lighter gold also moves the switch «on», the count badge, the loading bar, the season strip's fruiting months and every `text-coffee-light` in dark; the olive buttons in light (`.btn-card`, outline) go from `#667739` to `#6a7443`.
+- **Not done / for T5 or later:** gold on the ground still fails (a known exception on the page); the muted text on ground cards (3.3:1); status colours are not a ramp; `--ui-score-*-text` and the edibility texts under 4.5:1 listed by T2; the map controls' gold (`--map-gold-rgb`) keeps `#c4a06b` (fixed on purpose).

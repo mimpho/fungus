@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — palette decisions: lighter gold, light olives on the ramp, a darker positive green (2026-12-03, `feat/design-system`)
+
+- **Dark:** the accent gold `--color-coffee-light` is `#d4b57c` (was `#c4a06b`; 5.3:1 on stone). The switch «on», the count badge and every gold text follow. `--ui-nav-active-text` is `--color-muted`.
+- **Light:** `--nav-active` and `--color-bar-hover` are the ramp's `olive-500` (`#6a7443`, was `#667739`), and the olive buttons on cards follow. `--ui-accent-positive` is `#047857` (5.1:1 on the cream, was 3.5:1).
+- The kind label of a saved corner in the point's sheet is cream, not gold (gold does not reach 4.5:1 on the ground).
+- `/admin/design-system` lists the status colours as a group.
+
 ### Changed — Observatory colours as tokens, duplicate tokens merged (2026-12-03, `feat/design-system`)
 
 - **No visual change.** The hex and `rgb()` literals of `components/observatory` and `styles/map.css` that follow the design are tokens: the chart colours (`--chart-*`), the map's fixed ink, gold and controls (`--map-ink`, `--map-gold-rgb`, `--map-earth-rgb`, `--map-control-bg`), `--color-white`, `--cta-arrow-bg` and `--ink-dark`. Black shadows, the Leaflet markers, the temperature scale's channels and the big call to action's scenes stay literal, each with a comment.
