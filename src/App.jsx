@@ -17,6 +17,9 @@ import { BackCloseProvider } from './hooks/useBackClose'
 // AdminGeneratorHub = galería + modal especie + generador simplificado (v5.4)
 const AdminGeneratorHub = lazy(() => import('./pages/AdminGeneratorHub'))
 
+// Página del sistema de diseño (solo admin): paleta, tokens, componentes reales y contraste
+const AdminDesignSystem = lazy(() => import('./pages/AdminDesignSystem'))
+
 // Observatorio: carga bajo demanda (mapa y servicio propios, no pesan en el resto de páginas)
 const Observatory = lazy(() => import('./pages/Observatory'))
 
@@ -62,6 +65,13 @@ export default function App() {
             <AdminGuard>
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" /></div>}>
                 <AdminGeneratorHub />
+              </Suspense>
+            </AdminGuard>
+          } />
+          <Route path="admin/design-system" element={
+            <AdminGuard>
+              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" /></div>}>
+                <AdminDesignSystem />
               </Suspense>
             </AdminGuard>
           } />

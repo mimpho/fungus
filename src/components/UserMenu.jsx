@@ -1,11 +1,12 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../contexts/AppContext'
+import { Palette } from 'lucide-react'
 import { IC } from '../lib/helpers'
 
 // Avatar button on the right of the header (from md up), with a dropdown. On mobile and in the floating menu the same
 // entries (AccountItems) go under the sections:
-//   signed in  → Perfil · Generador de imágenes (admins only) · Cerrar sesión
+//   signed in  → Perfil · Generador de imágenes · Sistema de diseño (admins only) · Cerrar sesión
 //   guest      → Perfil · Iniciar sesión (opens AuthModal)
 // Replaces the old Público/Admin toggle: admins reach the generator from here.
 
@@ -69,6 +70,12 @@ export function AccountItems({ onDone, rows = false }) {
       {isAuthenticated && isAdmin && (
         <NavLink to="/admin/generator" role="menuitem" onClick={onDone} className={linkClass}>
           {cloneElement(IC.wand, { className: 'w-5 h-5' })} {t.imageGenerator ?? 'Generador de imágenes'}
+        </NavLink>
+      )}
+
+      {isAuthenticated && isAdmin && (
+        <NavLink to="/admin/design-system" role="menuitem" onClick={onDone} className={linkClass}>
+          <Palette className="w-5 h-5" aria-hidden="true" /> {t.designSystem ?? 'Sistema de diseño'}
         </NavLink>
       )}
 

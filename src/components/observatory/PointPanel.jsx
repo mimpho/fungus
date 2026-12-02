@@ -203,9 +203,10 @@ function PointCard({ label, folded, onUnfold, children }) {
  * `slim` (short landscape): folded, one line, to fit with the species' folded bar.
  * `saved` is the user's corners: if this point is one, its pin, name, species and notes show under the title, with «Editar».
  */
-export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange }) {
+export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange, sample = null }) {
   const { t } = useApp()
-  const [state, setState] = useState({ status: 'loading', data: null, error: null })
+  // `sample`: an answer already in hand (the design-system page shows this panel with example data and asks the server nothing)
+  const [state, setState] = useState(sample ? { status: 'ready', data: sample, error: null } : { status: 'loading', data: null, error: null })
   const [attempt, setAttempt] = useState(0)
   const [mode, setMode] = useState('idle')
   // Hiding the sheet (its handle, a drag down) folds it to its title bar; only its cross removes the point from the map
@@ -228,6 +229,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   const speciesRows = useSpeciesRows()
 
   useEffect(() => {
+    if (sample) return undefined
     const ctrl = new AbortController()
     setState({ status: 'loading', data: null, error: null })
     fetchPointForest(point.lat, point.lon, { signal: ctrl.signal })
@@ -237,7 +239,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         setState({ status: 'error', data: null, error })
       })
     return () => ctrl.abort()
-  }, [point.lat, point.lon, attempt])
+  }, [point.lat, point.lon, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = state.data
   const title = d?.toponym?.label ?? formatCoords(point)
