@@ -13,8 +13,8 @@
   /* Fixed tokens — same in both themes */
   --color-positive: #059669;
   --color-green-f: #4a7c59;
-  --color-bar: #6a7443;            /* dark: olive (the active tab, chip and primary buttons); light overrides it */
-  --color-bar-hover: #78834c;      /* hover of a bg-bar button */
+  --color-bar: var(--olive-500);   /* dark: olive (the active tab, chip and primary buttons); light overrides it */
+  --color-bar-hover: var(--olive-400);   /* hover of a bg-bar button */
   --color-coffee: #8b6f47;
   --color-danger: #dc2626;
   --color-warning: #d97706;
@@ -26,7 +26,7 @@
   --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
   --color-coffee-light: #c4a06b;
-  --color-search-bg: #51543d;
+  --color-search-bg: var(--olive-600);
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
   --glass-warm-border: rgba(139, 111, 71, 0.20);
@@ -38,7 +38,7 @@
     color-mix(in srgb, var(--gradient-a) 90%, transparent) 0%,
     color-mix(in srgb, var(--gradient-b) 90%, transparent) 50%,
     color-mix(in srgb, var(--gradient-c) 90%, transparent) 100%);
-  --modal-surface: #383731;   /* opaque stone, between stone-700 (the page, #42403a) and stone-800 (#2f2e29) of the future palette: darker than the backdrop so it stands out */
+  --modal-surface: var(--stone-800);   /* opaque stone, one step darker than the page's stone-700 so the dialog stands out from its backdrop */
   --modal-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   --border-default: rgba(255, 255, 255, 0.08);
   --border-accent: rgba(196, 160, 107, 0.15);
@@ -49,6 +49,47 @@
   /* [generated:css-vars:end] */
 
   /* Hand-authored — not generated */
+
+  /* ── Palette: three ramps, 50 (lightest) → 900 (darkest) ─────────────────
+     Raw colours with no role: components never use them, the semantic tokens below point to them.
+     Same hue per family (OKLCH), lightness and chroma varied. The same in both themes.
+     Measured from the dark theme: stone-700, olive-500 and ground-500 are the anchors (2026-12-02);
+     the steps marked «today» are exact colours the app already used, kept at their step so the
+     refactor changes no pixel; the rest are a first proposal, tuned on the design-system page (T2/T4). */
+  /* Stone (piedra): dark brownish neutral — page, modals, the map's navigation and cards */
+  --stone-50:  #f5f5f3;
+  --stone-100: #dad9d6;
+  --stone-200: #bebdba;
+  --stone-300: #a4a29f;
+  --stone-400: #8a8884;
+  --stone-500: #716f6a;
+  --stone-600: #595751;
+  --stone-700: #42403a;   /* anchor: the map's surface */
+  --stone-800: #383731;   /* today: the modal's surface */
+  --stone-900: #1b1b18;
+  /* Olive (olivo): yellowish green — active states, primary buttons, the filters' sheet */
+  --olive-50:  #f4f7ec;
+  --olive-100: #d7dbc9;
+  --olive-200: #bac1a6;
+  --olive-300: #9ea684;
+  --olive-400: #78834c;   /* today: hover of the olive button */
+  --olive-500: #6a7443;   /* anchor: the active tab, chip and primary buttons */
+  --olive-600: #51543d;   /* today: the filters' and species' sheet, the search field (less chroma than 500 and 700) */
+  --olive-700: #3f4230;
+  --olive-800: #2d2f22;
+  --olive-900: #1a1c12;
+  /* Ground (tierra): yellowish brown, the khaki — what is yours (the point's sheet, the saved corner) */
+  --ground-50:  #f8f5ee;
+  --ground-100: #ddd7cb;
+  --ground-200: #c3bbaa;
+  --ground-300: #aa9f89;
+  --ground-400: #91846a;
+  --ground-500: #796a4b;   /* anchor: the point's sheet and the saved corner */
+  --ground-600: #645639;   /* today: the button on the saved corner */
+  --ground-700: #4a4029;
+  --ground-800: #352c1a;
+  --ground-900: #201a0b;
+
   --glass-warm-thumb: rgba(139, 111, 71, 0.40);
 
   /* RGB channels for Tailwind opacity modifiers (text-cream/60 etc.) */
@@ -171,9 +212,9 @@
      one surface; the active tab, the open Vista button and the panel switch use the tokens below. */
   /* Three surfaces (stone, olive, ground), as in the observed zone: stone for the map's navigation and its cards (rail, tabs, panels, Vista,
      zoom, search), olive for the active species' sheet and the zone's filters, ground for the point's sheet and the saved corner */
-  --surface-stone:        #42403a;
-  --surface-olive:        #51543d;
-  --surface-ground:       #796a4b;
+  --surface-stone:        var(--stone-700);
+  --surface-olive:        var(--olive-600);
+  --surface-ground:       var(--ground-500);
   --map-surface:          var(--surface-stone);
   --map-bar-surface:      var(--map-surface);   /* the phone's bottom bar: the same stone as every navigation surface */
   --nav-active:           var(--color-bar);   /* dark: the same olive as every active state; light has its own darker olive for 4.5:1 with white */
@@ -195,7 +236,7 @@
   --btn-round-hover:      rgb(0 0 0 / 14%);
   --surface-filters:      var(--surface-olive);   /* the zone's filters: the desktop column and the sheets share the olive */
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the ground (khaki) surface, opaque */
-  --surface-featured-action: #645639; /* the button on it: ground-600 */
+  --surface-featured-action: var(--ground-600);   /* the button on it */
   --shadow-float:         0 4px 16px rgba(0, 0, 0, 0.45);   /* floating controls: search, buttons, rail, zoom, panels */
   --shadow-bottom:        0 -4px 16px rgba(0, 0, 0, 0.15);  /* bars and sheets attached to the bottom edge */
 
@@ -269,6 +310,7 @@
   --color-cream-rgb:  43, 42, 31;     /* #2b2a1f */
   --color-muted-rgb:  107, 96, 69;    /* #6b6045 */
   --color-modal-rgb:  255, 255, 255;  /* white panel */
+  /* Light keeps its own olives (#758847, #667739: more chroma than the ramp's olive-500) as literals until the palette decision (T4) */
   --color-bar:        #758847;        /* light theme variant, more olive-green (barLight in shared/colors.ts) */
   --color-bar-rgb:    117, 136, 71;   /* #758847 — was 117, 136, 75, a typo that drew #75884b */
   --color-coffee-rgb: 107, 79, 42;    /* #6b4f2a */
