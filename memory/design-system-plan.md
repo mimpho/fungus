@@ -12,7 +12,7 @@
 |---|---|---|
 | — | Dark retune and the three surfaces of the map; softer scores; text cream; secondary buttons; `BigCta`; the other pages' buttons | Done 2026-12-02, before the ramps (see As built) |
 | T1 | Ramps and semantic layer in `tokens.css`, same values | Done 2026-12-02 (see As built) |
-| T2 | `/admin/design-system`, the Observatory's components first | Pending |
+| T2 | `/admin/design-system`, the Observatory's components first | Done 2026-12-02 (see As built, T2) |
 | T3 | Observatory: hardcoded colours and duplicate tokens | Pending |
 | T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Pending |
 | T5 | The rest of the app, or a follow-up epic | Decided at the close of T4 |
@@ -31,3 +31,12 @@
 - **Check:** every custom property resolved by the browser, before and after, in dark and light: 220 tokens, zero differences (30 new ones are the steps). Screenshots of the Zonas tab before and after look the same; the other Observatory states and light were not captured.
 - **Left as literals (decided 2026-12-02, option A):** light's olives `#758847` and `#667739` (more chroma than olive-500) and light's `--map-surface` `#f8f6f0`; `--color-bar-rgb` (channels for Tailwind opacity). Status hues (score fills, edibility, star) are not ramps yet: T4.
 - Some lines changed sit inside `[generated:css-vars]`; the generator is stale and does not write the file today.
+
+## As built — T2 (2026-12-02)
+- **Page:** `src/pages/AdminDesignSystem.jsx`, lazy route `admin/design-system` in `App.jsx` inside `AdminGuard` (the same guard as `admin/generator`). Helpers in `src/lib/designSystem.js` (read the CSS declarations, trace a token to its ramp step, resolve colours, WCAG ratio). Text in Spanish only.
+- **Sections:** (1) the three ramps with hex and anchor; (2) semantic tokens by role (surfaces, buttons, scores, text) with dark and light values and the ramp step each points to (`literal` when none); (3) the Observatory's real components on stone, olive and ground (BigCta with its scenes, `.btn-secondary`, `.btn-card`, `.btn-card-outline`, `RoundArrow`, `.field-veil`, `ObsSelect`, `TabRail`, `NavPanel` with switch, checkboxes and `LayerLegend`, `ScorePill`, the species' sheet, the point's sheet, `.surface-featured`/`.surface-nested`); (4) the rest of the app (page buttons, `Tabs`, filter pills and chips, edibility tags, glass card, modal); (5) contrast table.
+- **Both themes at once:** the page sets the app to dark while open and puts the user's choice back on leaving (checked: stored `light` is back after navigating away); the light column is a `data-theme="light"` container.
+- **Derived tokens in a light container:** a token written as `var()`/`color-mix()` in `:root` and not redeclared in the light block keeps its dark value inside that container (custom properties resolve where declared). Six such tokens: `--ui-tabs-bg`, `--surface-stone`, `--meteo-bar-high`, `--meteo-bar-ok`, `--meteo-bar-mid`, `--meteo-bar-low`. Checked: `--meteo-bar-high` is `#059669` on a real light page and `#448165` in a plain light container; the page finds these from the stylesheet and redeclares them on its light containers (then `#059669`). It is only a problem of showing light inside dark: the app itself is right.
+- **No server:** the point's sheet gets a `sample` prop (the only change outside the page: `PointPanel.jsx`, an answer in hand skips `fetchPointForest`); both sheets have their clicks stopped. The only requests are the app's own start-up ones and the public species catalogue.
+- **Contrast, as measured (≥ 4.5:1, 3:1 for ≥ 24 px):** dark under the target: cream at 50 % on stone 3.66, gold on stone 4.24 and on ground 2.16, white on the hover of `bg-bar` 4.08, white on `.btn-card` on ground 3.87, and the edibility texts «excelente» 4.43, «neutral» 3.62, «tóxico» 3.85, «mortal» 3.61. Light under the target: cream at 50 % 2.96, white on `bg-bar` 3.91, and the edibility texts «excelente», «comestible», «precaución» and «tóxico» (3.5–3.74). Cream on ground is 4.75 (the known pair). These are decisions for T4; T2 changes none.
+- **Not done (listed on the page):** the observed zone (header, day bar, chart bands) and the filters' sheet. **Not tested:** a non-admin account (the route reuses `AdminGuard` unchanged).

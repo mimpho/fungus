@@ -4,6 +4,14 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Edibility badges take the score bands' colours (2026-12-02, `feat/design-system`, T4 started)
+
+**Decision (Marcos, option C of five side by side):** a soft tint (16 %) of the matching score band, cream text and a dot in the band's full colour. Mapping: excelente = high (green), comestible = good (lime), precaución = ok (yellow), tóxica = mid (orange), mortal = low (red); «No comestible» stays neutral (stone), outside the score scale. The species' name coloured by edibility (`nameColor`) keeps a coloured text: `--ui-edib-*-text` now points to the band's text tone.
+
+**Why:** the vivid emerald and teal looked like a second green next to the softer score, and six badge texts were under 4.5:1; cream on the tints is 7.2–10.5:1 in both themes. **Also:** mortal and «Malo» now share the red; the solid variant over photos (`edib-solid-*`) keeps the old vivid colours for now. **Discarded:** solid fill (A), band-coloured text (B), outline (D), dot only (E).
+
+---
+
 ## Ramps: the light theme's olives stay literals for now (2026-12-02, `feat/design-system`, T1)
 
 **Decision (Marcos, from a table, option A):** `--stone-*`, `--olive-*` and `--ground-*` hold the dark theme's colours at their steps; light's olives (`#758847`, `#667739`) and its map surface stay as commented literals in `tokens.css` until T4.

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — edibility badges follow the score bands (2026-12-02, `feat/design-system`)
+
+- `--ui-edib-*-bg/-dot` are the matching score band's fill (16 % tint, full colour dot), the badge's text is cream (`--ui-edib-ink`, 7.2–10.5:1), and `--ui-edib-*-text` is the band's text tone (the species' name). `EdibilityTag` and the Observatory's species rows now draw the dot. The solid over-photo variant is unchanged. The admin menu gets an entry to `/admin/design-system`.
+
+### Added — `/admin/design-system`, the palette and the real components in dark and light (2026-12-02, `feat/design-system`, T2)
+
+- Admin-only page (lazy route inside `AdminGuard`, as `admin/generator`): the three ramps, the semantic tokens by role with the ramp step each points to, the Observatory's real components on stone, olive and ground, the rest of the app's components, and a contrast table measured live from the browser's computed values (red under 4.5:1, 3:1 for large text). Both themes side by side; the page sets the app to dark while open and restores the user's choice.
+- `PointPanel` takes an optional `sample` (an answer in hand, no request to the server) so the page can show it with example data. No colour changes.
+
 ### Changed — the palette as three ramps, same pixels (2026-12-02, `feat/design-system`, T1)
 
 - `src/styles/tokens.css` gets `--stone-*`, `--olive-*` and `--ground-*` (steps 50–900), with the anchors measured from the dark theme: stone `#42403a` at 700, olive `#6a7443` at 500, ground `#796a4b` at 500. Colours the app already used keep their step (stone-800 `#383731`, olive-400 `#78834c`, olive-600 `#51543d`, ground-600 `#645639`); the other steps are a first proposal (same OKLCH hue per family), tuned on the design-system page.
