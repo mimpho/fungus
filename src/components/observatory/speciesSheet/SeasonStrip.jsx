@@ -20,7 +20,7 @@ export function SeasonStrip({ months }) {
         {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
           <span
             key={m}
-            className={`flex-1 h-[22px] rounded-[4px] flex items-center justify-center text-[11px] font-medium ${set.has(m) ? 'bg-coffee-light text-[#2b2a1f] [[data-theme=light]_&]:text-white font-bold' : 'bg-black/[0.08] text-cream/45'} ${m === now ? 'underline underline-offset-2' : ''}`}
+            className={`flex-1 h-[22px] rounded-[4px] flex items-center justify-center text-[11px] font-medium ${set.has(m) ? 'bg-coffee-light text-[color:var(--ink-dark)] [[data-theme=light]_&]:text-white font-bold' : 'bg-black/[0.08] text-cream/45'} ${m === now ? 'underline underline-offset-2' : ''}`}
           >{initial(m)}</span>
         ))}
       </div>

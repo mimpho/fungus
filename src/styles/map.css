@@ -11,9 +11,9 @@
 /* ── Leaflet popup: fungus theme ──────────────────────────────────────────── */
 .fungus-popup .leaflet-popup-content-wrapper {
   background: var(--color-modal);
-  border: 1px solid rgba(248, 242, 236, 0.10);
+  border: 1px solid rgba(var(--map-ink-rgb), 0.10);
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);   /* black shadows (here and below) stay literal: black at an alpha is the same in both themes */
   padding: 0;
   color: var(--color-cream);
 }
@@ -31,8 +31,8 @@
 }
 
 .fungus-popup .popup-zone-btn:hover {
-  background: rgba(139, 111, 71, 0.35) !important;
-  border-color: rgba(196, 160, 107, 0.5) !important;
+  background: rgba(var(--map-earth-rgb), 0.35) !important;
+  border-color: rgba(var(--map-gold-rgb), 0.5) !important;
 }
 
 /* Visible on touch only — on desktop the zone opens by clicking the pin */
@@ -48,8 +48,8 @@
   top: 10px;
   right: 10px;
   z-index: 999;
-  background: rgba(30, 42, 26, 0.88);
-  border: 1px solid rgba(196, 160, 107, 0.30);
+  background: var(--map-control-bg);
+  border: 1px solid rgba(var(--map-gold-rgb), 0.30);
   border-radius: 10px;
   padding: 10px;
   color: var(--color-coffee-light);
@@ -63,8 +63,8 @@
 }
 
 .map-expand-btn:hover {
-  background: rgba(196, 160, 107, 0.18);
-  border-color: rgba(196, 160, 107, 0.55);
+  background: rgba(var(--map-gold-rgb), 0.18);
+  border-color: rgba(var(--map-gold-rgb), 0.55);
   transform: scale(1.08);
 }
 
@@ -73,16 +73,16 @@
   height: 18px;
 }
 
-/* Map credits (leaflet.css is imported after this file, hence the extra class to win on specificity): cream text (#f8f2ec) with no background, a dark halo to read on any base map, and lifted 5px off the tab bar (literal colours: they must not follow the theme) */
+/* Map credits (leaflet.css is imported after this file, hence the extra class to win on specificity): cream text (--map-ink) with no background, a dark halo to read on any base map, and lifted 5px off the tab bar (fixed tokens, not --color-cream: they must not follow the theme) */
 .leaflet-container .leaflet-control-attribution.leaflet-control {
   background: transparent;
-  color: #f8f2ec; /* the dark theme's --color-cream, as a literal: the map is dark in both themes, so the variable (dark in the light theme) cannot be used */
+  color: var(--map-ink); /* the dark theme's cream as a fixed token: the map is dark in both themes, so --color-cream (dark ink in light) cannot be used */
   padding: 3px 10px;
   margin-bottom: 5px;
-  text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 2px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 2px rgba(0, 0, 0, 0.9);   /* literal black halo: it reads on any base map */
 }
 .leaflet-container .leaflet-control-attribution.leaflet-control a {
-  color: #f8f2ec;
+  color: var(--map-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -111,7 +111,7 @@
 /* One surface for every floating control of the map (search, tabs, panels, Vista, zoom, point card,
    hints): the search's own background, so they all read as one family over the satellite image */
 .map-surface { background: var(--map-surface); } /* token in src/styles/tokens.css, per theme */
-.map-bar-surface { background: var(--map-bar-surface); }
+.map-bar-surface { background: var(--map-surface); } /* the phone's bottom bar: the same surface as every navigation one */
 
 /* Phone layout: Leaflet's bottom controls (the credits) sit on top of whatever the column holds (bar and sheets) unless they fit
    beside it; the page sets how high */
@@ -128,7 +128,7 @@
 .cta-big {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 88px;
   padding: 12px 14px 12px 108px; border: 0; border-radius: 14px; text-align: left; cursor: pointer;
-  background: var(--surface-stone); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  background: var(--surface-stone); color: var(--color-white); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   transition: filter 0.15s ease; outline: none;
 }
 .cta-big:hover:not(:disabled) { filter: brightness(1.12); }
@@ -137,14 +137,14 @@
 /* On the card the arrow is the theme's own ink, not white: translucent cream in dark, translucent dark ink in light */
 .cta-big--card .cta-big__arrow { background: rgba(var(--color-cream-rgb), 0.15); }
 .cta-big--card .cta-big__arrow svg { stroke: var(--color-cream); }
-.cta-big:focus-visible { box-shadow: 0 0 0 2px rgba(248, 242, 236, 0.6); }
+.cta-big:focus-visible { box-shadow: 0 0 0 2px rgba(var(--map-ink-rgb), 0.6); }
 .cta-big:disabled { opacity: 0.6; cursor: default; }
 .cta-big__ill { position: absolute; left: 13px; top: 50%; width: 80px; height: 80px; overflow: visible; transform: translateY(-52%) rotate(-7deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
 .cta-big__body { flex: 1; min-width: 0; }
 .cta-big__title { display: block; font-size: 24px; line-height: 1; font-weight: 600; }
 .cta-big__sub { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; opacity: 0.85; }
-.cta-big__arrow { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 15%); }   /* translucent white in both themes: --btn-card is solid olive in light */
-.cta-big__arrow svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cta-big__arrow { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--cta-arrow-bg); }   /* translucent white in both themes: --btn-card is solid olive in light */
+.cta-big__arrow svg { width: 18px; height: 18px; fill: none; stroke: var(--color-white); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .cta-big__scene { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cta-fall 12s infinite; }
 .cta-big__scene--1 { animation-delay: 3s; }

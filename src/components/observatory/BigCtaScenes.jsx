@@ -1,6 +1,9 @@
 // The scenes of BigCta: small flat illustrations on an 80 × 80 board, in the style of the icons of the zone (public/assets/images/icons):
 // a cream plate, soft shapes, and the colours of the score bands (--ui-score-*-fill, dark theme, as literals because an illustration
 // is the same in both themes).
+// Every colour in this file is a commented exception of the colour tokens (T3): a CSS variable would follow the theme (the light score fills
+// are other colours) and the scene would change in light. The five score hexes are BAND_HEX (src/lib/layerColors.js): change them together
+// with --ui-score-*-fill of the dark block. Paper, ink and the weather blues are the illustration's own palette.
 
 const PLATE = <rect x="4" y="10" width="70" height="58" rx="8" fill="#f1ead8" stroke="#d8cdb0" strokeWidth="1.5" />
 const HEAD = w => <rect x="10" y="15" width={w} height="5" rx="2.5" fill="#cfc4a4" />

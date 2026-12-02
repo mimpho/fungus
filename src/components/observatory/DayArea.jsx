@@ -9,7 +9,7 @@ import { smoothArea, smoothPath, smoothPoints } from '../../lib/chartData'
 import { BARS_PX, RAIN_FULL_MM, WIND_FULL_KMH, bandY } from '../../lib/dayBar'
 import { TEMPERATURE_SCALE } from '../../lib/meteoLayers'
 
-const BLUE = '#2f7fe8' // ACC_BLUE of the observed zone's chart
+const BLUE = 'var(--chart-acc-blue)' // ACC_BLUE of the observed zone's chart
 const WIND_BAND = 'var(--meteo-wind-2)'
 // Colour by score, from the bottom up: the stops of the zone chart's score line, at the middle of each
 // band so each band reads as its own colour

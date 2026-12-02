@@ -26,7 +26,7 @@
   --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
   --color-coffee-light: #c4a06b;
-  --color-search-bg: var(--olive-600);
+  --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light has its own cream (#e8e2d4) */
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
   --glass-warm-border: rgba(139, 111, 71, 0.20);
@@ -98,6 +98,29 @@
   --color-modal-rgb: 59, 60, 56;      /* #3b3c38 */
   --color-bar-rgb:   106, 116, 67;    /* #6a7443 */
   --color-coffee-rgb: 139, 111, 71;   /* #8b6f47 */
+
+  /* ── Fixed colours (T3): the same in both themes, not redeclared in the light block ──
+     The map is dark whichever theme the page has, so its ink and controls cannot follow --color-cream. */
+  --color-white:        #ffffff;
+  --map-ink-rgb:        248, 242, 236;   /* #f8f2ec, the dark theme's cream: credits, focus ring, popup border */
+  --map-ink:            rgb(var(--map-ink-rgb));
+  --map-gold-rgb:       196, 160, 107;   /* #c4a06b, the dark theme's --color-coffee-light: map controls */
+  --map-earth-rgb:      139, 111, 71;    /* #8b6f47, the dark theme's --color-coffee: hover of the popup button */
+  --map-control-bg:     rgba(30, 42, 26, 0.88);   /* the expand button over the map */
+  --cta-arrow-bg:       rgb(255 255 255 / 15%);   /* the arrow of the big call to action: translucent white in both themes */
+
+  /* Chart colours (observed zone's charts, day bar, events): data colours, the same in both themes */
+  --chart-rain:       #4a8fb8;
+  --chart-air:        #d08a3c;
+  --chart-soil:       #8a6a45;
+  --chart-soil-dark:  #5a3b1e;
+  --chart-range-red:  #e5484d;
+  --chart-acc-blue:   #2f7fe8;
+  --chart-good:       #4a7c59;
+  --chart-warn:       #c98a40;
+  --chart-wind:       #7b8794;
+  --chart-wind-line:  #c9d0d8;
+  --ink-dark:         #2b2a1f;   /* dark ink on the light fills (the season strip's months in dark); the light theme's --color-cream value */
 
   /* ── Semantic UI tokens — dark ───────────────────────────────────────────
      Describe *intent*, not color. Components use these, never primitives.
@@ -224,7 +247,6 @@
   --surface-olive:        var(--olive-600);
   --surface-ground:       var(--ground-500);
   --map-surface:          var(--surface-stone);
-  --map-bar-surface:      var(--map-surface);   /* the phone's bottom bar: the same stone as every navigation surface */
   --nav-active:           var(--color-bar);   /* dark: the same olive as every active state; light has its own darker olive for 4.5:1 with white */
   --switch-on:            var(--color-coffee-light);
   --switch-off:           rgba(var(--color-cream-rgb), 0.25);
@@ -242,7 +264,6 @@
   --btn-card-outline-hover: rgb(255 255 255 / 8%);
   --btn-round:            rgb(0 0 0 / 8%);    /* the round ‹ › arrows: a lighter veil than the secondary button; the same in both themes */
   --btn-round-hover:      rgb(0 0 0 / 14%);
-  --surface-filters:      var(--surface-olive);   /* the zone's filters: the desktop column and the sheets share the olive */
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the ground (khaki) surface, opaque */
   --surface-featured-action: var(--ground-600);   /* the button on it */
   --shadow-float:         0 4px 16px rgba(0, 0, 0, 0.45);   /* floating controls: search, buttons, rail, zoom, panels */
@@ -405,7 +426,6 @@
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */
-  --map-bar-surface:      var(--map-surface); /* here the map's surface is already the header's colour */
   --nav-active:           #667739;   /* olive darker than --color-bar (#758847, 3.9:1): 4.9:1 with white text */
   --switch-on:            var(--color-bar);
   --switch-off:           rgba(var(--color-cream-rgb), 0.35);
@@ -425,7 +445,6 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
-  --surface-filters:      var(--surface-olive);
   --color-bar-hover:      #667739;
 }
 /* [generated:light-theme:end] */

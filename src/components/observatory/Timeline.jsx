@@ -8,7 +8,7 @@ import {
 } from '../../lib/timeline'
 
 // Literal colours, like the chart: the bars are drawn from numbers and look the same in both themes.
-const BAR_COLOR = { rain: '#4a8fb8', temp: '#d08a3c', hum: '#4a8fb8', wind: '#7b8794' }
+const BAR_COLOR = { rain: 'var(--chart-rain)', temp: 'var(--chart-air)', hum: 'var(--chart-rain)', wind: 'var(--chart-wind)' }
 const TAB_LABEL = { score: 'obsTlScore', rain: 'obsTlRain', temp: 'obsTlTemp', hum: 'obsTlHum', wind: 'obsTlWind' }
 const EDGE_PX = 20   // how close to an edge a press grabs it instead of moving the window
 const BAR_AREA = 62  // px of the tallest bar

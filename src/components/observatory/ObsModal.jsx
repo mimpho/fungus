@@ -130,6 +130,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           className="relative w-full rounded-t-2xl overflow-y-auto pointer-events-auto outline-none"
           style={{
             ...MODAL.surface,
+            // black shadows stay literal across the Observatory: black at an alpha is the same in both themes
             boxShadow: sheetBackdrop ? undefined : '0 -8px 32px rgba(0,0,0,0.35)',
             maxHeight: 'calc(100dvh - 50px)',
             transform: dragging ? `translateY(${dragY}px)` : entered ? 'translateY(0)' : 'translateY(100%)',

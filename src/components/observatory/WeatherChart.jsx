@@ -19,7 +19,7 @@ import { dragWindow } from '../../lib/timeline'
 import { EventsList } from './EventsList'
 
 // Literal colours: the chart is SVG drawn from numbers, the same in both themes.
-const RAIN = '#4a8fb8', AIR = '#d08a3c', SOIL = '#8a6a45', SOIL_DARK = '#5a3b1e', RANGE_RED = '#e5484d', ACC_BLUE = '#2f7fe8', GOOD = '#4a7c59', WARN = '#c98a40', WIND = '#7b8794', WIND_LINE = '#c9d0d8'
+const RAIN = 'var(--chart-rain)', AIR = 'var(--chart-air)', SOIL = 'var(--chart-soil)', SOIL_DARK = 'var(--chart-soil-dark)', RANGE_RED = 'var(--chart-range-red)', ACC_BLUE = 'var(--chart-acc-blue)', GOOD = 'var(--chart-good)', WARN = 'var(--chart-warn)', WIND = 'var(--chart-wind)', WIND_LINE = 'var(--chart-wind-line)'
 const CREAM = 'rgb(var(--color-cream-rgb))'
 const MARK = 'var(--color-coffee-light)'
 const NOTICE_MS = 3000 // how long the notice of the limit stays after trying to pass it
@@ -28,6 +28,7 @@ const LIMIT_COLOR = { activation: RAIN, moisture: SOIL, temperature: AIR, drying
 const LIMIT_NAME = { activation: 'obsThFActivation', moisture: 'obsThFMoisture', temperature: 'obsThFTemperature', drying: 'obsThFHeatDry' }
 const TAB_KEY = { score: 'obsChTabScore', rain: 'obsChTabRain', temp: 'obsChTabTemp', hum: 'obsChTabHum', wind: 'obsChTabWind' }
 // Max–min band: colour follows the temperature itself (blue cold, red hot), the same on every day
+// Literal channels on purpose: tempColor() interpolates them numerically, which a CSS variable cannot do (commented exception of the colour tokens)
 const TEMP_COLORS = [[-5, [47, 107, 179]], [5, [90, 167, 201]], [15, [224, 182, 74]], [25, [217, 98, 43]], [35, [192, 57, 43]]]
 const tempColor = t => {
   const a = TEMP_COLORS
@@ -369,8 +370,8 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
       <g key={`${e.type}-${e.start}-${e.n}`}>
         {e.type === 'brake_dry' && <rect x={LEFT + step * a} y={TOP} width={step * (b - a + 1)} height={BOTTOM - TOP} fill={WARN} fillOpacity="0.12" />}
         <line x1={cx(mid)} x2={cx(mid)} y1={24} y2={BOTTOM} style={stroke(CREAM, 1, '2 3', 0.3)} />
-        <circle cx={cx(mid)} cy={14} r={9} fill={color} stroke="#fff" strokeWidth="1.5" />
-        <text x={cx(mid)} y={18} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{e.n}</text>
+        <circle cx={cx(mid)} cy={14} r={9} fill={color} stroke="var(--color-white)" strokeWidth="1.5" />
+        <text x={cx(mid)} y={18} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-white)">{e.n}</text>
       </g>
     )
   })
@@ -560,7 +561,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
             {markScore !== null && <circle cx={cx(at)} cy={y(markScore)} r={4.5} style={{ fill: `var(--ui-score-${getScoreBand(markScore).key}-bar)`, stroke: CREAM, strokeWidth: 2 }} />}
             <circle cx={cx(at)} cy={BOTTOM} r={7} style={{ fill: MARK, stroke: CREAM, strokeWidth: 2 }} />
             <rect x={markX - markW / 2} y={BOTTOM + 8} width={markW} height={17} rx={8.5} style={{ fill: 'var(--nav-active)' }} />
-            <text x={markX} y={BOTTOM + 20.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{markText}</text>
+            <text x={markX} y={BOTTOM + 20.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-white)">{markText}</text>
           </g>
         )}
         {(hovered || hoveredAhead) && <line x1={cx(hover)} x2={cx(hover)} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1, '3 3', 0.6)} />}

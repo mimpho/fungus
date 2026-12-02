@@ -4,7 +4,7 @@ import { useApp } from '../../contexts/AppContext'
 import { eventText, frostLine } from '../../lib/chartData'
 import { fill } from '../../lib/thermometer'
 
-const TONE_BG = { trigger: '#4a7c59', brake: '#c98a40' }
+const TONE_BG = { trigger: 'var(--chart-good)', brake: 'var(--chart-warn)' }
 const HIGHLIGHT_MS = 3000 // how long the event asked for stays lit before it fades
 
 /**

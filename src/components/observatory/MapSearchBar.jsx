@@ -51,7 +51,7 @@ export function MapSearchBar({ onPlace, speciesId, onSpecies, className = '' }) 
       ref={rootRef}
       onBlur={onBlur}
       role="search"
-      className={`relative flex [filter:drop-shadow(0_4px_16px_rgba(0,0,0,0.45))] ${className}`}
+      className={`relative flex [filter:drop-shadow(var(--shadow-float))] ${className}`}
       style={{ height: `${BAR_H}px`, gap: rest ? `${BAR_GAP}px` : 0 }}
     >
       <MapSearch
