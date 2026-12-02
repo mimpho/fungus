@@ -217,7 +217,7 @@ export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks 
             <>
               <span className="absolute left-0 h-[4px] -translate-y-1/2 rounded-full bg-cream/25" style={{ top: trackTop, width: hasAhead ? centre(todayIndex) : '100%' }} />
               {/* the forecast: the track dashed after today */}
-              {hasAhead && <span data-testid="day-bar-ahead" className="absolute right-0 h-[4px] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,var(--color-coffee-light)_0_5px,transparent_5px_9px)]" style={{ top: trackTop, left: centre(todayIndex) }} />}
+              {hasAhead && <span data-testid="day-bar-ahead" className="absolute right-0 h-[4px] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,rgba(var(--color-cream-rgb),0.25)_0_5px,transparent_5px_9px)]" style={{ top: trackTop, left: centre(todayIndex) }} />}
             </>
           ) : (
             <span className="absolute inset-x-0 h-[4px] -translate-y-1/2 rounded-full bg-cream/20" style={{ top: trackTop }} />

@@ -41,7 +41,7 @@ export function SpeciesRow({
     >
       {option && <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${tint}`} />}
       {/* Selection outline drawn inside the card (above the photo) so the list never clips it */}
-      {selected && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-2 ring-inset ring-bar" />}
+      {selected && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-2 ring-inset ring-[var(--color-coffee-light)]" />}
       <div className="flex items-stretch">
         {/* The row is one big button (an overlay) so the card icon next to the edibility tag is not
             a button inside a button; the content above it lets clicks through, except that icon */}
