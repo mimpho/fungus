@@ -1528,3 +1528,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Unverified:** both in light, and the rain tab with a very low and a very high peak in the window.
 
+---
+
+## Light theme: the three sheets tinted at 38 %, as in dark (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos, with a 20/30/38/46 % comparison):** in light the species' sheet and the zone's filters are the green, the point's sheet and the saved-corner card the earth, both at 38 % over the cream; the bar stays cream. Months of fruiting in earth; «Ver ficha» icon an edible-versus-toxic scene; save buttons as `btn-secondary` under the call to action.
+
+**Why:** dark has three surfaces (stone, olive, ground) and light had one cream with a 20 % green that read too pale. 46 % was heavy for the muted text; 38 % keeps the dark ink and its 50 % tone legible.
+
+**Discarded:** an earth call to action in place of the stone block (Marcos dropped it); the other icon sketches (lens, section with ruler, microscope, spore print: they did not match the set's flat plates); a white arrow on the light card (it vanished on the earth).
+
+**Unverified:** the chip «Boleto» (olive) over the olive filters, the desktop filters panel now opaque, `.glass` blocks inside the corner card, and the olive «Observar zona» button over the earth sheet.
+

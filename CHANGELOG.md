@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — light theme: three coloured sheets, earth-toned months, a new «Ver ficha» icon and the save buttons (2026-12-03, `feat/design-system`)
+
+- **Light surfaces, as in dark:** `--surface-olive` (the species' sheet and the zone's filters, now also `--surface-filters`) is the green at 38 % over the cream; `--surface-ground` (the point's sheet) is the earth (`--ground-500`) at 38 % over the cream; `--surface-featured` (the saved-corner card) is that earth, with `--ground-600` for its button. Opaque, the bar stays cream. The design page's contrast rows follow.
+- **Card arrow:** on the saved-corner card (`.cta-big--card`) the arrow button is the theme's own ink at 15 % (cream in dark, dark in light), not white. The stone call to action keeps white.
+- **Season strip:** the fruiting months are earth (`bg-coffee-light`, dark ink; white in light), the others a much more transparent veil. The carousel's season scene lights its tiles in the same earth.
+- **«Ver ficha» icon:** the shield is replaced by a scene of an edible and a toxic mushroom, a tick on a green tile and a cross on a red one (`EdibleScene`).
+- **Save buttons** («Guardar rincón», «Seta guardada») are `btn-secondary` (a translucent veil) instead of the bordered `btn-card-outline` (no longer used), and sit above the call to action in the point's sheet and the species' sheet.
+
 ### Changed — the rain chart wears the map's colours, and the timeline's window is cream (2026-12-02, `feat/design-system`)
 
 - **Accumulated rain** (the rain tab of the weather chart): the line and its fill take the colour the map's 21-day rain scale gives that many mm (blue up to 40 mm, violet at 60, garnet from 120), as opaque colours; the fill is drawn at 32 % like the score's. The scale's light blue is left out: it reads white on the dark card. The legend's swatch stays plain blue.
