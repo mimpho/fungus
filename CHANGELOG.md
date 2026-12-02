@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the palette as three ramps, same pixels (2026-12-02, `feat/design-system`, T1)
+
+- `src/styles/tokens.css` gets `--stone-*`, `--olive-*` and `--ground-*` (steps 50–900), with the anchors measured from the dark theme: stone `#42403a` at 700, olive `#6a7443` at 500, ground `#796a4b` at 500. Colours the app already used keep their step (stone-800 `#383731`, olive-400 `#78834c`, olive-600 `#51543d`, ground-600 `#645639`); the other steps are a first proposal (same OKLCH hue per family), tuned on the design-system page.
+- `--surface-stone/olive/ground`, `--surface-featured-action`, `--color-bar`, `--color-bar-hover`, `--color-search-bg` and `--modal-surface` point to ramp steps (`--map-surface`, `--nav-active`, `--surface-filters` and `--surface-featured` follow). No visual change: all 220 existing tokens resolve to the same colour in both themes, checked in the browser before and after.
+- Light keeps its own olives (`#758847`, `#667739`) as commented literals until the palette decision (T4).
+
 ### Changed — a palette of three families and one look for the map's cards and buttons (2026-12-02, `feat/design-system`)
 
 - **Dark theme retuned:** page gradient, header glass and modal take warm neutral greys; the active tab, the filter chip and the primary buttons are the olive `#6a7443` (`--color-bar`, and `--nav-active` follows it in dark). Buttons on `bg-bar` hover with the new `--color-bar-hover`, not a hardcoded gold.

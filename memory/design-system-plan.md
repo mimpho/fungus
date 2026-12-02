@@ -11,7 +11,7 @@
 | # | Task | State |
 |---|---|---|
 | — | Dark retune and the three surfaces of the map; softer scores; text cream; secondary buttons; `BigCta`; the other pages' buttons | Done 2026-12-02, before the ramps (see As built) |
-| T1 | Ramps and semantic layer in `tokens.css`, same values | Next |
+| T1 | Ramps and semantic layer in `tokens.css`, same values | Done 2026-12-02 (see As built) |
 | T2 | `/admin/design-system`, the Observatory's components first | Pending |
 | T3 | Observatory: hardcoded colours and duplicate tokens | Pending |
 | T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Pending |
@@ -25,3 +25,9 @@
 - **Scores (dark):** `--ui-score-*-fill`, `-bar` and `-text`; `BAND_HEX` in `src/lib/layerColors.js` is the same literals (Leaflet needs hex): change both together.
 - **`BigCta`** (`src/components/observatory/BigCta.jsx`, scenes in `BigCtaScenes.jsx`, CSS in `map.css`): four scenes in a 12 s loop; the weather scene writes the day names by language.
 - **Risks:** the softer heat layer on the satellite; the ground's contrast; the vivid edibility greens; `prefers-reduced-motion` is handled in CSS only.
+
+## As built — T1 (2026-12-02)
+- Ramps `--stone-*`, `--olive-*`, `--ground-*` (50–900) in the hand-authored part of `:root`; same OKLCH hue per family, lightness and chroma varied. Steps that equal a colour already in use are marked «today» in the comments: stone-800 (modal), olive-400 (hover), olive-600 (filters, search field), ground-600 (saved-corner button).
+- **Check:** every custom property resolved by the browser, before and after, in dark and light: 220 tokens, zero differences (30 new ones are the steps). Screenshots of the Zonas tab before and after look the same; the other Observatory states and light were not captured.
+- **Left as literals (decided 2026-12-02, option A):** light's olives `#758847` and `#667739` (more chroma than olive-500) and light's `--map-surface` `#f8f6f0`; `--color-bar-rgb` (channels for Tailwind opacity). Status hues (score fills, edibility, star) are not ramps yet: T4.
+- Some lines changed sit inside `[generated:css-vars]`; the generator is stale and does not write the file today.

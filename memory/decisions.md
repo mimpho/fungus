@@ -4,6 +4,14 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Ramps: the light theme's olives stay literals for now (2026-12-02, `feat/design-system`, T1)
+
+**Decision (Marcos, from a table, option A):** `--stone-*`, `--olive-*` and `--ground-*` hold the dark theme's colours at their steps; light's olives (`#758847`, `#667739`) and its map surface stay as commented literals in `tokens.css` until T4.
+
+**Why:** they have more chroma than olive-500, so they cannot be steps of one smooth ramp without changing pixels, and T1 is visually neutral. **Discarded:** a separate `--olive-light-*` pair (B), redefining light on the ramp (C, changes it); both can come back in T4.
+
+---
+
 ## Stone, olive and ground: three colour families, and what each one is for (2026-12-02, `feat/design-system`)
 
 **Decision (Marcos, after side-by-side proposals):** the dark theme's colours come in three families, named after what they look like: **piedra / stone** (dark brownish neutral: page, modals, the map's navigation and its cards), **olivo / olive** (yellowish green: what is active and the primary buttons; the species' sheet and the zone's filters) and **tierra / ground** (yellowish brown, the khaki: the point's sheet and the saved corner, «Mi rincón»). Rule: stone is where you navigate, olive what you filter or press, ground what is yours. Token names: `--surface-stone`, `--surface-olive`, `--surface-ground` (and `--stone-*`, `--olive-*`, `--ground-*` as ramps in the PRD of the epic, not built yet). The ground was chosen as «caqui» (option A) over «humus» and «suelo».
