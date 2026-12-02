@@ -9,7 +9,7 @@
 // =====================================================
 import { SCORE_BANDS, getScoreBand } from './scoreBands'
 
-export const BAND_HEX = { high: '#448165', good: '#9eb263', ok: '#ccab54', mid: '#d58b54', low: '#a0514b' }
+export const BAND_HEX = { high: '#4fa07c', good: '#9eb263', ok: '#ccab54', mid: '#d58b54', low: '#db726a' }
 
 // Low scores are common: they are drawn fainter so the map underneath is still readable
 const BAND_OPACITY = { high: 0.62, good: 0.58, ok: 0.52, mid: 0.44, low: 0.34 }
