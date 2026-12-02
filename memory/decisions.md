@@ -4,6 +4,18 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Stone, olive and ground: three colour families, and what each one is for (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, after side-by-side proposals):** the dark theme's colours come in three families, named after what they look like: **piedra / stone** (dark brownish neutral: page, modals, the map's navigation and its cards), **olivo / olive** (yellowish green: what is active and the primary buttons; the species' sheet and the zone's filters) and **tierra / ground** (yellowish brown, the khaki: the point's sheet and the saved corner, «Mi rincón»). Rule: stone is where you navigate, olive what you filter or press, ground what is yours. Token names: `--surface-stone`, `--surface-olive`, `--surface-ground` (and `--stone-*`, `--olive-*`, `--ground-*` as ramps in the PRD of the epic, not built yet). The ground was chosen as «caqui» (option A) over «humus» and «suelo».
+
+**Why:** the names `coffee/40` and `--color-bar` no longer matched their colours (a greenish opaque; a gold that became olive), three tokens held the same colour (`--color-search-bg`, `--map-surface`, the highlighted card) and nine buttons carried a hardcoded gold hover. **Discarded:** olive for every sheet of the map (it stops meaning «you can act»), all stone (the map loses its warmth).
+
+**Buttons (same session):** the main call to action of the map is not a classic button («Observar zona», «Ver ficha»: `BigCta`, a stone block with an animated illustration, chosen between five proposals; the photo of the zone was discarded because it competes with the satellite map and does not fit mixed forests); the secondary actions are a dark veil (18 %) with `0.5rem` radius and 44 px; on the coloured cards, translucent white at 15 % (primary) and a 2 px outline of the same white (secondary). The translucent white lowers the text contrast on the ground card (3.9:1 with white text, under 4.5): Marcos prefers the look; the option to darken the ground one step is left open.
+
+**Scores and text:** the score bands are 80 % of their chroma, with the dark ink on «Regular» (`#d58b54`); the map's heat layer and its legend follow (their opacity may need raising on the satellite); the text cream is `#f8f2ec`. Light is unchanged by all of this.
+
+---
+
 ## The forecast's chance of rain is stored per cell and shown on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
 
 **Decision (Marcos, from a table, «forecast card of the point»):** keep `precipitation_probability_max` for the cells' forecast days (`climate_cell_history.precip_prob_pct`) and write it next to the millimetres on each forecast day, as `· 70 %`.

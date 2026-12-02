@@ -606,3 +606,14 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 ### ⚠️ Two warm-up lengths can give the same day different scores
 `warm[k]` depends on the activation of the 21 days before, which depends on earlier `warm` values, so the chain has no fixed length. The map starts 100 days before the date (`V2_WINDOW_DAYS`); `build_series` and any one-pass series start earlier for later days. On the local data (26 weeks, 425 cells, mean of the excellent species): mean difference 0.05 points, 0.57 % of cell-days above 2, maximum 16.3 (one species 6 vs 36). To match the map, compute each day with its own 100-day window. The comment on `V2_WINDOW_DAYS` («same scores as a 1 April warm-up») was measured on zones on 2026-10-10 and does not hold for every cell.
 
+---
+
+## Local database behind the code: 500s on the zone's endpoints after a pull (found 2026-12-02, `feat/design-system`)
+
+**What happened:** after cutting `feat/design-system` from `origin/main`, the observed zone's endpoints (`snapshot`, `series`, `forecast`, `calendar`, species of the point) answered 500 in the local dev server. The log: `UndefinedColumnError: column climate_cell_history.precip_prob_pct does not exist`.
+
+**Cause:** the code of #224 reads the column that migration 025 adds, and the local database (`localhost:55432`, Docker) was on 024.
+
+**How to tell and fix:** `cd backend && .venv/bin/alembic current` against `heads`; then `.venv/bin/alembic upgrade head` (local only; production gets it through the deploy and Marcos applies it). Run it after every pull that brings a new file in `backend/migrations/versions/`.
+
+---

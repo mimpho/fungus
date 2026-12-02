@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — a palette of three families and one look for the map's cards and buttons (2026-12-02, `feat/design-system`)
+
+- **Dark theme retuned:** page gradient, header glass and modal take warm neutral greys; the active tab, the filter chip and the primary buttons are the olive `#6a7443` (`--color-bar`, and `--nav-active` follows it in dark). Buttons on `bg-bar` hover with the new `--color-bar-hover`, not a hardcoded gold.
+- **Three families, as in the observed zone:** *stone* `#42403a` (the map's navigation and its cards: rail, tabs, panels, Vista, zoom, search, the phone's bar; `--map-surface`, `--map-bar-surface`), *olive* `#51543d` (the active species' sheet and the zone's filters; `--surface-olive`, `--surface-filters`) and *ground* `#796a4b` (the point's sheet and the saved corner; `--surface-ground`, `--surface-featured`). Light keeps one surface for the map's cards.
+- **Modals:** the dialog is opaque stone `#383731` with a soft shadow, over the page's gradient at 90 % (`--modal-surface`, `--modal-shadow`, `--modal-overlay`; shared through `MODAL.surface`).
+- **Buttons, one system:** `.btn-secondary` (a dark veil, 18 %, 44 px, `0.5rem`) for the secondary actions and selects; `.field-veil` for the search field (no border at rest, 2 px ring on focus); `.btn-card` / `.btn-card-outline` (translucent white, 15 %) for the buttons on the point's and the species' cards; the round ‹ › arrows are one component (`RoundArrow`, black at 8 %, a sharper chevron). The `rounded-xl` buttons, fields and selects of the other pages and modals take `0.5rem` too, and the translucent-white `glass` buttons the veil.
+- **Scores softer in dark:** the five band colours at 80 % of their chroma (`#448165`, `#9eb263`, `#ccab54`, `#d58b54`, `#a0514b`); «Regular» takes the dark ink. The chart's lines and band names, the day selector's bars, the map's heat layer and its legend use the same hues (`layerColors.js` `BAND_HEX` changes together with the tokens).
+- **Text cream a little lighter in dark:** `#f4ebe1` → `#f8f2ec` (contrast on the ground card 4.48 → 4.75).
+
+### Added — a call to action with its own look: «Observar zona» and «Ver ficha» (2026-12-02, `feat/design-system`)
+
+- `BigCta` (a stone block with a small illustration, the title in the display face, a line and an arrow) replaces the plain buttons in the point's card and the species' sheet. The illustration is a loop of four scenes (the map, the score, the calendar and two weather day-cards for «Observar zona»; the mushroom, a species' card, the season and the edibility shield for «Ver ficha»): each card falls in from above with a fade, stays in the middle and keeps falling out. On entry the text rises and then the arrow slides in. With «reduce motion» the first scene is drawn still.
+- New strings `obsCtaObserveSub` and `obsCtaFichaSub` (ES, CA, EN). The secondary button («Guardar rincón», «Seta guardada») is full width under it.
+- PRD of the epic: `memory/design-system-prd.md` (ramps `stone`, `olive`, `ground`, an admin page `/admin/design-system`; not started).
+
 ### Added — the forecast's chance of rain on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
 
 - **Stored:** Open-Meteo's `precipitation_probability_max` was already requested for the forecast and thrown away for cells. Now `climate_cell_history.precip_prob_pct` (nullable integer, migration 025) keeps it for forecast days; archive days and days stored before the migration stay null. No new Open-Meteo request or variable.
