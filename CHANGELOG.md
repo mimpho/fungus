@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the light theme's orange and red of the score, and a typography section (2026-12-02, `feat/design-system`)
+
+- `--ui-score-mid-fill` `#ed9b62` → `#ee8f4f` and `--ui-score-low-fill` `#e67c74` → `#e46a62` in light (pills, thermometer, calendar and bars follow; the dark ink keeps 6.0:1 and 4.5:1). Dark is unchanged.
+- **Dark, «Excelente» and «Malo» no longer need a white ink:** the green `#448165` → `#4fa07c` and the red `#a0514b` → `#db726a` (same hue, chroma +25 %, lighter), all five bands now under the dark ink `#2b2a1f` (4.58:1 and 4.56:1). `--ui-score-*-bar` and `BAND_HEX` (the heat layer and its legend) follow; the illustrations of the call-to-action buttons too. The light theme is unchanged.
+- `/admin/design-system` opens with a «Tipografía» section (the two families and the twelve real uses with their measured size and weight); the others are renumbered.
+
+### Changed — the saved-corner call to action, the active species' border and the map's ground (2026-12-02, `feat/design-system`)
+
+- **«Guardar rincón» in the observed zone** is now a `BigCta` (the whole card on the ground surface, with a five-scene loop: the pin alone, the species tagged, a note with a pencil, photos, and the place stamped with a heart; the line reads «Recuerda el punto, etiqueta setas, añade notas y fotos») instead of a title, a paragraph and a button. `BigCta` loops 4 or 5 scenes (`cta-big--n5`, 15 s). New string `obsCtaSaveSub` (ES, CA, EN); `obsSaveCardBody` is removed. `BigCta` takes `buttonRef` and `haspopup`. The point's sheet keeps its outline button.
+- **The active species' card** (the zone's filters) is outlined in the gold `--color-coffee-light` instead of the olive, which hardly stood out on the olive sheet. The dashed line that marks the forecast on the day bar is now the track's own grey (cream at 25 %): the dashes already say «future».
+- **The map's ground** while its tiles load (`--color-bg-deep`) and the unused `--color-bg` point to `--stone-800` instead of two bottle greens.
+
 ### Changed — edibility badges follow the score bands (2026-12-02, `feat/design-system`)
 
 - `--ui-edib-*-bg/-dot` are the matching score band's fill (16 % tint, full colour dot), the badge's text is cream (`--ui-edib-ink`, 7.2–10.5:1), and `--ui-edib-*-text` is the band's text tone (the species' name). `EdibilityTag` and the Observatory's species rows now draw the dot. The solid over-photo variant is unchanged. The admin menu gets an entry to `/admin/design-system`.

@@ -4,6 +4,18 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The score's green and red are lifted so every band takes the dark ink (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, test 2 of two):** in dark, «Excelente» `#448165` → `#4fa07c` and «Malo» `#a0514b` → `#db726a` (OKLCH, same hue, chroma +25 %, lightness up to 4.55:1 with `#2b2a1f`); the five bands share one ink. In light, the orange and the red are a little more saturated (`#ee8f4f`, `#e46a62`). **Why:** the two darkest bands were the only ones with a white ink. **Cost:** «Malo» is a salmon now, no longer a maroon; the heat layer's low band (opacity 0.34) should be looked at on the satellite. **Discarded:** the same chroma (`#609d80`, `#ce7a72`).
+
+---
+
+## The active species' card is outlined in gold; «Guardar rincón» is a call to action (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, option A of two):** the selected species' card gets a 2 px outline in `--color-coffee-light` (the gold of the timeline's marker), not a thicker olive one: olive means «press», the gold says «selected». The dashed forecast line of the day bar stops using the gold (grey, as its track). In the observed zone the saved-corner card for an unsaved point is only a `BigCta` «Guardar rincón» with the line «Recuerda el punto, etiqueta setas y añade notas» and five scenes (the pin alone, tags, note, photos, the place stamped with a heart), the whole card being the button on the ground surface; the long paragraph is gone. **Discarded:** olive at 3 px (B).
+
+---
+
 ## Edibility badges take the score bands' colours (2026-12-02, `feat/design-system`, T4 started)
 
 **Decision (Marcos, option C of five side by side):** a soft tint (16 %) of the matching score band, cream text and a dot in the band's full colour. Mapping: excelente = high (green), comestible = good (lime), precaución = ok (yellow), tóxica = mid (orange), mortal = low (red); «No comestible» stays neutral (stone), outside the score scale. The species' name coloured by edibility (`nameColor`) keeps a coloured text: `--ui-edib-*-text` now points to the band's text tone.
