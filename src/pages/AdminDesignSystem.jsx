@@ -7,13 +7,13 @@
  * Both themes at once: the page forces the app to dark while it is open (and puts the user's choice back on leaving) and wraps the light
  * column in a `data-theme="light"` container. Custom properties are resolved where they are declared, so a token written as `var()` or
  * `color-mix()` in :root and not redeclared in the light block would keep its dark value inside that container; `derivedForLight`
- * (src/lib/designSystem.js) finds them and the container redeclares them (the list is shown in section 2).
+ * (src/lib/designSystem.js) finds them and the container redeclares them (the list is shown in section 3).
  * The point's and the species' sheets are shown with example data and with their clicks stopped: nothing here asks the server anything.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../contexts/AppContext'
 import { BigCta } from '../components/observatory/BigCta'
-import { OBSERVE_SCENES, FICHA_SCENES } from '../components/observatory/BigCtaScenes'
+import { OBSERVE_SCENES, FICHA_SCENES, SAVE_SCENES } from '../components/observatory/BigCtaScenes'
 import { RoundArrow } from '../components/observatory/RoundArrow'
 import { ObsSelect } from '../components/observatory/ObsSelect'
 import { PointPanel } from '../components/observatory/PointPanel'
@@ -100,7 +100,65 @@ function NoClicks({ children }) {
   return <div onClickCapture={e => { e.preventDefault(); e.stopPropagation() }}>{children}</div>
 }
 
-// ── 1. Ramps ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── 1. Typography ────────────────────────────────────────────────────────────────────────────────────────────────────────
+// What the app really sets (tailwind.config.js: `font-display` Cormorant Garamond, `font-sans` DM Sans; base.css: html 18 px so 1 rem = 18 px).
+const TYPE_ROWS = [
+  ['Título de página', 'font-display text-4xl', 'Observatorio', 'Cormorant Garamond'],
+  ['Título de tarjeta', 'font-display text-[27px] leading-tight', 'Condiciones de fructificación', 'Cormorant Garamond'],
+  ['Título de bloque y de BigCta', 'font-display text-[24px] font-semibold leading-none', 'Observar zona', 'Cormorant Garamond 600'],
+  ['Título de hoja (punto, seta)', 'font-display text-xl', 'Boletus edulis', 'Cormorant Garamond'],
+  ['Cifra de score (píldora lg)', 'score-pill score-pill-lg', '78', 'Cormorant Garamond 700'],
+  ['Cuerpo', 'text-base', 'Condiciones flojas: las lluvias de hace dos a cinco semanas no bastan para que salgan.', 'DM Sans'],
+  ['Texto de interfaz', 'text-sm', 'Ponle nombre y tipo, y etiqueta las setas que encuentras aquí.', 'DM Sans'],
+  ['Botón', 'text-sm font-medium', 'Guardar rincón', 'DM Sans 500'],
+  ['Apoyo y metadatos', 'text-xs text-cream/70', 'Datos del 1 dic · 247 m · 41,35875, 1,75095', 'DM Sans'],
+  ['Nombre científico', 'text-[13px] italic', 'Boletus edulis Bull.', 'DM Sans cursiva'],
+  ['Etiqueta de sección', 'text-[11px] uppercase tracking-[1.4px] font-medium', 'Zona observada', 'DM Sans 500, mayúsculas'],
+  ['Texto mínimo (leyendas, ejes)', 'text-[11px]', 'Mala · Regular · Buena · Muy buena · Excelente', 'DM Sans'],
+]
+
+function TypeRow({ label, cls, sample, family }) {
+  const ref = useRef(null)
+  const [m, setM] = useState('')
+  useLayoutEffect(() => {
+    const cs = getComputedStyle(ref.current)
+    setM(`${Math.round(parseFloat(cs.fontSize) * 10) / 10} px · ${cs.fontWeight}`)
+  }, [])
+  return (
+    <tr className="border-t border-white/10 align-baseline">
+      <td className="py-2.5 pr-4 text-xs text-cream/70 whitespace-nowrap">{label}</td>
+      <td className="pr-4 text-cream"><span ref={ref} className={cls}>{sample}</span></td>
+      <td className="text-[11px] text-cream/60 whitespace-nowrap">{family}<br />{m}</td>
+    </tr>
+  )
+}
+
+function TypographySection() {
+  return (
+    <Section n={1} title="Tipografía" intro="Dos familias: Cormorant Garamond (clase font-display) para títulos y cifras, y DM Sans (la de base) para todo lo demás. La raíz es de 18 px, así que 1 rem = 18 px: text-sm son 15,75 px y text-xs 13,5 px. Los tamaños en px de la columna derecha los mide el navegador sobre la propia muestra.">
+      <div className="rounded-2xl bg-[var(--surface-stone)] p-4 overflow-x-auto">
+        <div className="grid sm:grid-cols-2 gap-6 pb-4">
+          <div>
+            <p className="font-display text-[54px] leading-none text-cream">Aa</p>
+            <p className="font-display text-xl text-cream mt-2">Cormorant Garamond</p>
+            <p className="text-xs text-cream/60">400 · 600 · 700 · cursiva 400 — títulos, cifras de score, nombres de lugar</p>
+          </div>
+          <div>
+            <p className="text-[54px] leading-none text-cream">Aa</p>
+            <p className="text-xl text-cream mt-2">DM Sans</p>
+            <p className="text-xs text-cream/60">300 · 400 · 500 · 600 — interfaz, cuerpo, botones, etiquetas</p>
+          </div>
+        </div>
+        <table className="w-full text-sm">
+          <thead><tr className="text-left text-cream/60 text-xs"><th className="py-1 pr-4 font-medium">Uso</th><th className="pr-4 font-medium">Muestra</th><th className="font-medium">Familia y medida</th></tr></thead>
+          <tbody>{TYPE_ROWS.map(([label, cls, sample, family]) => <TypeRow key={label} label={label} cls={cls} sample={sample} family={family} />)}</tbody>
+        </table>
+      </div>
+    </Section>
+  )
+}
+
+// ── 2. Ramps ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]
 const RAMPS = [
   { name: 'stone', es: 'Piedra', anchor: 700, role: 'página, modales, navegación y tarjetas del mapa' },
@@ -119,7 +177,7 @@ function RampSection({ rootRef }) {
     setHex(out)
   }, [rootRef])
   return (
-    <Section n={1} title="Rampas" intro="Tres familias de 10 pasos, iguales en los dos temas. ★ marca el anclaje medido del tema oscuro; el resto es la primera propuesta (mismo matiz, luminosidad y croma variando) que se afina en T4. Los componentes no usan nunca un paso: usan los tokens de la sección 2.">
+    <Section n={2} title="Rampas" intro="Tres familias de 10 pasos, iguales en los dos temas. ★ marca el anclaje medido del tema oscuro; el resto es la primera propuesta (mismo matiz, luminosidad y croma variando) que se afina en T4. Los componentes no usan nunca un paso: usan los tokens de la sección 3.">
       <div className="space-y-4">
         {RAMPS.map(r => (
           <div key={r.name}>
@@ -165,7 +223,7 @@ function Swatch({ container, name, stamp }) {
 
 function TokenSection({ decl, fixed, darkRef, lightRef }) {
   return (
-    <Section n={2} title="Tokens semánticos por rol" intro="Cada token con su valor en dark y en light (calculado por el navegador) y el paso de la rampa al que apunta. «literal» es un valor propio que aún no es un paso (los olivos del light, los tonos de estado: T4).">
+    <Section n={3} title="Tokens semánticos por rol" intro="Cada token con su valor en dark y en light (calculado por el navegador) y el paso de la rampa al que apunta. «literal» es un valor propio que aún no es un paso (los olivos del light, los tonos de estado: T4).">
       <div className="space-y-5">
         {TOKEN_GROUPS.map(g => (
           <div key={g.title}>
@@ -307,6 +365,7 @@ function ObservatoryComponents() {
           <button type="button" className="px-4 py-2 rounded-lg bg-[var(--surface-featured-action)] text-white text-sm font-medium">Acción (--surface-featured-action)</button>
         </div>
         <BigCta title="Ver ficha" subtitle="La ficha completa de la seta" onClick={NOOP} scenes={FICHA_SCENES} />
+        <BigCta title={t.obsSaveZoneButton} subtitle={t.obsCtaSaveSub} onClick={NOOP} scenes={SAVE_SCENES} />
       </Surface>
     </div>
   )
@@ -445,7 +504,7 @@ function ContrastTable({ darkRef, lightRef, ready }) {
     </tbody>
   ))
   return (
-    <Section n={5} title="Contraste" intro="Cada par texto/superficie que usa la app, calculado en vivo con los valores que el navegador resuelve en cada tema (capas translúcidas compuestas sobre su superficie). En rojo, los que no llegan: 4,5:1 para texto normal, 3:1 para texto grande (≥ 24 px). Son los pares que ya existen: la página no los cambia.">
+    <Section n={6} title="Contraste" intro="Cada par texto/superficie que usa la app, calculado en vivo con los valores que el navegador resuelve en cada tema (capas translúcidas compuestas sobre su superficie). En rojo, los que no llegan: 4,5:1 para texto normal, 3:1 para texto grande (≥ 24 px). Son los pares que ya existen: la página no los cambia.">
       <div className="rounded-2xl bg-[var(--surface-stone)] p-4 overflow-x-auto text-sm text-cream">
         <table className="w-full">
           <thead><tr className="text-left text-cream/60 text-xs"><th className="font-medium">Par</th><th className="px-2 font-medium">Objetivo</th><th className="px-2 font-medium">Dark</th><th className="px-2 font-medium">Light</th></tr></thead>
@@ -492,12 +551,13 @@ export default function AdminDesignSystem() {
         </div>
       </header>
 
+      <TypographySection />
       <RampSection rootRef={darkRef} />
       <TokenSection decl={decl} fixed={fixed} darkRef={darkRef} lightRef={lightRef} />
-      <Section n={3} title="Componentes del Observatorio" intro="Los componentes reales, no copias, sobre la superficie que les toca: piedra (navegación), olivo (filtros y hoja de la seta) y tierra (lo tuyo). La hoja del punto y la de la seta llevan datos de ejemplo y sus clics están parados: la página no pregunta nada al servidor. Pendientes de añadir: la zona observada (cabecera, barra de días, gráfica) y la hoja de filtros.">
+      <Section n={4} title="Componentes del Observatorio" intro="Los componentes reales, no copias, sobre la superficie que les toca: piedra (navegación), olivo (filtros y hoja de la seta) y tierra (lo tuyo). La hoja del punto y la de la seta llevan datos de ejemplo y sus clics están parados: la página no pregunta nada al servidor. Pendientes de añadir: la zona observada (cabecera, barra de días, gráfica) y la hoja de filtros.">
         <Pair lightFix={fixed}><ObservatoryComponents /></Pair>
       </Section>
-      <Section n={4} title="Componentes del resto de la app" intro="Botones de páginas y modales, pestañas, píldoras de filtro, comestibilidad, tarjeta de vidrio y modal.">
+      <Section n={5} title="Componentes del resto de la app" intro="Botones de páginas y modales, pestañas, píldoras de filtro, comestibilidad, tarjeta de vidrio y modal.">
         <Pair lightFix={fixed}><RestComponents /></Pair>
       </Section>
       <ContrastTable darkRef={darkRef} lightRef={lightRef} ready={ready} />
