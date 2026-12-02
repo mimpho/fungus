@@ -17,23 +17,23 @@ export const MapScene = () => <image href="/assets/images/icons/map.png" {...IMG
 export const ScoreScene = () => (
   <>
     {PLATE}{HEAD(22)}
-    <rect x="11" y="52" width="9" height="10" rx="2" fill="#db726a" />
-    <rect x="22" y="47" width="9" height="15" rx="2" fill="#d58b54" />
-    <rect x="33" y="42" width="9" height="20" rx="2" fill="#ccab54" />
-    <rect x="44" y="37" width="9" height="25" rx="2" fill="#9eb263" />
+    <rect x="11" y="52" width="9" height="10" rx="2" fill="#f5645d" />
+    <rect x="22" y="47" width="9" height="15" rx="2" fill="#cc824b" />
+    <rect x="33" y="42" width="9" height="20" rx="2" fill="#ab9202" />
+    <rect x="44" y="37" width="9" height="25" rx="2" fill="#889b4d" />
     <rect x="55" y="33" width="9" height="29" rx="2" fill="#4fa07c" />
     <path d="M9 62H68" stroke="#bdb293" strokeWidth="1.5" />
     <circle cx="60" cy="22" r="13" fill="#4fa07c" stroke="#f1ead8" strokeWidth="2.5" />
-    <text x="60" y="27.5" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontWeight="600" fontSize="16" fill="#2b2a1f">82</text>
+    <text x="60" y="27.5" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontWeight="600" fontSize="16" fill="#ffffff">82</text>
   </>
 )
 
 /** The calendar's days in the colour of their band, one marked. */
 export const CalendarScene = () => {
   const rows = [
-    ['#db726a', '#d58b54', '#ccab54', '#ccab54'],
-    ['#ccab54', '#9eb263', '#9eb263', '#4fa07c'],
-    ['#9eb263', '#4fa07c', '#4fa07c', '#9eb263'],
+    ['#f5645d', '#cc824b', '#ab9202', '#ab9202'],
+    ['#ab9202', '#889b4d', '#889b4d', '#4fa07c'],
+    ['#889b4d', '#4fa07c', '#4fa07c', '#889b4d'],
   ]
   return (
     <>
@@ -93,7 +93,7 @@ export const MushroomScene = () => <image href="/assets/images/icons/mushroom.pn
 export const CardScene = () => (
   <>
     {PLATE}
-    <rect x="10" y="16" width="24" height="26" rx="5" fill="#9eb263" />
+    <rect x="10" y="16" width="24" height="26" rx="5" fill="#889b4d" />
     <path d="M13 36c1-9 5-12 9-12s8 3 9 12z" fill="#b5703f" />
     <rect x="20" y="36" width="4" height="6" rx="1.5" fill="#efe6cf" />
     <rect x="39" y="17" width="26" height="5" rx="2.5" fill="#4b4a33" />
@@ -138,8 +138,8 @@ export const PinScene = () => (
     </g>
     <path d="M5 40c8-1 14 4 22 1 8-3 16 3 24 2 8-1 14-5 23-3" stroke="#a9cbd0" strokeWidth="3.5" strokeLinecap="round" fill="none" />
     <path d="M9 58c8-6 14-2 20-8" stroke="#b5703f" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 3" fill="none" />
-    <path d="M55 30c4-6 9-6 13 0z" fill="#9eb263" />
-    <path d="M9 30c3-5 7-5 10 0z" fill="#9eb263" />
+    <path d="M55 30c4-6 9-6 13 0z" fill="#889b4d" />
+    <path d="M9 30c3-5 7-5 10 0z" fill="#889b4d" />
     <ellipse cx="46" cy="56" rx="7" ry="2.2" fill="#000" opacity=".18" />
     <g transform="translate(46 56) scale(.6) translate(-46 -62)">
       <path d={PIN} fill="#a0514b" stroke="#f1ead8" strokeWidth="3.5" strokeLinejoin="round" />
@@ -153,9 +153,9 @@ export const TagScene = () => (
   <>
     {PLATE}{HEAD(26)}
     <rect x="10" y="25" width="26" height="11" rx="5.5" fill="#4fa07c" />
-    <rect x="39" y="25" width="26" height="11" rx="5.5" fill="#ccab54" />
-    <rect x="10" y="39" width="20" height="11" rx="5.5" fill="#9eb263" />
-    <rect x="33" y="39" width="26" height="11" rx="5.5" fill="#d58b54" />
+    <rect x="39" y="25" width="26" height="11" rx="5.5" fill="#ab9202" />
+    <rect x="10" y="39" width="20" height="11" rx="5.5" fill="#889b4d" />
+    <rect x="33" y="39" width="26" height="11" rx="5.5" fill="#cc824b" />
     {[[17, 30.5], [46, 30.5], [17, 44.5], [40, 44.5]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="#f1ead8" />)}
     <rect x="10" y="55" width="40" height="3.5" rx="1.75" fill="#cfc4a4" />
   </>
@@ -170,7 +170,7 @@ export const NoteScene = () => (
     <rect x="10" y="40" width="48" height="3.5" rx="1.75" fill="#cfc4a4" />
     <rect x="10" y="47" width="30" height="3.5" rx="1.75" fill="#cfc4a4" />
     <g transform="rotate(38 56 52)">
-      <rect x="52" y="30" width="8" height="30" rx="2" fill="#ccab54" />
+      <rect x="52" y="30" width="8" height="30" rx="2" fill="#ab9202" />
       <path d="M52 60h8l-4 8z" fill="#efe6cf" />
       <path d="M54.5 64.5h3l-1.5 3.5z" fill="#4b4a33" />
       <rect x="52" y="30" width="8" height="5" rx="2" fill="#a0514b" />

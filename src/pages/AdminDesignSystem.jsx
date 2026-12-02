@@ -206,7 +206,7 @@ function RampSection({ rootRef }) {
 const TOKEN_GROUPS = [
   { title: 'Superficies', tokens: ['--surface-stone', '--surface-olive', '--surface-ground', '--map-surface', '--map-bar-surface', '--surface-filters', '--surface-featured', '--surface-featured-action', '--modal-surface', '--color-search-bg'] },
   { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text'] },
-  { title: 'Scores (relleno, tinta, barra y texto)', tokens: SCORE_BANDS.flatMap(b => [`--ui-score-${b.key}-fill`, `--ui-score-${b.key}-ink`, `--ui-score-${b.key}-bar`, `--ui-score-${b.key}-text`]) },
+  { title: 'Scores (relleno, tinta, barra y texto)', tokens: SCORE_BANDS.flatMap(b => [`--ui-score-${b.key}-fill`, `--ui-score-${b.key}-fill-sm`, `--ui-score-${b.key}-ink`, `--ui-score-${b.key}-bar`, `--ui-score-${b.key}-text`]) },
   { title: 'Texto y acentos', tokens: ['--color-cream', '--color-muted', '--color-coffee-light', '--ui-text-muted', '--ui-nav-active-text', '--ui-accent-positive', '--ui-star-text', '--ui-rain-text'] },
 ]
 
@@ -451,6 +451,7 @@ const PAIRS = [
   ] },
   { group: 'Scores', rows: [
     ...SCORE_BANDS.map(b => [`Tinta de «${b.key}» sobre su relleno (píldora, ≥ 24 px)`, `var(--ui-score-${b.key}-ink)`, [`var(--ui-score-${b.key}-fill)`], null, true]),
+    ...SCORE_BANDS.map(b => [`Tinta de «${b.key}» sobre su relleno pequeño (píldora sm, 12 px)`, `var(--ui-score-${b.key}-ink)`, [`var(--ui-score-${b.key}-fill-sm)`]]),
     ...SCORE_BANDS.map(b => [`Nombre de la banda «${b.key}» sobre piedra (gráfica)`, `var(--ui-score-${b.key}-text)`, ['var(--map-surface)']]),
   ] },
   { group: 'Comestibilidad (sobre la página)', rows: ['excelente', 'comestible', 'precaucion', 'neutral', 'toxico', 'mortal'].map(k => [`Texto de «${k}» (crema sobre su tinte)`, 'var(--ui-edib-ink)', ['var(--gradient-b)', `var(--ui-edib-${k}-bg)`]]) },

@@ -187,28 +187,34 @@
      the -text ones are lighter so they read as text on the dark cards */
   --ui-score-high-bar:       #4fa07c;   /* ≥85 */
   --ui-score-high-text:      #8bbfa5;
-  --ui-score-good-bar:       #9eb263;   /* ≥70 */
+  --ui-score-good-bar:       #889b4d;   /* ≥70 */
   --ui-score-good-text:      #bfd18e;
-  --ui-score-ok-bar:         #ccab54;   /* ≥55 */
+  --ui-score-ok-bar:         #ab9202;   /* ≥55 */
   --ui-score-ok-text:        #e8cc84;
-  --ui-score-mid-bar:        #d58b54;   /* ≥30 (Regular) */
+  --ui-score-mid-bar:        #cc824b;   /* ≥30 (Regular) */
   --ui-score-mid-text:       #efae80;
-  --ui-score-low-bar:        #db726a;   /* <30 (Malo) */
+  --ui-score-low-bar:        #f5645d;   /* <30 (Malo) */
   --ui-score-low-text:       #e9a39b;
 
   /* Score fills: the pill (components/ui/ScorePill.jsx), the calendar's days and every score bar. Soft tones,
-     a set per theme; each has its own ink, ≥4.5:1. Dark (2026-12-02, softer: chroma at 80 % of before, the orange lighter): the dark ink on all five.
-     The green and the red were lifted the same day (OKLCH, chroma +25 %, lightness up to 4.55:1) so they no longer need a white ink. */
+     a set per theme; each has its own ink. Dark (2026-12-02): the fills reach 3:1 with a white ink («ok» is the most vivid yellow that holds 3:1 with white) (WCAG large text: the pills of 24 px and up, the figures); the small pills (12 px, 4.5:1 needed) use the darker -fill-sm set instead. */
   --ui-score-high-fill:      #4fa07c;
-  --ui-score-high-ink:       #2b2a1f;
-  --ui-score-good-fill:      #9eb263;
-  --ui-score-good-ink:       #2b2a1f;
-  --ui-score-ok-fill:        #ccab54;
-  --ui-score-ok-ink:         #2b2a1f;
-  --ui-score-mid-fill:       #d58b54;
-  --ui-score-mid-ink:        #2b2a1f;
-  --ui-score-low-fill:       #db726a;
-  --ui-score-low-ink:        #2b2a1f;
+  --ui-score-high-ink:       #ffffff;
+  --ui-score-good-fill:      #889b4d;
+  --ui-score-good-ink:       #ffffff;
+  --ui-score-ok-fill:        #ab9202;
+  --ui-score-ok-ink:         #ffffff;
+  --ui-score-mid-fill:       #cc824b;
+  --ui-score-mid-ink:        #ffffff;
+  --ui-score-low-fill:       #f5645d;
+  --ui-score-low-ink:        #ffffff;
+
+  /* Small pills (score-pill-sm, 12 px): the same hues, darker, white ink at ≥4.5:1 */
+  --ui-score-high-fill-sm:   #318462;
+  --ui-score-good-fill-sm:   #6b7d2e;
+  --ui-score-ok-fill-sm:     #897501;
+  --ui-score-mid-fill-sm:    #ab642c;
+  --ui-score-low-fill-sm:    #d2433f;
 
   /* Observatory map navigation (epic/observatory-navigation). The floating controls of the map share
      one surface; the active tab, the open Vista button and the panel switch use the tokens below. */
@@ -390,6 +396,12 @@
   --ui-score-mid-ink:        #2b2a1f;
   --ui-score-low-fill:       #e46a62;
   --ui-score-low-ink:        #2b2a1f;
+  /* Small pills in light: the dark ink already passes, so the same fills */
+  --ui-score-high-fill-sm:   var(--ui-score-high-fill);
+  --ui-score-good-fill-sm:   var(--ui-score-good-fill);
+  --ui-score-ok-fill-sm:   var(--ui-score-ok-fill);
+  --ui-score-mid-fill-sm:   var(--ui-score-mid-fill);
+  --ui-score-low-fill-sm:   var(--ui-score-low-fill);
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */

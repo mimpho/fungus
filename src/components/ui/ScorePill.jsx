@@ -10,7 +10,7 @@ import { getScoreBand } from '../../lib/scoreBands'
  */
 export function ScorePill({ score, size = 'md', className = '', children = null, ...props }) {
   return (
-    <span {...props} className={`score-pill score-pill-${size} score-fill-${getScoreBand(score).key} ${className}`}>
+    <span {...props} className={`score-pill score-pill-${size} score-fill-${getScoreBand(score).key}${size === 'sm' ? ' score-fill-sm' : ''} ${className}`}>
       {children ?? score}
     </span>
   )

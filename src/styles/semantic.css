@@ -50,6 +50,12 @@
 .score-fill-mid   { background-color: var(--ui-score-mid-fill);  color: var(--ui-score-mid-ink); }
 .score-fill-low   { background-color: var(--ui-score-low-fill);  color: var(--ui-score-low-ink); }
 /* The pill's shape. Its size is in em, so each size only sets the type */
+/* Small text (12 px) needs 4.5:1, so it takes the darker -fill-sm of each band */
+.score-fill-sm.score-fill-high { background-color: var(--ui-score-high-fill-sm); }
+.score-fill-sm.score-fill-good { background-color: var(--ui-score-good-fill-sm); }
+.score-fill-sm.score-fill-ok   { background-color: var(--ui-score-ok-fill-sm); }
+.score-fill-sm.score-fill-mid  { background-color: var(--ui-score-mid-fill-sm); }
+.score-fill-sm.score-fill-low  { background-color: var(--ui-score-low-fill-sm); }
 .score-pill       { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap;
                     min-width: 1.75em; padding: 0.12em 0.28em; border-radius: 0.28em; line-height: 1; font-weight: 700;
                     font-variant-numeric: lining-nums tabular-nums; }
