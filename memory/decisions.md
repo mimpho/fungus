@@ -1540,3 +1540,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Unverified:** the chip «Boleto» (olive) over the olive filters, the desktop filters panel now opaque, `.glass` blocks inside the corner card, and the olive «Observar zona» button over the earth sheet.
 
+
+---
+
+## Observatory colour literals: tokens only where the colour follows the design (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos):** a literal becomes a token when it is a UI or data colour; it stays literal, with a comment, when it is black at an alpha (shadows, scrims), a Leaflet vector or marker colour (Leaflet cannot read CSS variables), interpolated channels, or an illustration's palette (`BigCtaScenes.jsx`). A literal that matches no token gets a new token with its exact value, never a rounded one. `--surface-filters` and `--map-bar-surface` (pure aliases) are removed; `--color-search-bg` and `--map-surface` stay because in light they differ from `--surface-olive` and `--surface-stone`.
+
+**Why:** the epic's goal for T3 was no pixel moved; rounding would have mixed refactor and palette decisions, which are T4's. The map is dark in both themes, so its ink and controls need fixed tokens (`--map-ink`…), not `--color-cream`.
+
+**Discarded:** tokens for black shadows (one value, no theme, no role to retune); the five score colours of the big call to action's scenes as `var(--ui-score-*-fill)` (in light the scene would change colour).
+
+**Unverified:** the Observatory (map, charts, filters, calendar, big call to action) in dark and light by eye.

@@ -1,7 +1,7 @@
 # Plan — Colour palette and design system (`feat/design-system`)
 
 > Technical plan of `memory/design-system-prd.md`. One-branch epic: commits per task, then a PR into `main` with a merge commit.
-> Last updated: 2026-12-02
+> Last updated: 2026-12-03
 
 ## Stack decisions
 - Tokens stay in `src/styles/tokens.css` (the web's source of truth until `shared/colors.ts` and the generator are fixed, see `pending.md`). Ramps `--stone-*`, `--olive-*`, `--ground-*`, 50–900, with the anchors measured from the dark theme (stone `#42403a` at 700, olive `#6a7443` at 500, ground `#796a4b` at 500); semantic tokens point into them.
@@ -13,7 +13,7 @@
 | — | Dark retune and the three surfaces of the map; softer scores; text cream; secondary buttons; `BigCta`; the other pages' buttons | Done 2026-12-02, before the ramps (see As built) |
 | T1 | Ramps and semantic layer in `tokens.css`, same values | Done 2026-12-02 (see As built) |
 | T2 | `/admin/design-system`, the Observatory's components first | Done 2026-12-02 (see As built, T2) |
-| T3 | Observatory: hardcoded colours and duplicate tokens | Pending |
+| T3 | Observatory: hardcoded colours and duplicate tokens | Done 2026-12-03 (see As built, T3) |
 | T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Pending |
 | T5 | The rest of the app, or a follow-up epic | Decided at the close of T4 |
 | T6 | Docs and close | Pending |
@@ -40,3 +40,12 @@
 - **No server:** the point's sheet gets a `sample` prop (the only change outside the page: `PointPanel.jsx`, an answer in hand skips `fetchPointForest`); both sheets have their clicks stopped. The only requests are the app's own start-up ones and the public species catalogue.
 - **Contrast, as measured (≥ 4.5:1, 3:1 for ≥ 24 px):** dark under the target: cream at 50 % on stone 3.66, gold on stone 4.24 and on ground 2.16, white on the hover of `bg-bar` 4.08, white on `.btn-card` on ground 3.87, and the edibility texts «excelente» 4.43, «neutral» 3.62, «tóxico» 3.85, «mortal» 3.61. Light under the target: cream at 50 % 2.96, white on `bg-bar` 3.91, and the edibility texts «excelente», «comestible», «precaución» and «tóxico» (3.5–3.74). Cream on ground is 4.75 (the known pair). These are decisions for T4; T2 changes none.
 - **Not done (listed on the page):** the observed zone (header, day bar, chart bands) and the filters' sheet. **Not tested:** a non-admin account (the route reuses `AdminGuard` unchanged).
+
+## As built — T3 (2026-12-03)
+- **Decisions (Marcos, 2026-12-03):** classification «B» (only what follows the theme becomes a token), the three duplicates as proposed, and a new token with the exact value for any literal that matches none (no rounding, so no pixel moves).
+- **New fixed tokens** (`:root` only, not redeclared in light): `--color-white`, `--map-ink-rgb`/`--map-ink` (the map is dark in both themes, so it cannot use `--color-cream`), `--map-gold-rgb`, `--map-earth-rgb`, `--map-control-bg`, `--cta-arrow-bg`, `--ink-dark`; and the chart colours `--chart-rain`, `-air`, `-soil`, `-soil-dark`, `-range-red`, `-acc-blue`, `-good`, `-warn`, `-wind`, `-wind-line`. `WeatherChart`, `Timeline`, `DayArea` and `EventsList` read them through `var()` (SVG attributes accept it); `map.css`, `BarHalf` and `SeasonStrip` use the fixed ones.
+- **Merged:** `--surface-filters` removed (it was `--surface-olive`; `ZoneFilters` uses that); `--map-bar-surface` removed (`.map-bar-surface` reads `--map-surface`); `--color-search-bg` stays (light is `#e8e2d4`, not the olive) and its dark value now points to `--surface-olive`. `--map-surface` stays: in light it is the cream, and `--surface-stone` is still stone. `--nav-active`, `--switch-*` and `--count-badge-*` already pointed to ramp steps or had a documented literal: untouched.
+- **Commented exceptions that remain:** black shadows and scrims (`rgba(0,0,0,…)`, same in both themes); the Leaflet vector and marker literals in `ObservatoryMap.jsx` (`#f4ebe1`, `#4a7c59`, `#2f5d3f`, `#1e2419`); `TEMP_COLORS` in `WeatherChart.jsx` (interpolated channels); `BAND_HEX`/`MAP_HEX` in `layerColors.js`; every colour of `BigCtaScenes.jsx` (a variable would follow the theme and the light score fills are other colours, so the scene would change in light).
+- **Design-system page:** two token groups added («Fijos en los dos temas», «Gráficas de la zona observada»); the two removed tokens leave the list. Channel tokens (`--map-gold-rgb`, `--map-earth-rgb`, `--map-ink-rgb`) are not listed: they are not colours on their own.
+- **Check:** every custom property resolved in the browser before and after, dark and light: 256 before, 272 after, zero differences, 18 new, 2 removed (the merged ones). `npm run build` clean; no console errors on the start page or on `/admin/design-system`. **Not captured:** a before/after of the Observatory components' computed colours (the token values are identical by construction, but no baseline of the components was taken); the Observatory itself (map, charts, filters, calendar) was not opened by Claude.
+- **For T4:** the chart colours are literals copied as tokens, not a palette; the five scene scores in `BigCtaScenes.jsx` stay dark in light; `--count-badge-text` (`#22281d`) and `--ink-dark` (`#2b2a1f`) are two close dark inks.

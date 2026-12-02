@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — Observatory colours as tokens, duplicate tokens merged (2026-12-03, `feat/design-system`)
+
+- **No visual change.** The hex and `rgb()` literals of `components/observatory` and `styles/map.css` that follow the design are tokens: the chart colours (`--chart-*`), the map's fixed ink, gold and controls (`--map-ink`, `--map-gold-rgb`, `--map-earth-rgb`, `--map-control-bg`), `--color-white`, `--cta-arrow-bg` and `--ink-dark`. Black shadows, the Leaflet markers, the temperature scale's channels and the big call to action's scenes stay literal, each with a comment.
+- **Merged:** `--surface-filters` (use `--surface-olive`) and `--map-bar-surface` (use `--map-surface`) are gone. Every custom property resolves to the same value as before in dark and light.
+- `/admin/design-system` lists the new tokens.
+
 ### Changed — light theme: three coloured sheets, earth-toned months, a new «Ver ficha» icon and the save buttons (2026-12-03, `feat/design-system`)
 
 - **Light surfaces, as in dark:** `--surface-olive` (the species' sheet and the zone's filters, now also `--surface-filters`) is the green at 38 % over the cream; `--surface-ground` (the point's sheet) is the earth (`--ground-500`) at 38 % over the cream; `--surface-featured` (the saved-corner card) is that earth, with `--ground-600` for its button. Opaque, the bar stays cream. The design page's contrast rows follow.
