@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — score colours in dark: white ink, a set for small pills and a lighter map yellow (2026-12-02, `feat/design-system`)
+
+- **Dark scores take a white ink on all five bands** (replaces the dark ink of the entry below). The fills reach 3:1 with white (WCAG large text: `md`, `lg`, `xl`, the calendar, the figures): `#4fa07c`, `#889b4d`, `#ab9202`, `#cc824b`, `#f5645d`; `--ui-score-*-bar` are the same.
+- **New `--ui-score-*-fill-sm`** for the 12 px pills (`score-pill-sm`, the thermometer's ± circle), 4.5:1 with white: `#318462`, `#6b7d2e`, `#897501`, `#ab642c`, `#d2433f`. `.score-fill-sm` (in `semantic.css`) applies them; `ScorePill size="sm"` adds it. In light they equal the fills (the dark ink already passes).
+- **The map's layer has its own yellow** (`MAP_HEX` in `layerColors.js`, `#e0c11a`): under the satellite's `hard-light` a dark yellow turns into a brown ochre over forest. The legends (layer picker, species sheet, habitat panel, the design page) read `MAP_HEX` in both themes.
+- `/admin/design-system` lists the `-fill-sm` tokens and measures the ink on them; the save-corner call to action's scenes use the new colours.
+
 ### Changed — the light theme's orange and red of the score, and a typography section (2026-12-02, `feat/design-system`)
 
 - `--ui-score-mid-fill` `#ed9b62` → `#ee8f4f` and `--ui-score-low-fill` `#e67c74` → `#e46a62` in light (pills, thermometer, calendar and bars follow; the dark ink keeps 6.0:1 and 4.5:1). Dark is unchanged.

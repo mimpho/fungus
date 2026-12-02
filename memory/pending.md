@@ -77,7 +77,7 @@ PRD: `memory/design-system-prd.md` (all seven Open questions answered 2026-12-02
 - ✅ Edibility badges follow the score bands (2026-12-02, option C). Still vivid: `--ui-accent-positive`, the solid over-photo badges (`edib-solid-*`).
 - The text accents `text-muted` (`#d9cda1`, 88 uses) and `text-coffee-light` (`#c4a06b`, 32 uses) are the old golds; candidates for light steps of the ground ramp.
 - Translucent white on the ground card: cream text 3.3:1 and white 3.9:1 on the button (under 4.5). Option left open: the ground one step darker (`#6f6144`).
-- The map's heat layer is softer: its opacity (`BAND_OPACITY`, `ALPHA_SCALE_BY_BASEMAP`) may need raising; look at it on days with good scores.
+- The map's heat layer: the red is more saturated and the yellow lighter (`MAP_HEX`, 2026-12-02); its opacity (`BAND_OPACITY`, `ALPHA_SCALE_BY_BASEMAP`) may need raising; look at it on days with good scores.
 - The forms of the saved corner (`SavedPointParts.jsx`) and the other rounded cards keep their own look; the light theme was checked only on the zones list and the Observatory.
 - Not done: the admin page and `ImageGenerator`, the article of Micorrizas (hardcoded cream), the mobile app (`shared/colors.ts`), the stale generator `scripts/generate-css-vars.ts`.
 

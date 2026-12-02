@@ -22,7 +22,7 @@
 - **Surfaces:** `--surface-stone` (`--map-surface`, `--map-bar-surface`), `--surface-olive` (`--surface-filters`, the species' sheet via `TINT`), `--surface-ground` (`--surface-featured`, the point's sheet and card). Inside a ground sheet the saved corner is `.surface-nested` (the secondary veil).
 - **Buttons:** `--btn-secondary` (18 %) and `-hover`; `--btn-round` (8 %) for `RoundArrow`; `--btn-card`, `-hover`, `-ink`, `-outline`, `-outline-hover` for the coloured cards (light: the olive button with white text). `.field-veil` for the species' search field.
 - **Modals:** `MODAL.surface` (`src/lib/constants.js`) = `--modal-surface` (opaque stone), `--modal-shadow`, blur 16 px; `--modal-overlay` is the page's gradient at 90 %.
-- **Scores (dark):** `--ui-score-*-fill`, `-bar` and `-text`; `BAND_HEX` in `src/lib/layerColors.js` is the same literals (Leaflet needs hex): change both together.
+- **Scores (dark):** `--ui-score-*-fill`, `-fill-sm` (12 px pills), `-bar` and `-text`; white ink; `BAND_HEX` in `src/lib/layerColors.js` is the same literals (Leaflet needs hex): change both together. `MAP_HEX` = `BAND_HEX` with a lighter yellow, for the layer and the legends.
 - **`BigCta`** (`src/components/observatory/BigCta.jsx`, scenes in `BigCtaScenes.jsx`, CSS in `map.css`): four scenes in a 12 s loop; the weather scene writes the day names by language.
 - **Risks:** the softer heat layer on the satellite; the ground's contrast; the vivid edibility greens; `prefers-reduced-motion` is handled in CSS only.
 

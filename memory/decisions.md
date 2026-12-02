@@ -1491,3 +1491,16 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** cutting an epic branch from `main` and squash-merging into it (the PRD's first plan, 2026-11-29); renaming the branch to `epic/observatory-zone-time` before the PR (agreed on 2026-11-30 and dropped the same day: more steps, and whether the `epic/*` ruleset lets a push create the branch was not verified).
 
 **Effect:** `main` keeps the epic's commits one by one (code and docs per task) under the merge commit, instead of a single squashed commit.
+
+---
+
+## Dark score colours: white ink, a darker set for small pills, a lighter yellow for the map (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, with side-by-side options):** in dark the five bands take a white ink. Large text (24 px and up) needs 3:1, so the fills sit at 3.05:1 (`#4fa07c`, `#889b4d`, `#ab9202`, `#cc824b`, `#f5645d`); the 12 px pills need 4.5:1 and use `--ui-score-*-fill-sm` (the same hues, darker). The yellow is the most vivid that holds 3:1 with white (OKLCH hue 97, chroma at the gamut's limit); the red has its chroma raised to 0.18. The map's heat layer keeps a lighter yellow (`MAP_HEX.ok`, `#e0c11a`) and the legends show the layer's colours.
+
+**Why:** a yellow bright enough to look yellow cannot hold white (`#e0c11a` is 1.8:1), so with white it always drifts to ochre. Marcos accepted that for the pills but not for the map: `hard-light` over dark forest multiplied the dark yellow into a brown, and the layer carries no text.
+
+**Discarded:** a dark ink on the yellow only (tried; Marcos wants white everywhere); 14 px bold for `sm` (it is not WCAG large text: that is 18.66 px bold); a yellow below 3:1 (fails AA even for large text); changing the satellite's blend mode (it would change every colour).
+
+**Effect:** the pill's «Aceptable» and the map's differ in tone. `BAND_HEX` must follow the fills, `MAP_HEX` is theirs plus the yellow.
+
