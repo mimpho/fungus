@@ -5,6 +5,7 @@ import { BARS_PX, dayScale, monthStarts } from '../../lib/dayBar'
 import { formatDay } from '../../lib/thermometer'
 import { useMeteoWeeks } from '../../hooks/useMeteoWeeks'
 import { DayArea } from './DayArea'
+import { RoundArrow } from './RoundArrow'
 
 const COMMIT_DELAY_MS = 300
 const MAGNIFIER_DAYS = 5 // days shown at each side of the one under the finger
@@ -147,18 +148,17 @@ export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks 
   const markDays = windowDays ? index - markFrom + 1 : Math.min(7, total - markFrom)
   const markStyle = { left: `${left(markFrom)}%`, width: `max(3px, ${width(markFrom, markDays)}%)` }
 
-  const btn = 'w-[44px] h-[44px] shrink-0 rounded-full bg-cream/10 text-cream text-lg leading-none disabled:opacity-30 hover:bg-cream/20 transition outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
 
   return (
     <div className="select-none" role="group" aria-label={label ?? t.obsLayDay}>
       <div className="flex items-center gap-2">
-        <button type="button" className={btn} aria-label={t.obsLayPrevDay} disabled={index <= 0} onClick={() => step(index - 1)}>‹</button>
+        <RoundArrow back label={t.obsLayPrevDay} off={index <= 0} onClick={() => step(index - 1)} />
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2">
           <span className="text-[15px] font-semibold text-cream whitespace-nowrap" data-testid="day-bar-day">{dayName}</span>
           {isNow && nowNote && <span className="text-xs text-cream/80 truncate">{nowNote}</span>}
           {(forecast || forecastNote) && <span className={`rounded-full bg-[color-mix(in_srgb,var(--color-coffee-light)_20%,transparent)] px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${zoneBar ? 'text-cream' : 'text-coffee-light'}`}>{forecast ? t.obsLayForecast : forecastNote}</span>}
         </div>
-        <button type="button" className={btn} aria-label={t.obsLayNextDay} disabled={index >= total - 1} onClick={() => step(index + 1)}>›</button>
+        <RoundArrow label={t.obsLayNextDay} off={index >= total - 1} onClick={() => step(index + 1)} />
       </div>
 
       {/* «Hoy», or the magnifier while dragging: the strip keeps its height */}
@@ -181,7 +181,7 @@ export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks 
             onClick={() => step(todayIndex)}
             aria-label={t.obsLayToday}
             aria-pressed={index === todayIndex}
-            className={`absolute top-0 h-[28px] -translate-x-1/2 rounded-full px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/50 ${index === todayIndex ? 'text-cream' : `${zoneBar ? 'text-cream' : 'text-cream/80'} bg-cream/10 hover:bg-cream/20`}`}
+            className={`absolute top-0 h-[28px] -translate-x-1/2 rounded-full px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/50 ${index === todayIndex ? 'text-cream' : 'bg-[var(--nav-active)] text-white hover:brightness-110'}`}
             style={{ left: `clamp(24px, ${centre(todayIndex)}, calc(100% - 24px))` }}
           >
             {t.obsLayToday}

@@ -8,7 +8,7 @@ export function Tabs({ options, selected, onChange, size = 'md', variant = 'defa
   const btnSize = fullWidth ? sizeClasses[size].replace(/py-[\d.]+/, 'py-2.5').replace(/px-[\d.]+/, 'px-1') : sizeClasses[size]
   const containerClasses = variant === 'compact'
     ? 'flex gap-1'
-    : 'flex rounded-xl p-1 gap-1'
+    : 'flex rounded-lg p-1 gap-1'
   const btnBase     = `rounded-lg font-medium transition-all${fullWidth ? ' flex-1 text-center whitespace-nowrap' : ''}`
   const btnActive   = variant === 'compact' ? 'bg-bar/90 text-white shadow-md' : 'bg-bar text-white shadow-sm'
   const btnInactive = variant === 'compact' ? 'text-cream/55 hover:text-cream hover:[background-color:var(--ui-surface-hover)]' : 'text-cream/60 hover:text-cream'

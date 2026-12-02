@@ -8,7 +8,7 @@ import {
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
 // The corner radius of the three controls at the bottom right of the desktop map (Vista, My location and the zoom): one value, Vista's
-const CONTROL_RADIUS = 'rounded-[22px]'
+const CONTROL_RADIUS = 'rounded-lg'
 
 // One real tile of central Catalonia (zoom 9) per base map, as its thumbnail: the same servers the map
 // already uses, asked only while the panel is open.
@@ -67,7 +67,7 @@ export function ViewPanel({ id, basemap, onBasemap, onClose, flat = false, fulls
               role="radio"
               aria-checked={selected}
               onClick={() => { onBasemap(b.id); onClose() }}
-              className={`text-left rounded-xl ${FOCUS}`}
+              className={`text-left rounded-lg ${FOCUS}`}
             >
               <span className={`relative block h-[72px] rounded-xl overflow-hidden bg-cream/10 border-[2.5px] ${selected ? 'border-coffee-light' : 'border-transparent'}`}>
                 {b.layers.map(url => (

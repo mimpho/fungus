@@ -75,8 +75,8 @@
 .filter-dropdown-light select,
 .filter-dropdown-light input[type="text"] {
   color: var(--color-cream);
-  background: rgba(244, 235, 225, 0.08);
-  border-color: rgba(244, 235, 225, 0.20);
+  background: rgba(248, 242, 236, 0.08);
+  border-color: rgba(248, 242, 236, 0.20);
 }
 
 .filter-dropdown-light select option {

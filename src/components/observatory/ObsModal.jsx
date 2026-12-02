@@ -129,7 +129,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           data-obs-dialog=""
           className="relative w-full rounded-t-2xl overflow-y-auto pointer-events-auto outline-none"
           style={{
-            background: MODAL.bg,
+            ...MODAL.surface,
             boxShadow: sheetBackdrop ? undefined : '0 -8px 32px rgba(0,0,0,0.35)',
             maxHeight: 'calc(100dvh - 50px)',
             transform: dragging ? `translateY(${dragY}px)` : entered ? 'translateY(0)' : 'translateY(100%)',
@@ -180,7 +180,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
         tabIndex={-1}
         data-obs-dialog=""
         className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} p-6 anim-scale max-h-[90vh] overflow-y-auto`}
-        style={{ background: MODAL.bg }}
+        style={MODAL.surface}
       >
         {/* Three columns so that whatever goes in the slot (a search) is centred on the dialog, not on the space left by the title */}
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] items-center gap-4 mb-5">

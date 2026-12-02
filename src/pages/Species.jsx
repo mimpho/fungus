@@ -206,7 +206,7 @@ export default function Species() {
         <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
           {SHOW_FILTERS.map(f => (
             <button key={f.id} onClick={() => setShowFilter(f.id)}
-              className={`py-2.5 rounded-xl text-xs font-medium transition-all flex flex-col sm:flex-row items-center gap-1 sm:px-3.5 ${showFilter === f.id ? 'bg-bar text-white' : 'glass text-cream/60 hover:text-cream'}`}>
+              className={`py-2.5 rounded-lg text-xs font-medium transition-all flex flex-col sm:flex-row items-center gap-1 sm:px-3.5 ${showFilter === f.id ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
               <span className="text-base sm:text-sm">{f.emoji}</span>{t[f.tKey]}
             </button>
           ))}
@@ -216,7 +216,7 @@ export default function Species() {
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.familiaLabel}</p>
         <div className="relative sm:inline-block sm:min-w-[220px]">
           <select value={familyFilter} onChange={e => setFamilyFilter(e.target.value)}
-            className="w-full px-4 py-3 pr-10 rounded-xl text-sm text-cream outline-none cursor-pointer appearance-none"
+            className="w-full px-4 py-3 pr-10 rounded-lg text-sm text-cream outline-none cursor-pointer appearance-none"
             style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
             <option value="" style={{ background: 'var(--color-modal)' }}>{t.todasLasFamilias}</option>
             {uniqueFamilies.map(f => <option key={f} value={f} style={{ background: 'var(--color-modal)' }}>{f}</option>)}
@@ -235,7 +235,7 @@ export default function Species() {
             { id: 'comest', label: t.sortComestibilidad },
           ].map(op => (
             <button key={op.id} onClick={() => setOrden(op.id)}
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm text-left transition-all ${orden === op.id ? 'bg-bar/20 text-coffee-light' : 'glass text-cream/70 hover:text-cream'}`}>
+              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm text-left transition-all ${orden === op.id ? 'bg-bar/20 text-coffee-light' : 'filter-pill-inactive'}`}>
               <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${orden === op.id ? 'bg-bar' : 'bg-white/20'}`}>
                 {orden === op.id && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
               </span>
@@ -246,7 +246,7 @@ export default function Species() {
       </div>
       <div className="sm:flex sm:justify-end">
         <button onClick={() => setPillOpen(false)}
-          className="w-full sm:w-auto sm:px-6 py-3 bg-bar text-white rounded-xl font-medium hover:bg-[#a0855a] transition-colors">
+          className="w-full sm:w-auto sm:px-6 py-3 bg-bar text-white rounded-lg font-medium hover:bg-bar-hover transition-colors">
           Ver {filteredSpecies.length} especie{filteredSpecies.length !== 1 ? 's' : ''}
         </button>
       </div>
@@ -325,7 +325,7 @@ export default function Species() {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-1.5 pt-4 flex-wrap">
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm glass text-cream/60 hover:text-cream disabled:opacity-25 disabled:cursor-not-allowed transition-all shrink-0">
+            className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm btn-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all shrink-0">
             {IC.chevron('left')}
           </button>
           {pageItems2().map((item, i) =>
@@ -339,7 +339,7 @@ export default function Species() {
             )
           )}
           <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm glass text-cream/60 hover:text-cream disabled:opacity-25 disabled:cursor-not-allowed transition-all shrink-0">
+            className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm btn-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all shrink-0">
             {IC.chevron('right')}
           </button>
           <span className="text-cream/30 text-xs ml-1 shrink-0">{page}/{totalPages}</span>

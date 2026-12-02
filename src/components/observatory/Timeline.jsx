@@ -181,7 +181,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
           <button
             type="button"
             onClick={onToday}
-            className="shrink-0 px-2.5 py-0.5 rounded-xl glass obs-btn text-cream text-xs font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
+            className="shrink-0 px-2.5 py-0.5 rounded-lg bg-[var(--nav-active)] text-white text-xs font-medium hover:brightness-110 transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             {t.obsTlToday}
           </button>

@@ -213,7 +213,7 @@ export function SpeciesModal({ species, onClose }) {
         ref={modalRef}
         onScroll={() => setScrolled((modalRef.current?.scrollTop ?? 0) > (heroRef.current?.offsetHeight ?? 224) * 0.85)}
         className="sm:my-8 rounded-2xl max-w-4xl w-full anim-scale modal-inner"
-        style={{ background: MODAL.bg }}
+        style={MODAL.surface}
         onClick={e => e.stopPropagation()}>
 
         {/* Mini-barra sticky */}
@@ -225,10 +225,10 @@ export function SpeciesModal({ species, onClose }) {
           </div>
           <div className="flex gap-1.5 shrink-0">
             <button onClick={() => toggleFavorite(species)}
-              className={`p-2 rounded-xl transition-all ${isFav ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'text-cream/50 hover:text-red-400 hover:[background-color:var(--ui-surface-hover)]'}`}>
+              className={`p-2 rounded-lg transition-all ${isFav ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'text-cream/50 hover:text-red-400 hover:[background-color:var(--ui-surface-hover)]'}`}>
               {IC.heart(isFav)}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-xl text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
+            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-lg text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
           </div>
         </div>
 
@@ -255,10 +255,10 @@ export function SpeciesModal({ species, onClose }) {
           </div>
           <div className="absolute top-4 right-4 flex gap-2">
             <button onClick={(e) => { e.stopPropagation(); toggleFavorite(species) }}
-              className={`p-2 rounded-xl transition-all ${isFav ? 'bg-red-500/20 text-red-400' : 'bg-black/40 text-white/50 hover:text-red-400'}`}>
+              className={`p-2 rounded-lg transition-all ${isFav ? 'bg-red-500/20 text-red-400' : 'bg-black/40 text-white/50 hover:text-red-400'}`}>
               {IC.heart(isFav)}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-xl bg-black/40 text-white/80 hover:text-white transition-all">{IC.close}</button>
+            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all">{IC.close}</button>
           </div>
         </div>
 
@@ -274,7 +274,7 @@ export function SpeciesModal({ species, onClose }) {
                 setSelectedSpecies(null)
                 setSelectedFamily(family)
               }}
-                className="glass px-4 py-2 rounded-xl text-sm text-muted hover:text-coffee-light transition-colors">
+                className="btn-secondary px-4 py-2 text-sm hover:text-coffee-light transition-colors">
                 🔬 {t.ver_familia}: {detail.family}
               </button>
             )}

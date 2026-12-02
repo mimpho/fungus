@@ -12,7 +12,7 @@ import { SpeciesRow } from './SpeciesRow'
 import { ScorePill } from '../ui/ScorePill'
 
 const ALL = 'all'
-const FIELD = 'rounded-xl bg-cream/[0.08] [[data-theme=light]_&]:bg-[var(--ui-filter-pill-bg)] px-3 py-2 text-[16px] md:text-sm text-cream placeholder:text-cream/40 [[data-theme=light]_&]:placeholder:text-cream/50 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors'
+const FIELD = 'field-veil px-3 py-2 text-[16px] md:text-sm placeholder:text-cream/55 outline-none'
 
 function Row({ row, selected, onSelect, onOpenCard, lang }) {
   const { t } = useApp()

@@ -5,10 +5,10 @@ import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
 
-export const BTN_PRIMARY = 'px-4 py-2 rounded-xl bg-bar hover:bg-bar-hover disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
-export const BTN_SECONDARY = 'px-4 py-2 rounded-xl glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] disabled:opacity-60 transition-all'
+export const BTN_PRIMARY = 'px-4 py-2 rounded-lg bg-bar hover:bg-bar-hover disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
+export const BTN_SECONDARY = 'px-4 py-2 rounded-lg glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] disabled:opacity-60 transition-all'
 const LABEL = 'block text-xs font-medium text-cream/70 mb-2'
-const FIELD = 'w-full rounded-xl bg-cream/[0.08] px-3 py-2.5 text-base md:text-sm text-cream placeholder:text-cream/40 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors'
+const FIELD = 'w-full rounded-lg bg-cream/[0.08] px-3 py-2.5 text-base md:text-sm text-cream placeholder:text-cream/40 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors'
 
 /** A heart split along a crack, the two pieces a little apart: no such icon in the shared set. */
 export function BrokenHeart() {
@@ -46,7 +46,7 @@ function KindField({ value, onChange, uid }) {
           return (
             <label
               key={k}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2.5 cursor-pointer text-sm text-cream transition-colors focus-within:ring-2 focus-within:ring-cream/40 ${selected ? 'bg-cream/[0.18] ring-1 ring-cream/40' : 'bg-cream/[0.06] hover:bg-cream/[0.1]'}`}
+              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 cursor-pointer text-sm text-cream transition-colors focus-within:ring-2 focus-within:ring-cream/40 ${selected ? 'bg-cream/[0.18] ring-1 ring-cream/40' : 'bg-cream/[0.06] hover:bg-cream/[0.1]'}`}
             >
               <input type="radio" name={`${uid}-kind`} value={k} checked={selected} onChange={() => onChange(k)} className="sr-only" />
               {/* Static markup built from the kind's code: no user text in it */}
@@ -149,7 +149,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       <SaveError error={error} />
       <div className="flex items-center gap-3 pt-4 border-t border-cream/10">
         {onRemove && (
-          <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-xl text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
+          <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-lg text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
             {t.obsSavedRemove}
           </button>
         )}

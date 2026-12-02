@@ -664,13 +664,13 @@ export default function Observatory() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => setAuthModal('register')}
-              className="px-6 py-3 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
+              className="px-6 py-3 rounded-lg bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
             >
               {t.registrarse}
             </button>
             <button
               onClick={() => setAuthModal('login')}
-              className="px-6 py-3 rounded-xl glass obs-btn text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
+              className="px-6 py-3 rounded-lg glass obs-btn text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
             >
               {t.iniciarSesion}
             </button>

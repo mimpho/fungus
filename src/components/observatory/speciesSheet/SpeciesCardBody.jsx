@@ -4,6 +4,8 @@ import { IC, getEdibilityColor, resolveUrl } from '../../../lib/helpers'
 import { LEGEND_BANDS } from '../../../lib/layerColors'
 import { LayerLegend } from '../nav/LayerLegend'
 import { SeasonStrip } from './SeasonStrip'
+import { BigCta } from '../BigCta'
+import { FICHA_SCENES } from '../BigCtaScenes'
 
 const SCALE = { colors: LEGEND_BANDS.map(b => b.hex), stepped: true }
 
@@ -32,7 +34,7 @@ export function SpeciesCardBody({ row, species, lens, onLower = null, onClear, r
               onClick={onClear}
               aria-label={removeLabel}
               title={removeLabel}
-              className="w-[40px] h-[40px] flex items-center justify-center rounded-xl text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+              className="w-[40px] h-[40px] flex items-center justify-center rounded-lg text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
             ><X size={20} aria-hidden="true" /></button>
             {onLower && (
               <button
@@ -40,14 +42,14 @@ export function SpeciesCardBody({ row, species, lens, onLower = null, onClear, r
                 onClick={e => onLower(e.detail === 0)}
                 aria-label={t.obsSpSheetLower}
                 title={t.obsSpSheetLower}
-                className="-mr-0.5 w-[40px] h-[40px] flex items-center justify-center rounded-xl text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+                className="-mr-0.5 w-[40px] h-[40px] flex items-center justify-center rounded-lg text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
               ><ChevronDown size={20} aria-hidden="true" /></button>
             )}
           </div>
         </div>
       </div>
       <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="shrink-0 w-[72px] h-[72px] rounded-xl overflow-hidden bg-cream/[0.08]">
+        <span aria-hidden="true" className="shrink-0 w-[72px] h-[72px] rounded-lg overflow-hidden bg-cream/[0.08]">
           {row.photo && <img src={resolveUrl(row.photo)} alt="" className="w-full h-full object-cover" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />}
         </span>
         <div className="min-w-0 flex-1">
@@ -66,26 +68,14 @@ export function SpeciesCardBody({ row, species, lens, onLower = null, onClear, r
           {legend.note && <p className="text-[11px] text-cream mt-1">{legend.note}</p>}
         </div>
       )}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onView}
-          disabled={!species}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-xl bg-white text-[var(--nav-active)] [[data-theme=light]_&]:bg-[var(--nav-active)] [[data-theme=light]_&]:text-white text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-            <path d="M14 3v5h5" />
-            <path d="M9 13h6M9 17h6" />
-          </svg>
-          {t.obsSpSheetFull}
-        </button>
+      <div className="grid gap-2">
+        <BigCta title={t.obsSpSheetFull} subtitle={t.obsCtaFichaSub} onClick={onView} disabled={!species} scenes={FICHA_SCENES} testId="species-open-card" />
         <button
           type="button"
           onClick={() => toggleFavorite(species)}
           disabled={!species}
           aria-pressed={saved}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-xl border border-cream/60 text-cream text-sm font-medium hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-card-outline text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:opacity-60"
         >
           <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(saved)}</span>
           {saved ? t.obsSpSheetSaved : t.obsSpSheetSave}

@@ -105,7 +105,7 @@ export default function VerifyEmail() {
             </p>
             <Link
               to="/perfil"
-              className="inline-block w-full py-3 rounded-xl bg-[#4a7c59] hover:bg-[#3d6b4a]
+              className="inline-block w-full py-3 rounded-lg bg-bar hover:bg-bar-hover
                          text-white text-sm font-medium transition-all"
             >
               {t.verifyEmailGoProfile ?? 'Ir a mi perfil'}
@@ -125,7 +125,7 @@ export default function VerifyEmail() {
               {user && !user.email_verified && (
                 <Link
                   to="/perfil"
-                  className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-bar-hover
+                  className="inline-block w-full py-3 rounded-lg bg-bar hover:bg-bar-hover
                              text-white text-sm font-medium transition-all"
                 >
                   {t.verifyEmailResendFromProfile ?? 'Solicitar nuevo enlace'}

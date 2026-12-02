@@ -41,7 +41,7 @@ export function EditProfileModal({ onClose }) {
     }
   }
 
-  const inputCls = 'w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all'
+  const inputCls = 'w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all'
   const labelCls = 'text-muted text-xs uppercase tracking-wide block mb-1.5'
 
   return (
@@ -50,7 +50,7 @@ export function EditProfileModal({ onClose }) {
       style={{ background: MODAL.overlay, backdropFilter: 'blur(8px)' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="relative rounded-2xl w-full max-w-sm p-6 anim-scale" style={{ background: MODAL.bg }}>
+      <div className="relative rounded-2xl w-full max-w-sm p-6 anim-scale" style={MODAL.surface}>
 
         {/* Close */}
         <button onClick={onClose} className="absolute top-4 right-4 text-cream/40 hover:text-cream transition-colors p-1">
@@ -115,7 +115,7 @@ export function EditProfileModal({ onClose }) {
           <button
             type="submit"
             disabled={loading || saved}
-            className={`w-full py-3 rounded-xl text-sm font-medium transition-all disabled:cursor-not-allowed ${
+            className={`w-full py-3 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed ${
               saved
                 ? 'bg-accent-positive-subtle text-accent-positive'
                 : 'bg-bar hover:bg-bar-hover text-white disabled:opacity-60'

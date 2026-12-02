@@ -14,7 +14,7 @@ const ITEM_CLASS =
 
 // A row of the mobile and floating menus: the sections and the account's entries share it
 export const MENU_ROW =
-  'nav-item relative flex w-full shrink-0 items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-left transition-all'
+  'nav-item relative flex w-full shrink-0 items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-left transition-all'
 
 function initialsOf(user) {
   if (!user) return null

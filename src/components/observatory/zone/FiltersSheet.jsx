@@ -131,7 +131,7 @@ export function FiltersSheet({ head, slider, list }) {
         data-testid="zone-sheet"
         data-level={level}
         {...search.props}
-        className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[640px] flex flex-col overflow-hidden rounded-t-[18px] bg-[var(--map-surface)] shadow-[0_-8px_28px_rgba(0,0,0,0.35)] pb-[var(--safe-bottom,0px)] ${drag ? '' : 'transition-[height] duration-[250ms] ease-out'}`}
+        className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[640px] flex flex-col overflow-hidden rounded-t-[18px] bg-[var(--surface-olive)] shadow-[0_-8px_28px_rgba(0,0,0,0.35)] pb-[var(--safe-bottom,0px)] ${drag ? '' : 'transition-[height] duration-[250ms] ease-out'}`}
         style={{ height }}
       >
         <SheetHandle className="h-[20px] items-center" onToggle={() => { if (level === CLOSED) setLevel(MIDDLE); else lower() }} />

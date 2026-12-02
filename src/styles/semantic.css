@@ -79,4 +79,21 @@
 }
 
 /* ── Featured card — highlighted blocks (Desa el racó, the saved corner) ──── */
-.surface-featured { background-color: var(--surface-featured); }
+.surface-featured { background-color: var(--surface-featured); --nav-active: var(--surface-featured-action); } /* its action button (bg-[var(--nav-active)]) takes the darker tone of the card's family */
+
+/* ── Secondary button — one veil over any surface (Ver mi rincón, Ver datos en tabla, selects). Height (the 44 px touch target) and radius are part of it; the padding stays with the caller ── */
+.btn-secondary        { min-height: 44px; border-radius: 0.5rem; background-color: var(--btn-secondary); color: var(--color-cream); transition: background-color 0.15s ease; }
+.btn-secondary:hover  { background-color: var(--btn-secondary-hover); }
+
+/* ── Field — a text field next to a secondary button: the same veil and radius, no border at rest and a 2 px ring on focus ── */
+.field-veil           { min-height: 44px; border-radius: 0.5rem; background-color: var(--btn-secondary); color: var(--color-cream); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.15s ease; }
+.field-veil:focus-visible { box-shadow: inset 0 0 0 2px rgba(var(--color-cream-rgb), 0.6); }
+
+/* A card inside a ground (point) sheet: the secondary veil, so it reads as a card and not as the sheet itself */
+.surface-nested { background-color: var(--btn-secondary); }
+
+/* ── Buttons on a coloured card (the point's and the species' sheets): no white. Primary = translucent white; secondary = a 2 px outline of the same white ── */
+.btn-card         { background-color: var(--btn-card); color: var(--btn-card-ink); transition: background-color 0.15s ease; }
+.btn-card:hover   { background-color: var(--btn-card-hover); }
+.btn-card-outline { border: 2px solid var(--btn-card-outline); color: var(--color-cream); transition: background-color 0.15s ease; }
+.btn-card-outline:hover { background-color: var(--btn-card-outline-hover); }

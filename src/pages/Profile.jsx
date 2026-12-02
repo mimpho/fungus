@@ -93,13 +93,13 @@ export default function Profile() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => setAuthModal('register')}
-              className="px-6 py-3 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
+              className="px-6 py-3 rounded-lg bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
             >
               {t.registrarse ?? 'Registrarse'}
             </button>
             <button
               onClick={() => setAuthModal('login')}
-              className="px-6 py-3 rounded-xl glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
+              className="px-6 py-3 rounded-lg btn-secondary text-sm font-medium"
             >
               {t.iniciarSesion ?? 'Iniciar sesión'}
             </button>
@@ -113,7 +113,7 @@ export default function Profile() {
             <div className="grid grid-cols-3 gap-3">
               {[['system','Sistema'],['dark','Oscuro'],['light','Claro']].map(([mode, label]) => (
                 <button key={mode} onClick={() => setThemeMode(mode)}
-                  className={`py-3 rounded-xl text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'glass text-cream/80 hover:text-cream'}`}>
+                  className={`py-3 rounded-lg text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
                   {label}
                 </button>
               ))}
@@ -124,7 +124,7 @@ export default function Profile() {
             <div className="grid grid-cols-3 gap-3">
               {[['es', 'Castellano'], ['ca', 'Català'], ['en', 'English']].map(([code, label]) => (
                 <button key={code} onClick={() => setLang(code)}
-                  className={`py-3 rounded-xl text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'glass text-cream/80 hover:text-cream'}`}>
+                  className={`py-3 rounded-lg text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
                   {label}
                 </button>
               ))}
@@ -178,7 +178,7 @@ export default function Profile() {
         </div>
         <button
           onClick={() => setShowEditModal(true)}
-          className="flex-shrink-0 flex items-center gap-1.5 text-cream/40 hover:text-cream transition-colors px-3 py-2 rounded-xl hover:[background-color:var(--ui-surface-hover)]"
+          className="flex-shrink-0 flex items-center gap-1.5 text-cream/40 hover:text-cream transition-colors px-3 py-2 rounded-lg hover:[background-color:var(--ui-surface-hover)]"
         >
           {IC.pencil}
           <span className="hidden md:inline text-sm">{t.editarPerfil ?? 'Editar perfil'}</span>
@@ -362,7 +362,7 @@ export default function Profile() {
               <div className="grid grid-cols-3 gap-3">
                 {[['system','Sistema'],['dark','Oscuro'],['light','Claro']].map(([mode, label]) => (
                   <button key={mode} onClick={() => setThemeMode(mode)}
-                    className={`py-3 rounded-xl text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'glass text-cream/80 hover:text-cream'}`}>
+                    className={`py-3 rounded-lg text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
                     {label}
                   </button>
                 ))}
@@ -373,7 +373,7 @@ export default function Profile() {
               <div className="grid grid-cols-3 gap-3">
                 {[['es', 'Castellano'], ['ca', 'Català'], ['en', 'English']].map(([code, label]) => (
                   <button key={code} onClick={() => setLang(code)}
-                    className={`py-3 rounded-xl text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'glass text-cream/80 hover:text-cream'}`}>
+                    className={`py-3 rounded-lg text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
                     {label}
                   </button>
                 ))}

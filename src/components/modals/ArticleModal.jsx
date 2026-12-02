@@ -131,7 +131,7 @@ export function ArticleModal({ slug, onClose }) {
       <div ref={modalRef}
         onScroll={() => setScrolled((modalRef.current?.scrollTop ?? 0) > (heroRef.current?.offsetHeight ?? 224) * 0.85)}
         className="sm:my-8 rounded-2xl max-w-4xl w-full anim-scale modal-inner"
-        style={{ background: MODAL.bg }}
+        style={MODAL.surface}
         onClick={e => e.stopPropagation()}>
 
         {/* Mini-barra sticky */}
@@ -142,7 +142,7 @@ export function ArticleModal({ slug, onClose }) {
             <p className="text-muted/80 text-xs truncate">{article.subtitle}</p>
           </div>
           <button onClick={onClose}
-            className="p-2 rounded-xl text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all shrink-0">
+            className="p-2 rounded-lg text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all shrink-0">
             {IC.close}
           </button>
         </div>
@@ -166,7 +166,7 @@ export function ArticleModal({ slug, onClose }) {
             </div>
           </div>
           <button onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-black/40 text-white/80 hover:text-white transition-all">
+            className="absolute top-4 right-4 p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all">
             {IC.close}
           </button>
         </div>

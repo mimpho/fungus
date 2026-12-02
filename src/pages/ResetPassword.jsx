@@ -38,7 +38,7 @@ function IconWarning() {
   )
 }
 
-const INPUT = 'w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all'
+const INPUT = 'w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all'
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
@@ -117,7 +117,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-bar-hover text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3 rounded-lg text-sm font-medium bg-bar hover:bg-bar-hover text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? '...' : t.resetSave}
             </button>
@@ -132,7 +132,7 @@ export default function ResetPassword() {
             <button
               type="button"
               onClick={() => setAuthModal('login')}
-              className="inline-block w-full py-3 rounded-xl bg-[#4a7c59] hover:bg-[#3d6b4a] text-white text-sm font-medium transition-all"
+              className="inline-block w-full py-3 rounded-lg bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
             >
               {t.resetGoLogin}
             </button>
@@ -148,7 +148,7 @@ export default function ResetPassword() {
               <button
                 type="button"
                 onClick={() => setAuthModal('forgot')}
-                className="inline-block w-full py-3 rounded-xl bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
+                className="inline-block w-full py-3 rounded-lg bg-bar hover:bg-bar-hover text-white text-sm font-medium transition-all"
               >
                 {t.resetRequestNew}
               </button>

@@ -94,7 +94,7 @@ export function ZoneModal({ zone, onClose }) {
         ref={modalRef}
         onScroll={() => setScrolled((modalRef.current?.scrollTop ?? 0) > (heroRef.current?.offsetHeight ?? 176) * 0.85)}
         className="sm:my-8 rounded-2xl max-w-4xl w-full anim-scale modal-inner"
-        style={{ background: MODAL.bg }}
+        style={MODAL.surface}
         onClick={e => e.stopPropagation()}>
 
         {/* Mini-barra sticky */}
@@ -106,15 +106,15 @@ export function ZoneModal({ zone, onClose }) {
           </div>
           <div className="flex gap-1.5 shrink-0">
             <button onClick={() => toggleFollow(zone)}
-              className={`p-2 rounded-xl transition-all ${isFollowed ? 'ui-star-on' : 'text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)]'}`}>
+              className={`p-2 rounded-lg transition-all ${isFollowed ? 'ui-star-on' : 'text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)]'}`}>
               {IC.star(isFollowed)}
             </button>
-            <button onClick={onClose} className="p-2 rounded-xl text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
+            <button onClick={onClose} className="p-2 rounded-lg text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
           </div>
         </div>
 
         {/* Hero */}
-        <div className="modal-header sm:rounded-t-2xl overflow-hidden" style={{ background: MODAL.bg }}>
+        <div className="modal-header sm:rounded-t-2xl overflow-hidden">
           <div ref={heroRef} className="relative overflow-hidden rounded-b-2xl sm:rounded-2xl" style={{ minHeight: '176px', height: '50vh' }}>
             <img
               src={ZONE_HERO[zone.forestType] || ZONE_HERO.pinar}
@@ -138,11 +138,11 @@ export function ZoneModal({ zone, onClose }) {
             </div>
             <div className="absolute top-4 right-4 flex gap-2">
               <button onClick={() => toggleFollow(zone)}
-                className={`p-2.5 rounded-xl transition-all backdrop-blur-sm ${isFollowed ? 'bg-yellow-400/25 text-yellow-400' : 'bg-black/40 text-white/60 hover:text-yellow-400'}`}
+                className={`p-2.5 rounded-lg transition-all backdrop-blur-sm ${isFollowed ? 'bg-yellow-400/25 text-yellow-400' : 'bg-black/40 text-white/60 hover:text-yellow-400'}`}
                 title={isFollowed ? t.siguiendo : t.seguir}>
                 {IC.star(isFollowed)}
               </button>
-              <button onClick={onClose} className="p-2.5 rounded-xl bg-black/40 text-white/60 hover:text-white transition-all backdrop-blur-sm">
+              <button onClick={onClose} className="p-2.5 rounded-lg bg-black/40 text-white/60 hover:text-white transition-all backdrop-blur-sm">
                 {IC.close}
               </button>
             </div>

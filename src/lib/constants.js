@@ -7,7 +7,7 @@
 
 export const COLORS = {
   // Textos
-  cream:        'var(--color-cream)',        // #f4ebe1
+  cream:        'var(--color-cream)',        // #f8f2ec
   muted:        'var(--color-muted)',        // #d9cda1
   // Acentos
   coffee:       'var(--color-coffee)',       // #8b6f47
@@ -24,7 +24,9 @@ export const COLORS = {
 // Paleta modal — compartida por ZoneModal, SpeciesModal, ArticleModal, FamilyModal
 export const MODAL = {
   bg:      'var(--color-modal)',    // #3b3c38
-  overlay: 'var(--modal-overlay)', // rgb(47 48 45 / 75%)
+  overlay: 'var(--modal-overlay)', // dark: the page's gradient at 90 %
+  // The dialog itself: opaque stone and the cards' shadow in dark, the white panel in light (tokens.css)
+  surface: { background: 'var(--modal-surface)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: 'var(--modal-shadow)' },
 };
 
 // Colores de markers en el mapa Leaflet por tipo de bosque

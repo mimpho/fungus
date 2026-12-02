@@ -57,7 +57,7 @@ export function ZoneFilters({ layout, current, slider, species }) {
         }}
       >
         {/* One card for both filters, with a thin line between its parts: the head, the date and the species */}
-        <div className="glass obs-card rounded-2xl h-full min-h-[600px] flex flex-col">
+        <div className="bg-[var(--surface-filters)] backdrop-blur-[16px] obs-card rounded-2xl h-full min-h-[600px] flex flex-col">
           <div className="shrink-0 px-3 py-3 border-b border-cream/10">
             <ZoneFilterHeader {...head} />
           </div>

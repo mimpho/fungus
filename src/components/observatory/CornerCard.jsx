@@ -3,7 +3,7 @@ import { useApp } from '../../contexts/AppContext'
 import { BackCloseScope, useBackClose } from '../../hooks/useBackClose'
 import { IC } from '../../lib/helpers'
 import { CornerModals } from './CornerModals'
-import { CORNER_ACTION, CornerDetails, CornerListLink } from './CornerView'
+import { CORNER_ACTION, CORNER_ACTION_SECONDARY, CornerDetails, CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 
 const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
@@ -74,7 +74,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
               data-testid="corner-action"
               aria-haspopup="dialog"
               onClick={() => setMode(state === 'saved' ? 'view' : 'create')}
-              className={CORNER_ACTION}
+              className={state === 'saved' ? CORNER_ACTION_SECONDARY : CORNER_ACTION}
             >
               {state === 'new' && <span aria-hidden="true" className="[&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.heart(false)}</span>}
               {state === 'saved' ? t.obsCornerOpen : t.obsSaveZoneButton}

@@ -780,7 +780,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
             aria-label={t.obsChShowTable}
             title={t.obsChShowTable}
             data-testid="chart-table-open"
-            className="inline-flex items-center gap-2 min-h-[36px] px-2.5 sm:px-3.5 rounded-xl glass obs-btn text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
+            className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             <Table2 size={16} aria-hidden="true" />
             <span className="hidden sm:inline">{t.obsChShowTable}</span>

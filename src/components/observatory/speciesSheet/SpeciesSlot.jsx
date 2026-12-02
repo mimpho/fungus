@@ -8,9 +8,9 @@ import { SheetHandle } from '../SheetHandle'
 import { SpeciesCardBody } from './SpeciesCardBody'
 import { useSheetDrag } from '../../../hooks/useSheetDrag'
 
-// The species' sheet. Dark theme: the theme's gold-brown with white text. Light theme: not in negative but a pale green (the theme's green at 20 %
+// The species' sheet. Dark theme: the olive surface (as the zone's filters), cream text. Light theme: a pale green (the theme's green at 20 %
 // over the map surface, so it is opaque) with the theme's own ink, as the other cards
-export const TINT = 'bg-[var(--nav-active)] [--color-cream-rgb:255,255,255] [[data-theme=light]_&]:[--color-cream-rgb:inherit] [[data-theme=light]_&]:bg-[image:linear-gradient(rgba(var(--color-bar-rgb),0.2),rgba(var(--color-bar-rgb),0.2)),linear-gradient(var(--map-surface),var(--map-surface))]'
+export const TINT = 'bg-[var(--surface-olive)] [[data-theme=light]_&]:bg-[image:linear-gradient(rgba(var(--color-bar-rgb),0.2),rgba(var(--color-bar-rgb),0.2)),linear-gradient(var(--map-surface),var(--map-surface))]'
 // Folded sizes. Desktop: as tall as the point's folded card (4 px top spacer + the row = 83), the photo is the whole card.
 // Phone: a 52 px row under the handle; the photo covers what shows above the sheet below it (handle + row).
 // Phone, while another sheet is unfolded: half of that, one line (14 px of handle and a 26 px row with the name and the ×)
@@ -147,7 +147,7 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
             aria-expanded={open}
             aria-haspopup="dialog"
             aria-label={t.obsSpSheetBarLabel.replace('{name}', row.name)}
-            className="absolute inset-0 w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+            className="absolute inset-0 w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           />
           <div
             className={`pointer-events-none relative h-full flex items-center gap-2 pr-4 text-cream text-left ${desktop || small ? '' : '-translate-y-[3px]'}`}
@@ -163,7 +163,7 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
               onClick={onClear}
               aria-label={removeLabel}
               title={removeLabel}
-              className={`pointer-events-auto shrink-0 w-[40px] h-[40px] flex items-center justify-center rounded-xl text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${desktop ? '' : small ? '-mr-[9px] -my-[7px] -translate-y-[2px]' : '-mr-[9px] -translate-y-[7px]'}`}
+              className={`pointer-events-auto shrink-0 w-[40px] h-[40px] flex items-center justify-center rounded-lg text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${desktop ? '' : small ? '-mr-[9px] -my-[7px] -translate-y-[2px]' : '-mr-[9px] -translate-y-[7px]'}`}
             ><X size={20} aria-hidden="true" /></button>
             {desktop && <ChevronUp size={20} aria-hidden="true" className="shrink-0 ml-[2px] -mr-px text-cream" />}
           </div>

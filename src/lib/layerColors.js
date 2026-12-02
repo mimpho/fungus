@@ -2,14 +2,14 @@
 // Layer colours — the score bands as literal hex, for what Leaflet draws
 //
 // Leaflet renders SVG outside React's DOM, so CSS variables do not reach it (system/agents.spec.md,
-// rule 10). These are the dark-theme values of --ui-score-<band>-bar in src/styles/tokens.css, except
-// `good`, which uses the lighter --ui-score-good-text: the bar's dark gold disappears over the
-// satellite image. The light theme has no map layer yet (step 10 of the Observatory).
+// rule 10). These are the dark-theme values of --ui-score-<band>-fill (and -bar) in src/styles/tokens.css, the same
+// as the zone's pills, calendar and thermometer, so the legend matches them. Change both together.
+// The light theme has no map layer yet (step 10 of the Observatory).
 // The band of a score still comes from getScoreBand(); never compare against a threshold here.
 // =====================================================
 import { SCORE_BANDS, getScoreBand } from './scoreBands'
 
-export const BAND_HEX = { high: '#34d399', good: '#c4a06b', ok: '#f59e0b', mid: '#f97316', low: '#ef4444' }
+export const BAND_HEX = { high: '#448165', good: '#9eb263', ok: '#ccab54', mid: '#d58b54', low: '#a0514b' }
 
 // Low scores are common: they are drawn fainter so the map underneath is still readable
 const BAND_OPACITY = { high: 0.62, good: 0.58, ok: 0.52, mid: 0.44, low: 0.34 }
