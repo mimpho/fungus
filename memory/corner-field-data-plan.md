@@ -1,6 +1,6 @@
 # Plan — Corner content (`feat/corner-field-data`)
 
-> Technical plan of `memory/corner-field-data-prd.md`. One-branch epic: commits per task (code, then docs), then a PR into `main` with a merge commit. **One migration (026: `is_header` on the photos).**
+> Technical plan of `memory/corner-field-data-prd.md`. One-branch epic: commits per task (code, then docs), then a PR into `main` with a merge commit. **Two migrations: 026 `is_header` on the photos, 027 the labels table.**
 > Last updated: 2026-12-03
 
 ## Stack decisions (proposals, to confirm with the PRD's open questions)
@@ -15,13 +15,14 @@
 | # | Task | State |
 |---|---|---|
 | T1 | 15 photos: `corner_photos_max_per_corner`, `PHOTOS_MAX`, tests; the layout with 15 | Done 2026-12-03 (see As built) |
-| T2 | Header mark: migration 026, model, store, `is_header` in the photo's update and list, first upload marked, tests; hook action in `useCornerPhotos` and «Usar como cabecera» / «Quitar cabecera» in the gallery | Pending |
+| T2 | Header mark: migration 026, model, store, `is_header` in the photo's update and list, first upload marked, tests; hook action in `useCornerPhotos` and «Usar como cabecera» / «Quitar cabecera» in the gallery | Done 2026-12-03 (see As built) |
 | T3 | `Markdown` renderer and its safety tests; the card and dialog use it | Pending |
 | T4 | `MarkdownEditor` (buttons, preview) in the form | Pending |
 | T5 | «Insertar foto»: picker, token, photos in `Markdown` (card, dialog, preview) and tests | Pending |
 | T6 | Image alignment (`#izq` / `#der` / `#ancho`): menu in the bar and the preview, CSS, tests | Pending |
 | T7 | `CornerHeader`: the marked photo as header with the title over it, card and dialog | Pending |
-| T8 | Docs and close (CHANGELOG, decisions, specs, retro, version) | Pending |
+| T8 | Labels («etiquetas»): migration 027 (`saved_point_labels`), model, store, API (create, update, list, the user's vocabulary), tests; the form field with autocomplete, the card, the filter of «Mis rincones» | Pending |
+| T9 | Docs and close (CHANGELOG, decisions, specs, retro, version) | Pending |
 
 Order: T1 first (small, independent). T2 after T1. T3 before T4 (the editor's preview reuses the renderer). T5 after T4 and T1, T6 after T5. T7 after T2 (it reads what T2 marks). Marcos applies migration 026 before testing T2 and T7 against a real database.
 
@@ -47,3 +48,13 @@ Order: T1 first (small, independent). T2 after T1. T3 before T4 (the editor's pr
 - Test `test_a_corner_holds_fifteen_photos_by_default_and_the_sixteenth_is_409` (positions 0–14, the 16th is 409 with «15»); the default is asserted in the settings test. The rest of the photo tests keep their fixture at 5 on purpose (fast, the limit is a parameter).
 - **Checked:** `pytest tests/unit` (1,446 passed), `ruff` on the files touched, `npm run build`. **Not seen:** the strips (card, form, dialog) and the viewer with 15 photos at 360 px and on desktop; the strips are `overflow-x-auto` rows, so a long row scrolls sideways.
 - **For Marcos:** if `CORNER_PHOTOS_MAX_PER_CORNER` is set in Render it wins over the default; look for it and remove it or set it to 15.
+
+## As built — T2 (2026-12-03)
+- **Migration `026_photo_header.py`:** `saved_point_photos.is_header boolean NOT NULL DEFAULT false` and the partial unique index `uq_saved_point_photos_header` on `(saved_point_id) WHERE is_header`. Reversible; the SQL, from `alembic upgrade 025:026 --sql`, is one `ALTER TABLE … ADD COLUMN` and one `CREATE UNIQUE INDEX`. The table keeps its row level security from 020.
+- **Back end:** `PhotoRecord.is_header`; `PhotoStore.set_header` (unmarks the corner's other header and marks this one in one transaction; if two requests race and the index refuses one, it tries once more); `add_photo` marks the photo when the corner has none (a corner that lost all its photos marks the next first one; one that only lost its header stays without). `PATCH /{id}/photos/{photo_id}` now takes `species_ids`, `is_header` or both (`PhotoUpdate`, at least one; the old body `{species_ids}` still works); `PhotoOut` carries `is_header`. A photo of another corner or user is a 404.
+- **Front end:** `setCornerPhotoHeader` in `observatoryService.js`; `setHeader` in `useCornerPhotos` (keeps the list in step: the previous header loses its mark); in `PhotoViewer` an icon button «Usar como cabecera» / «Quitar de cabecera» (`aria-pressed`) and a «Cabecera» label next to the counter on the marked photo; texts in ES / CA / EN.
+- **Tests:** 14 new in `test_corner_photos.py` (first photo marked, mark moves with no reordering, cleared, deleting the header leaves none and a new photo does not take it, a corner emptied marks the next first, species and header in one call, headers of two corners independent, other corner / other user 404, bad bodies 422, the migration's revisions and the model's index). `test_migration_025_…_is_the_head` was relaxed: it said no 026 existed. `pytest tests/unit` 1,460 passed; `ruff` clean on what was touched (three warnings exist in `test_forest_raster.py` and `test_scoring.py`, not touched); `npm run build` clean.
+- **Real database (2026-12-03):** migration 026 applied to the local disposable Postgres (`fungus-ingest-test`, port 55432; it was at 025, now 026; its 10 photos stayed unmarked) and the real `SqlPhotoStore` run against it with a throwaway corner (deleted after): first photo marked, the mark moves with the order untouched, cleared, the unique index refuses two headers, five rounds of three concurrent `set_header` calls leave exactly one header with no error, a new photo after deleting the header is not marked, an emptied corner marks the next first. The check script was not added to the repo.
+- **In the browser (2026-12-03, Marcos, local API and front end, bucket `corner-photos-dev`):** he marked a photo as the header from the viewer; `PATCH …/photos/12` answered 200 and the database holds one header (the corner's last photo, position 4) with the positions unchanged. A single `GET` of the photo list answered 502 once (signing the URLs in Supabase Storage failed) and the retry was 200; not from this change. Claude did not see the screen, only the requests and the database. The start-up cell refresh of the local API spent Open-Meteo calls on the way (about one pass; servers stopped after).
+- **Not seen by Claude:** how the button and the «Cabecera» label look.
+- **Not done here (T7):** the header at the top of the card and the dialog; the strip does not mark the header yet.

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — a corner's header photo, in the gallery (2026-12-03, `feat/corner-field-data`, T2)
+
+- **A photo can be marked as the corner's header** from the photo viewer («Usar como cabecera» / «Quitar de cabecera»; a «Cabecera» label shows on the marked one). At most one per corner; marking another moves the mark; the order of the photos does not change. The first photo of a corner without photos is marked by itself; deleting the header leaves the corner without one. The header is shown on the card in a later step (T7).
+- **Back end:** migration `026` (`saved_point_photos.is_header`, a partial unique index so two headers cannot exist), `PATCH /saved-points/{id}/photos/{photo_id}` accepts `is_header` (alone or with `species_ids`), the photo list returns it.
+- **Marcos, before the deploy:** apply migration 026 (`alembic upgrade head`).
+- **Checked against a real Postgres (local):** migration 026, the header marks and a race of three concurrent requests (always exactly one header).
+- **Tried by Marcos in the browser** (local): the header was set from the viewer and stored. **Not seen by Claude:** how the button and the label look.
+
 ### Changed — a corner holds up to 15 photos (2026-12-03, `feat/corner-field-data`, T1)
 
 - **15 photos per corner** (was 5): `corner_photos_max_per_corner` defaults to 15 and the front end's `PHOTOS_MAX` is 15, so the counter reads `n / 15`, the «add» slot and the overflow messages follow. The strips already scroll sideways, so the layout is unchanged. The daily limit of 30 uploads per user is unchanged.
