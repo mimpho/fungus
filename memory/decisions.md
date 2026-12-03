@@ -1564,3 +1564,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** a lighter gold `#ddc795` (too close to `--color-muted`); `olive-400` for light (4.1:1, still under); deriving the status colours from the score fills (the dark green would drop from 5.4:1 to 3.3:1 on stone).
 
 **Unverified:** by eye, in dark and light: the lighter gold on the switch, badge and strip, the olive buttons in light, and the positive green where it is used (15 places).
+
+---
+
+## T5 stays in this epic; fixed tokens for the rest of the app's literals (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos):** the rest of the app (outside `articles/` and `components/admin/`) is migrated in `feat/design-system`, same method as T3; the species' icons use fixed brown and gold tokens (`--earth-rgb`, `--gold-rgb`), so light does not change.
+
+**Why:** two of the three weeks of the window were still free, and the method was proven on the Observatory. A fixed token keeps «no pixel moves» true; following the theme would have changed the icons in light.
+
+**Discarded:** `--color-coffee-rgb` for the icons (it is another brown in light); tokens for black and white alphas (no role to retune).
+
+**Unverified:** by eye, the screens that use the changed literals, in dark and light.

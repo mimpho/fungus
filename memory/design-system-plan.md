@@ -15,7 +15,7 @@
 | T2 | `/admin/design-system`, the Observatory's components first | Done 2026-12-02 (see As built, T2) |
 | T3 | Observatory: hardcoded colours and duplicate tokens | Done 2026-12-03 (see As built, T3) |
 | T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Done 2026-12-03 (see As built, T4) |
-| T5 | The rest of the app, or a follow-up epic | Decided at the close of T4 |
+| T5 | The rest of the app | Done 2026-12-03, in this epic (see As built, T5) |
 | T6 | Docs and close | Pending |
 
 ## As built (2026-12-02)
@@ -55,3 +55,10 @@
 - **Check:** token snapshot before/after (272 tokens, dark and light): only the intended ones moved — dark `--color-coffee-light` (and `--count-badge-bg`, `--switch-on`, which point to it) and `--ui-nav-active-text`; light `--nav-active`, `--color-bar-hover`, the `--btn-card*` family (they point to `--nav-active`) and `--ui-accent-positive` (+ subtle). `npm run build` clean; no console errors on `/admin/design-system`.
 - **Side effects to look at:** the lighter gold also moves the switch «on», the count badge, the loading bar, the season strip's fruiting months and every `text-coffee-light` in dark; the olive buttons in light (`.btn-card`, outline) go from `#667739` to `#6a7443`.
 - **Not done / for T5 or later:** gold on the ground still fails (a known exception on the page); the muted text on ground cards (3.3:1); status colours are not a ramp; `--ui-score-*-text` and the edibility texts under 4.5:1 listed by T2; the map controls' gold (`--map-gold-rgb`) keeps `#c4a06b` (fixed on purpose).
+
+## As built — T5 (2026-12-03)
+- **Decision (Marcos):** T5 stays in this epic; the brown of the species' icons is a fixed token (no pixel moves in light).
+- **Tokens (fixed, `:root` only):** `--gold-rgb` and `--earth-rgb` (renamed from `--map-gold-rgb`/`--map-earth-rgb`: they are no longer only the map's), `--green-f-rgb`, `--warning-rgb`, `--sand-rgb`, `--ink-warm-rgb`, `--select-option-bg`, `--infographic-bg`, `--heatmap-very-good`, `--heatmap-best`. `--chart-good` now points to `--color-green-f`.
+- **Replaced:** the green `#4a7c59` (spinners in `App`, `AdminGuard`, `AdminGeneratorHub`, `VerifyEmail`; the success icons; the card borders in `Articles` and `Dashboard`; `helpers.jsx` placeholder) and the amber `#d97706` (warning icons, `Dashboard` legend, `Profile` notice) by `--color-green-f` and `--color-warning`; the species' and zone's brown and gold alphas, the filter dropdown's cream (`--map-ink-rgb`), the gallery's ring and options, the infographic panel, the `.obs-btn` hover in light (`color-mix` of `--ui-nav-active-text`).
+- **Commented exceptions:** black or white at an alpha (a note at the top of each file), the Google logo in `AuthModal`, the forest and corner-kind hex (`constants.js`, `cornerKinds.js`, `LeafletMap.jsx`: Leaflet and string concatenation need hex), `theme-color` in `AppContext.jsx`, the `helpers.jsx` fallback. The raster colours of `src/lib` were left as they were. `src/articles/` and `components/admin/` are still out.
+- **Check:** token snapshot before/after: zero differences; 10 added, 2 renamed away (`--map-gold-rgb`, `--map-earth-rgb`). `npm run build` clean. Right after editing `AppContext.jsx` the console showed «useApp must be used inside AppProvider» (Vite's hot reload of a context module); after a full reload `/admin/design-system` renders with no error page, but the console buffer still listed the old entries. **Not seen:** the screens that use the changed literals (Verify email, Reset password, Dashboard map legend, Profile notice, Species and Zone modals, the filter dropdown, Admin gallery), in dark or light.

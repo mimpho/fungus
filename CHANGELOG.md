@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — the rest of the app's colour literals as tokens (2026-12-03, `feat/design-system`)
+
+- **No visual change.** The greens (`#4a7c59`) and ambers (`#d97706`) of the spinners, success and warning icons, borders and notices use `--color-green-f` and `--color-warning`; the species' icons, the placeholders, the gallery and the infographic use fixed tokens (`--earth-rgb`, `--gold-rgb`, `--ink-warm-rgb`, `--sand-rgb`, `--infographic-bg`, `--select-option-bg`, `--heatmap-*`). Black and white alphas, the Google logo and the Leaflet hex stay literal, each with a note.
+- `--map-gold-rgb` and `--map-earth-rgb` are now `--gold-rgb` and `--earth-rgb`.
+
 ### Changed — palette decisions: lighter gold, light olives on the ramp, a darker positive green (2026-12-03, `feat/design-system`)
 
 - **Dark:** the accent gold `--color-coffee-light` is `#d4b57c` (was `#c4a06b`; 5.3:1 on stone). The switch «on», the count badge and every gold text follow. `--ui-nav-active-text` is `--color-muted`.
