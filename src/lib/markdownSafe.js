@@ -1,14 +1,14 @@
 // =====================================================
 // What a corner's description may contain (the text other users read once a corner is public)
 //
-// CommonMark only, with a closed list of elements. Raw HTML is dropped, links must be http(s) and
+// CommonMark plus GFM tables (remark-gfm), with a closed list of elements. Raw HTML is dropped, links must be http(s) and
 // the only image is the corner's own photo, written ![](foto:<id>) with an optional alignment
 // (#izq, #der, #ancho). Any other image or URL gives nothing: a text must not make the page call
 // an address of its choice. Used by `components/observatory/Markdown.jsx`.
 // =====================================================
 
 /** Elements the description may use; anything else is unwrapped (its text stays). */
-export const ALLOWED_ELEMENTS = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'a', 'br', 'img']
+export const ALLOWED_ELEMENTS = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'a', 'br', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td']
 
 export const PHOTO_ALIGNS = ['izq', 'der', 'ancho']
 const PHOTO_SRC = /^foto:(\d{1,9})(?:#(izq|der|ancho))?$/

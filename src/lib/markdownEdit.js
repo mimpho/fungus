@@ -1,0 +1,102 @@
+// =====================================================
+// Editing markdown in a textarea: what the editor's buttons do to the text and the selection
+//
+// Pure functions over `{ text, start, end }` (the text and the selection, as in a textarea) that
+// give the new `{ text, start, end }`. The buttons only write standard markdown into the text, so
+// typing the syntax by hand gives the same. A result longer than `max` is refused (the state is
+// returned as it was, with `refused: true`, so the editor can say why nothing happened). Used by `components/observatory/MarkdownEditor.jsx`.
+// =====================================================
+
+const unchanged = state => ({ text: state.text, start: state.start, end: state.end, refused: true })
+const fits = (text, max) => !(max > 0) || text.length <= max
+
+/**
+ * Wraps the selection in `before`/`after` (bold, italic), or takes them off when it is already
+ * wrapped. With no selection it writes the placeholder between them, selected.
+ */
+export function wrap({ text, start, end }, before, after = before, placeholder = '', max = 0) {
+  const selected = text.slice(start, end)
+  const head = text.slice(0, start)
+  const tail = text.slice(end)
+  // Single `*` must not be mistaken for half of a `**`
+  const lone = (str, at, ch) => before.length > 1 || str[at] !== ch
+  const outside = head.endsWith(before) && tail.startsWith(after)
+    && lone(head, head.length - before.length - 1, before[0]) && lone(tail, after.length, after[0])
+  if (outside) {
+    return { text: head.slice(0, -before.length) + selected + tail.slice(after.length), start: start - before.length, end: end - before.length }
+  }
+  const inside = selected.length >= before.length + after.length && selected.startsWith(before) && selected.endsWith(after)
+    && lone(selected, before.length, before[0]) && lone(selected, selected.length - after.length - 1, after[0])
+  if (inside) {
+    const inner = selected.slice(before.length, selected.length - after.length)
+    return { text: head + inner + tail, start, end: start + inner.length }
+  }
+  const body = selected || placeholder
+  const next = head + before + body + after + tail
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  return { text: next, start: start + before.length, end: start + before.length + body.length }
+}
+
+const PREFIXES = { bullet: /^[-*+] /, number: /^\d+\. /, h1: /^# /, h2: /^## /, h3: /^### / }
+const HEADING_MARK = { h1: '# ', h2: '## ', h3: '### ' }
+const ANY_PREFIX = /^(?:[-*+] |\d+\. |#{1,6} )/
+
+/** The lines the selection touches: where they start and end in the text. */
+function lineRange(text, start, end) {
+  const from = text.lastIndexOf('\n', start - 1) + 1
+  // A selection that ends right at the start of a line does not take that line
+  const last = end > start && text[end - 1] === '\n' ? end - 1 : end
+  const nl = text.indexOf('\n', last)
+  return { from, to: nl === -1 ? text.length : nl }
+}
+
+/**
+ * Turns the lines of the selection into a bulleted list (`- `), a numbered one (`1. `, `2. `…) or a
+ * title (`# `, `## ` or `### `: kinds h1, h2, h3); takes the mark off when every line already has it, and replaces another list or
+ * title mark (so # turns into ## and not into ###: only the same level is taken off). Blank lines are left alone.
+ */
+export function prefixLines({ text, start, end }, kind, max = 0) {
+  const { from, to } = lineRange(text, start, end)
+  const lines = text.slice(from, to).split('\n')
+  const marked = lines.filter(l => l.trim() !== '')
+  const remove = marked.length > 0 && marked.every(l => PREFIXES[kind].test(l))
+  let n = 0
+  const out = lines.map(line => {
+    if (line.trim() === '') return line
+    const bare = line.replace(ANY_PREFIX, '')
+    if (remove) return bare
+    n += 1
+    return (kind === 'bullet' ? '- ' : kind === 'number' ? `${n}. ` : HEADING_MARK[kind]) + bare
+  })
+  const block = out.join('\n')
+  const next = text.slice(0, from) + block + text.slice(to)
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  return { text: next, start: from, end: from + block.length }
+}
+
+/** Writes `[text](https://)` around the selection and selects the address, ready to be replaced. With no selection the link text is the one selected. */
+export function link({ text, start, end }, placeholder = 'texto', max = 0) {
+  const label = text.slice(start, end) || placeholder
+  const url = 'https://'
+  const next = `${text.slice(0, start)}[${label}](${url})${text.slice(end)}`
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  if (start === end) return { text: next, start: start + 1, end: start + 1 + label.length }
+  const urlStart = start + label.length + 3
+  return { text: next, start: urlStart, end: urlStart + url.length }
+}
+
+/**
+ * Writes a table of two columns and one empty row (GFM syntax) at the cursor, on lines of its own, and selects the
+ * first header so it can be typed over. `headers` are the two column names. With a selection, the table goes after it.
+ */
+export function table({ text, start, end }, headers = ['A', 'B'], max = 0) {
+  const head = text.slice(0, end)
+  const tail = text.slice(end)
+  const before = head === '' || head.endsWith('\n\n') ? '' : head.endsWith('\n') ? '\n' : '\n\n'
+  const after = tail === '' || tail.startsWith('\n\n') ? '' : tail.startsWith('\n') ? '\n' : '\n\n'
+  const rows = `| ${headers[0]} | ${headers[1]} |\n| --- | --- |\n|  |  |`
+  const next = head + before + rows + after + tail
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  const from = head.length + before.length + 2
+  return { text: next, start: from, end: from + headers[0].length }
+}

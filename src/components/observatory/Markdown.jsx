@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { useApp } from '../../contexts/AppContext'
 import { ALLOWED_ELEMENTS, parsePhotoSrc, safeUrl } from '../../lib/markdownSafe'
 
@@ -43,6 +44,7 @@ export function Markdown({ text, photos = null, onOpenPhoto = null, compact = fa
   return (
     <div {...rest} className={`${body} break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 flow-root ${className}`}>
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         allowedElements={ALLOWED_ELEMENTS}
         unwrapDisallowed
         skipHtml
@@ -54,14 +56,19 @@ export function Markdown({ text, photos = null, onOpenPhoto = null, compact = fa
           ul: ({ children }) => <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>,
           ol: ({ children }) => <ol className="my-2 ml-5 list-decimal space-y-1">{children}</ol>,
           li: ({ children }) => <li>{children}</li>,
-          // # and ## are the same as ###: a description is not a page, its titles stay small
-          h1: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
-          h2: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
+          h1: ({ children }) => <h3 className="mt-5 mb-1.5 text-xl font-semibold text-cream">{children}</h3>,
+          h2: ({ children }) => <h3 className="mt-4 mb-1 text-lg font-semibold text-cream">{children}</h3>,
           h3: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
           h4: ({ children }) => <h4 className="mt-3 mb-1 text-sm font-semibold text-cream">{children}</h4>,
           a: ({ href, children }) => (href
             ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 text-cream hover:text-white">{children}</a>
             : <>{children}</>),
+          table: ({ children }) => <div className="my-3 overflow-x-auto"><table className="w-full border-collapse text-left">{children}</table></div>,
+          thead: ({ children }) => <thead className="border-b border-cream/25">{children}</thead>,
+          tbody: ({ children }) => <tbody className="divide-y divide-cream/10">{children}</tbody>,
+          tr: ({ children }) => <tr>{children}</tr>,
+          th: ({ children, style }) => <th style={style} className="px-2 py-1.5 font-semibold text-cream">{children}</th>,
+          td: ({ children, style }) => <td style={style} className="px-2 py-1.5 align-top">{children}</td>,
           img: ({ src }) => <Photo src={src} photos={photos} onOpenPhoto={onOpenPhoto} />,
         }}
       >

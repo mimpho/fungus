@@ -286,7 +286,7 @@ class TestCreate:
         "bad",
         [
             {"lat": 48.85, "lon": 2.35}, {"lat": 41.7, "lon": -3.7},
-            {"name": "x" * 81}, {"notes": "x" * 2001},
+            {"name": "x" * 81}, {"notes": "x" * 10001},
         ],
     )
     async def test_invalid_input_is_422(self, env, bad):
@@ -509,7 +509,7 @@ class TestUpdate:
         [
             {}, {"lat": 41.0}, {"land_cover_code": 1}, {"name": None}, {"name": "x" * 81},
             {"kind": None}, {"kind": "setal"}, {"species_ids": None},
-            {"species_ids": ["esp-999"]}, {"forest_types": ["pinar"]}, {"notes": "x" * 2001},
+            {"species_ids": ["esp-999"]}, {"forest_types": ["pinar"]}, {"notes": "x" * 10001},
         ],
     )
     async def test_invalid_changes_are_422_and_nothing_changes(self, env, bad):

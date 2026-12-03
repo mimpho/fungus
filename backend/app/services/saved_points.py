@@ -16,7 +16,7 @@ from app.services.corner_photos import EVENT_CORNER_CREATE, UsageLog, check_dail
 from app.services.point_forest import Toponym
 
 NAME_MAX = 80
-NOTES_MAX = 2000
+NOTES_MAX = 10000  # the description is markdown, written like a short article
 SPECIES_MAX = 50  # tagged species per corner, an abuse guard rather than a product limit
 COORD_DECIMALS = 5  # ~1 m
 

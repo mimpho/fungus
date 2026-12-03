@@ -4,6 +4,7 @@ import { NAME_MAX, NOTES_MAX, conflictKind } from '../../lib/savedPoints'
 import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
+import { MarkdownEditor } from './MarkdownEditor'
 
 export const BTN_PRIMARY = 'px-4 py-2 rounded-lg bg-bar hover:bg-bar-hover disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
 export const BTN_SECONDARY = 'px-4 py-2 rounded-lg glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] disabled:opacity-60 transition-all'
@@ -68,9 +69,9 @@ function KindField({ value, onChange, uid }) {
  * `cornerSpecies` is the corner's species as the server has them: tagging a mushroom on a photo adds it there, and
  * the species that appear since the last time are added to the form too (what the user took off the form stays off). `onSubmit(form)` returns a promise; if it throws, the error is
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
- * «Cancelar»: the dialog's own × closes it.
+ * «Cancelar»: the dialog's own × closes it. `onDirtyChange(bool)` says whether there are unsaved changes.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, focusName = true }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, focusName = true, onDirtyChange = null }) {
   const { t } = useApp()
   const uid = useId()
   const [form, setForm] = useState(initial)
@@ -88,6 +89,14 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       setForm(f => ({ ...f, species_ids: [...f.species_ids, ...added.filter(id => !f.species_ids.includes(id))] }))
     }
   }, [cornerSpecies])
+
+  // Whether the form differs from what it started with, so the dialog can ask before closing over unsaved changes
+  const dirty = form.name !== initial.name || form.kind !== initial.kind || form.notes !== initial.notes
+    || form.species_ids.length !== initial.species_ids.length || form.species_ids.some(id => !initial.species_ids.includes(id))
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+  }, [dirty, onDirtyChange])
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
 
   // Opened by a button in a small scrolling panel: bring it into view and start at the name
   useEffect(() => {
@@ -136,14 +145,13 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       {photos}
       <div>
         <label htmlFor={`${uid}-notes`} className={LABEL}>{t.obsSaveNotes}</label>
-        <textarea
+        <MarkdownEditor
           id={`${uid}-notes`}
-          rows={3}
           value={form.notes}
-          onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+          onChange={notes => setForm(f => ({ ...f, notes }))}
           maxLength={NOTES_MAX}
           placeholder={t.obsSaveNotesPlaceholder}
-          className={`${FIELD} resize-y`}
+          fieldClass={FIELD}
         />
       </div>
       <SaveError error={error} />

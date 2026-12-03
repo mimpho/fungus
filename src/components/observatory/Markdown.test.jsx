@@ -84,9 +84,22 @@ describe('Markdown: hostile text', () => {
   })
 
   it('removes an element that is not on the list but keeps its text', () => {
-    const out = html('| a | b |\n|---|---|\n| 1 | 2 |\n\n> cita\n\n`código`')
-    expect(out).not.toMatch(/<table|<blockquote|<code/)
+    const out = html('> cita\n\n`código`\n\n~~tachado~~')
+    expect(out).not.toMatch(/<blockquote|<code|<del/)
     expect(out).toContain('cita')
+  })
+
+  it('draws a table', () => {
+    const out = html('| Mes | Dato |\n| --- | --- |\n| mayo | bueno |')
+    expect(out).toMatch(/<table/)
+    expect(out).toContain('<th')
+    expect(out).toContain('mayo')
+  })
+
+  it('keeps raw HTML and unsafe links out of a table', () => {
+    const out = html('| a | b |\n| --- | --- |\n| <b>x</b> | [m](javascript:alert(1)) |')
+    expect(out).not.toContain('<b>')
+    expect(out).not.toContain('javascript:')
   })
 })
 

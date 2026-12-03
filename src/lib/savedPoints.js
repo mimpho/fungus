@@ -2,7 +2,7 @@ import { samePoint } from './observatoryView'
 import { DEFAULT_KIND, KINDS } from './cornerKinds'
 
 export const NAME_MAX = 80
-export const NOTES_MAX = 2000
+export const NOTES_MAX = 10000
 
 /** The saved point at these coordinates (same 5-decimal rounding as the backend), or null. */
 export function findSaved(points, point) {

@@ -1,11 +1,44 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { buildChanges, buildCreate, formFromSaved } from '../../lib/savedPoints'
 import { DEFAULT_KIND } from '../../lib/cornerKinds'
-import { RemoveConfirm, SavePointForm } from './SavedPointParts'
-import { ObsModal } from './ObsModal'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { MODAL } from '../../lib/constants'
+import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './SavedPointParts'
+import { ObsModal, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 import { CornerPhotos } from './CornerPhotos'
 import { CornerView } from './CornerView'
+
+/** «¿Descartar los cambios?» over the form: Esc is for it (it keeps editing), not for the dialog under it. */
+function DiscardConfirm({ onKeep, onDiscard }) {
+  const { t } = useApp()
+  const ref = useRef(null)
+  useDialogAboveObsModal()
+  useDialogFocus(ref)
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key !== 'Escape' || dialogsAboveCount() > 1) return
+      e.stopPropagation()
+      onKeep()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onKeep])
+  return createPortal(
+    <div className="fixed inset-0 z-[250] flex items-center justify-center p-4" style={{ background: MODAL.overlay }}>
+      <div ref={ref} role="alertdialog" aria-modal="true" aria-label={t.obsDiscardTitle} tabIndex={-1} data-obs-dialog="" className="outline-none w-full max-w-sm rounded-2xl p-6 space-y-5 text-cream" style={MODAL.surface}>
+        <p className="text-base font-medium">{t.obsDiscardTitle}</p>
+        <p className="text-sm text-cream/70">{t.obsDiscardBody}</p>
+        <div className="flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={onDiscard} className={BTN_SECONDARY}>{t.obsDiscardYes}</button>
+          <button type="button" onClick={onKeep} className={BTN_PRIMARY}>{t.obsDiscardKeep}</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
 
 const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
 
@@ -23,6 +56,20 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const existing = saved.find(point)
   const bodyRef = useRef(null)
   const cameFrom = useRef(mode)
+  const dirty = useRef(false)
+  const [asking, setAsking] = useState(false)
+  const setDirty = useCallback(value => { dirty.current = value }, [])
+  // ×, Esc, outside and the phone's handle go through here: with unsaved changes in the form they ask first
+  const closeAsking = useCallback(() => {
+    if (dirty.current) setAsking(true)
+    else onClose()
+  }, [onClose])
+  const keepEditing = useCallback(() => setAsking(false), [])
+  const discard = () => {
+    setAsking(false)
+    dirty.current = false
+    onClose()
+  }
 
   // Back from the form or from the confirmation, the focus returns to the button that led there
   useEffect(() => {
@@ -50,7 +97,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
 
   if (mode === 'create' && !existing) {
     return (
-      <ObsModal title={t.obsSaveZoneTitle} onClose={onClose} size="lg" titleNowrap>
+      <ObsModal title={t.obsSaveZoneTitle} onClose={closeAsking} size="lg" titleNowrap>
         <SavePointForm
           key="new"
           photos={(
@@ -63,7 +110,9 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
           suggestedName={suggestedName}
           submitLabel={t.obsSaveSubmit}
           onSubmit={create}
+          onDirtyChange={setDirty}
         />
+        {asking && <DiscardConfirm onKeep={keepEditing} onDiscard={discard} />}
       </ObsModal>
     )
   }
@@ -71,7 +120,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : t.obsSavedRemove
   // With a view behind it the confirmation keeps the window's width, so it does not jump
   return (
-    <ObsModal key="corner" title={title} onClose={onClose} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode}>
+    <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode}>
       <div ref={bodyRef}>
         {mode === 'view' && (
           <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} onEdit={() => setMode('edit')} />
@@ -89,10 +138,12 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             submitLabel={t.obsSavedUpdate}
             onRemove={setMode ? () => setMode('remove') : null}
             onSubmit={edit}
+            onDirtyChange={setDirty}
           />
         )}
         {mode === 'remove' && <RemoveConfirm name={existing.name} onConfirm={remove} onCancel={onClose} />}
       </div>
+      {asking && <DiscardConfirm onKeep={keepEditing} onDiscard={discard} />}
     </ObsModal>
   )
 }

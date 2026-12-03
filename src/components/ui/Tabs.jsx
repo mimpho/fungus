@@ -1,6 +1,7 @@
 // size: 'sm' | 'md' | 'lg'
 // variant: 'default' | 'compact'
 // fullWidth: buttons share the row equally (e.g. profile sections)
+// option.ariaLabel: the name of a tab that has an icon and no label (it is also its tooltip)
 // option.badge: number shown as a notification bubble on the label (hidden when 0)
 export function Tabs({ options, selected, onChange, size = 'md', variant = 'default', fullWidth = false }) {
   const sizeClasses = { sm: 'px-3 py-1.5 text-xs', md: 'px-4 py-2 text-sm', lg: 'px-5 py-2.5 text-base' }
@@ -18,9 +19,9 @@ export function Tabs({ options, selected, onChange, size = 'md', variant = 'defa
   return (
     <div className={containerClasses} style={containerStyle}>
       {options.map(opt => (
-        <button key={opt.id} onClick={() => onChange(opt.id)}
+        <button key={opt.id} type="button" aria-pressed={selected === opt.id} onClick={() => onChange(opt.id)} aria-label={opt.ariaLabel} title={opt.ariaLabel}
           className={`${btnBase} ${btnSize} ${selected === opt.id ? btnActive : btnInactive}`}>
-          {opt.icon && <span className="mr-1.5">{opt.icon}</span>}
+          {opt.icon && <span className={opt.label ? 'mr-1.5' : ''}>{opt.icon}</span>}
           {opt.badge > 0 ? (
             <span className="relative">
               {opt.label}
