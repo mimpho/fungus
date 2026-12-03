@@ -1,13 +1,15 @@
-import { Bold, Eye, Heading1, Heading2, Heading3, Italic, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Pencil, Redo2, Table as TableIcon, Undo2 } from 'lucide-react'
+import { Bold, CornerDownLeft, Eye, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Minus, Pencil, Redo2, Table as TableIcon, Undo2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { useScopedBackClose } from '../../hooks/useBackClose'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { canRedo, canUndo, current, newHistory, record, redo, undo } from '../../lib/editHistory'
-import { link, prefixLines, table, wrap } from '../../lib/markdownEdit'
+import { findImageAt, findImageById, insertBlock, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from '../../lib/markdownEdit'
+import { CLEAR_MARK } from '../../lib/markdownSafe'
 import { Tabs } from '../ui/Tabs'
 import { Markdown } from './Markdown'
+import { PhotoPicker } from './PhotoPicker'
 import { dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 
 const TOOL = 'p-2 rounded-lg text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40'
@@ -44,7 +46,8 @@ function Fullscreen({ title, onClose, children }) {
  * screen mode. The buttons only write standard markdown into the text, so typing the syntax by hand gives the same;
  * Ctrl/Cmd+B, I and K do the same as their buttons. At the limit of characters a notice says so for a few seconds
  * (the buttons that would add marks do nothing; the ones that take them off still work). `photos` is the corner's
- * list, for the preview. `fieldClass` is the textarea's own look (the form's).
+ * list: it feeds «Insertar foto» (a picker: the photo, how it sits, then `![](foto:<id>)` at the cursor) and the preview; `null` is a corner
+ * not saved yet, whose photos cannot exist, and the button says so. `fieldClass` is the textarea's own look (the form's).
  */
 export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, rows = 6, fieldClass, photos = null }) {
   const { t } = useApp()
@@ -54,6 +57,8 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const [mode, setMode] = useState('write') // 'write' | 'preview'
   const [full, setFull] = useState(false)
   const [notice, setNotice] = useState(null)
+  const [picking, setPicking] = useState(false)
+  const [caret, setCaret] = useState({ start: 0, end: 0 }) // the last selection in the textarea: the photo buttons act on its line
   const [history, setHistory] = useState(() => newHistory({ text: value, start: 0, end: 0 }))
 
   useEffect(() => () => clearTimeout(noticeTimer.current), [])
@@ -103,7 +108,34 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const bullets = () => apply(s => prefixLines(s, 'bullet', maxLength))
   const numbers = () => apply(s => prefixLines(s, 'number', maxLength))
   const addLink = () => apply(s => link(s, t.obsMdLinkText, maxLength))
+  const addRule = () => apply(s => insertBlock(s, '---', maxLength))
+  const addClear = () => apply(s => insertBlock(s, CLEAR_MARK, maxLength))
   const addTable = () => apply(s => table(s, [t.obsMdTableCol1, t.obsMdTableCol2], maxLength))
+
+  // The button is not disabled for a corner without photos: a disabled one says nothing on a phone, this one explains
+  function openPicker() {
+    if (photos === null) say(t.obsMdPhotoUnsaved)
+    else if (photos.length === 0) say(t.obsMdPhotoNone)
+    else setPicking(p => !p)
+  }
+  // With the cursor on a photo's line the picker changes that photo (which one, how it sits); otherwise it adds one
+  function pickPhoto(photo, align) {
+    setPicking(false)
+    apply(s => (image ? setImageAlign(s, align, maxLength, photo.id) : insertPhoto(s, photo.id, maxLength, align)))
+  }
+  const image = findImageAt(value, caret.start)
+
+  /** Double click on the preview: back to writing, with the cursor on the photo that was clicked (its token selected), or where it was. */
+  function editFromPreview(e) {
+    const id = Number(e.target.closest?.('[data-photo-id]')?.dataset.photoId)
+    const token = id ? findImageById(value, id) : null
+    pending.current = token ? { start: token.from, end: token.to } : { start: caret.start, end: caret.end }
+    if (token) setCaret(pending.current)
+    setMode('write')
+  }
+
+  // Out of the writing tab there is nothing to insert into
+  useEffect(() => { if (mode !== 'write') setPicking(false) }, [mode])
 
   /** Goes to another step of the history: the text and the selection as they were. */
   function travel(go) {
@@ -162,11 +194,14 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
     [t.obsMdBold, Bold, bold], [t.obsMdItalic, Italic, italic],
     [t.obsMdH1, Heading1, h1], [t.obsMdH2, Heading2, h2], [t.obsMdTitle, Heading3, h3],
     [t.obsMdBullets, List, bullets], [t.obsMdNumbers, ListOrdered, numbers], [t.obsMdLink, LinkIcon, addLink], [t.obsMdTable, TableIcon, addTable],
+    [t.obsMdPhoto, ImageIcon, openPicker],
+    [t.obsMdClear, CornerDownLeft, addClear], [t.obsMdRule, Minus, addRule],
   ]
   const writing = mode === 'write'
   const nearLimit = maxLength > 0 && value.length >= maxLength * 0.8
 
   const bar = (
+    <>
     <div className="flex items-center gap-2">
       {/* The format buttons scroll sideways when they do not fit; the mode and full screen buttons stay in view */}
       <div role="toolbar" aria-label={t.obsMdToolbar} className="flex min-w-0 flex-1 items-center gap-0.5 -ml-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0">
@@ -204,6 +239,8 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
         </button>
       </div>
     </div>
+    {picking && photos?.length > 0 && <div className="mt-2"><PhotoPicker photos={photos} current={image} onPick={pickPhoto} onClose={() => setPicking(false)} /></div>}
+    </>
   )
 
   const area = writing ? (
@@ -213,6 +250,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
       rows={full ? undefined : rows}
       value={value}
       onChange={onText}
+      onSelect={e => setCaret({ start: e.target.selectionStart, end: e.target.selectionEnd })}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
       maxLength={maxLength}
@@ -221,7 +259,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
       className={`${fieldClass} ${full ? 'h-full resize-none focus-visible:!ring-0' : 'resize-y'}`}
     />
   ) : (
-    <div data-testid="md-preview" className={`${fieldClass} ${full ? 'h-full overflow-y-auto' : 'min-h-[9rem]'}`} style={full ? undefined : { minHeight: `${rows * 1.6}rem` }}>
+    <div data-testid="md-preview" onDoubleClick={editFromPreview} title={t.obsMdPreviewDouble} className={`${fieldClass} ${full ? 'h-full overflow-y-auto' : 'min-h-[9rem]'}`} style={full ? undefined : { minHeight: `${rows * 1.6}rem` }}>
       {value.trim()
         ? <Markdown text={value} photos={photos} />
         : <p className="text-cream/50">{t.obsMdPreviewEmpty}</p>}

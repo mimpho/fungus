@@ -16,6 +16,16 @@ const BLEED = { card: '-mx-4 px-4', dialog: '-mx-6 px-6', form: '-mx-6 px-6', st
 const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
 
 /**
+ * The corner's photos and the viewer's state in one place, for a parent that needs them beside `CornerPhotos`
+ * (the description draws the photos placed in it and opens the same viewer). Pass the result as `shared`.
+ */
+export function useSharedPhotos(corner, onChanged) {
+  const api = useCornerPhotos(corner?.id ?? null, corner?.photo_count, onChanged, corner?.updated_at)
+  const [viewing, setViewing] = useState(null)
+  return { api, viewing, setViewing }
+}
+
+/**
  * The photos of a saved corner: a row of thumbnails (up to five, scrolling sideways when narrow)
  * and, while there is room, a dashed «Añadir foto» slot that opens the file chooser (the card and the view draw none for a corner without photos: its first one is added in the edit dialog). Any image
  * format goes (the server converts it and drops the metadata); several files, chosen together or
@@ -26,15 +36,19 @@ const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
  * the edit dialog, with the label the other fields have; 'strip' is the map panel's: small
  * thumbnails (nothing for a corner without photos) that open the same viewer, where they are tagged and deleted (adding is in the card, the view and the edit dialog).
  */
-export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
+export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = null }) {
   const { t } = useApp()
   const inputId = useId()
-  const { status, photos, upload, tag, setHeader, remove, refreshUrls } = useCornerPhotos(corner.id, corner.photo_count, onChanged, corner.updated_at)
+  // With `shared` (from `useSharedPhotos`) the list and the viewer belong to the parent, which also draws the photos inside the description
+  const own = useCornerPhotos(shared ? null : corner.id, corner.photo_count, onChanged, corner.updated_at)
+  const { status, photos, upload, tag, setHeader, remove, refreshUrls } = shared ? shared.api : own
   const [error, setError] = useState(null) // an ObservatoryError
   const [notice, setNotice] = useState(null) // plain text (overflow, skipped files)
   const [progress, setProgress] = useState(null) // { i, total } while a batch uploads
   const [dragging, setDragging] = useState(false)
-  const [viewing, setViewing] = useState(null) // index of the photo open in the viewer
+  const [ownViewing, setOwnViewing] = useState(null) // index of the photo open in the viewer
+  const viewing = shared ? shared.viewing : ownViewing
+  const setViewing = shared ? shared.setViewing : setOwnViewing
   const photosRef = useRef(photos)
   photosRef.current = photos
   const working = progress !== null

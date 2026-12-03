@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { link, prefixLines, table, wrap } from './markdownEdit'
+import { insertBlock, findImageAt, findImageById, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from './markdownEdit'
 
 const at = (text, from, to = from) => ({ text, start: from, end: to })
 const sel = r => r.text.slice(r.start, r.end)
@@ -134,5 +134,89 @@ describe('table', () => {
 
   it('is refused when it does not fit', () => {
     expect(table(at('', 0), ['A', 'B'], 10).refused).toBe(true)
+  })
+})
+
+describe('insertPhoto', () => {
+  it('writes the token on a line of its own and leaves the cursor after it', () => {
+    const r = insertPhoto(at('antes\ndespués', 5), 12)
+    expect(r.text).toBe('antes\n\n![](foto:12)\n\ndespués')
+    expect(r.start).toBe(r.end)
+    expect(r.text.slice(0, r.start)).toBe('antes\n\n![](foto:12)')
+  })
+
+  it('needs no blank lines at the ends of the text, and keeps the ones already there', () => {
+    expect(insertPhoto(at('', 0), 3).text).toBe('![](foto:3)')
+    expect(insertPhoto(at('uno\n\n', 5), 3).text).toBe('uno\n\n![](foto:3)')
+  })
+
+  it('goes after a selection', () => {
+    expect(insertPhoto(at('una seta', 0, 3), 9).text).toBe('una\n\n![](foto:9)\n\n seta')
+  })
+
+  it('is refused, with the state unchanged, when it does not fit', () => {
+    const state = at('hola', 4)
+    const r = insertPhoto(state, 12, 10)
+    expect(r.refused).toBe(true)
+    expect(r.text).toBe('hola')
+    expect(r.start).toBe(4)
+    expect(r.end).toBe(4)
+  })
+
+  it('fits exactly at the limit', () => {
+    const r = insertPhoto(at('', 0), 12, '![](foto:12)'.length)
+    expect(r.refused).toBeUndefined()
+    expect(r.text).toBe('![](foto:12)')
+  })
+})
+
+describe('findImageAt / findImageById', () => {
+  const text = 'antes\n\n![](foto:12#izq)\n\n![](foto:7)\n'
+  it('finds the token on the cursor\'s line, anywhere in it, with its alignment', () => {
+    const img = findImageAt(text, text.indexOf('foto:12') + 2)
+    expect(img).toMatchObject({ id: 12, align: 'izq' })
+    expect(text.slice(img.from, img.to)).toBe('![](foto:12#izq)')
+    expect(findImageAt(text, text.indexOf('![](foto:7)'))).toMatchObject({ id: 7, align: 'ancho' })
+  })
+  it('finds nothing on a line without a token', () => {
+    expect(findImageAt(text, 2)).toBeNull()
+    expect(findImageAt('![](https://x/y.png)', 3)).toBeNull()
+  })
+  it('finds a token by its photo id', () => {
+    expect(findImageById(text, 7)).toMatchObject({ id: 7 })
+    expect(findImageById(text, 99)).toBeNull()
+  })
+})
+
+describe('setImageAlign', () => {
+  const text = 'antes\n\n![](foto:12)\n\ndespués'
+  const at12 = text.indexOf('foto:12')
+  it('left and right add the suffix, full width takes it off, and the token stays selected', () => {
+    const left = setImageAlign(at(text, at12), 'izq')
+    expect(left.text).toBe('antes\n\n![](foto:12#izq)\n\ndespués')
+    expect(sel(left)).toBe('![](foto:12#izq)')
+    const right = setImageAlign(at(left.text, left.start), 'der')
+    expect(right.text).toContain('![](foto:12#der)')
+    expect(setImageAlign(at(right.text, right.start), 'ancho').text).toBe(text)
+  })
+  it('does nothing on a line without a photo', () => {
+    expect(setImageAlign(at(text, 1), 'izq').text).toBe(text)
+  })
+  it('is refused when the suffix does not fit', () => {
+    const r = setImageAlign(at('![](foto:12)', 3), 'izq', 12)
+    expect(r.refused).toBe(true)
+    expect(r.text).toBe('![](foto:12)')
+  })
+})
+
+describe('insertBlock', () => {
+  it('puts a rule on its own, with blank lines around it so it never makes the line above a title', () => {
+    const r = insertBlock(at('uno\ndos', 3), '---')
+    expect(r.text).toBe('uno\n\n---\n\ndos')
+    expect(r.text.slice(0, r.start)).toBe('uno\n\n---')
+  })
+  it('does the same with the end-of-wrap mark, and is refused when it does not fit', () => {
+    expect(insertBlock(at('', 0), '\\').text).toBe('\\')
+    expect(insertBlock(at('hola', 4), '---', 5).refused).toBe(true)
   })
 })

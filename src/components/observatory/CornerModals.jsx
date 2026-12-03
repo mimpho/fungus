@@ -7,7 +7,7 @@ import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { MODAL } from '../../lib/constants'
 import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './SavedPointParts'
 import { ObsModal, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
-import { CornerPhotos } from './CornerPhotos'
+import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
 import { CornerView } from './CornerView'
 
 /** «¿Descartar los cambios?» over the form: Esc is for it (it keeps editing), not for the dialog under it. */
@@ -41,6 +41,22 @@ function DiscardConfirm({ onKeep, onDiscard }) {
 }
 
 const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
+
+/**
+ * The edit form of a saved corner. Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the
+ * form between the species and the notes. Their list is shared with the description's editor (to insert a photo and to
+ * draw it in the preview) and the viewer is the same one.
+ */
+function EditForm({ corner, saved, ...formProps }) {
+  const shared = useSharedPhotos(corner, () => saved.refresh(corner.id))
+  return (
+    <SavePointForm
+      {...formProps}
+      photos={<CornerPhotos variant="form" key={`photos-${corner.id}`} corner={corner} shared={shared} onChanged={() => saved.refresh(corner.id)} />}
+      photoList={shared.api.photos}
+    />
+  )
+}
 
 /**
  * The dialogs of a corner: `mode` is 'create' (the point is not saved), 'view', 'edit' or 'remove'
@@ -126,10 +142,10 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
           <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} onEdit={() => setMode('edit')} />
         )}
         {mode === 'edit' && (
-          <SavePointForm
+          <EditForm
             key={`edit-${existing.id}`}
-            // Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the form between the species and the notes
-            photos={<CornerPhotos variant="form" key={`photos-${existing.id}`} corner={existing} onChanged={() => saved.refresh(existing.id)} />}
+            corner={existing}
+            saved={saved}
             initial={formFromSaved(existing)}
             cornerSpecies={existing.species_ids}
             suggestedName={suggestedName}

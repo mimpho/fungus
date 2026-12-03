@@ -4,7 +4,7 @@ import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
 import { IC } from '../../lib/helpers'
-import { CornerPhotos } from './CornerPhotos'
+import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
 import { SpeciesPills } from './SpeciesPills'
 import { Markdown } from './Markdown'
 import { notesAreSpeciesNames } from './CornerSummary'
@@ -38,6 +38,8 @@ export function CornerListLink({ onClick }) {
 export function CornerDetails({ corner, saved, toponym = null, photos }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
+  // One list of photos for the description (the ones placed in it) and the strip, and one viewer
+  const shared = useSharedPhotos(corner, () => saved.refresh(corner.id))
   const species = useMemo(() => {
     const byId = new Map(rows.map(r => [r.id, r]))
     return (corner.species_ids ?? []).map(id => byId.get(id) ?? { id, name: id, scientific: '', photo: null })
@@ -61,11 +63,11 @@ export function CornerDetails({ corner, saved, toponym = null, photos }) {
         </div>
       </div>
 
-      {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} />}
+      {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} photos={shared.api.photos} onOpenPhoto={shared.setViewing} />}
 
       <SpeciesPills ids={corner.species_ids} />
 
-      <CornerPhotos corner={corner} variant={photos} onChanged={() => saved.refresh(corner.id)} />
+      <CornerPhotos corner={corner} variant={photos} shared={shared} onChanged={() => saved.refresh(corner.id)} />
     </>
   )
 }

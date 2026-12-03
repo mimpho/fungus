@@ -1,11 +1,11 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useApp } from '../../contexts/AppContext'
-import { ALLOWED_ELEMENTS, parsePhotoSrc, safeUrl } from '../../lib/markdownSafe'
+import { ALLOWED_ELEMENTS, CLEAR_MARK, parsePhotoSrc, safeUrl } from '../../lib/markdownSafe'
 
 const ALIGN = {
-  izq: 'block w-full sm:float-left sm:w-[40%] sm:mr-4 sm:mb-2',
-  der: 'block w-full sm:float-right sm:w-[40%] sm:ml-4 sm:mb-2',
+  izq: 'block w-full sm:float-left sm:w-1/2 sm:mr-4 sm:mb-2',
+  der: 'block w-full sm:float-right sm:w-1/2 sm:ml-4 sm:mb-2',
   ancho: 'block w-full',
 }
 
@@ -50,7 +50,11 @@ export function Markdown({ text, photos = null, onOpenPhoto = null, compact = fa
         skipHtml
         urlTransform={safeUrl}
         components={{
-          p: ({ children }) => <p className="my-2 whitespace-pre-line">{children}</p>,
+          // A line with only `\` ends the wrap around a half-width photo; `---` does it too, and draws a rule
+          p: ({ children }) => (children === CLEAR_MARK
+            ? <div aria-hidden="true" data-clear="" className="clear-both" />
+            : <p className="my-2 whitespace-pre-line">{children}</p>),
+          hr: () => <hr className="my-4 clear-both border-0 border-t border-cream/25" />,
           strong: ({ children }) => <strong className="font-semibold text-cream">{children}</strong>,
           em: ({ children }) => <em className="italic">{children}</em>,
           ul: ({ children }) => <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>,

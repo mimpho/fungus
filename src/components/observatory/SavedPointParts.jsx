@@ -71,7 +71,7 @@ function KindField({ value, onChange, uid }) {
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
  * «Cancelar»: the dialog's own × closes it. `onDirtyChange(bool)` says whether there are unsaved changes.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, cornerSpecies = null, focusName = true, onDirtyChange = null }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, cornerSpecies = null, focusName = true, onDirtyChange = null }) {
   const { t } = useApp()
   const uid = useId()
   const [form, setForm] = useState(initial)
@@ -152,6 +152,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           maxLength={NOTES_MAX}
           placeholder={t.obsSaveNotesPlaceholder}
           fieldClass={FIELD}
+          photos={photoList}
         />
       </div>
       <SaveError error={error} />

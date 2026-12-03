@@ -7,7 +7,7 @@ vi.mock('../../contexts/AppContext', () => ({
     t: {
       obsMdToolbar: 'Formato', obsMdBold: 'Negrita', obsMdItalic: 'Cursiva', obsMdTitle: 'Título', obsMdUndo: 'Deshacer', obsMdRedo: 'Rehacer', obsMdH1: 'T1', obsMdH2: 'T2', obsMdTable: 'Tabla', obsMdTableCol1: 'A', obsMdTableCol2: 'B', obsMdBullets: 'Lista',
       obsMdNumbers: 'Lista numerada', obsMdLink: 'Enlace', obsMdWrite: 'Escribir', obsMdPreview: 'Vista previa',
-      obsMdPreviewEmpty: 'Nada', obsMdHint: 'Ayuda', obsMdFullscreen: 'Pantalla completa', obsMdExitFullscreen: 'Salir', obsMdLimit: 'Límite {max}', obsPhotoOpen: 'Ver foto {n} de {total}',
+      obsMdPreviewEmpty: 'Nada', obsMdPhoto: 'Insertar foto', obsMdClear: 'Seguir debajo', obsMdRule: 'Separador', obsMdPhotoLeft: 'Izq', obsMdPhotoRight: 'Der', obsMdPhotoFull: 'Ancho', obsMdPhotoAlignHint: 'h', obsMdPreviewDouble: 'Doble clic', obsMdPhotoPickTitle: 'Elige', obsMdPhotoPickItem: 'Foto {n} de {total}', obsMdPhotoPickClose: 'Cerrar', obsMdHint: 'Ayuda', obsMdFullscreen: 'Pantalla completa', obsMdExitFullscreen: 'Salir', obsMdLimit: 'Límite {max}', obsPhotoOpen: 'Ver foto {n} de {total}',
     },
   }),
 }))
@@ -26,6 +26,27 @@ describe('MarkdownEditor', () => {
     expect(out).toMatch(/aria-pressed="true"[^>]*aria-label="Escribir"/)
     expect(out).toContain('aria-label="Vista previa"')
     expect(out).toContain('maxLength="100"')
+  })
+
+  it('has the «Insertar foto» button, also for a corner not saved yet (it explains when pressed)', () => {
+    expect(render({ value: '', maxLength: 100 })).toContain('aria-label="Insertar foto"')
+    expect(render({ value: '', maxLength: 100, photos: [{ id: 1 }] })).toContain('aria-label="Insertar foto"')
+  })
+
+  it('keeps the alignment out of the format bar: it is in the photo picker', () => {
+    const out = render({ value: '![](foto:1#der)', maxLength: 100, photos: [{ id: 1 }] })
+    expect(out).not.toContain('aria-label="Izq"')
+    expect(out).not.toContain('aria-label="Der"')
+  })
+
+  it('has the buttons for the end of the wrap and the separator', () => {
+    const out = render({ value: '', maxLength: 100 })
+    expect(out).toContain('aria-label="Seguir debajo"')
+    expect(out).toContain('aria-label="Separador"')
+  })
+
+  it('has the picker closed until the button is pressed', () => {
+    expect(render({ value: '', maxLength: 100, photos: [{ id: 1, thumb_url: 'u' }] })).not.toContain('photo-picker')
   })
 
   it('has a full screen button', () => {

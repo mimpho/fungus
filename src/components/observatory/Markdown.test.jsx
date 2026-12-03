@@ -103,6 +103,25 @@ describe('Markdown: hostile text', () => {
   })
 })
 
+describe('Markdown: separator and the end of the wrap', () => {
+  it('draws --- as a rule that also clears the floats', () => {
+    const out = html('uno\n\n---\n\ndos')
+    expect(out).toContain('<hr')
+    expect(out).toContain('clear-both')
+  })
+
+  it('a line with only a backslash ends the wrap and draws nothing visible', () => {
+    const out = html('![](foto:11#izq)\ntexto\n\n\\\n\ndespués', { photos: PHOTOS })
+    expect(out).toContain('data-clear=""')
+    expect(out).not.toContain('>\\<')
+    expect(out).toContain('después')
+  })
+
+  it('a backslash inside a sentence is left alone', () => {
+    expect(html('a \\ b')).not.toContain('data-clear')
+  })
+})
+
 describe('Markdown: the corner\'s own photos', () => {
   it('shows a photo of the list, large version first, full width by default', () => {
     const out = html('texto\n\n![](foto:11)', { photos: PHOTOS })
@@ -121,10 +140,30 @@ describe('Markdown: the corner\'s own photos', () => {
     expect(out).toContain(cls)
   })
 
+  it('left and right take half of the column from sm up, full width takes it all', () => {
+    expect(html('![](foto:11#izq)', { photos: PHOTOS })).toContain('sm:w-1/2')
+    expect(html('![](foto:11#der)', { photos: PHOTOS })).toContain('sm:w-1/2')
+    expect(html('![](foto:11)', { photos: PHOTOS })).not.toContain('sm:w-1/2')
+  })
+
   it('shows nothing for a photo that is not in the corner\'s list (deleted, another corner, made up)', () => {
     for (const text of ['![](foto:999)', '![](foto:13)', '![](foto:0)']) {
       expect(html(text, { photos: PHOTOS })).not.toContain('<img')
     }
+  })
+
+  it('a photo deleted from the list stops showing, and one of another corner typed by hand never shows, with any alignment', () => {
+    const text = 'antes\n\n![](foto:11#izq)\n\n![](foto:12)\n\n![](foto:77#der)\n\ndespués'
+    const both = html(text, { photos: PHOTOS })
+    expect(both).toContain('data-photo-id="11"')
+    expect(both).toContain('data-photo-id="12"')
+    expect(both).not.toContain('data-photo-id="77"')
+    const afterDelete = html(text, { photos: [PHOTOS[1]] })
+    expect(afterDelete).not.toContain('data-photo-id="11"')
+    expect(afterDelete).toContain('data-photo-id="12"')
+    expect(afterDelete).toContain('antes')
+    expect(afterDelete).toContain('después')
+    expect(afterDelete).not.toContain('foto:')
   })
 
   it('shows nothing while the photos are not loaded', () => {
