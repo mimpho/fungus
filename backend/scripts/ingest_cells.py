@@ -20,6 +20,12 @@ Steps, in order:
     python -m scripts.ingest_cells refresh --max-calls 1500   # last days + forecast of every
                                                               # loaded cell (what the server's
                                                               # daily job does; ~3 per cell)
+    python -m scripts.ingest_cells backfill --limit 10        # history back to 2025-01-01 and the
+    python -m scripts.ingest_cells backfill --max-calls 9000  # wind detail of the days stored
+                                                              # without it: ~50 per cell, so ~3
+                                                              # days of quota for 423 cells; a
+                                                              # cell that reaches the start date
+                                                              # is done, so repeat as it is
 
 `status` also says when the stored forecast was downloaded, cell by cell, and which cells the
 layers would not show for a day ahead (the forecast must be from the last two UTC days).
@@ -31,7 +37,7 @@ import argparse
 import asyncio
 import logging
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import distinct, func, select
 from sqlalchemy.exc import ProgrammingError
@@ -41,9 +47,13 @@ from app.database import AsyncSessionLocal, dispose_engine
 from app.models.climate_cell import ClimateCellHistory
 from app.services.cell_discovery import DEFAULT_STEP_LAT, DEFAULT_STEP_LON, probe_lattice
 from app.services.cell_ingest import (
+    BACKFILL_FROM,
     LOAD_COST,
     PROBE_BATCH,
     REFRESH_COST,
+    backfill_cost,
+    backfill_end,
+    backfill_pending,
     catalonia_cells,
     discover,
     holes,
@@ -82,6 +92,19 @@ async def cmd_load(max_calls: int, limit: int | None) -> None:
         store = SqlCellStore(db)
         stats = await load_pending(store, CellProvider(), max_calls, limit=limit)
     print("load:", stats.summary())
+
+
+async def cmd_backfill(
+    max_calls: int, limit: int | None, start: date, end: date | None
+) -> None:
+    end = end or backfill_end(datetime.now(UTC).date())
+    print(f"backfill {start} -> {end}: ~{backfill_cost(start, end)} weighted calls per cell")
+    async with AsyncSessionLocal() as db:
+        store = SqlCellStore(db)
+        stats = await backfill_pending(
+            store, CellProvider(), max_calls, start, end, limit=limit
+        )
+    print("backfill:", stats.summary())
 
 
 async def cmd_refresh(max_calls: int) -> None:
@@ -123,6 +146,8 @@ async def cmd_status() -> None:
     print(f"stored cells: {len(cells)}; touching Catalonia: {len(inside)}; "
           f"loaded: {len(loaded)}; still to load: {len(inside) - len(loaded)}")
     print(f"holes (neighbours expected but not found): {len(holes(cells))}")
+    reached = sum(1 for c in loaded if c.loaded_from is not None and c.loaded_from <= BACKFILL_FROM)
+    print(f"history back to {BACKFILL_FROM}: {reached} of {len(loaded)} loaded cells")
     if inside:
         print(f"first cells: {', '.join(c.id for c in inside[:3])} ...")
     async with AsyncSessionLocal() as db:
@@ -135,6 +160,8 @@ async def main(args: argparse.Namespace) -> None:
             await cmd_discover(args.step_lat, args.step_lon, args.max_calls, args.holes)
         elif args.command == "load":
             await cmd_load(args.max_calls, args.limit)
+        elif args.command == "backfill":
+            await cmd_backfill(args.max_calls, args.limit, args.start, args.end)
         elif args.command == "refresh":
             await cmd_refresh(args.max_calls)
         elif args.command == "status":
@@ -172,6 +199,13 @@ if __name__ == "__main__":
     p = sub.add_parser("load")
     p.add_argument("--max-calls", type=int, default=4000)
     p.add_argument("--limit", type=int, default=None, help="max cells this run")
+    p = sub.add_parser("backfill")
+    p.add_argument("--max-calls", type=int, default=9000)
+    p.add_argument("--limit", type=int, default=None, help="max cells this run")
+    p.add_argument("--from", dest="start", type=date.fromisoformat, default=BACKFILL_FROM,
+                   help="first day to gather (default 2025-01-01)")
+    p.add_argument("--to", dest="end", type=date.fromisoformat, default=None,
+                   help="last day (default: the day before the daily refresh's window)")
     p = sub.add_parser("refresh")
     p.add_argument("--max-calls", type=int, default=1500)
     sub.add_parser("status")
