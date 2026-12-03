@@ -1,0 +1,132 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import { Markdown } from './Markdown'
+
+vi.mock('../../contexts/AppContext', () => ({
+  useApp: () => ({ t: { obsPhotoOpen: 'Ver foto {n} de {total}' } }),
+}))
+
+const html = (text, props = {}) => renderToStaticMarkup(<Markdown text={text} {...props} />)
+
+const PHOTOS = [
+  { id: 11, thumb_url: 'https://signed.example/11-thumb.webp', large_url: 'https://signed.example/11-large.webp' },
+  { id: 12, thumb_url: 'https://signed.example/12-thumb.webp', large_url: null },
+]
+
+describe('Markdown: what it shows', () => {
+  it('renders emphasis, lists and titles', () => {
+    const out = html('# Título\n\nUn **negrita** y una *cursiva*.\n\n- uno\n- dos\n\n1. a\n2. b')
+    expect(out).toContain('<strong')
+    expect(out).toContain('negrita</strong>')
+    expect(out).toContain('<em')
+    expect(out).toContain('<ul')
+    expect(out).toContain('<ol')
+    expect(out).toContain('<h3')
+    expect(out).toContain('Título')
+  })
+
+  it('shows nothing for an empty text', () => {
+    expect(html('')).toBe('')
+    expect(html('   \n ')).toBe('')
+    expect(html(null)).toBe('')
+  })
+
+  it('keeps each line of a note written before markdown (a single newline is a break)', () => {
+    const out = html('línea uno\nlínea dos')
+    expect(out).toContain('whitespace-pre-line')
+    expect(out).toContain('línea uno\nlínea dos')
+  })
+
+  it('does not make a page out of a description: # and ## are as small as ###', () => {
+    expect(html('# a\n\n## b')).not.toMatch(/<h1|<h2/)
+  })
+})
+
+describe('Markdown: hostile text', () => {
+  it.each([
+    ['a script', 'hola <script>alert(1)</script> adiós', /<script/i],
+    ['an event handler', '<b onclick="alert(1)">x</b>', /onclick/i],
+    ['an iframe', '<iframe src="https://evil.example"></iframe>', /<iframe/i],
+    ['an html image', '<img src=x onerror=alert(1)>', /<img/i],
+    ['a style', '<style>body{display:none}</style>', /<style/i],
+    ['an html link', '<a href="javascript:alert(1)">x</a>', /javascript/i],
+  ])('drops %s', (_name, text, forbidden) => {
+    expect(html(text)).not.toMatch(forbidden)
+  })
+
+  it.each([
+    'javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html;base64,PHNjcmlwdD4=', 'vbscript:msgbox(1)', '//evil.example', '/local', 'file:///etc/passwd',
+  ])('turns the link %s into plain text', url => {
+    const out = html(`[pulsa](${url})`)
+    expect(out).not.toContain('<a')
+    expect(out).not.toContain('href')
+    expect(out).toContain('pulsa')
+  })
+
+  it('does not trust a reference-style or an auto link either', () => {
+    expect(html('[x][1]\n\n[1]: javascript:alert(1)')).not.toContain('href')
+    expect(html('<javascript:alert(1)>')).not.toContain('href')
+  })
+
+  it('opens an http(s) link in a new tab, safely', () => {
+    const out = html('[hongos](https://example.com/a?b=1&c=2)')
+    expect(out).toContain('href="https://example.com/a?b=1&amp;c=2"')
+    expect(out).toContain('target="_blank"')
+    expect(out).toContain('rel="noopener noreferrer nofollow"')
+  })
+
+  it.each([
+    'https://evil.example/pixel.png', 'http://evil.example/pixel.png', 'data:image/png;base64,iVBORw0KGgo=', '//evil.example/p.png', '/assets/x.png',
+  ])('shows no image from %s', src => {
+    const out = html(`antes ![](${src}) después`, { photos: PHOTOS })
+    expect(out).not.toContain('<img')
+    expect(out).not.toContain('evil.example')
+  })
+
+  it('removes an element that is not on the list but keeps its text', () => {
+    const out = html('| a | b |\n|---|---|\n| 1 | 2 |\n\n> cita\n\n`código`')
+    expect(out).not.toMatch(/<table|<blockquote|<code/)
+    expect(out).toContain('cita')
+  })
+})
+
+describe('Markdown: the corner\'s own photos', () => {
+  it('shows a photo of the list, large version first, full width by default', () => {
+    const out = html('texto\n\n![](foto:11)', { photos: PHOTOS })
+    expect(out).toContain('src="https://signed.example/11-large.webp"')
+    expect(out).toContain('data-align="ancho"')
+    expect(out).toContain('data-photo-id="11"')
+  })
+
+  it('uses the thumbnail when there is no large one', () => {
+    expect(html('![](foto:12)', { photos: PHOTOS })).toContain('src="https://signed.example/12-thumb.webp"')
+  })
+
+  it.each([['izq', 'sm:float-left'], ['der', 'sm:float-right'], ['ancho', 'w-full']])('aligns %s', (align, cls) => {
+    const out = html(`![](foto:11#${align})`, { photos: PHOTOS })
+    expect(out).toContain(`data-align="${align}"`)
+    expect(out).toContain(cls)
+  })
+
+  it('shows nothing for a photo that is not in the corner\'s list (deleted, another corner, made up)', () => {
+    for (const text of ['![](foto:999)', '![](foto:13)', '![](foto:0)']) {
+      expect(html(text, { photos: PHOTOS })).not.toContain('<img')
+    }
+  })
+
+  it('shows nothing while the photos are not loaded', () => {
+    expect(html('![](foto:11)')).not.toContain('<img')
+    expect(html('![](foto:11)', { photos: [] })).not.toContain('<img')
+  })
+
+  it('ignores an alignment it does not know', () => {
+    expect(html('![](foto:11#centro)', { photos: PHOTOS })).not.toContain('<img')
+  })
+
+  it('makes the photo a button that opens the viewer when it can', () => {
+    const out = html('![](foto:12)', { photos: PHOTOS, onOpenPhoto: () => {} })
+    expect(out).toContain('<button')
+    expect(out).toContain('aria-label="Ver foto 2 de 2"')
+    expect(html('![](foto:12)', { photos: PHOTOS })).not.toContain('<button')
+  })
+})

@@ -20,6 +20,7 @@ import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
 import { IC } from '../../lib/helpers'
 import { getScoreBand } from '../../lib/scoreBands'
 import { ScorePill } from '../ui/ScorePill'
+import { Markdown } from './Markdown'
 
 const BODY_PAD_Y = 9 // the unfolded body's padding: pt-1 (4.5) + pb-[4px] (rounded up)
 const UNFOLDED_PAD = 60 // clear space under the unfolded sheet's content, outside the scroll (36 of it show above the sheet below it)
@@ -323,7 +324,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
               <h3 className="text-sm font-semibold leading-tight text-cream break-words">{corner.name}</h3>
             </div>
           </div>
-          {corner.notes && !notesAreSpeciesNames(corner.notes, speciesRows.filter(r => corner.species_ids?.includes(r.id)).map(r => r.scientific)) && <p className="text-sm text-cream/75 whitespace-pre-line break-words">{corner.notes}</p>}
+          {corner.notes && !notesAreSpeciesNames(corner.notes, speciesRows.filter(r => corner.species_ids?.includes(r.id)).map(r => r.scientific)) && <Markdown compact text={corner.notes} />}
           <CornerSummary corner={corner} onChanged={() => saved.refresh(corner.id)} />
         </section>
       )}

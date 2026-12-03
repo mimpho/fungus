@@ -6,6 +6,7 @@ import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
 import { IC } from '../../lib/helpers'
 import { CornerPhotos } from './CornerPhotos'
 import { SpeciesPills } from './SpeciesPills'
+import { Markdown } from './Markdown'
 import { notesAreSpeciesNames } from './CornerSummary'
 
 // --nav-active, not the shared primary button's colour: white on that one is under 4.5:1
@@ -60,7 +61,7 @@ export function CornerDetails({ corner, saved, toponym = null, photos }) {
         </div>
       </div>
 
-      {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <p data-testid="saved-notes" className="text-sm text-cream/85 whitespace-pre-line break-words">{corner.notes}</p>}
+      {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} />}
 
       <SpeciesPills ids={corner.species_ids} />
 

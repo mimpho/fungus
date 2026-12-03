@@ -1,0 +1,72 @@
+import ReactMarkdown from 'react-markdown'
+import { useApp } from '../../contexts/AppContext'
+import { ALLOWED_ELEMENTS, parsePhotoSrc, safeUrl } from '../../lib/markdownSafe'
+
+const ALIGN = {
+  izq: 'block w-full sm:float-left sm:w-[40%] sm:mr-4 sm:mb-2',
+  der: 'block w-full sm:float-right sm:w-[40%] sm:ml-4 sm:mb-2',
+  ancho: 'block w-full',
+}
+
+/** The photo a `foto:<id>` stands for, from the corner's own list; nothing if it is not there. */
+function Photo({ src, photos, onOpenPhoto }) {
+  const { t } = useApp()
+  const ref = parsePhotoSrc(src)
+  const index = ref ? (photos ?? []).findIndex(p => p.id === ref.id) : -1
+  if (index < 0) return null
+  const photo = photos[index]
+  const url = photo.large_url || photo.thumb_url
+  if (!url) return null
+  const label = t.obsPhotoOpen.replace('{n}', index + 1).replace('{total}', photos.length)
+  const image = <img src={url} alt="" loading="lazy" decoding="async" className="w-full h-auto rounded-xl object-cover" />
+  return (
+    <span className={`${ALIGN[ref.align]} my-2`} data-photo-id={ref.id} data-align={ref.align}>
+      {onOpenPhoto ? (
+        <button type="button" onClick={() => onOpenPhoto(index)} aria-haspopup="dialog" aria-label={label} className="block w-full outline-none focus-visible:ring-2 focus-visible:ring-cream/40 rounded-xl">
+          {image}
+        </button>
+      ) : image}
+    </span>
+  )
+}
+
+/**
+ * A corner's description, from markdown. Only what `lib/markdownSafe.js` allows: no raw HTML, http(s)
+ * links that open in a new tab, and the corner's own photos by id. `photos` is the corner's list
+ * (with its signed URLs); `onOpenPhoto(index)` opens the viewer on that photo. A single newline is
+ * a line break (the notes written before markdown keep their look). `compact` is the small map
+ * panel's size.
+ */
+export function Markdown({ text, photos = null, onOpenPhoto = null, compact = false, className = '', ...rest }) {
+  if (!text || !text.trim()) return null
+  const body = compact ? 'text-sm text-cream/75' : 'text-sm text-cream/85'
+  return (
+    <div {...rest} className={`${body} break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 flow-root ${className}`}>
+      <ReactMarkdown
+        allowedElements={ALLOWED_ELEMENTS}
+        unwrapDisallowed
+        skipHtml
+        urlTransform={safeUrl}
+        components={{
+          p: ({ children }) => <p className="my-2 whitespace-pre-line">{children}</p>,
+          strong: ({ children }) => <strong className="font-semibold text-cream">{children}</strong>,
+          em: ({ children }) => <em className="italic">{children}</em>,
+          ul: ({ children }) => <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>,
+          ol: ({ children }) => <ol className="my-2 ml-5 list-decimal space-y-1">{children}</ol>,
+          li: ({ children }) => <li>{children}</li>,
+          // # and ## are the same as ###: a description is not a page, its titles stay small
+          h1: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
+          h2: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
+          h3: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
+          h4: ({ children }) => <h4 className="mt-3 mb-1 text-sm font-semibold text-cream">{children}</h4>,
+          a: ({ href, children }) => (href
+            ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 text-cream hover:text-white">{children}</a>
+            : <>{children}</>),
+          img: ({ src }) => <Photo src={src} photos={photos} onOpenPhoto={onOpenPhoto} />,
+        }}
+      >
+        {text}
+      </ReactMarkdown>
+    </div>
+  )
+}
