@@ -9,6 +9,101 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — colour palette and design system, `feat/design-system` (2026-12-03, v7.10.0)
+
+- **A palette instead of loose colours:** three ramps (`--stone-*`, `--olive-*`, `--ground-*`), semantic tokens that point into them, and fixed tokens for what must not follow the theme. Every UI colour of the app (outside `articles/` and `components/admin/`) is a token or a literal with a comment saying why (Leaflet, raster scales, black and white alphas, illustrations). The rules are in `system/project.spec.md`, «Design system».
+- **`/admin/design-system`** (admin only): the ramps, the tokens by role in dark and light, the Observatory's real components, the rest of the app's and a live contrast table.
+- **Look, in dark:** the retune (olive, page gradient, glass, modal), three surfaces (stone, olive, ground), the secondary-button system, `BigCta` for «Observar zona» and «Ver ficha», score colours with a white ink and a darker set for small pills, edibility badges in the score tones, the rain chart in the map's colours, a lighter gold.
+- **Look, in light:** tinted sheets (green and earth at 38 % over the cream), earth-toned months, olive buttons from the ramp, a darker positive green.
+- **Cleaned up:** `--surface-filters` and `--map-bar-surface` removed (aliases); `--map-gold-rgb` and `--map-earth-rgb` renamed `--gold-rgb` and `--earth-rgb`.
+- **Front end only:** no back-end change, no migration, no new data, variable or service. Scoring unchanged. The stale colour generator is not fixed (it stays in the shared-package epic).
+- **Known and listed on the page:** contrast under 4.5:1 for gold and muted text on the ground and for some light texts; status colours are tokens, not a ramp. Not migrated: `articles/Micorrizas.jsx`, `components/admin/` and the mobile app.
+
+### Changed — the rest of the app's colour literals as tokens (2026-12-03, `feat/design-system`)
+
+- **No visual change.** The greens (`#4a7c59`) and ambers (`#d97706`) of the spinners, success and warning icons, borders and notices use `--color-green-f` and `--color-warning`; the species' icons, the placeholders, the gallery and the infographic use fixed tokens (`--earth-rgb`, `--gold-rgb`, `--ink-warm-rgb`, `--sand-rgb`, `--infographic-bg`, `--select-option-bg`, `--heatmap-*`). Black and white alphas, the Google logo and the Leaflet hex stay literal, each with a note.
+- `--map-gold-rgb` and `--map-earth-rgb` are now `--gold-rgb` and `--earth-rgb`.
+
+### Changed — palette decisions: lighter gold, light olives on the ramp, a darker positive green (2026-12-03, `feat/design-system`)
+
+- **Dark:** the accent gold `--color-coffee-light` is `#d4b57c` (was `#c4a06b`; 5.3:1 on stone). The switch «on», the count badge and every gold text follow. `--ui-nav-active-text` is `--color-muted`.
+- **Light:** `--nav-active` and `--color-bar-hover` are the ramp's `olive-500` (`#6a7443`, was `#667739`), and the olive buttons on cards follow. `--ui-accent-positive` is `#047857` (5.1:1 on the cream, was 3.5:1).
+- The kind label of a saved corner in the point's sheet is cream, not gold (gold does not reach 4.5:1 on the ground).
+- `/admin/design-system` lists the status colours as a group.
+
+### Changed — Observatory colours as tokens, duplicate tokens merged (2026-12-03, `feat/design-system`)
+
+- **No visual change.** The hex and `rgb()` literals of `components/observatory` and `styles/map.css` that follow the design are tokens: the chart colours (`--chart-*`), the map's fixed ink, gold and controls (`--map-ink`, `--map-gold-rgb`, `--map-earth-rgb`, `--map-control-bg`), `--color-white`, `--cta-arrow-bg` and `--ink-dark`. Black shadows, the Leaflet markers, the temperature scale's channels and the big call to action's scenes stay literal, each with a comment.
+- **Merged:** `--surface-filters` (use `--surface-olive`) and `--map-bar-surface` (use `--map-surface`) are gone. Every custom property resolves to the same value as before in dark and light.
+- `/admin/design-system` lists the new tokens.
+
+### Changed — light theme: three coloured sheets, earth-toned months, a new «Ver ficha» icon and the save buttons (2026-12-03, `feat/design-system`)
+
+- **Light surfaces, as in dark:** `--surface-olive` (the species' sheet and the zone's filters, now also `--surface-filters`) is the green at 38 % over the cream; `--surface-ground` (the point's sheet) is the earth (`--ground-500`) at 38 % over the cream; `--surface-featured` (the saved-corner card) is that earth, with `--ground-600` for its button. Opaque, the bar stays cream. The design page's contrast rows follow.
+- **Card arrow:** on the saved-corner card (`.cta-big--card`) the arrow button is the theme's own ink at 15 % (cream in dark, dark in light), not white. The stone call to action keeps white.
+- **Season strip:** the fruiting months are earth (`bg-coffee-light`, dark ink; white in light), the others a much more transparent veil. The carousel's season scene lights its tiles in the same earth.
+- **«Ver ficha» icon:** the shield is replaced by a scene of an edible and a toxic mushroom, a tick on a green tile and a cross on a red one (`EdibleScene`).
+- **Save buttons** («Guardar rincón», «Seta guardada») are `btn-secondary` (a translucent veil) instead of the bordered `btn-card-outline` (no longer used), and sit above the call to action in the point's sheet and the species' sheet.
+
+### Changed — the rain chart wears the map's colours, and the timeline's window is cream (2026-12-02, `feat/design-system`)
+
+- **Accumulated rain** (the rain tab of the weather chart): the line and its fill take the colour the map's 21-day rain scale gives that many mm (blue up to 40 mm, violet at 60, garnet from 120), as opaque colours; the fill is drawn at 32 % like the score's. The scale's light blue is left out: it reads white on the dark card. The legend's swatch stays plain blue.
+- **Timeline window** (`Timeline.jsx`, the strip under the weather chart): the two grips are now filled triangles instead of the ‹ › text, and the grips and the frame above and below are `cream` at 80 % (the legends' text tone; dark ink in light), so the window reads as one control apart from the gold day marker.
+
+### Changed — edibility badges: stronger tint and solid badges in the score tones (2026-12-02, `feat/design-system`)
+
+- The tinted badge's background is 42 % of its band's colour (was 16 %; the neutral «No comestible» 30 %), so «Comestible», «Precaución» and «Tóxica» tell apart. The cream (dark) or dark (light) ink stays above 5:1 in dark.
+- `--ui-edib-*-solid` (the badges over photos in `/especies` and the Dashboard) are now the small-pill score fills (`#318462`, `#6b7d2e`, `#897501`, `#ab642c`, `#d2433f`), literals with white ink in both themes; «Precaución» and «Tóxica» are no longer two oranges. `components/observatory/SpeciesCard.jsx` still uses the solid variant but nothing imports it.
+
+### Changed — score colours in dark: white ink, a set for small pills and a lighter map yellow (2026-12-02, `feat/design-system`)
+
+- **Dark scores take a white ink on all five bands** (replaces the dark ink of the entry below). The fills reach 3:1 with white (WCAG large text: `md`, `lg`, `xl`, the calendar, the figures): `#4fa07c`, `#889b4d`, `#ab9202`, `#cc824b`, `#f5645d`; `--ui-score-*-bar` are the same.
+- **New `--ui-score-*-fill-sm`** for the 12 px pills (`score-pill-sm`, the thermometer's ± circle), 4.5:1 with white: `#318462`, `#6b7d2e`, `#897501`, `#ab642c`, `#d2433f`. `.score-fill-sm` (in `semantic.css`) applies them; `ScorePill size="sm"` adds it. In light they equal the fills (the dark ink already passes).
+- **The map's layer has its own yellow** (`MAP_HEX` in `layerColors.js`, `#e0c11a`): under the satellite's `hard-light` a dark yellow turns into a brown ochre over forest. The legends (layer picker, species sheet, habitat panel, the design page) read `MAP_HEX` in both themes.
+- `/admin/design-system` lists the `-fill-sm` tokens and measures the ink on them; the save-corner call to action's scenes use the new colours.
+
+### Changed — the light theme's orange and red of the score, and a typography section (2026-12-02, `feat/design-system`)
+
+- `--ui-score-mid-fill` `#ed9b62` → `#ee8f4f` and `--ui-score-low-fill` `#e67c74` → `#e46a62` in light (pills, thermometer, calendar and bars follow; the dark ink keeps 6.0:1 and 4.5:1). Dark is unchanged.
+- **Dark, «Excelente» and «Malo» no longer need a white ink:** the green `#448165` → `#4fa07c` and the red `#a0514b` → `#db726a` (same hue, chroma +25 %, lighter), all five bands now under the dark ink `#2b2a1f` (4.58:1 and 4.56:1). `--ui-score-*-bar` and `BAND_HEX` (the heat layer and its legend) follow; the illustrations of the call-to-action buttons too. The light theme is unchanged.
+- `/admin/design-system` opens with a «Tipografía» section (the two families and the twelve real uses with their measured size and weight); the others are renumbered.
+
+### Changed — the saved-corner call to action, the active species' border and the map's ground (2026-12-02, `feat/design-system`)
+
+- **«Guardar rincón» in the observed zone** is now a `BigCta` (the whole card on the ground surface, with a five-scene loop: the pin alone, the species tagged, a note with a pencil, photos, and the place stamped with a heart; the line reads «Recuerda el punto, etiqueta setas, añade notas y fotos») instead of a title, a paragraph and a button. `BigCta` loops 4 or 5 scenes (`cta-big--n5`, 15 s). New string `obsCtaSaveSub` (ES, CA, EN); `obsSaveCardBody` is removed. `BigCta` takes `buttonRef` and `haspopup`. The point's sheet keeps its outline button.
+- **The active species' card** (the zone's filters) is outlined in the gold `--color-coffee-light` instead of the olive, which hardly stood out on the olive sheet. The dashed line that marks the forecast on the day bar is now the track's own grey (cream at 25 %): the dashes already say «future».
+- **The map's ground** while its tiles load (`--color-bg-deep`) and the unused `--color-bg` point to `--stone-800` instead of two bottle greens.
+
+### Changed — edibility badges follow the score bands (2026-12-02, `feat/design-system`)
+
+- `--ui-edib-*-bg/-dot` are the matching score band's fill (16 % tint, full colour dot), the badge's text is cream (`--ui-edib-ink`, 7.2–10.5:1), and `--ui-edib-*-text` is the band's text tone (the species' name). `EdibilityTag` and the Observatory's species rows now draw the dot. The solid over-photo variant is unchanged. The admin menu gets an entry to `/admin/design-system`.
+
+### Added — `/admin/design-system`, the palette and the real components in dark and light (2026-12-02, `feat/design-system`, T2)
+
+- Admin-only page (lazy route inside `AdminGuard`, as `admin/generator`): the three ramps, the semantic tokens by role with the ramp step each points to, the Observatory's real components on stone, olive and ground, the rest of the app's components, and a contrast table measured live from the browser's computed values (red under 4.5:1, 3:1 for large text). Both themes side by side; the page sets the app to dark while open and restores the user's choice.
+- `PointPanel` takes an optional `sample` (an answer in hand, no request to the server) so the page can show it with example data. No colour changes.
+
+### Changed — the palette as three ramps, same pixels (2026-12-02, `feat/design-system`, T1)
+
+- `src/styles/tokens.css` gets `--stone-*`, `--olive-*` and `--ground-*` (steps 50–900), with the anchors measured from the dark theme: stone `#42403a` at 700, olive `#6a7443` at 500, ground `#796a4b` at 500. Colours the app already used keep their step (stone-800 `#383731`, olive-400 `#78834c`, olive-600 `#51543d`, ground-600 `#645639`); the other steps are a first proposal (same OKLCH hue per family), tuned on the design-system page.
+- `--surface-stone/olive/ground`, `--surface-featured-action`, `--color-bar`, `--color-bar-hover`, `--color-search-bg` and `--modal-surface` point to ramp steps (`--map-surface`, `--nav-active`, `--surface-filters` and `--surface-featured` follow). No visual change: all 220 existing tokens resolve to the same colour in both themes, checked in the browser before and after.
+- Light keeps its own olives (`#758847`, `#667739`) as commented literals until the palette decision (T4).
+
+### Changed — a palette of three families and one look for the map's cards and buttons (2026-12-02, `feat/design-system`)
+
+- **Dark theme retuned:** page gradient, header glass and modal take warm neutral greys; the active tab, the filter chip and the primary buttons are the olive `#6a7443` (`--color-bar`, and `--nav-active` follows it in dark). Buttons on `bg-bar` hover with the new `--color-bar-hover`, not a hardcoded gold.
+- **Three families, as in the observed zone:** *stone* `#42403a` (the map's navigation and its cards: rail, tabs, panels, Vista, zoom, search, the phone's bar; `--map-surface`, `--map-bar-surface`), *olive* `#51543d` (the active species' sheet and the zone's filters; `--surface-olive`, `--surface-filters`) and *ground* `#796a4b` (the point's sheet and the saved corner; `--surface-ground`, `--surface-featured`). Light keeps one surface for the map's cards.
+- **Modals:** the dialog is opaque stone `#383731` with a soft shadow, over the page's gradient at 90 % (`--modal-surface`, `--modal-shadow`, `--modal-overlay`; shared through `MODAL.surface`).
+- **Buttons, one system:** `.btn-secondary` (a dark veil, 18 %, 44 px, `0.5rem`) for the secondary actions and selects; `.field-veil` for the search field (no border at rest, 2 px ring on focus); `.btn-card` / `.btn-card-outline` (translucent white, 15 %) for the buttons on the point's and the species' cards; the round ‹ › arrows are one component (`RoundArrow`, black at 8 %, a sharper chevron). The `rounded-xl` buttons, fields and selects of the other pages and modals take `0.5rem` too, and the translucent-white `glass` buttons the veil.
+- **Scores softer in dark:** the five band colours at 80 % of their chroma (`#448165`, `#9eb263`, `#ccab54`, `#d58b54`, `#a0514b`); «Regular» takes the dark ink. The chart's lines and band names, the day selector's bars, the map's heat layer and its legend use the same hues (`layerColors.js` `BAND_HEX` changes together with the tokens).
+- **Text cream a little lighter in dark:** `#f4ebe1` → `#f8f2ec` (contrast on the ground card 4.48 → 4.75).
+
+### Added — a call to action with its own look: «Observar zona» and «Ver ficha» (2026-12-02, `feat/design-system`)
+
+- `BigCta` (a stone block with a small illustration, the title in the display face, a line and an arrow) replaces the plain buttons in the point's card and the species' sheet. The illustration is a loop of four scenes (the map, the score, the calendar and two weather day-cards for «Observar zona»; the mushroom, a species' card, the season and the edibility shield for «Ver ficha»): each card falls in from above with a fade, stays in the middle and keeps falling out. On entry the text rises and then the arrow slides in. With «reduce motion» the first scene is drawn still.
+- New strings `obsCtaObserveSub` and `obsCtaFichaSub` (ES, CA, EN). The secondary button («Guardar rincón», «Seta guardada») is full width under it.
+- PRD of the epic: `memory/design-system-prd.md` (ramps `stone`, `olive`, `ground`, an admin page `/admin/design-system`; not started).
+
 ### Added — the forecast's chance of rain on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
 
 - **Stored:** Open-Meteo's `precipitation_probability_max` was already requested for the forecast and thrown away for cells. Now `climate_cell_history.precip_prob_pct` (nullable integer, migration 025) keeps it for forecast days; archive days and days stored before the migration stay null. No new Open-Meteo request or variable.

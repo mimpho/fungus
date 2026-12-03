@@ -37,7 +37,7 @@ export function BarHalf({ side, collapsed, focused, fitWidth = null, filled = fa
     >
       <div
         className="relative map-surface transition-[border-radius]"
-        style={{ height: `${BAR_H}px`, borderRadius: radius, transitionDuration: `${FIELD_MS}ms`, ...(filled ? { background: 'var(--nav-active)', color: '#ffffff' } : {}) }}
+        style={{ height: `${BAR_H}px`, borderRadius: radius, transitionDuration: `${FIELD_MS}ms`, ...(filled ? { background: 'var(--nav-active)', color: 'var(--color-white)' } : {}) }}
       >
         {children}
       </div>

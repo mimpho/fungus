@@ -19,7 +19,7 @@ function ArticleCard({ article, onSelect }) {
   return (
     <div
       onClick={() => isPublished && onSelect(article)}
-      className={`glass rounded-2xl overflow-hidden transition-all duration-200 ${isPublished ? 'hover-lift cursor-pointer border border-[rgba(74,124,89,0.2)]' : 'opacity-60 border border-cream/[0.08]'}`}>
+      className={`glass rounded-2xl overflow-hidden transition-all duration-200 ${isPublished ? 'hover-lift cursor-pointer border border-[rgba(var(--green-f-rgb),0.2)]' : 'opacity-60 border border-cream/[0.08]'}`}>
       <div className="h-44 relative overflow-hidden">
         {article.heroImage
           ? <img src={article.heroImage} className="w-full h-full object-cover" alt={article.title} />
@@ -256,15 +256,15 @@ export default function Dashboard() {
           {mapMode === 'heatmap' && (
             <div className="mt-3 flex items-center justify-center gap-6 text-xs text-cream/60">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm" style={{ background: '#d97706' }} />
+                <div className="w-3 h-3 rounded-sm" style={{ background: 'var(--color-warning)' }} />
                 <span>{t.bueno}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm" style={{ background: '#7a9e3a' }} />
+                <div className="w-3 h-3 rounded-sm" style={{ background: 'var(--heatmap-very-good)' }} />
                 <span>{t.muyBueno}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm" style={{ background: '#2d6640' }} />
+                <div className="w-3 h-3 rounded-sm" style={{ background: 'var(--heatmap-best)' }} />
                 <span>{t.excelente}</span>
               </div>
             </div>

@@ -1,3 +1,4 @@
+// The forest-type colours (pinar, hayedo…) are data colours that Leaflet and string concatenation need as hex: commented exceptions of the colour tokens (T5).
 // =====================================================
 // Design tokens — fuente única de verdad para inline style={{ }} en JSX
 // Para clases Tailwind usar los tokens definidos en tailwind.config.js:
@@ -7,7 +8,7 @@
 
 export const COLORS = {
   // Textos
-  cream:        'var(--color-cream)',        // #f4ebe1
+  cream:        'var(--color-cream)',        // #f8f2ec
   muted:        'var(--color-muted)',        // #d9cda1
   // Acentos
   coffee:       'var(--color-coffee)',       // #8b6f47
@@ -15,16 +16,18 @@ export const COLORS = {
   // Verde forestal
   green:        'var(--color-green-f)',      // #4a7c59
   // Score intermedio
-  bar:          'var(--color-bar)',          // #887b4b
+  bar:          'var(--color-bar)',          // #6a7443
   // Fondos
   bgDeep:       'var(--color-bg-deep)',      // #0f1f18
-  modal:        'var(--color-modal)',        // #30372a
+  modal:        'var(--color-modal)',        // #3b3c38
 };
 
 // Paleta modal — compartida por ZoneModal, SpeciesModal, ArticleModal, FamilyModal
 export const MODAL = {
-  bg:      'var(--color-modal)',    // #30372a
-  overlay: 'var(--modal-overlay)', // #232522d9
+  bg:      'var(--color-modal)',    // #3b3c38
+  overlay: 'var(--modal-overlay)', // dark: the page's gradient at 90 %
+  // The dialog itself: opaque stone and the cards' shadow in dark, the white panel in light (tokens.css)
+  surface: { background: 'var(--modal-surface)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: 'var(--modal-shadow)' },
 };
 
 // Colores de markers en el mapa Leaflet por tipo de bosque

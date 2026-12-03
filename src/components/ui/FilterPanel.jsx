@@ -31,7 +31,7 @@ export function FilterPanel({ isOpen, onClose, children, hideDesktop = false }) 
         <div className="glass rounded-2xl p-5 mt-2">
           <div className="flex items-center justify-between mb-4">
             <h4 className="font-display text-lg font-semibold text-cream">Filtrar y ordenar</h4>
-            <button onClick={onClose} className="p-1.5 rounded-xl text-cream/50 hover:text-cream hover:bg-cream/10 transition-all">{IC.close}</button>
+            <button onClick={onClose} className="p-1.5 rounded-lg text-cream/50 hover:text-cream hover:bg-cream/10 transition-all">{IC.close}</button>
           </div>
           {children}
         </div>
@@ -50,7 +50,7 @@ export function FilterPanel({ isOpen, onClose, children, hideDesktop = false }) 
             </div>
             <div className="flex items-center justify-between px-5 pb-3 shrink-0">
               <h4 className="font-display text-xl font-semibold text-cream">Filtrar y ordenar</h4>
-              <button onClick={onClose} className="p-2 rounded-xl text-cream/50 hover:text-cream hover:bg-cream/10 transition-all">{IC.close}</button>
+              <button onClick={onClose} className="p-2 rounded-lg text-cream/50 hover:text-cream hover:bg-cream/10 transition-all">{IC.close}</button>
             </div>
             <div className="px-5 pb-8 overflow-y-auto">
               {children}

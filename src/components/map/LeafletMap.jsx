@@ -36,6 +36,7 @@ function heatRadiusForZoom(zoom) {
 
 // IMPORTANTE: estos colores deben ser hex (no CSS vars) porque se concatenan
 // como `${color}80` para el box-shadow (ej. #4a7c5980) — las CSS vars rompen esa concatenación.
+// The hex below (forests, the heat gradient) are commented exceptions of the colour tokens (T5): Leaflet and string concatenation need hex.
 const FOREST_COLORS = { pinar: '#4a7c59', hayedo: '#d9cda1', robledal: '#a0522d', encinar: '#6b8e23' }
 const mushIcon = (color = '#d9cda1', active = false) => L.divIcon({
   className: '',
@@ -135,7 +136,7 @@ function LeafletMapInner({ zonas, onZoneClick, height = '400px', singleZone = nu
           <div style="font-weight:600;font-size:13px;margin-bottom:3px;">${z.name}</div>
           <div style="color:var(--color-muted);font-size:11px;margin-bottom:2px;text-transform:capitalize">${z.province} · ${z.forestType}</div>
           <div style="color:var(--color-bar);font-size:11px;margin-bottom:10px;">⛰️ ${z.elevation}m alt.</div>
-          <button class="popup-zone-btn" style="font-size:11px;color:var(--color-coffee-light);cursor:pointer;background:rgba(139,111,71,0.18);border:1px solid rgba(139,111,71,0.28);padding:5px 10px;border-radius:8px;font-family:inherit;width:100%;text-align:center;transition:background 0.15s,border-color 0.15s;">Ver zona →</button>
+          <button class="popup-zone-btn" style="font-size:11px;color:var(--color-coffee-light);cursor:pointer;background:rgba(var(--earth-rgb),0.18);border:1px solid rgba(var(--earth-rgb),0.28);padding:5px 10px;border-radius:8px;font-family:inherit;width:100%;text-align:center;transition:background 0.15s,border-color 0.15s;">Ver zona →</button>
         </div>`
       const marker = L.marker([z.lat, z.lng], { icon: mushIcon(color, !!singleZone) })
         .bindPopup(popupHtml, { className: 'fungus-popup', closeButton: false, offset: [0, -6] })

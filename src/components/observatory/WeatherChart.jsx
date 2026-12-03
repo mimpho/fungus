@@ -13,11 +13,13 @@ import {
 } from '../../lib/chartData'
 import { fill, formatDay } from '../../lib/thermometer'
 import { addDays } from '../../lib/layerDays'
+import { rainRgba } from '../../lib/rainLayer'
+import { RAIN_SCALES } from '../../lib/meteoLayers'
 import { dragWindow } from '../../lib/timeline'
 import { EventsList } from './EventsList'
 
 // Literal colours: the chart is SVG drawn from numbers, the same in both themes.
-const RAIN = '#4a8fb8', AIR = '#d08a3c', SOIL = '#8a6a45', SOIL_DARK = '#5a3b1e', RANGE_RED = '#e5484d', ACC_BLUE = '#2f7fe8', GOOD = '#4a7c59', WARN = '#c98a40', WIND = '#7b8794', WIND_LINE = '#c9d0d8'
+const RAIN = 'var(--chart-rain)', AIR = 'var(--chart-air)', SOIL = 'var(--chart-soil)', SOIL_DARK = 'var(--chart-soil-dark)', RANGE_RED = 'var(--chart-range-red)', ACC_BLUE = 'var(--chart-acc-blue)', GOOD = 'var(--chart-good)', WARN = 'var(--chart-warn)', WIND = 'var(--chart-wind)', WIND_LINE = 'var(--chart-wind-line)'
 const CREAM = 'rgb(var(--color-cream-rgb))'
 const MARK = 'var(--color-coffee-light)'
 const NOTICE_MS = 3000 // how long the notice of the limit stays after trying to pass it
@@ -26,6 +28,7 @@ const LIMIT_COLOR = { activation: RAIN, moisture: SOIL, temperature: AIR, drying
 const LIMIT_NAME = { activation: 'obsThFActivation', moisture: 'obsThFMoisture', temperature: 'obsThFTemperature', drying: 'obsThFHeatDry' }
 const TAB_KEY = { score: 'obsChTabScore', rain: 'obsChTabRain', temp: 'obsChTabTemp', hum: 'obsChTabHum', wind: 'obsChTabWind' }
 // Max–min band: colour follows the temperature itself (blue cold, red hot), the same on every day
+// Literal channels on purpose: tempColor() interpolates them numerically, which a CSS variable cannot do (commented exception of the colour tokens)
 const TEMP_COLORS = [[-5, [47, 107, 179]], [5, [90, 167, 201]], [15, [224, 182, 74]], [25, [217, 98, 43]], [35, [192, 57, 43]]]
 const tempColor = t => {
   const a = TEMP_COLORS
@@ -367,19 +370,21 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
       <g key={`${e.type}-${e.start}-${e.n}`}>
         {e.type === 'brake_dry' && <rect x={LEFT + step * a} y={TOP} width={step * (b - a + 1)} height={BOTTOM - TOP} fill={WARN} fillOpacity="0.12" />}
         <line x1={cx(mid)} x2={cx(mid)} y1={24} y2={BOTTOM} style={stroke(CREAM, 1, '2 3', 0.3)} />
-        <circle cx={cx(mid)} cy={14} r={9} fill={color} stroke="#fff" strokeWidth="1.5" />
-        <text x={cx(mid)} y={18} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{e.n}</text>
+        <circle cx={cx(mid)} cy={14} r={9} fill={color} stroke="var(--color-white)" strokeWidth="1.5" />
+        <text x={cx(mid)} y={18} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-white)">{e.n}</text>
       </g>
     )
   })
 
-  // Highest accumulated rain in the window on screen: the fill under the accumulated line goes from transparent
-  // at the X axis to full blue here, so it follows the window when the timeline moves
+  // Highest accumulated rain in the window on screen: the fill and the line take the map's rain colours up to this peak,
+  // so they follow the window when the timeline moves
   const accPeak = Math.max(0, ...series.acc.filter(v => v != null))
   // Same idea for humidity and wind: the fill goes from transparent at the X axis to full colour at
   // the highest value of the window
   const peakOf = values => Math.max(0, ...values.filter(v => v != null))
   const humPeak = peakOf(series.hum), windPeak = peakOf(series.wind)
+  // The accumulated line wears the map's rain colours (see the gradient `l`); plain blue when there is nothing to paint
+  const accLine = accPeak > 0 ? `url(#${gid}l)` : ACC_BLUE
   const fadeDefs = (id, color, peak) => peak > 0 && (
     <defs>
       <linearGradient id={`${gid}${id}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BOTTOM} y2={y(peak)}>
@@ -415,9 +420,13 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
         {tab === 'wind' && fadeDefs('w', WIND_LINE, windPeak)}
         {tab === 'rain' && layers.acc && yAcc && accPeak > 0 && (
           <defs>
-            <linearGradient id={`${gid}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={yAcc(0)} y2={yAcc(accPeak)}>
-              <stop offset="0" stopColor={ACC_BLUE} stopOpacity="0" />
-              <stop offset="1" stopColor={ACC_BLUE} stopOpacity="1" />
+            {/* The map's 21-day rain scale (the accumulated rain is that of 21 days), opaque: the colour at a height is the colour the map gives that many mm.
+                Blue below its 40 mm mark (the scale's light blue reads white on the dark card). The line wears it, the fill too at a low opacity (as the score's) */}
+            <linearGradient id={`${gid}l`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={yAcc(0)} y2={yAcc(accPeak)}>
+              {[0, ...RAIN_SCALES['21d'].marks.filter(m => m < accPeak), accPeak].map(mm => {
+                const [r, g, b] = rainRgba(Math.max(mm, RAIN_SCALES['21d'].marks[2]), RAIN_SCALES['21d'].marks)
+                return <stop key={mm} offset={(mm / accPeak).toFixed(4)} stopColor={`rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`} />
+              })}
             </linearGradient>
           </defs>
         )}
@@ -487,10 +496,10 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
         ))}
 
         {tab === 'rain' && layers.acc && yAcc && accPeak > 0 && (
-          <path d={smoothArea(series.acc, cx, yAcc, BOTTOM)} fill={`url(#${gid}a)`} />
+          <path d={smoothArea(series.acc, cx, yAcc, BOTTOM)} fill={`url(#${gid}l)`} fillOpacity="0.32" />
         )}
         {tab === 'rain' && bars('precipitation_mm', RAIN_MAX_MM, RAIN)}
-        {tab === 'rain' && layers.acc && <path d={smoothPath(series.acc, cx, yAcc)} style={stroke(ACC_BLUE, 2.4)} />}
+        {tab === 'rain' && layers.acc && <path d={smoothPath(series.acc, cx, yAcc)} style={stroke(accLine, 2.4)} />}
 
         {tab === 'temp' && (
           <g>
@@ -515,7 +524,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
               if (!(v > 0)) return null
               return <rect key={f.date} data-testid="chart-forecast-bar" x={cx(N + i) - bw / 2} y={y(v)} width={bw} height={Math.max(1.5, BOTTOM - y(v))} rx="1" fill={RAIN} fillOpacity="0.3" stroke={RAIN} strokeWidth="1.2" strokeDasharray="3 2" />
             })}
-            {tab === 'rain' && layers.acc && <path d={smoothPath(aheadRun('acc', series.acc), cx, yAcc)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}
+            {tab === 'rain' && layers.acc && <path d={smoothPath(aheadRun('acc', series.acc), cx, yAcc)} style={stroke(accLine, 2.6, '2 6')} />}
             {tab === 'temp' && aheadArea && <path d={aheadArea} fill={`url(#${gid}t)`} fillOpacity={TEMP_BAND_OPACITY / 2} />}
             {tab === 'temp' && <path d={smoothPath(aheadRun('temp_avg_c', series.avg), cx, y)} style={stroke(CREAM, 2.8, '2 6')} />}
             {tab === 'hum' && <path data-testid="chart-forecast-line" d={smoothPath(aheadRun('humidity_pct', series.hum), cx, y)} style={stroke(ACC_BLUE, 2.6, '2 6')} />}
@@ -552,7 +561,7 @@ function Chart({ vm, tab, layers, range, width, future, tail, mark, pan, canPick
             {markScore !== null && <circle cx={cx(at)} cy={y(markScore)} r={4.5} style={{ fill: `var(--ui-score-${getScoreBand(markScore).key}-bar)`, stroke: CREAM, strokeWidth: 2 }} />}
             <circle cx={cx(at)} cy={BOTTOM} r={7} style={{ fill: MARK, stroke: CREAM, strokeWidth: 2 }} />
             <rect x={markX - markW / 2} y={BOTTOM + 8} width={markW} height={17} rx={8.5} style={{ fill: 'var(--nav-active)' }} />
-            <text x={markX} y={BOTTOM + 20.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{markText}</text>
+            <text x={markX} y={BOTTOM + 20.5} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-white)">{markText}</text>
           </g>
         )}
         {(hovered || hoveredAhead) && <line x1={cx(hover)} x2={cx(hover)} y1={TOP} y2={BOTTOM} style={stroke(CREAM, 1, '3 3', 0.6)} />}
@@ -780,7 +789,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
             aria-label={t.obsChShowTable}
             title={t.obsChShowTable}
             data-testid="chart-table-open"
-            className="inline-flex items-center gap-2 min-h-[36px] px-2.5 sm:px-3.5 rounded-xl glass obs-btn text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
+            className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             <Table2 size={16} aria-hidden="true" />
             <span className="hidden sm:inline">{t.obsChShowTable}</span>

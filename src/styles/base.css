@@ -142,5 +142,5 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 .status-strip {
   height: var(--strip-h);
-  background: #4c5240;
+  background: var(--map-surface);
 }

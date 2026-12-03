@@ -41,7 +41,7 @@ export function SpeciesRow({
     >
       {option && <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${tint}`} />}
       {/* Selection outline drawn inside the card (above the photo) so the list never clips it */}
-      {selected && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-2 ring-inset ring-bar" />}
+      {selected && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-2 ring-inset ring-[var(--color-coffee-light)]" />}
       <div className="flex items-stretch">
         {/* The row is one big button (an overlay) so the card icon next to the edibility tag is not
             a button inside a button; the content above it lets clicks through, except that icon */}
@@ -75,7 +75,7 @@ export function SpeciesRow({
               </span>
               <span className={`block text-xs truncate italic ${option ? 'text-cream/80' : 'text-cream/60 opacity-80 [[data-theme=light]_&]:text-cream/70 [[data-theme=light]_&]:opacity-100'}`}>{row.scientific}</span>
               <span className="mt-0.5 flex items-center gap-1.5">
-                <span className={`inline-block text-[11px] px-1.5 py-px rounded-full ${edib.bg} ${edib.text}`}>{t[edib.tKey]}</span>
+                <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-px rounded-full ${edib.bg} ${edib.text}`}><span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${edib.dot}`} />{t[edib.tKey]}</span>
                 <button
                   type="button"
                   onClick={() => onOpenCard(row.id)}

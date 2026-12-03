@@ -9,7 +9,10 @@ import { SpeciesPills } from './SpeciesPills'
 import { notesAreSpeciesNames } from './CornerSummary'
 
 // --nav-active, not the shared primary button's colour: white on that one is under 4.5:1
-export const CORNER_ACTION = 'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[var(--nav-active)] hover:brightness-110 text-white text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/60'
+const CORNER_ACTION_BASE = 'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60'
+export const CORNER_ACTION = `${CORNER_ACTION_BASE} bg-[var(--nav-active)] hover:brightness-110 text-white transition-all`
+/** The card's «Ver mi rincón»: the secondary veil, not the primary olive of «Guardar rincón». */
+export const CORNER_ACTION_SECONDARY = `${CORNER_ACTION_BASE} btn-secondary`
 
 /** «Mis rincones ›», the way to the list of saved corners. */
 export function CornerListLink({ onClick }) {

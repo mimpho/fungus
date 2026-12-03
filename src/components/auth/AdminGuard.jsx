@@ -11,7 +11,7 @@ export default function AdminGuard({ children }) {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[var(--color-green-f)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

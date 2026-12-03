@@ -608,6 +608,16 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 
 ---
 
+## Local database behind the code: 500s on the zone's endpoints after a pull (found 2026-12-02, `feat/design-system`)
+
+**What happened:** after cutting `feat/design-system` from `origin/main`, the observed zone's endpoints (`snapshot`, `series`, `forecast`, `calendar`, species of the point) answered 500 in the local dev server. The log: `UndefinedColumnError: column climate_cell_history.precip_prob_pct does not exist`.
+
+**Cause:** the code of #224 reads the column that migration 025 adds, and the local database (`localhost:55432`, Docker) was on 024.
+
+**How to tell and fix:** `cd backend && .venv/bin/alembic current` against `heads`; then `.venv/bin/alembic upgrade head` (local only; production gets it through the deploy and Marcos applies it). Run it after every pull that brings a new file in `backend/migrations/versions/`.
+
+---
+
 ## Open-Meteo — a slow archive API stops the whole nightly cell refresh (found 2026-12-01, `feat/observatory-precip-probability`)
 
 **What happened:** after the deploy of migration 025 no forecast row got its `precip_prob_pct` because the 00:40 UTC cell refresh did not run: the last forecast download stayed at 2026-11-30 00:45 UTC. Render's log: `Cell refresh failed: Expecting value: line 1 column 1 (char 0)` at 00:40:29, and after a manual restart `Start-up cell refresh finished: ... refreshed=0 failed=5 pending=423 stopped=failures`, each cell with three `Open-Meteo request failed` warnings 17 s apart. Zone refresh at 00:31 had worked.

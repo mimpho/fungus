@@ -10,7 +10,7 @@ export function ObsSelect({ id, value, onChange, children, className = '', disab
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="appearance-none w-full pl-3 pr-9 py-2 rounded-xl bg-cream/[0.08] hover:bg-cream/[0.12] text-base md:text-sm text-cream outline-none focus-visible:ring-2 focus-visible:ring-cream/30 cursor-pointer disabled:cursor-default disabled:opacity-60 transition-colors [&>option]:bg-modal [&>option]:text-cream"
+        className="appearance-none w-full pl-3 pr-9 py-2 btn-secondary text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-cream/30 cursor-pointer disabled:cursor-default disabled:opacity-60 transition-colors [&>option]:bg-modal [&>option]:text-cream"
       >
         {children}
       </select>

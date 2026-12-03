@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Binoculars, ChevronDown, ChevronUp, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { BigCta } from './BigCta'
+import { OBSERVE_SCENES } from './BigCtaScenes'
 import { useApp } from '../../contexts/AppContext'
 import { fetchPointForest } from '../../services/observatoryService'
 import { formatCoords } from '../../lib/observatoryView'
@@ -130,7 +132,7 @@ function PointSheet({ label, onFold, onExpand, onOpenZone, leaving = false, fold
       data-mini={(folded && mini) || undefined}
       data-map-cover=""
       onClick={folded ? e => { if (!e.target.closest('button, a')) onExpand?.() } : undefined}
-      className={`relative z-[1] shrink min-h-0 flex flex-col overflow-hidden map-surface rounded-t-[24px] shadow-bottom pointer-events-auto ${folded ? 'cursor-pointer' : ''}`}
+      className={`relative z-[1] shrink min-h-0 flex flex-col overflow-hidden bg-[var(--surface-ground)] rounded-t-[24px] shadow-bottom pointer-events-auto ${folded ? 'cursor-pointer' : ''}`}
       style={{
         paddingBottom: folded ? 0 : UNFOLDED_PAD,
         // Folded (another sheet is open under it): just its handle and title stay in view (24 px of its foot go under the sheet below)
@@ -182,7 +184,7 @@ function PointCard({ label, folded, onUnfold, children }) {
       role="dialog"
       aria-label={label}
       onClick={folded ? e => { if (!e.target.closest('button, a')) onUnfold?.() } : undefined}
-      className={`relative shrink min-h-0 ${folded ? 'overflow-hidden cursor-pointer' : 'overflow-y-auto'} map-surface rounded-2xl p-4 shadow-float pointer-events-auto`}
+      className={`relative shrink min-h-0 ${folded ? 'overflow-hidden cursor-pointer' : 'overflow-y-auto'} bg-[var(--surface-ground)] rounded-2xl p-4 shadow-float pointer-events-auto`}
       style={{ maxHeight: folded ? (foldedPx ? `${foldedPx}px` : undefined) : fullPx ? `${fullPx}px` : undefined, transition: 'max-height 0.3s cubic-bezier(0.32,0.72,0,1)' }}
     >
       <div ref={contentRef} className="space-y-3">{children}</div>
@@ -201,9 +203,10 @@ function PointCard({ label, folded, onUnfold, children }) {
  * `slim` (short landscape): folded, one line, to fit with the species' folded bar.
  * `saved` is the user's corners: if this point is one, its pin, name, species and notes show under the title, with «Editar».
  */
-export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange }) {
+export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange, sample = null }) {
   const { t } = useApp()
-  const [state, setState] = useState({ status: 'loading', data: null, error: null })
+  // `sample`: an answer already in hand (the design-system page shows this panel with example data and asks the server nothing)
+  const [state, setState] = useState(sample ? { status: 'ready', data: sample, error: null } : { status: 'loading', data: null, error: null })
   const [attempt, setAttempt] = useState(0)
   const [mode, setMode] = useState('idle')
   // Hiding the sheet (its handle, a drag down) folds it to its title bar; only its cross removes the point from the map
@@ -226,6 +229,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   const speciesRows = useSpeciesRows()
 
   useEffect(() => {
+    if (sample) return undefined
     const ctrl = new AbortController()
     setState({ status: 'loading', data: null, error: null })
     fetchPointForest(point.lat, point.lon, { signal: ctrl.signal })
@@ -235,7 +239,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         setState({ status: 'error', data: null, error })
       })
     return () => ctrl.abort()
-  }, [point.lat, point.lon, attempt])
+  }, [point.lat, point.lon, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = state.data
   const title = d?.toponym?.label ?? formatCoords(point)
@@ -280,7 +284,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
             onClick={requestClose}
             aria-label={t.obsPointRemove}
             title={t.obsPointRemove}
-            className={`w-[40px] h-[40px] flex items-center justify-center rounded-xl text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${small ? '-my-[10px] -mr-2' : sheet ? '-mt-[6px] -mr-2' : ''}`}
+            className={`w-[40px] h-[40px] flex items-center justify-center rounded-lg text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${small ? '-my-[10px] -mr-2' : sheet ? '-mt-[6px] -mr-2' : ''}`}
           ><X size={20} aria-hidden="true" /></button>
           {!sheet && (
             <button
@@ -289,14 +293,14 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
               aria-label={t.obsSheetHandle}
               aria-expanded={!shownFolded}
               title={t.obsSheetHandle}
-              className={`-mr-2.5 w-[40px] h-[40px] flex items-center justify-center rounded-xl text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${small ? '-my-[10px]' : ''}`}
+              className={`-mr-2.5 w-[40px] h-[40px] flex items-center justify-center rounded-lg text-cream hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60 ${small ? '-my-[10px]' : ''}`}
             >{shownFolded ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}</button>
           )}
         </div>
       </div>
 
       {corner && (
-        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden bg-coffee/40 [[data-theme=light]_&]:bg-bar/20 [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
+        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
           {/* The title (with the pencil to edit on its right), then the pin beside the kind and the name */}
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>
@@ -305,7 +309,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
               onClick={() => setMode('edit')}
               aria-label={t.obsSavedEdit}
               title={t.obsSavedEdit}
-              className="shrink-0 p-2 rounded-xl text-cream/80 hover:text-cream hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40"
+              className="shrink-0 p-2 rounded-lg text-cream/80 hover:text-cream hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40"
             >
               <span aria-hidden="true" className="block [&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.pencil}</span>
             </button>
@@ -314,7 +318,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
             <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />
             <div className="min-w-0">
               {corner.kind && corner.kind !== DEFAULT_KIND && (
-                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light">{t[kindMeta(corner.kind).labelKey]}</p>
+                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-cream">{t[kindMeta(corner.kind).labelKey]}</p>
               )}
               <h3 className="text-sm font-semibold leading-tight text-cream break-words">{corner.name}</h3>
             </div>
@@ -361,25 +365,18 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
       <PointHabitat habitat={d?.habitat} compact loading={state.status === 'loading'} />
 
       {/* The two things to do with a point: look at it (the zone below the map) and keep it. Saved already: the corner above has its own «Editar». */}
-      <div className={`grid gap-2 ${corner ? '' : 'grid-cols-2'}`}>
-        <button
-          type="button"
-          onClick={() => onObserve(point)}
-          className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-xl bg-white text-[var(--nav-active)] [[data-theme=light]_&]:bg-[var(--nav-active)] [[data-theme=light]_&]:text-white text-sm font-semibold hover:brightness-95 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
-        >
-          <Binoculars size={16} aria-hidden="true" />
-          {t.obsPointObserveShort}
-        </button>
+      <div className="grid gap-2">
         {!corner && (
           <button
             type="button"
             onClick={() => setMode('create')}
-            className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-xl border border-cream/60 text-cream text-sm font-medium hover:bg-cream/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+            className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           >
             <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(false)}</span>
             {t.obsSaveZoneButton}
           </button>
         )}
+        <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
       <CornerModals mode={mode} setMode={setMode} onClose={() => setMode('idle')} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />

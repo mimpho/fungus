@@ -25,7 +25,8 @@ let clusterLoad = null
 const ensureCluster = () => (clusterLoad ??= import('leaflet.markercluster').catch(err => { clusterLoad = null; throw err }))
 
 // Leaflet draws SVG outside React's DOM: colours are literal hex, never CSS vars
-// (see the Leaflet entry in memory/gotchas.md).
+// (see the Leaflet entry in memory/gotchas.md). The literals below (the observed point, the reticle, the cluster discs) are therefore
+// commented exceptions: #f4ebe1 is a warm cream, #4a7c59 is --chart-good, #2f5d3f the clusters' green, #1e2419 the reticle's halo.
 const OBSERVED_STYLE = { radius: 10, color: '#f4ebe1', weight: 2, fillColor: '#4a7c59', fillOpacity: 0.95 }
 // The point just picked: the same ring-with-ticks icon as the zone's «Coordenadas» fact (lucide `Crosshair`, same geometry), cream over a
 // dark halo so it reads on satellite, streets and relief. Hex literals: Leaflet draws it outside the React DOM.

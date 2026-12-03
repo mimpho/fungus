@@ -2,7 +2,7 @@
 
 Intelligent mushroom foraging prediction system for Spain.
 
-**Version**: v7.9 · **Frontend**: `fungus-ashen.vercel.app` · **API**: `fungus-api.onrender.com`
+**Version**: v7.10 · **Frontend**: `fungus-ashen.vercel.app` · **API**: `fungus-api.onrender.com`
 
 ---
 
@@ -150,6 +150,7 @@ POST /api/v1/images/set-order                 ← admin only
 | v7.7 | ✅ | Meteo layers, temperature: the day's maximum, mean or minimum on the map, corrected by altitude, and the three in the point card |
 | v7.8 | ✅ | Meteo layers, wind: the day's mean wind or maximum gust on the map with direction arrows, and all three in the point card |
 | v7.9 | ✅ | One date for the observed zone: a date slider and the species always in sight, from about 165 days back to a week ahead; weather, calendar and chart follow it |
+| v7.10 | ✅ | Colour palette and design system: every colour of the app is a token (or a commented exception), an admin page with the palette and the real components, a new look in dark and light for the Observatory's surfaces, buttons, scores and edibility badges |
 
 **Next epics** — ordered by priority, no version number: it is assigned when the epic is merged into `main` (see `system/workflows.spec.md`).
 

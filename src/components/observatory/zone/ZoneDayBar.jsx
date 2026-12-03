@@ -26,7 +26,7 @@ export function ZoneDayBar({ zone, limits, series, calendar, onChange }) {
   if (!limits) {
     return (
       <div data-testid="zone-day-bar" aria-busy="true" style={{ height }}>
-        <div aria-hidden="true" className="h-full rounded-xl bg-cream/[0.06] animate-pulse" />
+        <div aria-hidden="true" className="h-full rounded-lg bg-cream/[0.06] animate-pulse" />
       </div>
     )
   }

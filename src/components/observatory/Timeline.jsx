@@ -8,7 +8,7 @@ import {
 } from '../../lib/timeline'
 
 // Literal colours, like the chart: the bars are drawn from numbers and look the same in both themes.
-const BAR_COLOR = { rain: '#4a8fb8', temp: '#d08a3c', hum: '#4a8fb8', wind: '#7b8794' }
+const BAR_COLOR = { rain: 'var(--chart-rain)', temp: 'var(--chart-air)', hum: 'var(--chart-rain)', wind: 'var(--chart-wind)' }
 const TAB_LABEL = { score: 'obsTlScore', rain: 'obsTlRain', temp: 'obsTlTemp', hum: 'obsTlHum', wind: 'obsTlWind' }
 const EDGE_PX = 20   // how close to an edge a press grabs it instead of moving the window
 const BAR_AREA = 62  // px of the tallest bar
@@ -150,11 +150,11 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         })}
         <span
           aria-hidden="true"
-          className="absolute top-0 bottom-[18px] border-y-2 border-bar bg-cream/[0.06] pointer-events-none"
+          className="absolute top-0 bottom-[18px] border-y-2 border-cream/80 bg-cream/[0.06] pointer-events-none"
           style={{ left: `${left}%`, width: `${right - left}%` }}
         />
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}>‹</span>
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-bar text-white flex items-center justify-center text-sm font-bold pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}>›</span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0L0 5l7 5z" fill="currentColor" /></svg></span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 0l7 5-7 5z" fill="currentColor" /></svg></span>
         {marker !== null && (
           <span
             aria-hidden="true"
@@ -181,7 +181,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
           <button
             type="button"
             onClick={onToday}
-            className="shrink-0 px-2.5 py-0.5 rounded-xl glass obs-btn text-cream text-xs font-medium hover:[background-color:var(--ui-surface-hover)] transition-all"
+            className="shrink-0 px-2.5 py-0.5 rounded-lg bg-[var(--nav-active)] text-white text-xs font-medium hover:brightness-110 transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             {t.obsTlToday}
           </button>

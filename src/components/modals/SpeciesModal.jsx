@@ -1,3 +1,4 @@
+// Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes.
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { mockFamilies } from '../../data/families' // MOCK PERMANENTE — sin endpoint de familias planificado (v4.5)
@@ -213,7 +214,7 @@ export function SpeciesModal({ species, onClose }) {
         ref={modalRef}
         onScroll={() => setScrolled((modalRef.current?.scrollTop ?? 0) > (heroRef.current?.offsetHeight ?? 224) * 0.85)}
         className="sm:my-8 rounded-2xl max-w-4xl w-full anim-scale modal-inner"
-        style={{ background: MODAL.bg }}
+        style={MODAL.surface}
         onClick={e => e.stopPropagation()}>
 
         {/* Mini-barra sticky */}
@@ -225,10 +226,10 @@ export function SpeciesModal({ species, onClose }) {
           </div>
           <div className="flex gap-1.5 shrink-0">
             <button onClick={() => toggleFavorite(species)}
-              className={`p-2 rounded-xl transition-all ${isFav ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'text-cream/50 hover:text-red-400 hover:[background-color:var(--ui-surface-hover)]'}`}>
+              className={`p-2 rounded-lg transition-all ${isFav ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'text-cream/50 hover:text-red-400 hover:[background-color:var(--ui-surface-hover)]'}`}>
               {IC.heart(isFav)}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-xl text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
+            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-lg text-cream/50 hover:text-cream hover:[background-color:var(--ui-surface-hover)] transition-all">{IC.close}</button>
           </div>
         </div>
 
@@ -255,10 +256,10 @@ export function SpeciesModal({ species, onClose }) {
           </div>
           <div className="absolute top-4 right-4 flex gap-2">
             <button onClick={(e) => { e.stopPropagation(); toggleFavorite(species) }}
-              className={`p-2 rounded-xl transition-all ${isFav ? 'bg-red-500/20 text-red-400' : 'bg-black/40 text-white/50 hover:text-red-400'}`}>
+              className={`p-2 rounded-lg transition-all ${isFav ? 'bg-red-500/20 text-red-400' : 'bg-black/40 text-white/50 hover:text-red-400'}`}>
               {IC.heart(isFav)}
             </button>
-            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-xl bg-black/40 text-white/80 hover:text-white transition-all">{IC.close}</button>
+            <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all">{IC.close}</button>
           </div>
         </div>
 
@@ -274,7 +275,7 @@ export function SpeciesModal({ species, onClose }) {
                 setSelectedSpecies(null)
                 setSelectedFamily(family)
               }}
-                className="glass px-4 py-2 rounded-xl text-sm text-muted hover:text-coffee-light transition-colors">
+                className="btn-secondary px-4 py-2 text-sm hover:text-coffee-light transition-colors">
                 🔬 {t.ver_familia}: {detail.family}
               </button>
             )}
@@ -446,9 +447,9 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="60" height="40" viewBox="0 0 60 40" className="mx-auto">
-                        <ellipse cx="30" cy="35" rx="28" ry="5" fill="rgba(139,111,71,0.3)" />
-                        <path d="M5,32 Q15,10 30,8 Q45,10 55,32" fill="rgba(139,111,71,0.6)" stroke="rgba(196,160,107,0.5)" strokeWidth="1" />
-                        <ellipse cx="30" cy="32" rx="27" ry="4" fill="rgba(139,111,71,0.4)" />
+                        <ellipse cx="30" cy="35" rx="28" ry="5" fill="rgba(var(--earth-rgb),0.3)" />
+                        <path d="M5,32 Q15,10 30,8 Q45,10 55,32" fill="rgba(var(--earth-rgb),0.6)" stroke="rgba(var(--gold-rgb),0.5)" strokeWidth="1" />
+                        <ellipse cx="30" cy="32" rx="27" ry="4" fill="rgba(var(--earth-rgb),0.4)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoSombrero}</h4>
@@ -464,8 +465,8 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="30" height="60" viewBox="0 0 30 60" className="mx-auto">
-                        <rect x="10" y="5" width="10" height="45" rx="4" fill="rgba(139,111,71,0.5)" stroke="rgba(196,160,107,0.4)" strokeWidth="1" />
-                        <ellipse cx="15" cy="52" rx="14" ry="5" fill="rgba(139,111,71,0.25)" />
+                        <rect x="10" y="5" width="10" height="45" rx="4" fill="rgba(var(--earth-rgb),0.5)" stroke="rgba(var(--gold-rgb),0.4)" strokeWidth="1" />
+                        <ellipse cx="15" cy="52" rx="14" ry="5" fill="rgba(var(--earth-rgb),0.25)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoPie}</h4>
@@ -481,9 +482,9 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="50" height="50" viewBox="0 0 50 50" className="mx-auto">
-                        <circle cx="25" cy="25" r="22" fill="none" stroke="rgba(139,111,71,0.5)" strokeWidth="1.5" strokeDasharray="4 2" />
-                        <circle cx="25" cy="25" r="16" fill="rgba(244,235,225,0.08)" />
-                        <path d="M10,25 Q25,10 40,25 Q25,40 10,25" fill="rgba(139,111,71,0.2)" />
+                        <circle cx="25" cy="25" r="22" fill="none" stroke="rgba(var(--earth-rgb),0.5)" strokeWidth="1.5" strokeDasharray="4 2" />
+                        <circle cx="25" cy="25" r="16" fill="rgba(var(--ink-warm-rgb),0.08)" />
+                        <path d="M10,25 Q25,10 40,25 Q25,40 10,25" fill="rgba(var(--earth-rgb),0.2)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoCarne}</h4>

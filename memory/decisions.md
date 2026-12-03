@@ -4,6 +4,46 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## The score's green and red are lifted so every band takes the dark ink (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, test 2 of two):** in dark, «Excelente» `#448165` → `#4fa07c` and «Malo» `#a0514b` → `#db726a` (OKLCH, same hue, chroma +25 %, lightness up to 4.55:1 with `#2b2a1f`); the five bands share one ink. In light, the orange and the red are a little more saturated (`#ee8f4f`, `#e46a62`). **Why:** the two darkest bands were the only ones with a white ink. **Cost:** «Malo» is a salmon now, no longer a maroon; the heat layer's low band (opacity 0.34) should be looked at on the satellite. **Discarded:** the same chroma (`#609d80`, `#ce7a72`).
+
+---
+
+## The active species' card is outlined in gold; «Guardar rincón» is a call to action (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, option A of two):** the selected species' card gets a 2 px outline in `--color-coffee-light` (the gold of the timeline's marker), not a thicker olive one: olive means «press», the gold says «selected». The dashed forecast line of the day bar stops using the gold (grey, as its track). In the observed zone the saved-corner card for an unsaved point is only a `BigCta` «Guardar rincón» with the line «Recuerda el punto, etiqueta setas y añade notas» and five scenes (the pin alone, tags, note, photos, the place stamped with a heart), the whole card being the button on the ground surface; the long paragraph is gone. **Discarded:** olive at 3 px (B).
+
+---
+
+## Edibility badges take the score bands' colours (2026-12-02, `feat/design-system`, T4 started)
+
+**Decision (Marcos, option C of five side by side):** a soft tint (16 %) of the matching score band, cream text and a dot in the band's full colour. Mapping: excelente = high (green), comestible = good (lime), precaución = ok (yellow), tóxica = mid (orange), mortal = low (red); «No comestible» stays neutral (stone), outside the score scale. The species' name coloured by edibility (`nameColor`) keeps a coloured text: `--ui-edib-*-text` now points to the band's text tone.
+
+**Why:** the vivid emerald and teal looked like a second green next to the softer score, and six badge texts were under 4.5:1; cream on the tints is 7.2–10.5:1 in both themes. **Also:** mortal and «Malo» now share the red; the solid variant over photos (`edib-solid-*`) keeps the old vivid colours for now. **Discarded:** solid fill (A), band-coloured text (B), outline (D), dot only (E).
+
+---
+
+## Ramps: the light theme's olives stay literals for now (2026-12-02, `feat/design-system`, T1)
+
+**Decision (Marcos, from a table, option A):** `--stone-*`, `--olive-*` and `--ground-*` hold the dark theme's colours at their steps; light's olives (`#758847`, `#667739`) and its map surface stay as commented literals in `tokens.css` until T4.
+
+**Why:** they have more chroma than olive-500, so they cannot be steps of one smooth ramp without changing pixels, and T1 is visually neutral. **Discarded:** a separate `--olive-light-*` pair (B), redefining light on the ramp (C, changes it); both can come back in T4.
+
+---
+
+## Stone, olive and ground: three colour families, and what each one is for (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, after side-by-side proposals):** the dark theme's colours come in three families, named after what they look like: **piedra / stone** (dark brownish neutral: page, modals, the map's navigation and its cards), **olivo / olive** (yellowish green: what is active and the primary buttons; the species' sheet and the zone's filters) and **tierra / ground** (yellowish brown, the khaki: the point's sheet and the saved corner, «Mi rincón»). Rule: stone is where you navigate, olive what you filter or press, ground what is yours. Token names: `--surface-stone`, `--surface-olive`, `--surface-ground` (and `--stone-*`, `--olive-*`, `--ground-*` as ramps in the PRD of the epic, not built yet). The ground was chosen as «caqui» (option A) over «humus» and «suelo».
+
+**Why:** the names `coffee/40` and `--color-bar` no longer matched their colours (a greenish opaque; a gold that became olive), three tokens held the same colour (`--color-search-bg`, `--map-surface`, the highlighted card) and nine buttons carried a hardcoded gold hover. **Discarded:** olive for every sheet of the map (it stops meaning «you can act»), all stone (the map loses its warmth).
+
+**Buttons (same session):** the main call to action of the map is not a classic button («Observar zona», «Ver ficha»: `BigCta`, a stone block with an animated illustration, chosen between five proposals; the photo of the zone was discarded because it competes with the satellite map and does not fit mixed forests); the secondary actions are a dark veil (18 %) with `0.5rem` radius and 44 px; on the coloured cards, translucent white at 15 % (primary) and a 2 px outline of the same white (secondary). The translucent white lowers the text contrast on the ground card (3.9:1 with white text, under 4.5): Marcos prefers the look; the option to darken the ground one step is left open.
+
+**Scores and text:** the score bands are 80 % of their chroma, with the dark ink on «Regular» (`#d58b54`); the map's heat layer and its legend follow (their opacity may need raising on the satellite); the text cream is `#f8f2ec`. Light is unchanged by all of this.
+
+---
+
 ## The forecast's chance of rain is stored per cell and shown on the point's forecast card (2026-12-01, `feat/observatory-precip-probability`)
 
 **Decision (Marcos, from a table, «forecast card of the point»):** keep `precipitation_probability_max` for the cells' forecast days (`climate_cell_history.precip_prob_pct`) and write it next to the millimetres on each forecast day, as `· 70 %`.
@@ -1451,3 +1491,88 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** cutting an epic branch from `main` and squash-merging into it (the PRD's first plan, 2026-11-29); renaming the branch to `epic/observatory-zone-time` before the PR (agreed on 2026-11-30 and dropped the same day: more steps, and whether the `epic/*` ruleset lets a push create the branch was not verified).
 
 **Effect:** `main` keeps the epic's commits one by one (code and docs per task) under the merge commit, instead of a single squashed commit.
+
+---
+
+## Dark score colours: white ink, a darker set for small pills, a lighter yellow for the map (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, with side-by-side options):** in dark the five bands take a white ink. Large text (24 px and up) needs 3:1, so the fills sit at 3.05:1 (`#4fa07c`, `#889b4d`, `#ab9202`, `#cc824b`, `#f5645d`); the 12 px pills need 4.5:1 and use `--ui-score-*-fill-sm` (the same hues, darker). The yellow is the most vivid that holds 3:1 with white (OKLCH hue 97, chroma at the gamut's limit); the red has its chroma raised to 0.18. The map's heat layer keeps a lighter yellow (`MAP_HEX.ok`, `#e0c11a`) and the legends show the layer's colours.
+
+**Why:** a yellow bright enough to look yellow cannot hold white (`#e0c11a` is 1.8:1), so with white it always drifts to ochre. Marcos accepted that for the pills but not for the map: `hard-light` over dark forest multiplied the dark yellow into a brown, and the layer carries no text.
+
+**Discarded:** a dark ink on the yellow only (tried; Marcos wants white everywhere); 14 px bold for `sm` (it is not WCAG large text: that is 18.66 px bold); a yellow below 3:1 (fails AA even for large text); changing the satellite's blend mode (it would change every colour).
+
+**Effect:** the pill's «Aceptable» and the map's differ in tone. `BAND_HEX` must follow the fills, `MAP_HEX` is theirs plus the yellow.
+
+---
+
+## Edibility badges: 42 % tint and solid badges in the score tones (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, with a four-strength comparison):** the tinted badges (dot) take 42 % of their band's colour, not 16 %; the solid ones (over photos) use the small-pill score fills as literals with white ink.
+
+**Why:** at 16 % «Comestible», «Precaución» and «Tóxica» hardly differed on the dark card, and the old solid set (emerald, teal, amber, orange, red) had two near-identical oranges and no link to the scores.
+
+**Discarded:** 30 % (still close between neighbours) and 55 % (heavy); a dark ink on the yellow solid badge (kept as an option if «Precaución» and «Comestible», both dark olives in white ink, are still too alike).
+
+**Unverified:** the 42 % tint in light, with the dark ink.
+
+---
+
+## Rain chart in the map's colours; the timeline's window in cream (2026-12-02, `feat/design-system`)
+
+**Decision (Marcos, tried live):** the accumulated rain's line and fill use the map's 21-day scale as opaque colours with the fill at 32 %; the timeline window's grips and frame are `cream` at 80 % with triangular glyphs.
+
+**Why:** a fill that goes from transparent to blue blends with the card and looked washed out; the score chart already works as opaque colours under a low fill opacity. Olive and then gold grips added colour to a control that should read as one white-ish window.
+
+**Discarded:** the scale's translucent stops for the fill; gold grips (they competed with the day marker); pure white (heavier than any text).
+
+**Unverified:** both in light, and the rain tab with a very low and a very high peak in the window.
+
+---
+
+## Light theme: the three sheets tinted at 38 %, as in dark (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos, with a 20/30/38/46 % comparison):** in light the species' sheet and the zone's filters are the green, the point's sheet and the saved-corner card the earth, both at 38 % over the cream; the bar stays cream. Months of fruiting in earth; «Ver ficha» icon an edible-versus-toxic scene; save buttons as `btn-secondary` under the call to action.
+
+**Why:** dark has three surfaces (stone, olive, ground) and light had one cream with a 20 % green that read too pale. 46 % was heavy for the muted text; 38 % keeps the dark ink and its 50 % tone legible.
+
+**Discarded:** an earth call to action in place of the stone block (Marcos dropped it); the other icon sketches (lens, section with ruler, microscope, spore print: they did not match the set's flat plates); a white arrow on the light card (it vanished on the earth).
+
+**Unverified:** the chip «Boleto» (olive) over the olive filters, the desktop filters panel now opaque, `.glass` blocks inside the corner card, and the olive «Observar zona» button over the earth sheet.
+
+
+---
+
+## Observatory colour literals: tokens only where the colour follows the design (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos):** a literal becomes a token when it is a UI or data colour; it stays literal, with a comment, when it is black at an alpha (shadows, scrims), a Leaflet vector or marker colour (Leaflet cannot read CSS variables), interpolated channels, or an illustration's palette (`BigCtaScenes.jsx`). A literal that matches no token gets a new token with its exact value, never a rounded one. `--surface-filters` and `--map-bar-surface` (pure aliases) are removed; `--color-search-bg` and `--map-surface` stay because in light they differ from `--surface-olive` and `--surface-stone`.
+
+**Why:** the epic's goal for T3 was no pixel moved; rounding would have mixed refactor and palette decisions, which are T4's. The map is dark in both themes, so its ink and controls need fixed tokens (`--map-ink`…), not `--color-cream`.
+
+**Discarded:** tokens for black shadows (one value, no theme, no role to retune); the five score colours of the big call to action's scenes as `var(--ui-score-*-fill)` (in light the scene would change colour).
+
+**Unverified:** the Observatory (map, charts, filters, calendar, big call to action) in dark and light by eye.
+
+---
+
+## Palette decisions: gold, ground, light olives and the positive green (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos, recommendation applied):** gold `#d4b57c` in dark and cream for text on the ground; the ground stays `ground-500`; light's `--nav-active` and `--color-bar-hover` are `olive-500` and `--color-bar` keeps `#758847` for fills without white text; light positive green `#047857`; status colours listed on the page, not changed.
+
+**Why:** each change reaches 4.5:1 where text sits on it (gold on stone 5.3, olive with white 5.0, positive on cream 5.1). Darkening the ground to fix its muted text would have equalled `ground-600`, the saved-corner button, and lost that contrast. No gold reaches 4.5:1 on the ground (best 3.3), so text there is cream.
+
+**Discarded:** a lighter gold `#ddc795` (too close to `--color-muted`); `olive-400` for light (4.1:1, still under); deriving the status colours from the score fills (the dark green would drop from 5.4:1 to 3.3:1 on stone).
+
+**Unverified:** by eye, in dark and light: the lighter gold on the switch, badge and strip, the olive buttons in light, and the positive green where it is used (15 places).
+
+---
+
+## T5 stays in this epic; fixed tokens for the rest of the app's literals (2026-12-03, `feat/design-system`)
+
+**Decision (Marcos):** the rest of the app (outside `articles/` and `components/admin/`) is migrated in `feat/design-system`, same method as T3; the species' icons use fixed brown and gold tokens (`--earth-rgb`, `--gold-rgb`), so light does not change.
+
+**Why:** two of the three weeks of the window were still free, and the method was proven on the Observatory. A fixed token keeps «no pixel moves» true; following the theme would have changed the icons in light.
+
+**Discarded:** `--color-coffee-rgb` for the icons (it is another brown in light); tokens for black and white alphas (no role to retune).
+
+**Unverified:** by eye, the screens that use the changed literals, in dark and light.

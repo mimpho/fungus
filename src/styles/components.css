@@ -1,3 +1,4 @@
+/* Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes. */
 /* ── UI components — reusable class-based patterns ───────────────────────── */
 
 /* ── Hover lift (cards) ───────────────────────────────────────────────────── */
@@ -41,7 +42,7 @@
   color: var(--color-cream) !important;
 }
 [data-theme="light"] .obs-btn:hover {
-  background: rgb(136 133 87 / 25%) !important;
+  background: color-mix(in srgb, var(--ui-nav-active-text) 25%, transparent) !important;   /* light only: rgb(136 133 87) at 25 % */
 }
 
 /* ── Progress bar ─────────────────────────────────────────────────────────── */

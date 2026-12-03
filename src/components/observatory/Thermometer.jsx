@@ -139,7 +139,7 @@ export function Thermometer({ snap, note = null, dated = false }) {
               <li key={c.code} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2.5 text-sm">
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${c.sign === '+' ? 'score-fill-good' : 'score-fill-low'}`}
+                  className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${c.sign === '+' ? 'score-fill-good' : 'score-fill-low'} score-fill-sm`}
                 >
                   {c.sign === '+' ? '+' : '−'}
                 </span>

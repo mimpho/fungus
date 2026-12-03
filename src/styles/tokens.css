@@ -13,43 +13,122 @@
   /* Fixed tokens — same in both themes */
   --color-positive: #059669;
   --color-green-f: #4a7c59;
-  --color-bar: #887b4b;
+  --color-bar: var(--olive-500);   /* dark: olive (the active tab, chip and primary buttons); light overrides it */
+  --color-bar-hover: var(--olive-400);   /* hover of a bg-bar button */
   --color-coffee: #8b6f47;
   --color-danger: #dc2626;
   --color-warning: #d97706;
 
   /* Dark theme (default) */
-  --color-bg-deep: #0f1f18;
-  --color-bg: #2b3529;
-  --color-modal: #30372a;
-  --color-cream: #f4ebe1;
+  --color-bg-deep: var(--stone-800);   /* the map's ground while its tiles load (was a bottle green, #0f1f18) */
+  --color-bg: var(--stone-800);        /* no web component reads it today (was a green, #2b3529) */
+  --color-modal: #3b3c38;
+  --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
-  --color-coffee-light: #c4a06b;
-  --color-search-bg: #4c5240;
+  --color-coffee-light: #d4b57c;   /* the gold of accents: 5.3:1 on stone (was #c4a06b, 4.2:1); on the ground no gold reaches 4.5:1, so text there is cream */
+  --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light has its own cream (#e8e2d4) */
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
   --glass-warm-border: rgba(139, 111, 71, 0.20);
-  --glass-olive: rgba(63, 73, 59, 0.50);
-  --glass-olive-80: rgba(63, 73, 59, 0.80);
-  --glass-olive-92: rgba(63, 73, 59, 0.92);
-  --modal-overlay: #232522d9;
+  --glass-olive: rgba(68, 69, 62, 0.50);
+  --glass-olive-80: rgba(68, 69, 62, 0.80);
+  --glass-olive-92: rgba(68, 69, 62, 0.92);
+  /* Modals take the cards' idea: the backdrop is the page's gradient at 90 %, the dialog is glass with the cards' shadow */
+  --modal-overlay: linear-gradient(135deg,
+    color-mix(in srgb, var(--gradient-a) 90%, transparent) 0%,
+    color-mix(in srgb, var(--gradient-b) 90%, transparent) 50%,
+    color-mix(in srgb, var(--gradient-c) 90%, transparent) 100%);
+  --modal-surface: var(--stone-800);   /* opaque stone, one step darker than the page's stone-700 so the dialog stands out from its backdrop */
+  --modal-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   --border-default: rgba(255, 255, 255, 0.08);
   --border-accent: rgba(196, 160, 107, 0.15);
-  --gradient-a: rgb(43, 53, 41);
-  --gradient-b: rgb(61, 69, 54);
-  --gradient-c: rgb(67, 66, 28);
+  --gradient-a: rgb(62, 58, 53);
+  --gradient-b: rgb(63, 64, 58);
+  --gradient-c: rgb(61, 62, 48);
 
   /* [generated:css-vars:end] */
 
   /* Hand-authored — not generated */
+
+  /* ── Palette: three ramps, 50 (lightest) → 900 (darkest) ─────────────────
+     Raw colours with no role: components never use them, the semantic tokens below point to them.
+     Same hue per family (OKLCH), lightness and chroma varied. The same in both themes.
+     Measured from the dark theme: stone-700, olive-500 and ground-500 are the anchors (2026-12-02);
+     the steps marked «today» are exact colours the app already used, kept at their step so the
+     refactor changes no pixel; the rest are a first proposal, tuned on the design-system page (T2/T4). */
+  /* Stone (piedra): dark brownish neutral — page, modals, the map's navigation and cards */
+  --stone-50:  #f5f5f3;
+  --stone-100: #dad9d6;
+  --stone-200: #bebdba;
+  --stone-300: #a4a29f;
+  --stone-400: #8a8884;
+  --stone-500: #716f6a;
+  --stone-600: #595751;
+  --stone-700: #42403a;   /* anchor: the map's surface */
+  --stone-800: #383731;   /* today: the modal's surface */
+  --stone-900: #1b1b18;
+  /* Olive (olivo): yellowish green — active states, primary buttons, the filters' sheet */
+  --olive-50:  #f4f7ec;
+  --olive-100: #d7dbc9;
+  --olive-200: #bac1a6;
+  --olive-300: #9ea684;
+  --olive-400: #78834c;   /* today: hover of the olive button */
+  --olive-500: #6a7443;   /* anchor: the active tab, chip and primary buttons */
+  --olive-600: #51543d;   /* today: the filters' and species' sheet, the search field (less chroma than 500 and 700) */
+  --olive-700: #3f4230;
+  --olive-800: #2d2f22;
+  --olive-900: #1a1c12;
+  /* Ground (tierra): yellowish brown, the khaki — what is yours (the point's sheet, the saved corner) */
+  --ground-50:  #f8f5ee;
+  --ground-100: #ddd7cb;
+  --ground-200: #c3bbaa;
+  --ground-300: #aa9f89;
+  --ground-400: #91846a;
+  --ground-500: #796a4b;   /* anchor: the point's sheet and the saved corner */
+  --ground-600: #645639;   /* today: the button on the saved corner */
+  --ground-700: #4a4029;
+  --ground-800: #352c1a;
+  --ground-900: #201a0b;
+
   --glass-warm-thumb: rgba(139, 111, 71, 0.40);
 
   /* RGB channels for Tailwind opacity modifiers (text-cream/60 etc.) */
-  --color-cream-rgb: 244, 235, 225;   /* #f4ebe1 */
+  --color-cream-rgb: 248, 242, 236;   /* #f8f2ec (a bit lighter than before, #f4ebe1, for legibility) */
   --color-muted-rgb: 217, 205, 161;   /* #d9cda1 */
-  --color-modal-rgb: 48, 55, 42;      /* #30372a */
-  --color-bar-rgb:   136, 123, 75;    /* #887b4b */
+  --color-modal-rgb: 59, 60, 56;      /* #3b3c38 */
+  --color-bar-rgb:   106, 116, 67;    /* #6a7443 */
   --color-coffee-rgb: 139, 111, 71;   /* #8b6f47 */
+
+  /* ── Fixed colours (T3): the same in both themes, not redeclared in the light block ──
+     The map is dark whichever theme the page has, so its ink and controls cannot follow --color-cream. */
+  --color-white:        #ffffff;
+  --map-ink-rgb:        248, 242, 236;   /* #f8f2ec, the dark theme's cream: credits, focus ring, popup border */
+  --map-ink:            rgb(var(--map-ink-rgb));
+  --gold-rgb:           196, 160, 107;   /* #c4a06b, the old gold: map controls and the species' icons (fixed; --color-coffee-light follows the palette) */
+  --earth-rgb:          139, 111, 71;    /* #8b6f47, the dark theme's --color-coffee: popup button, species' icons, placeholders */
+  --green-f-rgb:        74, 124, 89;     /* #4a7c59 = --color-green-f, for translucent fills and borders */
+  --warning-rgb:        217, 119, 6;     /* #d97706 = --color-warning */
+  --sand-rgb:           217, 205, 161;   /* #d9cda1, the dark theme's --color-muted, fixed */
+  --ink-warm-rgb:       244, 235, 225;   /* #f4ebe1, the older warm cream: placeholder text */
+  --select-option-bg:   #30372a;         /* the options of the admin gallery's selects */
+  --infographic-bg:     #0e1a0a;         /* the article infographic's panel */
+  --heatmap-very-good:  #7a9e3a;         /* the dashboard map's legend: «muy bueno» */
+  --heatmap-best:       #2d6640;         /* … «excelente»; «bueno» is --color-warning */
+  --map-control-bg:     rgba(30, 42, 26, 0.88);   /* the expand button over the map */
+  --cta-arrow-bg:       rgb(255 255 255 / 15%);   /* the arrow of the big call to action: translucent white in both themes */
+
+  /* Chart colours (observed zone's charts, day bar, events): data colours, the same in both themes */
+  --chart-rain:       #4a8fb8;
+  --chart-air:        #d08a3c;
+  --chart-soil:       #8a6a45;
+  --chart-soil-dark:  #5a3b1e;
+  --chart-range-red:  #e5484d;
+  --chart-acc-blue:   #2f7fe8;
+  --chart-good:       var(--color-green-f);
+  --chart-warn:       #c98a40;
+  --chart-wind:       #7b8794;
+  --chart-wind-line:  #c9d0d8;
+  --ink-dark:         #2b2a1f;   /* dark ink on the light fills (the season strip's months in dark); the light theme's --color-cream value */
 
   /* ── Semantic UI tokens — dark ───────────────────────────────────────────
      Describe *intent*, not color. Components use these, never primitives.
@@ -67,17 +146,17 @@
 
   /* Nav active state */
   --ui-nav-active-bg:        rgba(217, 206, 161, 0.10);
-  --ui-nav-active-text:      #d9cea1;
+  --ui-nav-active-text:      var(--color-muted);   /* was #d9cea1, one digit off --color-muted */
   /* Nav / general hover */
   --ui-nav-hover-bg:         rgba(255, 255, 255, 0.05);
 
   /* Filter panel — inactive pill / select */
-  --ui-filter-pill-bg:       rgba(255, 255, 255, 0.04);
-  --ui-filter-pill-text:     #f4ebe1;
-  --ui-filter-pill-border:   1px solid rgba(255, 255, 255, 0.08);
-  --ui-filter-select-bg:     rgba(255, 255, 255, 0.04);
-  --ui-filter-select-text:   #f4ebe1;
-  --ui-filter-select-border: 1px solid rgba(255, 255, 255, 0.08);
+  --ui-filter-pill-bg:       var(--btn-secondary);
+  --ui-filter-pill-text:     #f8f2ec;
+  --ui-filter-pill-border:   none;
+  --ui-filter-select-bg:     var(--btn-secondary);
+  --ui-filter-select-text:   #f8f2ec;
+  --ui-filter-select-border: none;
 
   /* Tabs switcher */
   --ui-tabs-bg:              var(--glass-white);
@@ -99,70 +178,84 @@
   --ui-text-muted:           rgba(var(--color-cream-rgb), 0.50);
 
   /* ── Edibility badges ────────────────────────────────────────────────────
-     Semantic tokens for edibility level badges.
-     Dark: light text on semi-transparent dark background.
+     Semantic tokens for edibility level badges (2026-12-02, option C): a tint of the matching score band's colour (42 %; 30 % for the neutral one),
+     cream text (--ui-edib-ink) and a dot in the band's full colour; excelente = high, comestible = good, precaucion = ok,
+     toxico = mid, mortal = low. `-text` is the band's text tone, for a species' name coloured by its edibility.
      ─────────────────────────────────────────────────────────────────────── */
-  --ui-edib-excelente-bg:    rgba(16, 185, 129, 0.15);   /* green, 15%         */
-  --ui-edib-excelente-text:  #34d399;                     /* light green        */
-  --ui-edib-excelente-dot:   #34d399;
-  --ui-edib-excelente-solid: #059669;                     /* solid green        */
+  --ui-edib-ink:             var(--color-cream);   /* the badge's text, in both themes */
+  --ui-edib-excelente-bg:  color-mix(in srgb, var(--ui-score-high-fill) 42%, transparent);
+  --ui-edib-excelente-text:var(--ui-score-high-text);   /* the species' name coloured by its edibility */
+  --ui-edib-excelente-dot: var(--ui-score-high-fill);
+  --ui-edib-excelente-solid: #318462;   /* the small score fill, a literal: white ink in both themes */
 
-  --ui-edib-comestible-bg:   rgba(20, 184, 166, 0.15);   /* teal, 15%          */
-  --ui-edib-comestible-text: #2dd4bf;                     /* light teal         */
-  --ui-edib-comestible-dot:  #2dd4bf;
-  --ui-edib-comestible-solid:#0d9488;                     /* solid teal         */
+  --ui-edib-comestible-bg: color-mix(in srgb, var(--ui-score-good-fill) 42%, transparent);
+  --ui-edib-comestible-text:var(--ui-score-good-text);   /* the species' name coloured by its edibility */
+  --ui-edib-comestible-dot:var(--ui-score-good-fill);
+  --ui-edib-comestible-solid:#6b7d2e;   /* the small score fill, a literal: white ink in both themes */
 
-  --ui-edib-precaucion-bg:   rgba(245, 158, 11, 0.15);   /* amber, 15%         */
-  --ui-edib-precaucion-text: #fbbf24;                     /* light amber        */
-  --ui-edib-precaucion-dot:  #fbbf24;
-  --ui-edib-precaucion-solid:#d97706;                     /* solid amber        */
+  --ui-edib-precaucion-bg: color-mix(in srgb, var(--ui-score-ok-fill) 42%, transparent);
+  --ui-edib-precaucion-text:var(--ui-score-ok-text);   /* the species' name coloured by its edibility */
+  --ui-edib-precaucion-dot:var(--ui-score-ok-fill);
+  --ui-edib-precaucion-solid:#897501;   /* the small score fill, a literal: white ink in both themes */
 
-  --ui-edib-neutral-bg:      rgba(100, 116, 139, 0.15);  /* blue-grey, 15%     */
-  --ui-edib-neutral-text:    #94a3b8;                     /* light blue-grey    */
-  --ui-edib-neutral-dot:     #94a3b8;
+  --ui-edib-neutral-bg:      color-mix(in srgb, var(--stone-500) 30%, transparent);   /* not an edible level: stays neutral, out of the score scale */
+  --ui-edib-neutral-text:    var(--stone-200);
+  --ui-edib-neutral-dot:     var(--stone-500);
   --ui-edib-neutral-solid:   #475569;                     /* solid blue-grey    */
 
-  --ui-edib-toxico-bg:       rgba(249, 115, 22, 0.15);   /* orange, 15%        */
-  --ui-edib-toxico-text:     #fb923c;                     /* light orange       */
-  --ui-edib-toxico-dot:      #fb923c;
-  --ui-edib-toxico-solid:    #ea580c;                     /* solid orange       */
+  --ui-edib-toxico-bg:     color-mix(in srgb, var(--ui-score-mid-fill) 42%, transparent);
+  --ui-edib-toxico-text:   var(--ui-score-mid-text);   /* the species' name coloured by its edibility */
+  --ui-edib-toxico-dot:    var(--ui-score-mid-fill);
+  --ui-edib-toxico-solid:    #ab642c;   /* the small score fill, a literal: white ink in both themes */
 
-  --ui-edib-mortal-bg:       rgba(220, 38, 38, 0.15);    /* red, 15%           */
-  --ui-edib-mortal-text:     #f87171;                     /* light red          */
-  --ui-edib-mortal-dot:      #ef4444;                     /* mid red            */
-  --ui-edib-mortal-solid:    #b91c1c;                     /* solid red          */
+  --ui-edib-mortal-bg:     color-mix(in srgb, var(--ui-score-low-fill) 42%, transparent);
+  --ui-edib-mortal-text:   var(--ui-score-low-text);   /* the species' name coloured by its edibility */
+  --ui-edib-mortal-dot:    var(--ui-score-low-fill);
+  --ui-edib-mortal-solid:    #d2433f;   /* the small score fill, a literal: white ink in both themes */
 
   /* ── Score bands (0-100) — see src/lib/scoreBands.js ─────────────────── */
-  --ui-score-high-bar:       #34d399;   /* light green — ≥85          */
-  --ui-score-high-text:      #34d399;
-  --ui-score-good-bar:       #887b4b;   /* gold (--color-bar) — ≥70   */
-  --ui-score-good-text:      #c4a06b;   /* light gold (--color-coffee-light) */
-  --ui-score-ok-bar:         #f59e0b;   /* amber — ≥55                */
-  --ui-score-ok-text:        #fbbf24;   /* light amber                */
-  --ui-score-mid-bar:        #f97316;   /* orange — ≥30 (Regular)     */
-  --ui-score-mid-text:       #fb923c;   /* light orange               */
-  --ui-score-low-bar:        #ef4444;   /* red — <30 (Malo)           */
-  --ui-score-low-text:       #f87171;   /* light red                  */
+  /* The chart's lines and band names, the day selector's bars: the same hues as the fills below (softened 2026-12-02);
+     the -text ones are lighter so they read as text on the dark cards */
+  --ui-score-high-bar:       #4fa07c;   /* ≥85 */
+  --ui-score-high-text:      #8bbfa5;
+  --ui-score-good-bar:       #889b4d;   /* ≥70 */
+  --ui-score-good-text:      #bfd18e;
+  --ui-score-ok-bar:         #ab9202;   /* ≥55 */
+  --ui-score-ok-text:        #e8cc84;
+  --ui-score-mid-bar:        #cc824b;   /* ≥30 (Regular) */
+  --ui-score-mid-text:       #efae80;
+  --ui-score-low-bar:        #f5645d;   /* <30 (Malo) */
+  --ui-score-low-text:       #e9a39b;
 
   /* Score fills: the pill (components/ui/ScorePill.jsx), the calendar's days and every score bar. Soft tones,
-     a set per theme; each has its own ink, ≥4.5:1. Dark: white, except on the yellow and the lime, set apart
-     from the orange and from the page, which take the dark ink. */
-  --ui-score-high-fill:      #328462;
+     a set per theme; each has its own ink. Dark (2026-12-02): the fills reach 3:1 with a white ink («ok» is the most vivid yellow that holds 3:1 with white) (WCAG large text: the pills of 24 px and up, the figures); the small pills (12 px, 4.5:1 needed) use the darker -fill-sm set instead. */
+  --ui-score-high-fill:      #4fa07c;
   --ui-score-high-ink:       #ffffff;
-  --ui-score-good-fill:      #9cb44c;
-  --ui-score-good-ink:       #2b2a1f;
-  --ui-score-ok-fill:        #d9a62e;
-  --ui-score-ok-ink:         #2b2a1f;
-  --ui-score-mid-fill:       #af6226;
+  --ui-score-good-fill:      #889b4d;
+  --ui-score-good-ink:       #ffffff;
+  --ui-score-ok-fill:        #ab9202;
+  --ui-score-ok-ink:         #ffffff;
+  --ui-score-mid-fill:       #cc824b;
   --ui-score-mid-ink:        #ffffff;
-  --ui-score-low-fill:       #ab4742;
+  --ui-score-low-fill:       #f5645d;
   --ui-score-low-ink:        #ffffff;
+
+  /* Small pills (score-pill-sm, 12 px): the same hues, darker, white ink at ≥4.5:1 */
+  --ui-score-high-fill-sm:   #318462;
+  --ui-score-good-fill-sm:   #6b7d2e;
+  --ui-score-ok-fill-sm:     #897501;
+  --ui-score-mid-fill-sm:    #ab642c;
+  --ui-score-low-fill-sm:    #d2433f;
 
   /* Observatory map navigation (epic/observatory-navigation). The floating controls of the map share
      one surface; the active tab, the open Vista button and the panel switch use the tokens below. */
-  --map-surface:          var(--color-search-bg);
-  --map-bar-surface:      #394235;   /* the phone's bottom bar: the header's colour (--glass-olive over the page's gradient, at its middle), opaque */
-  --nav-active:           #766a3e;   /* the design's gold-brown, darker than --color-bar for 4.5:1 with white */
+  /* Three surfaces (stone, olive, ground), as in the observed zone: stone for the map's navigation and its cards (rail, tabs, panels, Vista,
+     zoom, search), olive for the active species' sheet and the zone's filters, ground for the point's sheet and the saved corner */
+  --surface-stone:        var(--stone-700);
+  --surface-olive:        var(--olive-600);
+  --surface-ground:       var(--ground-500);
+  --map-surface:          var(--surface-stone);
+  --nav-active:           var(--color-bar);   /* dark: the same olive as every active state; light has its own darker olive for 4.5:1 with white */
   --switch-on:            var(--color-coffee-light);
   --switch-off:           rgba(var(--color-cream-rgb), 0.25);
   --switch-thumb-on:      var(--map-surface);
@@ -170,6 +263,17 @@
   --switch-thumb-shadow:  none;
   --count-badge-bg:       var(--color-coffee-light);   /* «Ver listado» count (Zonas): solid, as in the design */
   --count-badge-text:     #22281d;                     /* 6.3:1 on #c4a06b */
+  --btn-secondary:        rgb(0 0 0 / 18%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
+  --btn-secondary-hover:  rgb(0 0 0 / 28%);
+  --btn-card:             rgb(255 255 255 / 15%);   /* the primary button on a coloured card (point sheet, species sheet): translucent white */
+  --btn-card-hover:       rgb(255 255 255 / 22%);
+  --btn-card-ink:         #ffffff;
+  --btn-card-outline:     rgb(255 255 255 / 15%);   /* the border of the secondary button, the same white */
+  --btn-card-outline-hover: rgb(255 255 255 / 8%);
+  --btn-round:            rgb(0 0 0 / 8%);    /* the round ‹ › arrows: a lighter veil than the secondary button; the same in both themes */
+  --btn-round-hover:      rgb(0 0 0 / 14%);
+  --surface-featured:     var(--surface-ground);   /* the saved-corner card: the ground (khaki) surface, opaque */
+  --surface-featured-action: var(--ground-600);   /* the button on it */
   --shadow-float:         0 4px 16px rgba(0, 0, 0, 0.45);   /* floating controls: search, buttons, rail, zoom, panels */
   --shadow-bottom:        0 -4px 16px rgba(0, 0, 0, 0.15);  /* bars and sheets attached to the bottom edge */
 
@@ -206,7 +310,7 @@
   /* The day selector's weekly bars of Condiciones: the five score bands, from green to red. `good` takes
      the lighter gold here: the bar's dark one disappears on the map's surface. */
   --meteo-bar-high: var(--ui-score-high-bar);
-  --meteo-bar-good: var(--ui-score-good-text);
+  --meteo-bar-good: var(--ui-score-good-bar);
   --meteo-bar-ok:   var(--ui-score-ok-bar);
   --meteo-bar-mid:  var(--ui-score-mid-bar);
   --meteo-bar-low:  var(--ui-score-low-bar);
@@ -231,6 +335,8 @@
   --glass-olive-80: rgba(255, 255, 255, 0.85);
   --glass-olive-92: rgba(255, 255, 255, 0.95);
   --modal-overlay: rgba(200, 195, 180, 0.75);
+  --modal-surface: var(--color-modal);   /* light keeps its white panel */
+  --modal-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   --border-default: rgba(0, 0, 0, 0.10);
   --border-accent: rgba(139, 111, 71, 0.20);
   --gradient-a: rgb(240, 237, 230);
@@ -241,6 +347,7 @@
   --color-cream-rgb:  43, 42, 31;     /* #2b2a1f */
   --color-muted-rgb:  107, 96, 69;    /* #6b6045 */
   --color-modal-rgb:  255, 255, 255;  /* white panel */
+  /* Light keeps #758847 for --color-bar (decoration and fills without white text: 3.9:1 with white); its text-bearing olives (--nav-active, --color-bar-hover) are olive-500 since T4 */
   --color-bar:        #758847;        /* light theme variant, more olive-green (barLight in shared/colors.ts) */
   --color-bar-rgb:    117, 136, 71;   /* #758847 — was 117, 136, 75, a typo that drew #75884b */
   --color-coffee-rgb: 107, 79, 42;    /* #6b4f2a */
@@ -248,8 +355,8 @@
   /* ── Semantic UI tokens — light ─────────────────────────────────────────── */
 
   /* Positive accent — dark green readable on light backgrounds */
-  --ui-accent-positive:        #059669;
-  --ui-accent-positive-subtle: rgba(5, 150, 105, 0.10);
+  --ui-accent-positive:        #047857;   /* 5.1:1 on the cream (was #059669, 3.5:1) */
+  --ui-accent-positive-subtle: rgba(4, 120, 87, 0.10);
 
   /* Star / follow accent — amber-700 on a pale amber tint: yellow-400 on light is unreadable */
   --ui-star-bg:   rgb(199 151 55 / 12%);
@@ -287,32 +394,11 @@
   /* Muted text — dark on light bg */
   --ui-text-muted:           rgba(var(--color-cream-rgb), 0.50);
 
-  /* ── Edibility badges — light overrides ─────────────────────────────────
-     Darker text/dots for readability on light backgrounds.
-     ─────────────────────────────────────────────────────────────────────── */
-  --ui-edib-excelente-bg:    rgba(5, 150, 105, 0.12);
-  --ui-edib-excelente-text:  #047857;   /* dark green       */
-  --ui-edib-excelente-dot:   #059669;   /* mid green        */
-
-  --ui-edib-comestible-bg:   rgba(13, 148, 136, 0.12);
-  --ui-edib-comestible-text: #0f766e;   /* dark teal        */
-  --ui-edib-comestible-dot:  #0d9488;   /* mid teal         */
-
-  --ui-edib-precaucion-bg:   rgba(217, 119, 6, 0.12);
-  --ui-edib-precaucion-text: #b45309;   /* dark amber       */
-  --ui-edib-precaucion-dot:  #d97706;   /* mid amber        */
-
-  --ui-edib-neutral-bg:      rgba(71, 85, 105, 0.12);
-  --ui-edib-neutral-text:    #334155;   /* dark blue-grey   */
-  --ui-edib-neutral-dot:     #475569;   /* mid blue-grey    */
-
-  --ui-edib-toxico-bg:       rgba(234, 88, 12, 0.12);
-  --ui-edib-toxico-text:     #c2410c;   /* dark orange      */
-  --ui-edib-toxico-dot:      #ea580c;   /* mid orange       */
-
-  --ui-edib-mortal-bg:       rgba(185, 28, 28, 0.12);
-  --ui-edib-mortal-text:     #991b1b;   /* very dark red    */
-  --ui-edib-mortal-dot:      #b91c1c;   /* dark red         */
+  /* ── Edibility badges — light ────────────────────────────────────────────
+     The five levels follow the score bands, which have their own light values (no override needed here). */
+  --ui-edib-neutral-bg:      color-mix(in srgb, var(--stone-400) 30%, transparent);
+  --ui-edib-neutral-text:    var(--stone-700);
+  --ui-edib-neutral-dot:     var(--stone-400);
 
   /* ── Score — light overrides ─────────────────────────────────────────── */
   --ui-score-high-bar:       #059669;   /* mid green        */
@@ -327,22 +413,28 @@
   --ui-score-low-text:       #b91c1c;   /* dark red         */
   --meteo-bar-good:          var(--ui-score-good-bar);
   /* Score fills — light: lighter tones of the dark theme's (the same hue and chroma in OKLCH), under the theme's
-     ink (≥5:1). `ok` keeps a stronger yellow, apart from `mid`'s orange */
+     ink (≥4.5:1). `ok` keeps a stronger yellow, apart from `mid`'s orange. `mid` and `low` a little more saturated on 2026-12-02
+     (#ee8f4f 6.0:1 and #e46a62 4.5:1 with the dark ink), so the thermometer, the pills and the calendar read less pale */
   --ui-score-high-fill:      #6dbd98;
   --ui-score-high-ink:       #2b2a1f;
   --ui-score-good-fill:      #a3bc54;
   --ui-score-good-ink:       #2b2a1f;
   --ui-score-ok-fill:        #f0b429;
   --ui-score-ok-ink:         #2b2a1f;
-  --ui-score-mid-fill:       #ed9b62;
+  --ui-score-mid-fill:       #ee8f4f;
   --ui-score-mid-ink:        #2b2a1f;
-  --ui-score-low-fill:       #e67c74;
+  --ui-score-low-fill:       #e46a62;
   --ui-score-low-ink:        #2b2a1f;
+  /* Small pills in light: the dark ink already passes, so the same fills */
+  --ui-score-high-fill-sm:   var(--ui-score-high-fill);
+  --ui-score-good-fill-sm:   var(--ui-score-good-fill);
+  --ui-score-ok-fill-sm:   var(--ui-score-ok-fill);
+  --ui-score-mid-fill-sm:   var(--ui-score-mid-fill);
+  --ui-score-low-fill-sm:   var(--ui-score-low-fill);
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */
-  --map-bar-surface:      var(--map-surface); /* here the map's surface is already the header's colour */
-  --nav-active:           #667739;   /* olive darker than --color-bar (#758847, 3.9:1): 4.9:1 with white text */
+  --nav-active:           var(--olive-500);   /* olive darker than --color-bar (#758847, 3.9:1): 5.0:1 with white text (was #667739, 4.9:1) */
   --switch-on:            var(--color-bar);
   --switch-off:           rgba(var(--color-cream-rgb), 0.35);
   --switch-thumb-on:      #ffffff;
@@ -350,5 +442,17 @@
   --switch-thumb-shadow:  0 1px 2px rgba(0, 0, 0, 0.35);
   --count-badge-bg:       var(--color-coffee-light);   /* #8b6030 */
   --count-badge-text:     #ffffff;                     /* 5.3:1 on #8b6030 */
+  --surface-featured:     var(--surface-ground);   /* the saved-corner card: the earth, as in dark */
+  --surface-featured-action: var(--ground-600);   /* its button: the darker earth, as in dark */
+  --surface-olive:        color-mix(in srgb, var(--color-bar) 38%, var(--map-surface));   /* the zone's filters and the species' sheet: the green at 38 % over the cream, opaque */
+  --surface-ground:       color-mix(in srgb, var(--ground-500) 38%, var(--map-surface));   /* the point's sheet: the earth at 38 % over the cream, opaque; the species' sheet does the same with the green (TINT) */
+  --btn-card:             var(--nav-active);   /* light keeps the olive button with white text */
+  --btn-card-hover:       color-mix(in srgb, var(--nav-active) 88%, black);
+  --btn-card-ink:         #ffffff;
+  --btn-card-outline:     var(--nav-active);
+  --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
+  --btn-secondary:        rgb(0 0 0 / 7%);
+  --btn-secondary-hover:  rgb(0 0 0 / 12%);
+  --color-bar-hover:      var(--olive-500);   /* was #667739 */
 }
 /* [generated:light-theme:end] */

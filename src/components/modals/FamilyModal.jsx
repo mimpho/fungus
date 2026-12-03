@@ -23,13 +23,13 @@ export function FamilyModal({ family, onClose, onViewSpecies }) {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center modal-outer"
       style={{ background: MODAL.overlay, backdropFilter: 'blur(8px)', overflowY: 'auto' }} onClick={onClose}>
       <div className="sm:my-8">
-        <div className="rounded-2xl max-w-2xl w-full anim-scale modal-inner" onClick={e => e.stopPropagation()} style={{ background: MODAL.bg, maxHeight: '85vh', overflowY: 'auto' }}>
+        <div className="rounded-2xl max-w-2xl w-full anim-scale modal-inner" onClick={e => e.stopPropagation()} style={{ ...MODAL.surface, maxHeight: '85vh', overflowY: 'auto' }}>
           <div className="p-6 flex items-center justify-between">
             <div>
               <p className="text-muted text-xs uppercase tracking-widest mb-1">{t.familiaMicologica}</p>
               <h2 className="font-display text-3xl text-cream">{familyName}</h2>
             </div>
-            <button onClick={onClose} className="p-2 rounded-xl hover:bg-white/10 text-cream/60 transition-colors">{IC.close}</button>
+            <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/10 text-cream/60 transition-colors">{IC.close}</button>
           </div>
 
           <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">

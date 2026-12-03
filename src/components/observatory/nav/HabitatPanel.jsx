@@ -25,7 +25,7 @@ export function HabitatPanel({ active, onChange, loaded = true, view = 'forest',
   ]
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label={t.obsHabKind} className="flex gap-[2px] p-[3px] rounded-[10px] bg-cream/[0.08]">
+      <div role="group" aria-label={t.obsHabKind} className="flex gap-[2px] p-[3px] rounded-lg bg-cream/[0.08]">
         {segments.map(seg => {
           const selected = seg.id === view
           return (

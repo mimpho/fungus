@@ -11,9 +11,9 @@
 /* ── Leaflet popup: fungus theme ──────────────────────────────────────────── */
 .fungus-popup .leaflet-popup-content-wrapper {
   background: var(--color-modal);
-  border: 1px solid rgba(244, 235, 225, 0.10);
+  border: 1px solid rgba(var(--map-ink-rgb), 0.10);
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);   /* black shadows (here and below) stay literal: black at an alpha is the same in both themes */
   padding: 0;
   color: var(--color-cream);
 }
@@ -31,8 +31,8 @@
 }
 
 .fungus-popup .popup-zone-btn:hover {
-  background: rgba(139, 111, 71, 0.35) !important;
-  border-color: rgba(196, 160, 107, 0.5) !important;
+  background: rgba(var(--earth-rgb), 0.35) !important;
+  border-color: rgba(var(--gold-rgb), 0.5) !important;
 }
 
 /* Visible on touch only — on desktop the zone opens by clicking the pin */
@@ -48,8 +48,8 @@
   top: 10px;
   right: 10px;
   z-index: 999;
-  background: rgba(30, 42, 26, 0.88);
-  border: 1px solid rgba(196, 160, 107, 0.30);
+  background: var(--map-control-bg);
+  border: 1px solid rgba(var(--gold-rgb), 0.30);
   border-radius: 10px;
   padding: 10px;
   color: var(--color-coffee-light);
@@ -63,8 +63,8 @@
 }
 
 .map-expand-btn:hover {
-  background: rgba(196, 160, 107, 0.18);
-  border-color: rgba(196, 160, 107, 0.55);
+  background: rgba(var(--gold-rgb), 0.18);
+  border-color: rgba(var(--gold-rgb), 0.55);
   transform: scale(1.08);
 }
 
@@ -73,16 +73,16 @@
   height: 18px;
 }
 
-/* Map credits (leaflet.css is imported after this file, hence the extra class to win on specificity): cream text (#f4ebe1) with no background, a dark halo to read on any base map, and lifted 5px off the tab bar (literal colours: they must not follow the theme) */
+/* Map credits (leaflet.css is imported after this file, hence the extra class to win on specificity): cream text (--map-ink) with no background, a dark halo to read on any base map, and lifted 5px off the tab bar (fixed tokens, not --color-cream: they must not follow the theme) */
 .leaflet-container .leaflet-control-attribution.leaflet-control {
   background: transparent;
-  color: #f4ebe1; /* the dark theme's --color-cream, as a literal: the map is dark in both themes, so the variable (dark in the light theme) cannot be used */
+  color: var(--map-ink); /* the dark theme's cream as a fixed token: the map is dark in both themes, so --color-cream (dark ink in light) cannot be used */
   padding: 3px 10px;
   margin-bottom: 5px;
-  text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 2px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 2px rgba(0, 0, 0, 0.9);   /* literal black halo: it reads on any base map */
 }
 .leaflet-container .leaflet-control-attribution.leaflet-control a {
-  color: #f4ebe1;
+  color: var(--map-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -111,7 +111,7 @@
 /* One surface for every floating control of the map (search, tabs, panels, Vista, zoom, point card,
    hints): the search's own background, so they all read as one family over the satellite image */
 .map-surface { background: var(--map-surface); } /* token in src/styles/tokens.css, per theme */
-.map-bar-surface { background: var(--map-bar-surface); }
+.map-bar-surface { background: var(--map-surface); } /* the phone's bottom bar: the same surface as every navigation one */
 
 /* Phone layout: Leaflet's bottom controls (the credits) sit on top of whatever the column holds (bar and sheets) unless they fit
    beside it; the page sets how high */
@@ -119,3 +119,57 @@
 /* Narrow maps: the credits at the left, wrapping before they reach «My location» at the right of the same row */
 .obs-credits-left .leaflet-container .leaflet-bottom.leaflet-right { right: auto; left: 0; }
 .obs-credits-left .leaflet-container .leaflet-control-attribution.leaflet-control { float: left; margin-right: 0; max-width: var(--obs-credits-max); }
+
+/* ── The big call to action (BigCta.jsx): «Observar zona» in the point's card, «Ver ficha» in the species' sheet ───────────────────────────
+   A stone block (the navigation colour) with a small illustration, the title in the display face, a line and an arrow. The illustration is a
+   loop of four scenes (12 s): each card falls in from above with a fade, stays in the middle and keeps falling while it fades out. When the
+   button appears, in order: the first scene falls in (0 s), the text rises from below (0.45 s and 0.6 s), the arrow slides in from the right
+   (0.95 s). With «reduce motion»: the first scene, still, and no movement. */
+.cta-big {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 88px;
+  padding: 12px 14px 12px 108px; border: 0; border-radius: 14px; text-align: left; cursor: pointer;
+  background: var(--surface-stone); color: var(--color-white); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: filter 0.15s ease; outline: none;
+}
+.cta-big:hover:not(:disabled) { filter: brightness(1.12); }
+/* The call to action as a whole card (the saved corner's invitation): the ground surface the featured card has, the theme's own ink, no shadow */
+.cta-big--card { background: var(--surface-featured); color: var(--color-cream); border-radius: 16px; box-shadow: none; min-height: 96px; }
+/* On the card the arrow is the theme's own ink, not white: translucent cream in dark, translucent dark ink in light */
+.cta-big--card .cta-big__arrow { background: rgba(var(--color-cream-rgb), 0.15); }
+.cta-big--card .cta-big__arrow svg { stroke: var(--color-cream); }
+.cta-big:focus-visible { box-shadow: 0 0 0 2px rgba(var(--map-ink-rgb), 0.6); }
+.cta-big:disabled { opacity: 0.6; cursor: default; }
+.cta-big__ill { position: absolute; left: 13px; top: 50%; width: 80px; height: 80px; overflow: visible; transform: translateY(-52%) rotate(-7deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+.cta-big__body { flex: 1; min-width: 0; }
+.cta-big__title { display: block; font-size: 24px; line-height: 1; font-weight: 600; }
+.cta-big__sub { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; opacity: 0.85; }
+.cta-big__arrow { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--cta-arrow-bg); }   /* translucent white in both themes: --btn-card is solid olive in light */
+.cta-big__arrow svg { width: 18px; height: 18px; fill: none; stroke: var(--color-white); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.cta-big__scene { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cta-fall 12s infinite; }
+.cta-big__scene--1 { animation-delay: 3s; }
+.cta-big__scene--2 { animation-delay: 6s; }
+.cta-big__scene--3 { animation-delay: 9s; }
+@keyframes cta-fall {
+  0%       { opacity: 0; transform: translateY(-20px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  5%       { opacity: 1; transform: translateY(0); }
+  20%      { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  25%, 100% { opacity: 0; transform: translateY(20px); }
+}
+.cta-big--n5 .cta-big__scene { animation-name: cta-fall-5; animation-duration: 15s; }
+.cta-big--n5 .cta-big__scene--4 { animation-delay: 12s; }
+@keyframes cta-fall-5 {
+  0%       { opacity: 0; transform: translateY(-20px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  4%       { opacity: 1; transform: translateY(0); }
+  16%      { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  20%, 100% { opacity: 0; transform: translateY(20px); }
+}
+.cta-big__title { animation: cta-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.45s both; }
+.cta-big__sub   { animation: cta-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.6s both; }
+.cta-big__arrow { animation: cta-slide 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.95s both; }
+@keyframes cta-rise  { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes cta-slide { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cta-big__scene, .cta-big__title, .cta-big__sub, .cta-big__arrow { animation: none; }
+  .cta-big__scene--0 { opacity: 1; }
+}

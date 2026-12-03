@@ -1,3 +1,4 @@
+/* Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes. */
 /* ── Semantic utility classes ─────────────────────────────────────────────────
    Theme-aware classes that resolve via --ui-* tokens.
    Never use Tailwind primitive classes (text-emerald-*, text-amber-*, etc.)
@@ -10,12 +11,12 @@
 .bg-accent-positive-subtle   { background-color: var(--ui-accent-positive-subtle); }
 
 /* ── Edibility badges ─────────────────────────────────────────────────────── */
-.edib-excelente  { background-color: var(--ui-edib-excelente-bg);  color: var(--ui-edib-excelente-text); }
-.edib-comestible { background-color: var(--ui-edib-comestible-bg); color: var(--ui-edib-comestible-text); }
-.edib-precaucion { background-color: var(--ui-edib-precaucion-bg); color: var(--ui-edib-precaucion-text); }
-.edib-neutral    { background-color: var(--ui-edib-neutral-bg);    color: var(--ui-edib-neutral-text); }
-.edib-toxico     { background-color: var(--ui-edib-toxico-bg);     color: var(--ui-edib-toxico-text); }
-.edib-mortal     { background-color: var(--ui-edib-mortal-bg);     color: var(--ui-edib-mortal-text); }
+.edib-excelente  { background-color: var(--ui-edib-excelente-bg);  color: var(--ui-edib-ink); }
+.edib-comestible { background-color: var(--ui-edib-comestible-bg); color: var(--ui-edib-ink); }
+.edib-precaucion { background-color: var(--ui-edib-precaucion-bg); color: var(--ui-edib-ink); }
+.edib-neutral    { background-color: var(--ui-edib-neutral-bg);    color: var(--ui-edib-ink); }
+.edib-toxico     { background-color: var(--ui-edib-toxico-bg);     color: var(--ui-edib-ink); }
+.edib-mortal     { background-color: var(--ui-edib-mortal-bg);     color: var(--ui-edib-ink); }
 
 /* ── Edibility dots (solid color, no background) ──────────────────────────── */
 .edib-dot-excelente  { background-color: var(--ui-edib-excelente-dot); }
@@ -50,6 +51,12 @@
 .score-fill-mid   { background-color: var(--ui-score-mid-fill);  color: var(--ui-score-mid-ink); }
 .score-fill-low   { background-color: var(--ui-score-low-fill);  color: var(--ui-score-low-ink); }
 /* The pill's shape. Its size is in em, so each size only sets the type */
+/* Small text (12 px) needs 4.5:1, so it takes the darker -fill-sm of each band */
+.score-fill-sm.score-fill-high { background-color: var(--ui-score-high-fill-sm); }
+.score-fill-sm.score-fill-good { background-color: var(--ui-score-good-fill-sm); }
+.score-fill-sm.score-fill-ok   { background-color: var(--ui-score-ok-fill-sm); }
+.score-fill-sm.score-fill-mid  { background-color: var(--ui-score-mid-fill-sm); }
+.score-fill-sm.score-fill-low  { background-color: var(--ui-score-low-fill-sm); }
 .score-pill       { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap;
                     min-width: 1.75em; padding: 0.12em 0.28em; border-radius: 0.28em; line-height: 1; font-weight: 700;
                     font-variant-numeric: lining-nums tabular-nums; }
@@ -77,3 +84,23 @@
   --color-muted-rgb: 255, 255, 255;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45), 0 0 2px rgba(0, 0, 0, 0.35);
 }
+
+/* ── Featured card — highlighted blocks (Desa el racó, the saved corner) ──── */
+.surface-featured { background-color: var(--surface-featured); --nav-active: var(--surface-featured-action); } /* its action button (bg-[var(--nav-active)]) takes the darker tone of the card's family */
+
+/* ── Secondary button — one veil over any surface (Ver mi rincón, Ver datos en tabla, selects). Height (the 44 px touch target) and radius are part of it; the padding stays with the caller ── */
+.btn-secondary        { min-height: 44px; border-radius: 0.5rem; background-color: var(--btn-secondary); color: var(--color-cream); transition: background-color 0.15s ease; }
+.btn-secondary:hover  { background-color: var(--btn-secondary-hover); }
+
+/* ── Field — a text field next to a secondary button: the same veil and radius, no border at rest and a 2 px ring on focus ── */
+.field-veil           { min-height: 44px; border-radius: 0.5rem; background-color: var(--btn-secondary); color: var(--color-cream); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.15s ease; }
+.field-veil:focus-visible { box-shadow: inset 0 0 0 2px rgba(var(--color-cream-rgb), 0.6); }
+
+/* A card inside a ground (point) sheet: the secondary veil, so it reads as a card and not as the sheet itself */
+.surface-nested { background-color: var(--btn-secondary); }
+
+/* ── Buttons on a coloured card (the point's and the species' sheets): no white. Primary = translucent white; secondary = a 2 px outline of the same white ── */
+.btn-card         { background-color: var(--btn-card); color: var(--btn-card-ink); transition: background-color 0.15s ease; }
+.btn-card:hover   { background-color: var(--btn-card-hover); }
+.btn-card-outline { border: 2px solid var(--btn-card-outline); color: var(--color-cream); transition: background-color 0.15s ease; }
+.btn-card-outline:hover { background-color: var(--btn-card-outline-hover); }

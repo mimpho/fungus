@@ -41,6 +41,18 @@ List of species-to-species relationships stored in `extra_data.confusions` (JSON
 
 ## Frontend architecture
 
+**Ramp**
+A family of ten colour steps (50–900) in `src/styles/tokens.css`: `--stone-*`, `--olive-*`, `--ground-*`. Semantic tokens point into it; components never use a step.
+
+**Semantic token**
+A CSS custom property that names a role, not a colour (`--surface-featured`, `--btn-secondary`, `--ui-score-high-fill`). Has a dark value and, where it differs, a light one. Components use these.
+
+**Fixed token**
+A token declared only in `:root` so it is the same in both themes (`--map-ink`, `--chart-*`, `--color-white`). For what must not follow the theme, such as the dark map.
+
+**Commented exception**
+A colour literal (hex or `rgb()`) left in the code on purpose, with a comment saying why: black or white at an alpha, what Leaflet draws, raster scales, illustrations. The rule and the list are in `system/project.spec.md`, «Design system».
+
 **ModalRenderer**
 Component at `src/components/modals/ModalRenderer.jsx`. The sole modal navigation authority in the app. Listens to context changes (`selectedZone`, `selectedSpecies`, etc.) and calls `navigate()`. No other component should call `navigate()` to open or close modals.
 

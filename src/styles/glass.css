@@ -1,3 +1,4 @@
+/* Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes. */
 /* ── Glass morphism surfaces ──────────────────────────────────────────────── */
 
 .glass {
@@ -75,8 +76,8 @@
 .filter-dropdown-light select,
 .filter-dropdown-light input[type="text"] {
   color: var(--color-cream);
-  background: rgba(244, 235, 225, 0.08);
-  border-color: rgba(244, 235, 225, 0.20);
+  background: rgba(var(--map-ink-rgb), 0.08);
+  border-color: rgba(var(--map-ink-rgb), 0.20);
 }
 
 .filter-dropdown-light select option {

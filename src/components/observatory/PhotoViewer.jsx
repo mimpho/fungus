@@ -115,7 +115,7 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
       tabIndex={-1}
       data-obs-dialog=""
       className="fixed inset-0 z-[250] flex flex-col outline-none"
-      style={{ background: 'rgba(0,0,0,0.96)' }}
+      style={{ background: 'rgba(0,0,0,0.96)' /* literal: a black backdrop, the same in both themes */ }}
       onClick={() => { if (mode === 'view') onClose() }}
     >
       <div className="flex items-center justify-between px-6 py-4 shrink-0" onClick={e => e.stopPropagation()}>

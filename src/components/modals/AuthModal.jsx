@@ -1,3 +1,4 @@
+// The four #4285F4/#34A853/#FBBC05/#EA4335 fills are Google's logo: brand colours, commented exceptions of the colour tokens (T5).
 // =====================================================
 // AuthModal — modal de login / registro
 // Se abre cuando el usuario intenta guardar favs o seguir zonas sin estar logado,
@@ -136,7 +137,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
       style={{ background: MODAL.overlay, backdropFilter: 'blur(8px)' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="relative rounded-2xl w-full max-w-sm p-6 anim-scale" style={{ background: MODAL.bg }}>
+      <div className="relative rounded-2xl w-full max-w-sm p-6 anim-scale" style={MODAL.surface}>
 
         {/* Close — absolute para no empujar la imagen */}
         <button onClick={onClose} className="absolute top-4 right-4 text-cream/40 hover:text-cream transition-colors p-1">
@@ -185,7 +186,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
               required
               autoComplete="email"
               placeholder="hola@ejemplo.com"
-              className="w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
+              className="w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
             />
           </div>
 
@@ -201,7 +202,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
               required
               autoComplete={isLogin ? 'current-password' : 'new-password'}
               placeholder={isLogin ? '••••••••' : t.minPass ?? 'Mínimo 8 caracteres'}
-              className="w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
+              className="w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
             />
             {isLogin && (
               <button
@@ -230,7 +231,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
                     required
                     autoComplete="given-name"
                     placeholder="Maria"
-                    className="w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
+                    className="w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
                   />
                 </div>
                 <div>
@@ -244,7 +245,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
                     required
                     autoComplete="family-name"
                     placeholder="García"
-                    className="w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
+                    className="w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
                   />
                 </div>
               </div>
@@ -259,7 +260,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
                   onChange={e => setBirthDate(e.target.value)}
                   autoComplete="bday"
                   max={new Date().toISOString().split('T')[0]}
-                  className="w-full surface-input rounded-xl px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
+                  className="w-full surface-input rounded-lg px-4 py-2.5 text-cream text-sm outline-none focus:ring-1 focus:ring-bar/50 transition-all"
                 />
               </div>
             </>
@@ -282,7 +283,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl text-sm font-medium bg-bar hover:bg-[#a0834d] text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full py-3 rounded-lg text-sm font-medium bg-bar hover:bg-bar-hover text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading
               ? '...'
@@ -327,7 +328,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
             {/* min-h matches the submit button (py-3 + text-sm line-height ≈ 48px).
                 bg on googleBtnRef fills the container edges so the Google iframe's
                 negative margins don't bleed through before the overlay starts. */}
-            <div className="relative w-full rounded-xl overflow-hidden min-h-[48px] flex items-center justify-center">
+            <div className="relative w-full rounded-lg overflow-hidden min-h-[48px] flex items-center justify-center">
               <div
                 ref={googleBtnRef}
                 className="w-full flex justify-center"
@@ -339,11 +340,11 @@ export function AuthModal({ initialTab = 'login', onClose }) {
 
               {/* Opaque two-layer overlay — covers Google's white button completely */}
               <div
-                className="absolute inset-0 pointer-events-none select-none rounded-xl"
+                className="absolute inset-0 pointer-events-none select-none rounded-lg"
                 style={{ background: 'var(--color-modal)' }}
               >
                 <div
-                  className={`w-full h-full flex items-center justify-center gap-3 py-3 text-sm font-medium surface-subtle text-cream transition-opacity rounded-xl ${googleLoading ? 'opacity-60' : ''}`}
+                  className={`w-full h-full flex items-center justify-center gap-3 py-3 text-sm font-medium surface-subtle text-cream transition-opacity rounded-lg ${googleLoading ? 'opacity-60' : ''}`}
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

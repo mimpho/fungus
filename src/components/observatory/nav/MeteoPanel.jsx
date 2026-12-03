@@ -16,7 +16,7 @@ export function MeteoPanel({ kind, onKind, conditions, rain, temperature, wind, 
   const panels = { conditions, rain, temperature, wind }
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label={t.obsMeteoKind} className="flex gap-[2px] p-[3px] rounded-[10px] bg-cream/[0.08]">
+      <div role="group" aria-label={t.obsMeteoKind} className="flex gap-[2px] p-[3px] rounded-lg bg-cream/[0.08]">
         {METEO_LAYERS.map(l => {
           const selected = l.id === kind
           return (
