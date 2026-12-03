@@ -53,7 +53,7 @@ export default function App() {
           <Route path="micologia"       element={<Articles />} />
           <Route path="micologia/:slug" element={<Articles />} />
           <Route path="observatorio" element={
-            <Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" /></div>}>
+            <Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-[var(--color-green-f)] border-t-transparent rounded-full animate-spin" /></div>}>
               <Observatory />
             </Suspense>
           } />
@@ -63,14 +63,14 @@ export default function App() {
           {/* /admin/generator = hub galería-first (v5.4): galería → modal → generador */}
           <Route path="admin/generator" element={
             <AdminGuard>
-              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" /></div>}>
+              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[var(--color-green-f)] border-t-transparent rounded-full animate-spin" /></div>}>
                 <AdminGeneratorHub />
               </Suspense>
             </AdminGuard>
           } />
           <Route path="admin/design-system" element={
             <AdminGuard>
-              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#4a7c59] border-t-transparent rounded-full animate-spin" /></div>}>
+              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[var(--color-green-f)] border-t-transparent rounded-full animate-spin" /></div>}>
                 <AdminDesignSystem />
               </Suspense>
             </AdminGuard>

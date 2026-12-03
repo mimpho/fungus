@@ -1,3 +1,4 @@
+// Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes.
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { ScorePill } from '../ui/ScorePill'
@@ -232,7 +233,7 @@ export function ZoneModal({ zone, onClose }) {
                       <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
                         <img src={resolveUrl(e.photo?.url)} alt={e.scientificName}
                           className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                          onError={ev => { ev.target.parentNode.style.background = 'rgba(139,111,71,0.15)'; ev.target.style.display = 'none' }} />
+                          onError={ev => { ev.target.parentNode.style.background = 'rgba(var(--earth-rgb),0.15)'; ev.target.style.display = 'none' }} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-display text-lg text-cream truncate group-hover:text-coffee-light transition-colors">{e.scientificName}</div>

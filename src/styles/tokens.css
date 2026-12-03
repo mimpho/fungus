@@ -104,8 +104,16 @@
   --color-white:        #ffffff;
   --map-ink-rgb:        248, 242, 236;   /* #f8f2ec, the dark theme's cream: credits, focus ring, popup border */
   --map-ink:            rgb(var(--map-ink-rgb));
-  --map-gold-rgb:       196, 160, 107;   /* #c4a06b, the dark theme's --color-coffee-light: map controls */
-  --map-earth-rgb:      139, 111, 71;    /* #8b6f47, the dark theme's --color-coffee: hover of the popup button */
+  --gold-rgb:           196, 160, 107;   /* #c4a06b, the old gold: map controls and the species' icons (fixed; --color-coffee-light follows the palette) */
+  --earth-rgb:          139, 111, 71;    /* #8b6f47, the dark theme's --color-coffee: popup button, species' icons, placeholders */
+  --green-f-rgb:        74, 124, 89;     /* #4a7c59 = --color-green-f, for translucent fills and borders */
+  --warning-rgb:        217, 119, 6;     /* #d97706 = --color-warning */
+  --sand-rgb:           217, 205, 161;   /* #d9cda1, the dark theme's --color-muted, fixed */
+  --ink-warm-rgb:       244, 235, 225;   /* #f4ebe1, the older warm cream: placeholder text */
+  --select-option-bg:   #30372a;         /* the options of the admin gallery's selects */
+  --infographic-bg:     #0e1a0a;         /* the article infographic's panel */
+  --heatmap-very-good:  #7a9e3a;         /* the dashboard map's legend: «muy bueno» */
+  --heatmap-best:       #2d6640;         /* … «excelente»; «bueno» is --color-warning */
   --map-control-bg:     rgba(30, 42, 26, 0.88);   /* the expand button over the map */
   --cta-arrow-bg:       rgb(255 255 255 / 15%);   /* the arrow of the big call to action: translucent white in both themes */
 
@@ -116,7 +124,7 @@
   --chart-soil-dark:  #5a3b1e;
   --chart-range-red:  #e5484d;
   --chart-acc-blue:   #2f7fe8;
-  --chart-good:       #4a7c59;
+  --chart-good:       var(--color-green-f);
   --chart-warn:       #c98a40;
   --chart-wind:       #7b8794;
   --chart-wind-line:  #c9d0d8;

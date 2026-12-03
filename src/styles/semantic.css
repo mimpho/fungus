@@ -1,3 +1,4 @@
+/* Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes. */
 /* ── Semantic utility classes ─────────────────────────────────────────────────
    Theme-aware classes that resolve via --ui-* tokens.
    Never use Tailwind primitive classes (text-emerald-*, text-amber-*, etc.)

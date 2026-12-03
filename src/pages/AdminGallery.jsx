@@ -152,7 +152,7 @@ export default function AdminGallery({ onOpen } = {}) {
   const GridItem = ({ s }) => (
     <button
       onClick={() => openInGenerator(s)}
-      className="group relative aspect-square rounded-xl overflow-hidden bg-white/[0.04] hover:ring-2 hover:ring-[#d9cda1]/40 transition-all"
+      className="group relative aspect-square rounded-xl overflow-hidden bg-white/[0.04] hover:ring-2 hover:ring-[rgba(var(--sand-rgb),0.4)] transition-all"
       title={s.scientificName}
     >
       {s.photo?.url
@@ -243,7 +243,7 @@ export default function AdminGallery({ onOpen } = {}) {
                   className="bg-transparent text-cream text-sm focus:outline-none appearance-none cursor-pointer"
                   style={{ height: H }}>
                   {families.map(f => (
-                    <option key={f} value={f} className="bg-[#30372a]">
+                    <option key={f} value={f} className="bg-[var(--select-option-bg)]">
                       {f === 'todas' ? 'Familias' : f}
                     </option>
                   ))}
@@ -262,7 +262,7 @@ export default function AdminGallery({ onOpen } = {}) {
                   className="bg-transparent text-cream text-sm focus:outline-none appearance-none cursor-pointer"
                   style={{ height: H }}>
                   {EDIBILITY_OPTIONS.map(o => (
-                    <option key={o.id} value={o.id} className="bg-[#30372a]">{o.label}</option>
+                    <option key={o.id} value={o.id} className="bg-[var(--select-option-bg)]">{o.label}</option>
                   ))}
                 </select>
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cream/50">

@@ -1,3 +1,4 @@
+// The forest-type colours (pinar, hayedo…) are data colours that Leaflet and string concatenation need as hex: commented exceptions of the colour tokens (T5).
 // =====================================================
 // Design tokens — fuente única de verdad para inline style={{ }} en JSX
 // Para clases Tailwind usar los tokens definidos en tailwind.config.js:

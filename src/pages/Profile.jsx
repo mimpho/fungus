@@ -190,7 +190,7 @@ export default function Profile() {
       {/* Banner verificación email — sólo para usuarios locales no verificados */}
       {user && !user.email_verified && user.auth_provider !== 'google' && (
         <section className="rounded-2xl p-4 flex items-start gap-3"
-          style={{ background: 'rgba(217,119,6,0.12)', border: '1px solid rgba(217,119,6,0.25)' }}>
+          style={{ background: 'rgba(var(--warning-rgb),0.12)', border: '1px solid rgba(var(--warning-rgb),0.25)' }}>
           <span className="text-amber-400 mt-0.5 flex-shrink-0">⚠</span>
           <div className="flex-1 min-w-0">
             <p className="text-amber-200 text-sm font-medium leading-snug">

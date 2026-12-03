@@ -1,3 +1,4 @@
+// Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes.
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { mockFamilies } from '../../data/families' // MOCK PERMANENTE — sin endpoint de familias planificado (v4.5)
@@ -446,9 +447,9 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="60" height="40" viewBox="0 0 60 40" className="mx-auto">
-                        <ellipse cx="30" cy="35" rx="28" ry="5" fill="rgba(139,111,71,0.3)" />
-                        <path d="M5,32 Q15,10 30,8 Q45,10 55,32" fill="rgba(139,111,71,0.6)" stroke="rgba(196,160,107,0.5)" strokeWidth="1" />
-                        <ellipse cx="30" cy="32" rx="27" ry="4" fill="rgba(139,111,71,0.4)" />
+                        <ellipse cx="30" cy="35" rx="28" ry="5" fill="rgba(var(--earth-rgb),0.3)" />
+                        <path d="M5,32 Q15,10 30,8 Q45,10 55,32" fill="rgba(var(--earth-rgb),0.6)" stroke="rgba(var(--gold-rgb),0.5)" strokeWidth="1" />
+                        <ellipse cx="30" cy="32" rx="27" ry="4" fill="rgba(var(--earth-rgb),0.4)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoSombrero}</h4>
@@ -464,8 +465,8 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="30" height="60" viewBox="0 0 30 60" className="mx-auto">
-                        <rect x="10" y="5" width="10" height="45" rx="4" fill="rgba(139,111,71,0.5)" stroke="rgba(196,160,107,0.4)" strokeWidth="1" />
-                        <ellipse cx="15" cy="52" rx="14" ry="5" fill="rgba(139,111,71,0.25)" />
+                        <rect x="10" y="5" width="10" height="45" rx="4" fill="rgba(var(--earth-rgb),0.5)" stroke="rgba(var(--gold-rgb),0.4)" strokeWidth="1" />
+                        <ellipse cx="15" cy="52" rx="14" ry="5" fill="rgba(var(--earth-rgb),0.25)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoPie}</h4>
@@ -481,9 +482,9 @@ export function SpeciesModal({ species, onClose }) {
                   <div className="surface-subtle rounded-xl p-4">
                     <div className="text-center mb-3">
                       <svg width="50" height="50" viewBox="0 0 50 50" className="mx-auto">
-                        <circle cx="25" cy="25" r="22" fill="none" stroke="rgba(139,111,71,0.5)" strokeWidth="1.5" strokeDasharray="4 2" />
-                        <circle cx="25" cy="25" r="16" fill="rgba(244,235,225,0.08)" />
-                        <path d="M10,25 Q25,10 40,25 Q25,40 10,25" fill="rgba(139,111,71,0.2)" />
+                        <circle cx="25" cy="25" r="22" fill="none" stroke="rgba(var(--earth-rgb),0.5)" strokeWidth="1.5" strokeDasharray="4 2" />
+                        <circle cx="25" cy="25" r="16" fill="rgba(var(--ink-warm-rgb),0.08)" />
+                        <path d="M10,25 Q25,10 40,25 Q25,40 10,25" fill="rgba(var(--earth-rgb),0.2)" />
                       </svg>
                     </div>
                     <h4 className="text-coffee-light font-medium text-xs uppercase tracking-wide mb-2 text-center">{t.morfoCarne}</h4>

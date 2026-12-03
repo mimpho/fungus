@@ -1,3 +1,4 @@
+// Colour literals left here are commented exceptions of the colour tokens (T5): black at an alpha (shadows), the same in both themes.
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../contexts/AppContext'

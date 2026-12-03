@@ -328,9 +328,9 @@ export function SpeciesImg({ localSrc, scientificName, className, style, objectF
 
   const { t } = useApp();
   const Placeholder = ({ loading }) => (
-    <div className={className} style={{ ...style, background: 'rgba(74,124,89,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div className={className} style={{ ...style, background: 'rgba(var(--green-f-rgb),0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       {loading
-        ? <span style={{ fontSize: '0.65rem', color: 'rgba(244,235,225,0.3)' }}>{t.cargando}</span>
+        ? <span style={{ fontSize: '0.65rem', color: 'rgba(var(--ink-warm-rgb),0.3)' }}>{t.cargando}</span>
         : <img src="/assets/images/placeholder.png" alt="mushroom" height="150" width="150" style={{ opacity: 0.15 }} />
       }
     </div>
@@ -505,7 +505,7 @@ export const getRGBAFromAsset = (variable, alpha) => {
   let hex = rootStyle.getPropertyValue(variable).trim();
 
   // If the variable is missing or empty, return a fallback
-  if (!hex) return `rgba(0,0,0,${alpha})`;
+  if (!hex) return `rgba(0,0,0,${alpha})`; // literal: the fallback when the variable is missing
 
   // Strip the '#' if present
   hex = hex.replace('#', '');

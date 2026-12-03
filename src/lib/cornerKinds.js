@@ -1,3 +1,4 @@
+// The kind colours and CREAM are hex on purpose: they build Leaflet marker SVG strings (commented exceptions of the colour tokens, T5).
 // =====================================================
 // Corner kinds — the closed, manual «tipo» of a saved point («rincón»)
 //

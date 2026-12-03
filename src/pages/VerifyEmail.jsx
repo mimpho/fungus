@@ -17,12 +17,12 @@ function IconCheck() {
     <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"
       className="w-14 h-14 mx-auto mb-6">
       {/* Outer ring */}
-      <circle cx="28" cy="28" r="27" stroke="#4a7c59" strokeWidth="1.5" strokeOpacity="0.4" />
+      <circle cx="28" cy="28" r="27" stroke="var(--color-green-f)" strokeWidth="1.5" strokeOpacity="0.4" />
       {/* Inner filled circle */}
-      <circle cx="28" cy="28" r="20" fill="#4a7c59" fillOpacity="0.15" />
+      <circle cx="28" cy="28" r="20" fill="var(--color-green-f)" fillOpacity="0.15" />
       {/* Checkmark */}
       <path d="M19 28.5l6.5 6.5 11.5-13"
-        stroke="#4a7c59" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        stroke="var(--color-green-f)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -31,10 +31,10 @@ function IconWarning() {
   return (
     <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"
       className="w-14 h-14 mx-auto mb-6">
-      <circle cx="28" cy="28" r="27" stroke="#d97706" strokeWidth="1.5" strokeOpacity="0.4" />
-      <circle cx="28" cy="28" r="20" fill="#d97706" fillOpacity="0.10" />
-      <path d="M28 20v10" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="28" cy="35" r="1.25" fill="#d97706" />
+      <circle cx="28" cy="28" r="27" stroke="var(--color-warning)" strokeWidth="1.5" strokeOpacity="0.4" />
+      <circle cx="28" cy="28" r="20" fill="var(--color-warning)" fillOpacity="0.10" />
+      <path d="M28 20v10" stroke="var(--color-warning)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="28" cy="35" r="1.25" fill="var(--color-warning)" />
     </svg>
   )
 }
@@ -85,7 +85,7 @@ export default function VerifyEmail() {
         {/* ── Loading ── */}
         {state === STATE.LOADING && (
           <>
-            <div className="w-10 h-10 border border-[#4a7c59] border-t-transparent
+            <div className="w-10 h-10 border border-[var(--color-green-f)] border-t-transparent
                             rounded-full animate-spin mx-auto mb-6" />
             <p className="text-cream/50 text-sm tracking-wide">
               {t.verifyEmailVerifying ?? 'Verificando tu email…'}

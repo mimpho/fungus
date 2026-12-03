@@ -1,3 +1,4 @@
+// Colour literals left here are commented exceptions of the colour tokens (T5): black or white at an alpha (shadows, scrims, hairlines), the same in both themes. ArticleCallout's default colour is hex because callers build color+'18' as an alpha.
 // ArticleModal.jsx — modal de artículos con ARTICLE_REGISTRY
 // Los artículos se registran en src/articles/*.jsx y se importan en Micologia.jsx
 import { useState, useEffect, useRef } from 'react'
@@ -47,7 +48,7 @@ export function ArticleCallout({ emoji, children, html, color = '#8b6f47' }) {
 
 export function ArticleInfographic({ title, caption, children, infografiaLabel = 'Infografía' }) {
   return (
-    <div className="my-8 rounded-2xl overflow-hidden" style={{ background: '#0e1a0a', border: '1px solid #ffffff0a' }}>
+    <div className="my-8 rounded-2xl overflow-hidden" style={{ background: 'var(--infographic-bg)', border: '1px solid #ffffff0a' }}>
       <div className="px-5 pt-4 pb-2">
         <p className="text-xs font-semibold text-muted/40 uppercase tracking-widest mb-0.5">{infografiaLabel}</p>
         <p className="text-cream/75 font-medium text-sm">{title}</p>

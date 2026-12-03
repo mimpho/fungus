@@ -12,7 +12,7 @@ function ArticleCard({ article, onSelect, t }) {
   return (
     <div
       onClick={() => isPublished && onSelect(article)}
-      className={`glass rounded-2xl overflow-hidden transition-all duration-200 ${isPublished ? 'hover-lift cursor-pointer border border-[rgba(74,124,89,0.2)]' : 'opacity-60 border border-cream/[0.08]'}`}>
+      className={`glass rounded-2xl overflow-hidden transition-all duration-200 ${isPublished ? 'hover-lift cursor-pointer border border-[rgba(var(--green-f-rgb),0.2)]' : 'opacity-60 border border-cream/[0.08]'}`}>
       <div className="h-56">
         <div className="absolute top-4 right-4">
           {!isPublished && (

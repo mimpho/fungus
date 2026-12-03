@@ -1,3 +1,4 @@
+// The four #4285F4/#34A853/#FBBC05/#EA4335 fills are Google's logo: brand colours, commented exceptions of the colour tokens (T5).
 // =====================================================
 // AuthModal — modal de login / registro
 // Se abre cuando el usuario intenta guardar favs o seguir zonas sin estar logado,

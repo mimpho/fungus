@@ -31,8 +31,8 @@
 }
 
 .fungus-popup .popup-zone-btn:hover {
-  background: rgba(var(--map-earth-rgb), 0.35) !important;
-  border-color: rgba(var(--map-gold-rgb), 0.5) !important;
+  background: rgba(var(--earth-rgb), 0.35) !important;
+  border-color: rgba(var(--gold-rgb), 0.5) !important;
 }
 
 /* Visible on touch only — on desktop the zone opens by clicking the pin */
@@ -49,7 +49,7 @@
   right: 10px;
   z-index: 999;
   background: var(--map-control-bg);
-  border: 1px solid rgba(var(--map-gold-rgb), 0.30);
+  border: 1px solid rgba(var(--gold-rgb), 0.30);
   border-radius: 10px;
   padding: 10px;
   color: var(--color-coffee-light);
@@ -63,8 +63,8 @@
 }
 
 .map-expand-btn:hover {
-  background: rgba(var(--map-gold-rgb), 0.18);
-  border-color: rgba(var(--map-gold-rgb), 0.55);
+  background: rgba(var(--gold-rgb), 0.18);
+  border-color: rgba(var(--gold-rgb), 0.55);
   transform: scale(1.08);
 }
 
