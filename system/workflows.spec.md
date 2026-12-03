@@ -235,6 +235,12 @@ Produce two documents in `memory/`:
 
 **Open points when a task is accepted (retro v7.9):** when Marcos accepts a task, a general approval included («va bien», «lo dejamos»), Claude lists its open points in the same message, and before the next task starts each one is recorded as **checked** (by whom), **loose end** (in `memory/pending.md`) or **discarded** (Marcos). None stays only as «not done» in the plan. In `epic/observatory-zone-time` two tasks reached the release with their checks open.
 
+**Token and colour refactors (retro v7.10, `feat/design-system`):** a task that moves colours into tokens without changing a pixel takes a snapshot of every computed custom property (dark and light) before and after, and a capture of the computed colours of the components it touches before it starts; the token snapshot alone does not prove a component did not move. A colour change is shown as options side by side with the measured contrast and applied only for the one chosen.
+
+**Contrast exceptions in the PRD (retro v7.10):** a PRD with a contrast target lists, at kick-off, the pairs that are already known not to reach it (gold on the ground, muted text on a coloured card) and says whether they are decided in the epic or left as listed exceptions, so they are not found in the last task.
+
+**A refactor epic adds no feature (retro v7.10):** a new component or icon (`BigCta`, the «Ver ficha» scene) inside a refactor or palette epic gets its own line in the PRD or its own branch; otherwise it brings its own design rounds into a task that is meant to change no pixel.
+
 **Contrast per task:** a UI task of an epic with a contrast target in its PRD (≥ 4.5:1 for text) measures it in the light and the dark theme before it closes, with the real surface behind the text; it does not wait for the last task (T5 of `epic/observatory-navigation` found failures from T1–T4). Disabled items are exempt.
 
 ---
