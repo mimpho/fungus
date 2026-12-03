@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — a corner holds up to 15 photos (2026-12-03, `feat/corner-field-data`, T1)
+
+- **15 photos per corner** (was 5): `corner_photos_max_per_corner` defaults to 15 and the front end's `PHOTOS_MAX` is 15, so the counter reads `n / 15`, the «add» slot and the overflow messages follow. The strips already scroll sideways, so the layout is unchanged. The daily limit of 30 uploads per user is unchanged.
+- **Back end:** a test fixes the default (15 photos in, the 16th answers 409 and the positions are 0–14). No migration. If `CORNER_PHOTOS_MAX_PER_CORNER` is set in Render it overrides the default: remove it or set it to 15.
+- **Not seen by Claude:** the corner's card, form and viewer with 15 photos, on a phone and on desktop.
+
 ### Epic summary — colour palette and design system, `feat/design-system` (2026-12-03, v7.10.0)
 
 - **A palette instead of loose colours:** three ramps (`--stone-*`, `--olive-*`, `--ground-*`), semantic tokens that point into them, and fixed tokens for what must not follow the theme. Every UI colour of the app (outside `articles/` and `components/admin/`) is a token or a literal with a comment saying why (Leaflet, raster scales, black and white alphas, illustrations). The rules are in `system/project.spec.md`, «Design system».
