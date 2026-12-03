@@ -65,9 +65,8 @@ class TestStorage:
     def test_the_layers_and_the_scoring_do_not_read_it(self, statement):
         assert "precip_prob_pct" not in _sql(statement)
 
-    def test_migration_025_follows_024_and_is_the_head(self):
+    def test_migration_025_follows_024(self):
         versions = Path(__file__).parents[2] / "migrations" / "versions"
-        assert not list(versions.glob("026_*.py"))
         spec = importlib.util.spec_from_file_location(
             "m_025", versions / "025_cell_precip_probability.py"
         )

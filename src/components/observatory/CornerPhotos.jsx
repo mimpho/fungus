@@ -29,7 +29,7 @@ const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
 export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
   const { t } = useApp()
   const inputId = useId()
-  const { status, photos, upload, tag, remove, refreshUrls } = useCornerPhotos(corner.id, corner.photo_count, onChanged, corner.updated_at)
+  const { status, photos, upload, tag, setHeader, remove, refreshUrls } = useCornerPhotos(corner.id, corner.photo_count, onChanged, corner.updated_at)
   const [error, setError] = useState(null) // an ObservatoryError
   const [notice, setNotice] = useState(null) // plain text (overflow, skipped files)
   const [progress, setProgress] = useState(null) // { i, total } while a batch uploads
@@ -150,6 +150,7 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
             onIndex={setViewing}
             onClose={() => setViewing(null)}
             onTag={tag}
+            onHeader={setHeader}
             onDelete={async id => {
               await remove(id)
               setViewing(null)
@@ -231,6 +232,7 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
           onIndex={setViewing}
           onClose={() => setViewing(null)}
           onTag={tag}
+          onHeader={setHeader}
           onDelete={async id => {
             await remove(id)
             setViewing(null)

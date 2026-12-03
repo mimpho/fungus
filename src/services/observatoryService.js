@@ -212,5 +212,8 @@ export function uploadCornerPhoto(id, file, speciesIds = []) {
 /** Replaces the species tagged on the photo (an empty list clears them). */
 export const tagCornerPhoto = (id, photoId, species_ids) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { species_ids } })
+/** Marks the photo as the corner's header (the previous one is unmarked) or, with false, clears its mark. */
+export const setCornerPhotoHeader = (id, photoId, is_header) =>
+  request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { is_header } })
 export const deleteCornerPhoto = (id, photoId) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'DELETE' })

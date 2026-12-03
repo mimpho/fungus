@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Tag, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, LayoutPanelTop, Tag, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
@@ -27,7 +27,7 @@ const ARROW = 'hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 w-12 h-12 r
  * so a tagged mushroom's sheet can open over it. Esc goes back from tagging or deleting to the
  * photo, and from the photo closes the viewer; the dialog under it does not hear it.
  */
-export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }) {
+export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete, onHeader = null }) {
   const { t } = useApp()
   useDialogAboveObsModal()
   const rows = useSpeciesRows()
@@ -119,7 +119,10 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
       onClick={() => { if (mode === 'view') onClose() }}
     >
       <div className="flex items-center justify-between px-6 py-4 shrink-0" onClick={e => e.stopPropagation()}>
-        <span className="text-cream/60 text-sm font-medium">{index + 1} / {photos.length}</span>
+        <span className="text-cream/60 text-sm font-medium">
+          {index + 1} / {photos.length}
+          {photo.is_header && <span className="ml-3 text-cream/90">{t.obsPhotoIsHeader}</span>}
+        </span>
         <div className="flex items-center gap-1">
           {mode === 'view' && onTag && onDelete && (
             <>
@@ -132,6 +135,19 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete }
               >
                 <Tag size={20} aria-hidden="true" />
               </button>
+              {onHeader && (
+                <button
+                  type="button"
+                  onClick={() => run(() => onHeader(photo.id, !photo.is_header))}
+                  disabled={busy}
+                  aria-pressed={!!photo.is_header}
+                  aria-label={photo.is_header ? t.obsPhotoClearHeader : t.obsPhotoSetHeader}
+                  title={photo.is_header ? t.obsPhotoClearHeader : t.obsPhotoSetHeader}
+                  className={`${ICON_BTN} ${photo.is_header ? 'text-cream bg-white/10' : ''}`}
+                >
+                  <LayoutPanelTop size={20} aria-hidden="true" />
+                </button>
+              )}
               <button type="button" onClick={() => setMode('delete')} aria-label={t.obsPhotoDelete} title={t.obsPhotoDelete} className={ICON_BTN}>
                 <Trash2 size={20} aria-hidden="true" />
               </button>

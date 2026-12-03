@@ -1,5 +1,5 @@
 """Pydantic schemas of the corner photos endpoints."""
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.services.corner_photos import PHOTO_SPECIES_MAX, PhotoRecord
 
@@ -10,17 +10,35 @@ def clean_species_ids(value: list[str]) -> list[str]:
     return list(dict.fromkeys(value))  # no duplicates, order kept
 
 
-class PhotoSpeciesUpdate(BaseModel):
-    """Replaces the species tagged on the photo (an empty list clears them)."""
+class PhotoUpdate(BaseModel):
+    """What can change on a photo, at least one of: `species_ids` replaces the species tagged on it
+    (an empty list clears them); `is_header` marks it as the corner's header (the previous one is
+    unmarked) or clears its mark."""
 
     model_config = ConfigDict(extra="forbid")
 
-    species_ids: list[str]
+    species_ids: list[str] | None = None
+    is_header: bool | None = None
 
     @field_validator("species_ids")
     @classmethod
-    def _check(cls, value: list[str]) -> list[str]:
+    def _check(cls, value: list[str] | None) -> list[str]:
+        if value is None:
+            raise ValueError("species_ids cannot be null; send [] to clear it")
         return clean_species_ids(value)
+
+    @field_validator("is_header")
+    @classmethod
+    def _check_header(cls, value: bool | None) -> bool:
+        if value is None:
+            raise ValueError("is_header cannot be null")
+        return value
+
+    @model_validator(mode="after")
+    def _something_to_change(self) -> "PhotoUpdate":
+        if not self.model_fields_set:
+            raise ValueError("send species_ids, is_header or both")
+        return self
 
 
 class PhotoOut(BaseModel):
@@ -32,11 +50,12 @@ class PhotoOut(BaseModel):
     thumb_url: str | None
     large_url: str | None
     species_ids: list[str] = Field(description="Catalogue species tagged on the photo")
+    is_header: bool = Field(False, description="The corner's header; at most one photo per corner")
 
 
 def to_out(record: PhotoRecord, urls: dict[str, str]) -> PhotoOut:
     return PhotoOut(
         id=record.id, position=record.position,
         thumb_url=urls.get(record.thumb_key), large_url=urls.get(record.large_key),
-        species_ids=list(record.species_ids),
+        species_ids=list(record.species_ids), is_header=record.is_header,
     )
