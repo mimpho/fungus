@@ -55,6 +55,7 @@ class SavedPointRecord:
     # ... and the ones tagged on its photos (read only here)
     photo_species_ids: tuple[str, ...] = ()
     photo_count: int = 0  # read only here; the photos themselves are /{id}/photos
+    has_header: bool = False  # read only here: one of its photos is marked as the header
     id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None

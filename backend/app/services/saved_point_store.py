@@ -23,12 +23,12 @@ _FIELDS = (
 
 def _record(
     row: SavedPoint, species: Iterable[str] = (), photo_species: Iterable[str] = (),
-    photo_count: int = 0,
+    photo_count: int = 0, has_header: bool = False,
 ) -> SavedPointRecord:
     data = {f: getattr(row, f) for f in _FIELDS}
     return SavedPointRecord(
         **data, species_ids=tuple(species), photo_species_ids=tuple(photo_species),
-        photo_count=photo_count,
+        photo_count=photo_count, has_header=has_header,
     )
 
 
@@ -66,7 +66,22 @@ class SqlSavedPointStore:
         ids = [r.id for r in rows]
         direct, via_photos = await self._tags(ids)
         counts = await self._photo_counts(ids)
-        return [_record(r, direct[r.id], via_photos[r.id], counts.get(r.id, 0)) for r in rows]
+        headers = await self._header_ids(ids)
+        return [
+            _record(r, direct[r.id], via_photos[r.id], counts.get(r.id, 0), r.id in headers)
+            for r in rows
+        ]
+
+    async def _header_ids(self, point_ids: list[int]) -> set[int]:
+        """The corners (of these) that have a photo marked as the header."""
+        if not point_ids:
+            return set()
+        rows = await self.db.scalars(
+            select(SavedPointPhoto.saved_point_id).where(
+                SavedPointPhoto.saved_point_id.in_(point_ids), SavedPointPhoto.is_header.is_(True)
+            )
+        )
+        return set(rows)
 
     async def _photo_counts(self, point_ids: list[int]) -> dict[int, int]:
         if not point_ids:

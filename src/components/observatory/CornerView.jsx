@@ -4,6 +4,7 @@ import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
 import { IC } from '../../lib/helpers'
+import { CornerHeader, headerPhoto } from './CornerHeader'
 import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
 import { SpeciesPills } from './SpeciesPills'
 import { Markdown } from './Markdown'
@@ -32,7 +33,7 @@ export function CornerListLink({ onClick }) {
 }
 
 /**
- * What a saved corner has, the same in its card and in its dialog: the pin of its kind and its name, its notes,
+ * What a saved corner has, the same in its card and in its dialog: the pin of its kind and its name (over the header photo when it has one), its notes,
  * the species it has (as tag pills) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
 export function CornerDetails({ corner, saved, toponym = null, photos }) {
@@ -48,8 +49,16 @@ export function CornerDetails({ corner, saved, toponym = null, photos }) {
   const same = x => x && corner.name?.trim().toLowerCase() === x.trim().toLowerCase()
   const place = toponym && !same(toponym.name) && !same(toponym.label) ? (toponym.label ?? toponym.name) : null
 
+  const hasPhoto = !!headerPhoto(shared.api.photos)
+  // The corner says it has a header before its photos are read: the band is there from the start, its photo comes later
+  const waiting = !hasPhoto && corner.has_header && (shared.api.status === 'idle' || shared.api.status === 'loading')
+  const hasHeader = hasPhoto || waiting
+
   return (
     <>
+      {hasHeader ? (
+        <CornerHeader corner={corner} photos={shared.api.photos} place={place} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} pending={waiting} />
+      ) : (
       <div className="flex items-center gap-3 min-w-0">
         <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />
         <div className="min-w-0">
@@ -62,6 +71,7 @@ export function CornerDetails({ corner, saved, toponym = null, photos }) {
           {place && <p data-testid="saved-place" className="text-sm text-cream/85 break-words">{place}</p>}
         </div>
       </div>
+      )}
 
       {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} photos={shared.api.photos} onOpenPhoto={shared.setViewing} />}
 

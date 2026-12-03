@@ -94,13 +94,14 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
   }, [cornerId])
 
   // Marking one photo unmarks the corner's other (the server does the same): the list is kept in step
-  // without asking again. The corner's own data does not change, so `onChanged` is not called.
+  // without asking again. `onChanged` runs because the corner's `has_header` changes with it.
   const setHeader = useCallback(async (photoId, isHeader) => {
     const updated = await setCornerPhotoHeader(cornerId, photoId, isHeader)
     publish(cornerId, list => list.map(p => {
       if (p.id === photoId) return updated
       return isHeader && p.is_header ? { ...p, is_header: false } : p
     }))
+    await changed.current?.()
     return updated
   }, [cornerId])
 

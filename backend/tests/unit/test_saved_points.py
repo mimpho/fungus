@@ -387,6 +387,14 @@ class TestSpecies:
         record = SavedPointRecord(1, 41.0, 2.0, "x", photo_species_ids=("esp-003",))
         assert all_species_ids(record) == ["esp-003"]
 
+    async def test_the_response_says_whether_a_photo_is_the_header(self, env):
+        pid = (await _save(env)).json()["id"]
+        _login(env)
+        async with _client(env.app) as c:
+            assert (await c.get(f"{BASE}/{pid}")).json()["has_header"] is False
+            env.points.rows[pid] = dataclasses.replace(env.points.rows[pid], has_header=True)
+            assert (await c.get(f"{BASE}/{pid}")).json()["has_header"] is True
+
     async def test_the_response_unites_both_lists(self, env):
         pid = (await _save(env, species_ids=["esp-001"])).json()["id"]
         env.points.rows[pid] = dataclasses.replace(

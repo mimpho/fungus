@@ -113,6 +113,9 @@ class SavedPointOut(BaseModel):
         description="Those plus the ones tagged on its photos, once each"
     )
     photo_count: int = Field(0, description="Photos of the corner; the list is /{id}/photos")
+    has_header: bool = Field(
+        False, description="A photo of it is marked as the header (a view reserves its place)"
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -122,5 +125,5 @@ def to_out(r: SavedPointRecord) -> SavedPointOut:
         id=r.id, lat=r.lat, lon=r.lon, name=r.name, notes=r.notes, kind=r.kind,
         elevation_m=r.elevation_m, species_ids=list(r.species_ids),
         all_species_ids=all_species_ids(r), photo_count=r.photo_count,
-        created_at=r.created_at, updated_at=r.updated_at,
+        has_header=r.has_header, created_at=r.created_at, updated_at=r.updated_at,
     )
