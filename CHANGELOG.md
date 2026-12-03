@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — colour palette and design system, `feat/design-system` (2026-12-03, v7.10.0)
+
+- **A palette instead of loose colours:** three ramps (`--stone-*`, `--olive-*`, `--ground-*`), semantic tokens that point into them, and fixed tokens for what must not follow the theme. Every UI colour of the app (outside `articles/` and `components/admin/`) is a token or a literal with a comment saying why (Leaflet, raster scales, black and white alphas, illustrations). The rules are in `system/project.spec.md`, «Design system».
+- **`/admin/design-system`** (admin only): the ramps, the tokens by role in dark and light, the Observatory's real components, the rest of the app's and a live contrast table.
+- **Look, in dark:** the retune (olive, page gradient, glass, modal), three surfaces (stone, olive, ground), the secondary-button system, `BigCta` for «Observar zona» and «Ver ficha», score colours with a white ink and a darker set for small pills, edibility badges in the score tones, the rain chart in the map's colours, a lighter gold.
+- **Look, in light:** tinted sheets (green and earth at 38 % over the cream), earth-toned months, olive buttons from the ramp, a darker positive green.
+- **Cleaned up:** `--surface-filters` and `--map-bar-surface` removed (aliases); `--map-gold-rgb` and `--map-earth-rgb` renamed `--gold-rgb` and `--earth-rgb`.
+- **Front end only:** no back-end change, no migration, no new data, variable or service. Scoring unchanged. The stale colour generator is not fixed (it stays in the shared-package epic).
+- **Known and listed on the page:** contrast under 4.5:1 for gold and muted text on the ground and for some light texts; status colours are tokens, not a ramp. Not migrated: `articles/Micorrizas.jsx`, `components/admin/` and the mobile app.
+
 ### Changed — the rest of the app's colour literals as tokens (2026-12-03, `feat/design-system`)
 
 - **No visual change.** The greens (`#4a7c59`) and ambers (`#d97706`) of the spinners, success and warning icons, borders and notices use `--color-green-f` and `--color-warning`; the species' icons, the placeholders, the gallery and the infographic use fixed tokens (`--earth-rgb`, `--gold-rgb`, `--ink-warm-rgb`, `--sand-rgb`, `--infographic-bg`, `--select-option-bg`, `--heatmap-*`). Black and white alphas, the Google logo and the Leaflet hex stay literal, each with a note.

@@ -16,7 +16,7 @@
 | T3 | Observatory: hardcoded colours and duplicate tokens | Done 2026-12-03 (see As built, T3) |
 | T4 | Palette decisions on the page (edibility greens, the old golds, the ground's contrast) | Done 2026-12-03 (see As built, T4) |
 | T5 | The rest of the app | Done 2026-12-03, in this epic (see As built, T5) |
-| T6 | Docs and close | Pending |
+| T6 | Docs and close | In progress 2026-12-03 (specs, glossary, CHANGELOG and version done; retro, merge, PR and tag are Marcos's) |
 
 ## As built (2026-12-02)
 - **Surfaces:** `--surface-stone` (`--map-surface`, `--map-bar-surface`), `--surface-olive` (`--surface-filters`, the species' sheet via `TINT`), `--surface-ground` (`--surface-featured`, the point's sheet and card). Inside a ground sheet the saved corner is `.surface-nested` (the secondary veil).

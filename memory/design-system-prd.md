@@ -99,13 +99,13 @@ No task needs a back-end endpoint, new data or a migration: a front-end epic.
 
 ## Definition of Done
 
-- [ ] `tokens.css` has the palette ramps and every semantic token points to a ramp step or a documented literal; no duplicated values with different names
-- [ ] Zero hex or `rgb()` UI colours outside `tokens.css` in the Observatory (T3) and, once T5 is done, in the rest of `src` (outside `admin/` and `articles/`), except the commented exceptions
-- [ ] `/admin/design-system` shows every ramp, every semantic token and the components listed above, in dark and light
-- [ ] Contrast table on the page: every text-on-surface pair ≥ 4.5:1 in both themes, or listed as a known exception
-- [ ] Task 1 changes no pixel: before/after screenshots compared
+- [x] `tokens.css` has the palette ramps and every semantic token points to a ramp step or a documented literal; no duplicated values with different names
+- [x] Zero hex or `rgb()` UI colours outside `tokens.css` in the Observatory (T3) and in the rest of `src` (T5; outside `admin/` and `articles/`), except the commented exceptions
+- [x] `/admin/design-system` shows every ramp, every semantic token and the components listed above, in dark and light
+- [x] Contrast table on the page: every text-on-surface pair ≥ 4.5:1 in both themes, or listed as a known exception (the exceptions are in `memory/pending.md`)
+- [x] Task 1 changes no pixel: before/after screenshots compared
 - [ ] `npm run build` passes; no regression in the Observatory, the zone modal, species and auth screens in both themes (Marcos checks in the browser)
-- [ ] `system/project.spec.md`, `system/glossary.spec.md`, `memory/decisions.md` and `CHANGELOG.md` updated; the stale-generator item in `pending.md` re-scoped
+- [x] `system/project.spec.md`, `system/glossary.spec.md`, `memory/decisions.md` and `CHANGELOG.md` updated; the stale-generator item in `pending.md` re-scoped
 - [ ] Retrospective completed and workflow improvements applied
 - [ ] `feat/design-system` merged into `main` with a merge commit (one-branch epic), tagged `vX.Y.0` once the merge is in `origin/main`
 

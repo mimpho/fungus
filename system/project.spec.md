@@ -9,7 +9,7 @@
 
 Fungus is a mycological prediction web app for Catalonia/Spain. It combines real meteorological data, soil conditions and a scoring algorithm with a seasonal factor to predict the best zones and timing for mushroom foraging.
 
-**Current version**: v7.9 frontend · v7.9 backend (on release of `epic/observatory-zone-time`)
+**Current version**: v7.10 frontend · v7.10 backend (on release of `feat/design-system`)
 **Frontend deploy**: Vercel → `fungus-ashen.vercel.app` (branch `main`)
 **Backend deploy**: Render → `https://fungus-api.onrender.com`
 **Database**: Supabase — PostgreSQL + PostGIS (Ireland region)
@@ -204,36 +204,21 @@ backend/
 
 ## Design system
 
-### Colours
+### Colours (palette and tokens, `src/styles/tokens.css`)
 
-```
-Background:  #30372a (solid) + body::after olive gradient 135°
-Text:        #f4ebe1 (cream)
-Coffee accent: #8b6f47
-Green accent:  #4a7c59
-Positive:    #059669 (emerald)
-Danger:      #dc2626 (red)
-Warning:     #d97706 (amber)
-Base font:   18px
-```
+`src/styles/tokens.css` is the web's source of truth for colour (the generator `scripts/generate-css-vars.ts` is stale: see `memory/pending.md`). Three layers, from the bottom:
 
-**Tailwind tokens** (defined as CSS custom properties in `styles.css`):
+1. **Ramps** — `--stone-*` (page, modal, navigation surfaces; anchor `#42403a` at 700), `--olive-*` (active states, buttons, the filters' sheet; anchor `#6a7443` at 500) and `--ground-*` (the point's sheet and the saved-corner card; anchor `#796a4b` at 500), steps 50–900. Components never use a ramp step directly.
+2. **Semantic tokens** pointing into the ramps, by role: surfaces (`--surface-stone`, `--surface-olive`, `--surface-ground`, `--map-surface`, `--surface-featured`, `--modal-surface`), buttons (`--btn-*`, `--color-bar`, `--nav-active`), scores (`--ui-score-<band>-fill`, `-fill-sm`, `-ink`, `-bar`, `-text`), edibility (`--ui-edib-*`), text (`--color-cream`, `--color-muted`, `--color-coffee-light`, `--ui-text-muted`), status (`--ui-accent-positive`, `--color-warning`, `--ui-star-*`, `--ui-rain-*`). Each has a dark value (`:root`) and, where it differs, a light one (`[data-theme="light"]`).
+3. **Fixed tokens**, the same in both themes, declared only in `:root`: the map's ink (`--map-ink`), the old gold and earth (`--gold-rgb`, `--earth-rgb`), the chart colours (`--chart-*`), `--color-white`, `--color-green-f`, and the few one-off panels (`--infographic-bg`, `--select-option-bg`, `--heatmap-*`). A token that holds a channel list (`--*-rgb`) is for `rgba(var(--x), a)`.
 
-| Token | CSS var | Hex |
-|---|---|---|
-| `cream` | `--color-cream` | `#f4ebe1` |
-| `muted` | `--color-muted` | `#d9cda1` |
-| `coffee` | `--color-coffee` | `#8b6f47` |
-| `coffee-light` | `--color-coffee-light` | `#a88b63` |
-| `green-f` | `--color-green-f` | `#4a7c59` |
-| `bar` | `--color-bar` | `#887b4b` |
-| `bg-deep` | `--color-bg-deep` | `#30372a` |
-| `modal` | `--color-modal` | `#1e2419` |
+**Rules for any new colour:**
+- A UI colour is a token. Use the semantic one for its role; if none fits, add the role to `tokens.css` **and** to `/admin/design-system` (`src/pages/AdminDesignSystem.jsx`, `TOKEN_GROUPS`), never a hex or `rgb()` in a component.
+- A colour that follows the theme goes in both blocks; one that must not follow it (the map is dark in both themes) is a fixed token. A token derived with `var()` or `color-mix()` in `:root` and not redeclared in the light block keeps its dark value in a light container (see `memory/design-system-plan.md`, T2).
+- Contrast target: text ≥ 4.5:1 (3:1 from 24 px); the page lists the pairs and the known exceptions (gold on the ground, muted text on the ground).
+- A colour change is decided on `/admin/design-system` with options side by side, and applied in one place.
 
-⚠️ **Exceptions that always use hex** (never CSS vars):
-- `FOREST_COLORS` in `constants.js` — Leaflet renders SVG outside the React DOM
-- `ArticleCallout` prop `color` — concatenated with a hex opacity suffix (`color + '18'`)
-- Leaflet popup HTML templates — same reason as `FOREST_COLORS`
+**Literals that stay, each with a comment saying why:** black or white at an alpha (shadows, scrims, hairlines); everything Leaflet draws outside React's DOM or builds by string (`BAND_HEX`/`MAP_HEX` in `layerColors.js`, `FOREST_COLORS`, `cornerKinds.js`, the observed point, the reticle and the cluster discs in `ObservatoryMap.jsx`); the raster scales in `src/lib` (`rainLayer.js`, `temperatureLayer.js`, `windLayer.js`, `forestLayer.js`: painted on a canvas, paired with `--meteo-*`); channels interpolated in JS (`TEMP_COLORS`); the scenes of `BigCtaScenes.jsx` (the same in both themes); the Google logo; `theme-color` in `AppContext.jsx`; `ArticleCallout`'s `color` (concatenated with an alpha suffix). Out of the migration: `src/articles/` and `src/components/admin/` (content and admin tools). The mobile app keeps its own colours (`shared/colors.ts`).
 
 ### Special CSS classes (`styles.css`)
 
@@ -540,6 +525,7 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.7 | ✅ Done | Meteo layers, temperature: the day's air maximum, mean or minimum corrected by altitude on the map, the three in the point card, a weekly band in the day selector (`epic/observatory-meteo`, second delivery; full stack, no migration) |
 | v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
 | v7.9 | ✅ Done | One date for the whole observed zone: slider and species filters always in sight, weather card, calendar and chart around the date, a point's dates up to a week ahead (`epic/observatory-zone-time`; full stack, no migration) |
+| v7.10 | ✅ Done | Colour palette and design system: three ramps, semantic and fixed tokens, every UI colour a token or a commented exception, `/admin/design-system` (admin only), a new look in dark and light for the Observatory's surfaces, buttons, scores and edibility badges. Front end only (`feat/design-system`) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 
