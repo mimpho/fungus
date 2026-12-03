@@ -1,7 +1,7 @@
 """Corner photos, endpoints and flow (feat/observatory-corners-photos).
 
 No DB, no network: in-memory stores and a fake object storage. Scenarios agreed on 2026-10-22/24:
-up to 5 photos per corner, WebP thumbnail + large, no EXIF, private storage with short-lived signed
+up to 15 photos per corner, WebP thumbnail + large, no EXIF, private storage with short-lived signed
 URLs, species tagged per photo, anti-abuse limits (size, pixels, uploads/day, new corners/day),
 objects removed when a photo, a corner or the account goes away.
 """
@@ -183,6 +183,17 @@ class TestUpload:
         r = await _upload(env, point)
         assert r.status_code == 409 and "5" in r.json()["detail"]
         assert env.storage.objects == before
+
+    async def test_a_corner_holds_fifteen_photos_by_default_and_the_sixteenth_is_409(self, env):
+        from app.config import Settings
+
+        default = Settings.model_fields["corner_photos_max_per_corner"].default
+        env.mp.setattr(cp.settings, "corner_photos_max_per_corner", default)
+        point = await _corner(env)
+        positions = [(await _upload(env, point)).json()["position"] for _ in range(15)]
+        assert positions == list(range(15))
+        r = await _upload(env, point)
+        assert r.status_code == 409 and "15" in r.json()["detail"]
 
     async def test_a_full_corner_is_checked_before_the_file_is_decoded(self, env):
         point = await _corner(env)
@@ -632,5 +643,5 @@ class TestDailyCornerLimit:
         assert field.default == 50
         defaults = Settings.model_fields
         assert defaults["corner_photo_uploads_per_user_per_day"].default == 30
-        assert defaults["corner_photos_max_per_corner"].default == 5
+        assert defaults["corner_photos_max_per_corner"].default == 15
         assert defaults["corner_photo_max_bytes"].default == 15 * 1024 * 1024

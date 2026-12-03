@@ -84,8 +84,8 @@ class SavedPointSpecies(Base):
 
 
 class SavedPointPhoto(Base):
-    """One of the (up to five) photos of a corner. The files live in private object storage;
-    here only their keys, thumbnail and large version."""
+    """One of the photos of a corner (up to `corner_photos_max_per_corner`, 15). The files live in
+    private object storage; here only their keys, thumbnail and large version."""
 
     __tablename__ = "saved_point_photos"
     __table_args__ = (

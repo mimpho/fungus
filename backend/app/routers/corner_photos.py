@@ -1,5 +1,6 @@
-"""Photos of a saved point ("corner"): up to five per corner, two WebP copies each in a private
-bucket, shown through short-lived signed URLs. Login required; someone else's corner is a 404.
+"""Photos of a saved point ("corner"): up to `corner_photos_max_per_corner` (15) per corner, two
+WebP copies each in a private bucket, shown through short-lived signed URLs. Login required;
+someone else's corner is a 404.
 """
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 

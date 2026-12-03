@@ -112,7 +112,7 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_key: str = ""
     corner_photos_bucket: str = "corner-photos"
-    corner_photos_max_per_corner: int = 5
+    corner_photos_max_per_corner: int = 15
     # Abuse guards, 0 = off: bytes of one upload, pixels of the decoded image, uploads per user
     # and UTC day (a deleted photo is not refunded)
     corner_photo_max_bytes: int = 15 * 1024 * 1024
