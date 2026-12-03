@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — a corner's description is read as markdown (2026-12-03, `feat/corner-field-data`, T3)
+
+- **The description of a corner («notas») is rendered as markdown** in the corner's card, its dialog and the map's small panel: bold, italic, bulleted and numbered lists, titles and links. It is what other users will read once a corner is public, so it is **safe by construction**: no raw HTML, links only `http(s)` and opened in a new tab, no images from a URL; the only image is the corner's own photo, written `![](foto:<id>)` (shown from T5 on). Notes written before keep their look (a single newline is a line break).
+- **Front-end tests for the first time:** `npm test` (vitest) with 52 tests on the renderer and its safety, including hostile text. New dependencies: `react-markdown` and, for development, `vitest`.
+- **Not seen by Claude:** the card, dialog and panel with a formatted text; the editor that writes it comes in T4.
+
 ### Added — a corner's header photo, in the gallery (2026-12-03, `feat/corner-field-data`, T2)
 
 - **A photo can be marked as the corner's header** from the photo viewer («Usar como cabecera» / «Quitar de cabecera»; a «Cabecera» label shows on the marked one). At most one per corner; marking another moves the mark; the order of the photos does not change. The first photo of a corner without photos is marked by itself; deleting the header leaves the corner without one. The header is shown on the card in a later step (T7).

@@ -55,6 +55,7 @@ fungus/
 # From repo root:
 npm run dev      # Dev server → http://localhost:5173
 npm run build    # Production build (dist/)
+npm test         # Front-end tests (vitest, no browser; *.test.js and *.test.jsx under src/)
 npm run preview  # Preview local build
 
 # Backend (from backend/):
