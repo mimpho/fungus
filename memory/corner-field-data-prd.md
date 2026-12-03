@@ -42,7 +42,7 @@ The form to create or edit a corner («rincón») holds a name, a kind, tagged s
 | Name and description in several languages | Q7 of the zones PRD; here one text field. |
 | A real WYSIWYG editor (Tiptap or similar) | Weight and dependence for something the button bar covers. Revisit only if the bar disappoints. |
 | Images from a URL inside the markdown | Only the token `foto:<id>` of the corner's own photos is an image; any other image or URL is dropped, so a text cannot make the page call an arbitrary address. |
-| Raw HTML, tables, task lists, footnotes | Not needed; CommonMark only. |
+| Raw HTML, task lists, footnotes | Not needed. Tables were added in T4 at Marcos's request (GFM via `remark-gfm`). |
 | Captions, a drag-and-drop reorder of the whole strip | «Usar como cabecera» and the position in the text cover the layout; revisit if not enough. |
 | Using the photos' order to score or filter | The photos inform; the score stays the model's. |
 
@@ -80,7 +80,7 @@ The form to create or edit a corner («rincón») holds a name, a kind, tagged s
 |---|---|---|---|
 | 1 | **Editor.** | Marcos | ✅ Textarea + button bar, 2026-12-03. |
 | 2 | **Field data and the header.** | Marcos | ✅ Field data left out; the header is a mark on the photo (`is_header`, B2), no reordering, 2026-12-03. |
-| 3 | **Length of the description.** 2,000 characters (today) or more now that it is formatted? | Marcos | ⬜ Proposal: 4,000 (markdown marks eat characters). |
+| 3 | **Length of the description.** 2,000 characters (today) or more now that it is formatted? | Marcos | ✅ 10,000 (T4, 2026-12-03; 4,000 was proposed, Marcos raised it). |
 | 4 | **Line breaks.** In markdown one newline does not break a line, and today's notes show each newline. | Claude | ⬜ Proposal: render a single newline as a break, so no old note changes look. |
 | 5 | **Links.** Allowed? | Marcos | ⬜ Proposal: yes, `http(s)` only, opened in a new tab with `noopener nofollow`; no images, no raw HTML. |
 | 6 | **Daily limits with 15 photos.** Uploads per user per day are 30 (`corner_photo_uploads_per_user_per_day`). | Marcos | ⬜ Proposal: leave it; check the storage used in Supabase first. |

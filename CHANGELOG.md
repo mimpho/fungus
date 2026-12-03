@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — an editor for the corner's description (2026-12-03, `feat/corner-field-data`, T4)
+
+- **The «Notas» field of «Guardar rincón» / «Editar» is now «Descripción», with a bar of buttons** (bold, italic, titles 1, 2 and 3, bulleted list, numbered list, link, table), a «Escribir» / «Vista previa» switch (the app's own `Tabs`) and a **full screen** mode. The buttons write standard markdown, so typing `**negrita**` gives the same; Ctrl/Cmd+B, I and K work too.
+- **Limit raised from 2,000 to 10,000 characters** (back end and front end): a description is written like a short article. At the limit a **warning (amber) notice appears under the text for a few seconds** (typing, pasting or a button that would add marks); the buttons that take marks off still work.
+- **Undo and redo** in the editor (own history: buttons, Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), and **a question before closing the form with unsaved changes** (×, Esc, outside, the phone's handle): «¿Descartar los cambios?».
+- **Tables** in the description (GFM, `remark-gfm`, new dependency), drawn in the card; `#` and `##` have their own sizes.
+- **Not seen by Claude:** the editor in a browser (clicks, selection, the bar at 360 px, the light theme).
+
 ### Added — a corner's description is read as markdown (2026-12-03, `feat/corner-field-data`, T3)
 
 - **The description of a corner («notas») is rendered as markdown** in the corner's card, its dialog and the map's small panel: bold, italic, bulleted and numbered lists, titles and links. It is what other users will read once a corner is public, so it is **safe by construction**: no raw HTML, links only `http(s)` and opened in a new tab, no images from a URL; the only image is the corner's own photo, written `![](foto:<id>)` (shown from T5 on). Notes written before keep their look (a single newline is a line break).
