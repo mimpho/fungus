@@ -15,11 +15,13 @@ const LABELS_SHOWN = 2
  * A saved corner in brief, the same on the map's panel and in the observed zone's card: its title (the header photo's
  * band when it has one), two lines of its description and up to three of its photos. The whole of it is one button
  * that opens the corner's dialog, where it is read in full and edited; nothing inside is a control of its own.
+ * When its own box is 500 px wide or more (a container query, whatever the page's layout) and it has a header photo, the photo
+ * is a column on the left (rounded on its right side) and the text goes beside it; narrower, the band is on top (rounded below).
  * It has no padding of its own around the header: the band runs edge to edge of the card or block that holds it, which
- * must not pad it. `topRight` is a node over the top right corner (the card's «Mis rincones» link).
+ * must not pad it.
  * `buttonRef` is for the focus to come back to when the dialog closes.
  */
-export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined, topRight = null }) {
+export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const api = useCornerPhotos(corner.id, corner.photo_count, undefined, corner.updated_at)
@@ -35,7 +37,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
   const place = placeName(corner, toponym)
 
   return (
-    <div data-testid="corner-brief" className="group relative min-w-0 overflow-hidden rounded-2xl">
+    <div data-testid="corner-brief" className="cb-root group relative min-w-0 overflow-hidden rounded-2xl">
       <button
         ref={buttonRef}
         type="button"
@@ -45,13 +47,13 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
         aria-label={`${corner.name}. ${t.obsCornerOpen}`}
         className="absolute inset-0 z-10 rounded-2xl outline-none transition-colors group-hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
       />
-      {/* What sits over the top right (the list link) is above the button and keeps being its own control */}
-      {topRight && <div className="absolute right-3 top-3 z-20">{topRight}</div>}
-      <div className="pointer-events-none">
+      <div className="cb-grid pointer-events-none">
         {band
-          ? <CornerHeader flush corner={corner} photos={photos} place={place} pending={!hasPhoto} />
-          : <div className={`p-4 pb-0 ${topRight ? 'pr-32' : ''}`}><CornerTitle corner={corner} place={place} /></div>}
-        <div className="space-y-3 p-4">
+          ? <div className="cb-media"><CornerHeader flush plain corner={corner} photos={photos} place={place} pending={!hasPhoto} /></div>
+          : <div className="p-4 pb-0"><CornerTitle plain corner={corner} place={place} /></div>}
+        <div className="cb-body flex flex-col gap-3 p-4">
+          {/* Side by side the title is not over the photo: it opens the column of text (see `.cb-root` in styles.css) */}
+          {band && <div className="cb-title-side"><CornerTitle plain corner={corner} place={place} /></div>}
           <LabelTags labels={corner.labels} max={LABELS_SHOWN} size="sm" onGround />
           {extract && <p data-testid="saved-notes" className="line-clamp-2 break-words text-sm text-cream/85">{extract}</p>}
           {total > 0 && (
@@ -66,7 +68,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
               )}
             </ul>
           )}
-          <p className="flex items-center justify-end gap-0.5 text-sm font-medium text-cream/85">
+          <p className="mt-auto flex items-center justify-end gap-0.5 text-sm font-medium text-cream/85">
             {t.obsCornerOpen}
             <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </p>

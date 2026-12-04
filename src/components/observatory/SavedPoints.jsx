@@ -261,7 +261,7 @@ export function SavedPointsList({ saved, observed, onSelect, initialLabel = null
                   <OptionGrid role="group" aria-label={t.obsLabels}>
                     {labelOptions.map(o => (
                       <Option key={o.key} type="checkbox" checked={labels.includes(o.key)} onChange={() => setLabels(toggled(labels, o.key))}>
-                        <span className="truncate">#{o.label}</span>
+                        <span className="truncate">{o.label}</span>
                         <span className="shrink-0 text-xs text-cream/55">{o.count}</span>
                       </Option>
                     ))}

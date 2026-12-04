@@ -5,7 +5,6 @@ import { BigCta } from './BigCta'
 import { SAVE_SCENES } from './BigCtaScenes'
 import { CornerModals } from './CornerModals'
 import { CornerBrief } from './CornerBrief'
-import { CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { useCornerUrl } from './cornerUrl'
 
@@ -76,7 +75,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
           />
         )}
         {/* The corner in brief is one call to action: it opens the corner's dialog, where it is read in full and edited */}
-        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} topRight={onOpenList && <CornerListLink chip onClick={() => onOpenList()} />} />}
+        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} />}
       </section>
       <CornerModals
         mode={mode}

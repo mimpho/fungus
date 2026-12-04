@@ -13,12 +13,10 @@ export function LabelTag({ label, onRemove = null, onSelect = null, size = 'md',
     <li className={`inline-flex max-w-full items-center label-tag-shape ${onGround ? 'bg-[var(--label-tag-ground-bg)]' : 'bg-[var(--label-tag-bg)]'} text-[var(--label-tag-ink)] ${onSelect ? `transition-colors ${onGround ? 'hover:bg-[var(--label-tag-ground-bg-hover)] focus-within:bg-[var(--label-tag-ground-bg-hover)]' : 'hover:bg-[var(--label-tag-bg-hover)] focus-within:bg-[var(--label-tag-bg-hover)]'}` : ''} ${small ? 'shrink-0 py-1 pl-[15px] text-xs' : 'py-1 pl-[17px] text-sm'} ${onRemove ? 'pr-1' : small ? 'pr-2.5' : 'pr-3'}`} data-testid="label-tag">
       {onSelect ? (
         <button type="button" onClick={() => onSelect(label)} title={t.obsLabelOpen.replace('{name}', label)} aria-label={t.obsLabelOpen.replace('{name}', label)} className="inline-flex min-w-0 items-center outline-none">
-          <span aria-hidden="true" className="mr-0.5 text-[var(--label-tag-mark)]">#</span>
           <span className="truncate whitespace-nowrap">{label}</span>
         </button>
       ) : (
         <>
-          <span aria-hidden="true" className="mr-0.5 text-[var(--label-tag-mark)]">#</span>
           <span className="truncate whitespace-nowrap">{label}</span>
         </>
       )}

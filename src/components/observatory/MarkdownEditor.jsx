@@ -221,6 +221,15 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
         ))}
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={() => toggleFull(!full)}
+          aria-label={full ? t.obsMdExitFullscreen : t.obsMdFullscreen}
+          title={full ? t.obsMdExitFullscreen : t.obsMdFullscreen}
+          className={TOOL}
+        >
+          {full ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
+        </button>
         <Tabs
           size="sm"
           track="var(--ui-pill-bg)"
@@ -231,15 +240,6 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
             { id: 'preview', icon: <Eye size={16} aria-hidden="true" />, ariaLabel: t.obsMdPreview },
           ]}
         />
-        <button
-          type="button"
-          onClick={() => toggleFull(!full)}
-          aria-label={full ? t.obsMdExitFullscreen : t.obsMdFullscreen}
-          title={full ? t.obsMdExitFullscreen : t.obsMdFullscreen}
-          className={TOOL}
-        >
-          {full ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
-        </button>
       </div>
     </div>
     {picking && photos?.length > 0 && <div className="mt-2"><PhotoPicker photos={photos} current={image} onDescribe={onDescribePhoto} onPick={pickPhoto} onClose={() => setPicking(false)} /></div>}

@@ -32,13 +32,6 @@ describe('CornerBrief', () => {
     expect(html()).toContain('p-4 pb-0')
   })
 
-  it('has room for a node over the top right corner, above the button', () => {
-    const out = html({}, {}, { topRight: <span data-testid="list-link">Mis rincones</span> })
-    expect(out).toContain('data-testid="list-link"')
-    expect(out).toContain('pr-32')
-    expect(html()).not.toContain('pr-32')
-  })
-
   it('shows two lines of the description as plain text, with no marks', () => {
     const out = html()
     expect(out).toContain('line-clamp-2')

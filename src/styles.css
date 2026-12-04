@@ -9,6 +9,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A corner in brief (CornerBrief): its own box decides, not the page. From 500 px wide with a header photo the photo is a column
+   on the left, rounded on its right side, and the title leaves the photo for the column of text; narrower, the band is on top. */
+.cb-root { container-type: inline-size; }
+.cb-title-side { display: none; }
+@container (min-width: 500px) {
+  .cb-grid:has(.cb-media) { display: grid; grid-template-columns: 40% minmax(0, 1fr); }
+  .cb-media { display: flex; }
+  .cb-root .cb-band { flex: 1; aspect-ratio: auto; border-radius: 0 1rem 1rem 0; }
+  .cb-root .cb-band-text, .cb-root .cb-band-scrim { display: none; }
+  .cb-root .cb-title-side { display: block; }
+}
+
 /* The user's own label on a corner: a tag with a pointed left side and a rectangular right side, every corner rounded.
    Drawn as a mask (three pieces: left point, middle, right end) over the token's background, so the colour can be translucent. */
 .label-tag-shape {

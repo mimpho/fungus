@@ -270,9 +270,10 @@
   --label-tag-ground-bg:  rgb(0 0 0 / 30%);   /* the same label over the ground colour (the corner's brief on the map and in the observed zone): a dark veil instead of the olive */
   --label-tag-ground-bg-hover: rgb(0 0 0 / 44%);
   --label-tag-ink:        var(--color-white);   /* white on the olive in both themes (the olive is dark in both) */
-  --label-tag-mark:       color-mix(in srgb, var(--color-white) 70%, transparent);   /* the «#» before the name */
   --btn-secondary:        rgb(0 0 0 / 18%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
   --btn-secondary-hover:  rgb(0 0 0 / 28%);
+  --btn-on-card:          rgb(0 0 0 / 28%);   /* the button on a zone's card («Ver datos en tabla», «Mis rincones»): a lighter dark veil than the secondary button */
+  --btn-on-card-hover:    rgb(0 0 0 / 38%);
   --btn-card:             rgb(255 255 255 / 15%);   /* the primary button on a coloured card (point sheet, species sheet): translucent white */
   --btn-card-hover:       rgb(255 255 255 / 22%);
   --btn-card-ink:         #ffffff;
@@ -461,6 +462,8 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
+  --btn-on-card:          rgb(0 0 0 / 30%);
+  --btn-on-card-hover:    rgb(0 0 0 / 40%);
   --ui-pill-bg:           var(--btn-secondary);   /* a dark veil: the glass is white 60 % over a white dialog */
   --label-tag-bg-hover:   color-mix(in srgb, var(--nav-active) 82%, black);
   --label-tag-ground-bg:  rgb(0 0 0 / 50%);   /* the earth is light here: a stronger veil keeps white text readable */

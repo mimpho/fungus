@@ -548,6 +548,12 @@ export default function Observatory() {
     nav.close() // the zone takes the screen
   }
 
+  // A corner chosen in «Mis rincones»: its zone opens and the corner's dialog over it (the same path as a link with `rincon`)
+  function handleOpenCorner(corner) {
+    handleObserve(corner)
+    setCornerInitial({ id: corner.id, edit: false })
+  }
+
   // The observed zone: the content of the layer over the map
   const zoneEl = observed && (
     <ObservedZone
@@ -654,7 +660,7 @@ export default function Observatory() {
       )}
     </NavPanel>
   )
-  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleObserve} initialLabel={listLabel} />
+  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleOpenCorner} initialLabel={listLabel} />
 
   // With all of Catalonia in view, the map moves it clear of whatever panels, cards and sheets are up (and back)
   const mapRootRef = useRef(null)

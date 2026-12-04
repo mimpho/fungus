@@ -174,7 +174,8 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
               <h2 id={titleId} className="sr-only">{title}</h2>
             </div>
           )}
-          <div className={`px-6 pb-8 ${hero ? 'pt-5' : 'pt-2'}`}>
+          {/* `--modal-pb`: the bottom padding; `--modal-stick-b`: where what sticks to the bottom (the form's footer) sits, since here the scroll box has no padding. Both for it to reach the edge */}
+          <div className={`px-6 pb-8 ${hero ? 'pt-5' : 'pt-2'}`} style={{ '--modal-pb': '2rem', '--modal-stick-b': '0px' }}>
             {!hero && (
               <div className="flex items-center justify-between gap-3 mb-5">
                 <h2 id={titleId} className="font-display text-2xl font-semibold text-cream">{title}</h2>

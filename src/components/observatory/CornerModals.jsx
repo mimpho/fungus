@@ -178,7 +178,6 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             cornerSpecies={existing.species_ids}
             suggestedName={suggestedName}
             // Back from the confirmation the focus is for «Eliminar rincón», not for the name
-            focusName={cameFrom.current !== 'remove'}
             submitLabel={t.obsSavedUpdate}
             onRemove={setMode ? () => setMode('remove') : null}
             onSubmit={edit}

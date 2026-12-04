@@ -102,7 +102,7 @@ export function CornerLabelPicker({ value, onChange, vocabulary = [], max = LABE
                   onMouseEnter={() => setActive(i)}
                   className={`flex items-baseline justify-between gap-3 px-3 py-2 text-sm text-cream cursor-pointer ${i === active ? 'bg-white/10' : ''}`}
                 >
-                  <span className="truncate">{o.create ? t.obsLabelsCreate.replace('{name}', o.label) : `#${o.label}`}</span>
+                  <span className="truncate">{o.create ? t.obsLabelsCreate.replace('{name}', o.label) : o.label}</span>
                   {!o.create && <span className="shrink-0 text-xs text-cream/55">{o.count}</span>}
                 </li>
               ))}

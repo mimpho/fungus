@@ -11,15 +11,15 @@ import { LabelTags } from './LabelTags'
 import { Markdown } from './Markdown'
 import { emptySpots, notesAreSpeciesNames } from './CornerSummary'
 
-/** «Mis rincones ›», the way to the list of saved corners. `chip`: a dark chip, to sit over a photo. */
-export function CornerListLink({ onClick, chip = false }) {
+/** «Mis rincones ›», the way to the list of saved corners. */
+export function CornerListLink({ onClick }) {
   const { t } = useApp()
   return (
     <button
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className={`shrink-0 inline-flex items-center gap-0.5 text-sm font-medium transition-colors rounded-lg outline-none focus-visible:ring-2 ${chip ? 'min-h-[36px] pl-3 pr-2 bg-black/45 text-white/90 hover:text-white focus-visible:ring-white/70' : 'min-h-[44px] text-cream/80 hover:text-cream focus-visible:ring-cream/40'}`}
+      className={`shrink-0 inline-flex items-center gap-0.5 text-sm font-medium transition-colors rounded-lg outline-none focus-visible:ring-2 min-h-[44px] text-cream/80 hover:text-cream focus-visible:ring-cream/40`}
     >
       {t.obsSavedListTitle}
       <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />

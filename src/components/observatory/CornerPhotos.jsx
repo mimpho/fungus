@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useCornerPhotos } from '../../hooks/useCornerPhotos'
@@ -22,6 +22,73 @@ export function useSharedPhotos(corner, onChanged) {
   const api = useCornerPhotos(corner?.id ?? null, corner?.photo_count, onChanged, corner?.updated_at)
   const [viewing, setViewing] = useState(null)
   return { api, viewing, setViewing }
+}
+
+/**
+ * The corner's header in the edit form, above the photos: the marked photo as a band (a press opens the viewer on it,
+ * where it can stop being the header) with «Cambiar», or, with none, a dashed «Elegir cabecera». Both open a strip
+ * with the corner's photos: choosing one makes it the header. With no photo at all the dashed tile is the file
+ * chooser (the first photo uploaded is marked by the server). `onView(index)`, `onPick(photo)`, `inputId` of the file input.
+ */
+function HeaderTile({ photos, working, inputId, onView, onPick, onImageError }) {
+  const { t } = useApp()
+  const [picking, setPicking] = useState(false)
+  const header = photos.find(p => p.is_header) ?? null
+  const index = header ? photos.findIndex(p => p.id === header.id) : -1
+  const action = 'inline-flex items-center rounded-lg bg-[var(--btn-on-card)] hover:bg-[var(--btn-on-card-hover)] px-3 min-h-[36px] text-sm font-medium text-white transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/60'
+  const empty = 'flex w-full min-h-[84px] items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-cream/25 text-sm text-cream/80 transition-colors hover:border-cream/40 outline-none focus-within:ring-2 focus-within:ring-cream/40'
+  return (
+    <div data-testid="header-tile" className="space-y-2 pb-3">
+      <h4 className="text-xs font-medium text-cream/70">{t.obsPhotoIsHeader}</h4>
+      {header ? (
+        <div className="relative min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] overflow-hidden rounded-2xl bg-cream/[0.08]">
+          <button
+            type="button"
+            onClick={() => onView(index)}
+            aria-haspopup="dialog"
+            aria-label={t.obsPhotoOpen.replace('{n}', index + 1).replace('{total}', photos.length)}
+            className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
+          >
+            {header.thumb_url && <img src={header.thumb_url} alt="" decoding="async" onError={onImageError} className="h-full w-full object-cover" />}
+          </button>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
+          <button type="button" onClick={() => setPicking(p => !p)} aria-expanded={picking} className={`absolute bottom-2 left-3 gap-1.5 ${action}`}><Pencil size={14} aria-hidden="true" />{t.obsHeaderChange}</button>
+        </div>
+      ) : photos.length > 0 ? (
+        <button type="button" onClick={() => setPicking(p => !p)} aria-expanded={picking} className={empty}>
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />{t.obsHeaderChoose}
+        </button>
+      ) : (
+        <label htmlFor={inputId} className={`${empty} cursor-pointer ${working ? 'opacity-60' : ''}`}>
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />{t.obsHeaderUpload}
+        </label>
+      )}
+      {picking && photos.length > 0 && (
+        <div role="group" aria-label={t.obsHeaderPickTitle} onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setPicking(false) } }} className="rounded-xl bg-cream/[0.08] p-3" data-testid="header-picker">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-xs font-medium text-cream/80">{t.obsHeaderPickTitle}</p>
+            <button type="button" onClick={() => setPicking(false)} aria-label={t.obsHeaderPickClose} title={t.obsHeaderPickClose} className="rounded-lg p-1.5 text-cream/70 hover:text-cream hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/40"><X size={16} aria-hidden="true" /></button>
+          </div>
+          <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${SCROLL_THIN}`}>
+            {photos.map(photo => (
+              <li key={photo.id} className={`shrink-0 w-[96px] aspect-[4/3] overflow-hidden rounded-lg ${photo.is_header ? 'ring-2 ring-cream' : ''}`}>
+                <button
+                  type="button"
+                  autoFocus={photo.is_header}
+                  aria-pressed={photo.is_header}
+                  aria-label={photo.description || t.obsHeaderChoose}
+                  onClick={() => { setPicking(false); if (!photo.is_header) onPick(photo) }}
+                  className="block h-full w-full bg-cream/[0.08] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
+                >
+                  {photo.thumb_url && <img src={photo.thumb_url} alt="" loading="lazy" decoding="async" onError={onImageError} className="h-full w-full object-cover" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
 }
 
 /**
@@ -132,6 +199,19 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-modal/85 text-sm font-medium text-cream pointer-events-none">
           {t.obsPhotoDrop}
         </div>
+      )}
+      {inForm && (
+        <HeaderTile
+          photos={photos}
+          working={working}
+          inputId={inputId}
+          onView={setViewing}
+          onImageError={refreshUrls}
+          onPick={async photo => {
+            setError(null)
+            try { await setHeader(photo.id, true) } catch (e) { setError(e) }
+          }}
+        />
       )}
       <div className="flex items-center justify-between gap-3">
         <h4 className={inForm ? 'text-xs font-medium text-cream/70' : 'text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light'}>{t.obsPhotos}</h4>

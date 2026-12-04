@@ -37,30 +37,26 @@ export function SaveError({ error }) {
   return <ObservatoryNotice error={error} />
 }
 
-/** The four kinds as radio cards with their own pin; the chosen one says what it means underneath. */
-function KindField({ value, onChange, uid }) {
+/** The four kinds as a select beside the name: the chosen one's pin sits inside it, and its meaning is the tooltip. */
+function KindSelect({ value, onChange, uid }) {
   const { t } = useApp()
   return (
-    <fieldset>
-      <legend className={LABEL}>{t.obsKindLabel}</legend>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {KINDS.map(k => {
-          const selected = value === k
-          return (
-            <label
-              key={k}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 cursor-pointer text-sm text-cream transition-colors focus-within:ring-2 focus-within:ring-cream/40 ${selected ? 'bg-cream/[0.18] ring-1 ring-cream/40' : 'bg-cream/[0.06] hover:bg-cream/[0.1]'}`}
-            >
-              <input type="radio" name={`${uid}-kind`} value={k} checked={selected} onChange={() => onChange(k)} className="sr-only" />
-              {/* Static markup built from the kind's code: no user text in it */}
-              <span aria-hidden="true" className="shrink-0 [&>svg]:w-[18px] [&>svg]:h-[23px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(k) }} />
-              <span className="truncate">{t[kindMeta(k).labelKey]}</span>
-            </label>
-          )
-        })}
+    <div className="w-full sm:w-52 sm:shrink-0">
+      <label htmlFor={`${uid}-kind`} className={LABEL}>{t.obsKindLabel}</label>
+      <div className="relative" title={t[kindMeta(value).hintKey]}>
+        {/* Static markup built from the kind's code: no user text in it */}
+        <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 [&>svg]:w-[15px] [&>svg]:h-[19px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(value) }} />
+        <select
+          id={`${uid}-kind`}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className={`${FIELD} appearance-none pl-10 pr-8 cursor-pointer [&>option]:bg-modal [&>option]:text-cream`}
+        >
+          {KINDS.map(k => <option key={k} value={k}>{t[kindMeta(k).labelKey]}</option>)}
+        </select>
+        <svg aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-cream/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
       </div>
-      <p className="text-[11px] text-cream/50 mt-2">{t[kindMeta(value).hintKey]}</p>
-    </fieldset>
+    </div>
   )
 }
 
@@ -75,7 +71,7 @@ function KindField({ value, onChange, uid }) {
  * `draftKey`: the form keeps a local draft under it (see lib/cornerDraft.js): it opens on the recovered one, with a line that
  * says so and a button to discard it; it is cleared when the form saves. Without a key (a new corner) there is no draft.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null, labelVocabulary = [] }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null, labelVocabulary = [] }) {
   const { t, lang } = useApp()
   const uid = useId()
   // A draft written before a refresh or a closed tab: the form starts on it
@@ -138,12 +134,13 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
     clearDraft(window.localStorage, draftKey)
   }
 
-  // Opened by a button in a small scrolling panel: bring it into view and start at the name
+  // Opened by a button in a small scrolling panel: bring it into view. No field takes the focus (it would scroll the form), unless an empty spot asked for it
   // `startWith`: the empty spot of the corner's view that was pressed. 'notes' starts in the description's text area;
   // 'photo' opens the file chooser (the press is still the user's gesture, so the browser allows it)
   useEffect(() => {
     const form = formRef.current
-    form?.scrollIntoView?.({ block: 'nearest' })
+    // In a dialog the form is taller than the box: bringing its end into view would scroll it down
+    if (!form?.closest('[data-obs-dialog]')) form?.scrollIntoView?.({ block: 'nearest' })
     if (startWith === 'notes') {
       const area = form?.querySelector('textarea')
       area?.focus({ preventScroll: true })
@@ -152,7 +149,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       const input = form?.querySelector('input[type=file]')
       input?.scrollIntoView?.({ block: 'center' })
       input?.click()
-    } else if (focusName) form?.querySelector('input[type=text]')?.focus({ preventScroll: true })
+    }
   }, [])
 
   async function submit(e) {
@@ -176,7 +173,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="space-y-5" aria-label={t.obsSaveZoneTitle}>
+    <form ref={formRef} onSubmit={submit} className="space-y-5 mb-[calc(-1*var(--modal-pb,1.5rem))]" aria-label={t.obsSaveZoneTitle}>
       {recovered && (
         <div role="status" data-testid="draft-notice" className="rounded-xl bg-blue-500/20 ring-1 ring-blue-400/30 px-3 py-2 text-xs text-cream space-y-1.5">
           <p>{t.obsDraftRecovered.replace('{date}', new Date(recovered.at).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }))}</p>
@@ -184,41 +181,29 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           <button type="button" onClick={discardDraft} className="underline underline-offset-2 text-cream hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-cream/40 rounded">{t.obsDraftDiscard}</button>
         </div>
       )}
-      <div>
-        <label htmlFor={`${uid}-name`} className={LABEL}>{t.obsSaveName}</label>
-        <input
-          id={`${uid}-name`}
-          type="text"
-          value={form.name}
-          onChange={e => { setNameError(false); setForm(f => ({ ...f, name: e.target.value })) }}
-          maxLength={NAME_MAX}
-          placeholder={nameRequired ? undefined : suggestedName || t.obsSaveNameAuto}
-          aria-invalid={nameError || undefined}
-          aria-describedby={nameError ? `${uid}-name-error` : undefined}
-          className={`${FIELD} ${nameError ? 'ring-2 ring-red-400/70' : ''}`}
-        />
-        {nameError && <p id={`${uid}-name-error`} role="alert" className="mt-2 text-xs text-red-300">{t.obsSaveNameRequired}</p>}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-3">
+        <div className="flex-1 min-w-0">
+          <label htmlFor={`${uid}-name`} className={LABEL}>{t.obsSaveName}</label>
+          <input
+            id={`${uid}-name`}
+            type="text"
+            value={form.name}
+            onChange={e => { setNameError(false); setForm(f => ({ ...f, name: e.target.value })) }}
+            maxLength={NAME_MAX}
+            placeholder={nameRequired ? undefined : suggestedName || t.obsSaveNameAuto}
+            aria-invalid={nameError || undefined}
+            aria-describedby={nameError ? `${uid}-name-error` : undefined}
+            className={`${FIELD} ${nameError ? 'ring-2 ring-red-400/70' : ''}`}
+          />
+          {nameError && <p id={`${uid}-name-error`} role="alert" className="mt-2 text-xs text-red-300">{t.obsSaveNameRequired}</p>}
+        </div>
+        <KindSelect value={form.kind} onChange={kind => setForm(f => ({ ...f, kind }))} uid={uid} />
       </div>
-      <KindField value={form.kind} onChange={kind => setForm(f => ({ ...f, kind }))} uid={uid} />
-      <div>
-        <span id={`${uid}-species`} className={LABEL}>{t.obsCornerSpecies}</span>
-        <CornerSpeciesPicker value={form.species_ids} onChange={species_ids => setForm(f => ({ ...f, species_ids }))} />
-        {suggested && (
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/80 rounded-xl glass-warm px-3 py-2">
-            <span>{t.obsCornerSuggest}</span>
-            <button type="button" onClick={() => setForm(f => ({ ...f, kind: suggested }))} className="underline underline-offset-2 text-cream hover:text-white">{t.obsCornerSuggestYes}</button>
-          </p>
-        )}
-      </div>
-      <div>
-        <span className={LABEL}>{t.obsLabels}</span>
-        <CornerLabelPicker value={form.labels} onChange={labels => setForm(f => ({ ...f, labels }))} vocabulary={labelVocabulary} />
-      </div>
-      {photos}
       <div>
         <label htmlFor={`${uid}-notes`} className={LABEL}>{t.obsSaveNotes}</label>
         <MarkdownEditor
           id={`${uid}-notes`}
+          rows={10}
           value={form.notes}
           onChange={notes => setForm(f => ({ ...f, notes }))}
           maxLength={NOTES_MAX}
@@ -228,8 +213,27 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           onDescribePhoto={onDescribePhoto}
         />
       </div>
+      {photos}
+      {/* Setas and labels are touched little: one block under the description and the photos */}
+      <div className="space-y-5 rounded-2xl bg-cream/[0.04] p-4" data-testid="form-tags">
+        <div>
+          <span id={`${uid}-species`} className={LABEL}>{t.obsCornerSpecies}</span>
+          <CornerSpeciesPicker value={form.species_ids} onChange={species_ids => setForm(f => ({ ...f, species_ids }))} withPhotos />
+          {suggested && (
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/80 rounded-xl glass-warm px-3 py-2">
+              <span>{t.obsCornerSuggest}</span>
+              <button type="button" onClick={() => setForm(f => ({ ...f, kind: suggested }))} className="underline underline-offset-2 text-cream hover:text-white">{t.obsCornerSuggestYes}</button>
+            </p>
+          )}
+        </div>
+        <div>
+          <span className={LABEL}>{t.obsLabels}</span>
+          <CornerLabelPicker value={form.labels} onChange={labels => setForm(f => ({ ...f, labels }))} vocabulary={labelVocabulary} />
+        </div>
+      </div>
       <SaveError error={error} />
-      <div className="flex items-center gap-3 pt-4 border-t border-cream/10">
+      {/* Always in view: «Guardar» does not wait at the end of a long form */}
+      <div className="sticky bottom-[var(--modal-stick-b,-1.5rem)] z-10 -mx-6 flex items-center gap-3 border-t border-cream/10 bg-modal px-6 pb-[var(--modal-pb,1.5rem)] pt-4" data-testid="form-footer">
         {onRemove && (
           <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-lg text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
             {t.obsSavedRemove}
