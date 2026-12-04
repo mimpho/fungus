@@ -639,3 +639,14 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 **Not fixed yet (idea, see `pending.md`):** let an archive failure not stop the cell (those 2–3 days are already stored as forecast rows and a later night replaces them) and treat a non-JSON answer as that cell's failure.
 
 ---
+
+---
+
+## A sticky footer in a modal form that reaches the edge (found 2026-12-04, T8b)
+
+**Symptom:** the form's footer («Guardar») moved up when the dialog was scrolled to the end, or was hidden below the edge until then (on the phone).
+
+**Causes:** (1) `space-y-*` sets `margin-bottom: 0` on the last child, so a `-mb-6` on the footer does nothing: the negative margin goes on the `<form>`. (2) On desktop the dialog's scroll box has the padding, on the phone's sheet an inner div has it and the box has none, so a sticky `bottom` that is negative on desktop must be `0` on the phone. `ObsModal` gives its content two CSS variables, `--modal-pb` and `--modal-stick-b`, and the form's footer reads them (defaults are the desktop's).
+
+**Also:** `scrollIntoView({ block: 'nearest' })` of a form taller than its dialog scrolls the dialog down; the form skips it inside `[data-obs-dialog]`. And a field that takes the focus on opening scrolls the dialog too: no field is focused.
+

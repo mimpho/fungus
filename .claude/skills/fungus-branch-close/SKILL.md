@@ -28,7 +28,7 @@ Runs the close of a `feat/*`, `fix/*` or `chore/*` branch before it is squashed 
    - the commit message of the code (Conventional Commit, English, scope from the allowed list);
    - the commit message of the docs (`docs: update changelog and pending for <branch>`);
    - the PR title (Conventional Commit, ≤72 chars, never a branch name or a command, because the squash title stays in the history);
-   - the PR body with `## Summary`, `## Manual steps` (migrations, env vars, buckets, who applies each) and `## Testing checklist`.
+   - the PR body with `## Summary`, `## Manual steps` (env vars, buckets, data loads, who does each; Alembic migrations are not a manual step: the deploy applies them at start-up, so list them only to say so) and `## Testing checklist`.
 4. State what was and was not verified (build, tests, visual check by the human) and anything left for the human.
 
 ## Phase B — only when the human asks explicitly ("integra", "haz los commits")

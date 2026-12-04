@@ -241,6 +241,12 @@ Produce two documents in `memory/`:
 
 **A refactor epic adds no feature (retro v7.10):** a new component or icon (`BigCta`, the «Ver ficha» scene) inside a refactor or palette epic gets its own line in the PRD or its own branch; otherwise it brings its own design rounds into a task that is meant to change no pixel.
 
+**Height in the options of a form (retro of `feat/corner-field-data`):** when options for a form or a sheet are shown side by side, each says how many px it takes at 375 px wide and what the biggest field (the editor) gets from it; the four kind cards of T8b looked fine and cost the height the description needed.
+
+**Things stuck to an edge in a modal (retro of `feat/corner-field-data`):** a footer or bar that sticks to the bottom (or top) of a dialog is measured in both containers (the desktop box, whose scroll element has the padding, and the phone's sheet, whose inner div has it) with the distance to the edge at the top, the middle and the end of the scroll: it must be 0 in the three. `space-y-*` cancels a negative margin on the last child.
+
+**A button on a coloured card has its token from the start (retro of `feat/corner-field-data`):** a chip or button drawn over a card of the zone (olive, ground) is a token pair in `tokens.css` and on `/admin/design-system` the first time it is drawn, not a black at an alpha written in the component and corrected later.
+
 **Contrast per task:** a UI task of an epic with a contrast target in its PRD (≥ 4.5:1 for text) measures it in the light and the dark theme before it closes, with the real surface behind the text; it does not wait for the last task (T5 of `epic/observatory-navigation` found failures from T1–T4). Disabled items are exempt.
 
 ---
@@ -447,7 +453,7 @@ feat(auth): add Google OAuth2 signin flow
 - <bullet 2>
 
 ## Manual steps
-- [ ] Apply migration 010 in Supabase
+- [ ] Create the `corner-photos` bucket in Supabase (migrations are not a manual step: the deploy applies them at start-up)
 - [ ] Set GOOGLE_CLIENT_ID in Render env vars
 
 ## Testing checklist

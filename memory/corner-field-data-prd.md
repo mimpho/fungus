@@ -98,7 +98,7 @@ The form to create or edit a corner («rincón») holds a name, a kind, tagged s
 
 ## Deployment readiness
 
-- **Migration 026:** `saved_point_photos.is_header boolean NOT NULL DEFAULT false` and a partial unique index on `(saved_point_id) WHERE is_header` (at most one per corner). Nothing is rewritten; every existing photo is `false`. Reversible (drop the index and the column). Per the project rule, Marcos applies it (auto-migration runs only in production at start-up): a read-only check first, one statement at a time, the final `SELECT` after.
+- **Migration 026:** `saved_point_photos.is_header boolean NOT NULL DEFAULT false` and a partial unique index on `(saved_point_id) WHERE is_header` (at most one per corner). Nothing is rewritten; every existing photo is `false`. Reversible (drop the index and the column). It is applied by the deploy (`alembic upgrade head` at start-up in production); nobody runs it by hand.
 - **Back end:** the photo's update (`PATCH /{id}/photos/{photo_id}`, which already tags species) accepts `is_header`; marking one unmarks the other of the same corner in one transaction, and a photo of another corner is refused. The list returns `is_header`. The first upload of a corner takes the mark by itself (Q12).
 - **Environment:** `CORNER_PHOTOS_MAX_PER_CORNER=15` in Render if the variable is set there (the default in code changes to 15).
 - **Storage:** every photo is two WebP objects in the private bucket; with 15 per corner the per-corner ceiling triples. Marcos checks the bucket's size in Supabase before the deploy.

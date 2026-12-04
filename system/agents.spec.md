@@ -13,7 +13,7 @@
 **Capabilities**: writing code, editing files, running bash commands, git operations, updating documentation.
 **Limits**:
 - No direct push to `main` (branch protection). Always via PR.
-- Does not run SQL migrations directly on Supabase. Prepares them; the admin applies them.
+- Does not run SQL directly on Supabase (data loads, fixes): prepares it; the admin applies it. Alembic migrations are not that: the deploy applies them at start-up (rule 21), so they are never a manual step.
 - Does not commit without the user explicitly requesting it. The exact git scope is defined in `CLAUDE.md` (Git section).
 - Does not make product/business decisions without consulting first.
 
