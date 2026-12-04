@@ -223,6 +223,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
       <div className="flex shrink-0 items-center gap-1">
         <Tabs
           size="sm"
+          track="var(--ui-pill-bg)"
           selected={mode}
           onChange={setMode}
           options={[

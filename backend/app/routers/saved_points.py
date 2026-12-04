@@ -18,7 +18,13 @@ from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
 from app.routers import observatory as obs
-from app.schemas.saved_point import SavedPointCreate, SavedPointOut, SavedPointUpdate, to_out
+from app.schemas.saved_point import (
+    LabelOut,
+    SavedPointCreate,
+    SavedPointOut,
+    SavedPointUpdate,
+    to_out,
+)
 from app.services.cell_provider import CellProvider, CellStore
 from app.services.corner_photo_store import SqlPhotoStore, SqlUsageLog
 from app.services.corner_photos import (
@@ -32,14 +38,17 @@ from app.services.point_elevation import point_elevation
 from app.services.point_forest import fetch_toponym
 from app.services.saved_point_store import SqlSavedPointStore
 from app.services.saved_points import (
+    LABEL_VOCABULARY_MAX,
     DuplicatePoint,
     NewPoint,
     PointContext,
     SavedPointLimitExceeded,
     SavedPointRecord,
     SavedPointStore,
+    canonical_labels,
     create_saved_point,
     default_name,
+    label_key,
 )
 
 log = logging.getLogger(__name__)
@@ -115,6 +124,29 @@ async def list_saved_points(
     return [to_out(r) for r in await store.list_for_user(user.id)]
 
 
+@router.get("/labels", response_model=list[LabelOut])
+async def list_labels(
+    user: User = Depends(get_current_user),
+    store: SavedPointStore = Depends(get_saved_point_store),
+) -> list[LabelOut]:
+    """The user's vocabulary: the labels their corners hold, with how many corners each, most
+    used first. It is what the form suggests and what the list filters by."""
+    return [LabelOut(label=label, count=n) for label, n in await store.label_vocabulary(user.id)]
+
+
+async def _canonical_labels(
+    store: SavedPointStore, user: User, labels: list[str], except_point: int | None = None
+) -> tuple[str, ...]:
+    """A label already in the user's vocabulary keeps its first spelling; a corner cannot bring
+    the vocabulary over its ceiling (an abuse guard)."""
+    vocabulary = await store.label_vocabulary(user.id, except_point=except_point)
+    known = {label_key(label): label for label, _ in vocabulary}
+    result = canonical_labels(labels, known)
+    if len(known.keys() | {label_key(x) for x in result}) > LABEL_VOCABULARY_MAX:
+        raise HTTPException(422, detail=f"At most {LABEL_VOCABULARY_MAX} different labels")
+    return result
+
+
 async def _check_species(store: SavedPointStore, ids: list[str]) -> None:
     """Every tagged species must exist in the catalogue: an unknown id is a 422."""
     unknown = sorted(set(ids) - await store.known_species(ids))
@@ -132,6 +164,7 @@ async def create_point(
     """Save a point. Toponym and elevation are looked up here, never taken from the client. The
     name defaults to the nearest toponym."""
     await _check_species(store, body.species_ids)
+    labels = await _canonical_labels(store, user, body.labels)
 
     async def context(lat: float, lon: float) -> PointContext:
         toponym, elevation = await asyncio.gather(
@@ -143,7 +176,8 @@ async def create_point(
         record = await create_saved_point(
             store, user.id,
             NewPoint(
-                body.lat, body.lon, body.name, body.notes, body.kind, tuple(body.species_ids)
+                body.lat, body.lon, body.name, body.notes, body.kind, tuple(body.species_ids),
+                labels,
             ),
             context, max_per_user=settings.observatory_max_saved_points_per_user,
             usage=usage, max_new_per_day=settings.observatory_max_new_corners_per_user_per_day,
@@ -183,7 +217,11 @@ async def update_point(
     if not changes:
         raise HTTPException(
             422,
-            detail="Send at least one of name, notes, kind, species_ids",
+            detail="Send at least one of name, notes, kind, species_ids, labels",
+        )
+    if "labels" in changes:
+        changes["labels"] = await _canonical_labels(
+            store, user, changes["labels"], except_point=point_id
         )
     dropped: set[str] = set()
     if "species_ids" in changes:

@@ -7,6 +7,7 @@ import { OBSERVE_SCENES } from './BigCtaScenes'
 import { CornerTitle, headerState, placeName } from './CornerHeader'
 import { CornerPhotos } from './CornerPhotos'
 import { SpeciesPills } from './SpeciesPills'
+import { LabelTags } from './LabelTags'
 import { Markdown } from './Markdown'
 import { emptySpots, notesAreSpeciesNames } from './CornerSummary'
 
@@ -45,7 +46,7 @@ function EmptySpot({ label, onClick }) {
  * What a saved corner has, read in its dialog: the pin of its kind and its name (the dialog draws them over the header photo when it has one), its notes,
  * the species it has (as tag pills) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
-export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null }) {
+export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const species = useMemo(() => {
@@ -62,8 +63,13 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
     <>
       {!band && <CornerTitle corner={corner} place={place} />}
 
-      {/* The tags go first, right under the title (the labels of T8 will join them) */}
-      <SpeciesPills ids={corner.species_ids} />
+      {/* The tags go first, right under the title: the species, then the user's own labels, in one flowing line */}
+      {((corner.species_ids?.length ?? 0) > 0 || (corner.labels?.length ?? 0) > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <SpeciesPills ids={corner.species_ids} className="!contents" />
+          <LabelTags labels={corner.labels} className="!contents" onSelect={onLabel} />
+        </div>
+      )}
 
       {onAdd && prompts.includes('notes') && <EmptySpot label={t.obsEmptyAddNotes} onClick={() => onAdd('notes')} />}
       {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} photos={shared.api.photos} onOpenPhoto={shared.setViewing} />}
@@ -82,10 +88,10 @@ export function CornerView({ corner, saved, toponym = null, onOpenList, shared, 
   const { t } = useApp()
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
-      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} />
+      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} />
       {onOpenList && (
         <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-cream/10">
-          <CornerListLink onClick={onOpenList} />
+          <CornerListLink onClick={() => onOpenList()} />
         </div>
       )}
       {/* Opened from the map: the same block as the map's panel, last of all */}

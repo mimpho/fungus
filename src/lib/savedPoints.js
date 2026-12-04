@@ -1,5 +1,6 @@
 import { samePoint } from './observatoryView'
 import { DEFAULT_KIND, KINDS } from './cornerKinds'
+import { sameLabels, uniqueLabels } from './cornerLabels'
 
 export const NAME_MAX = 80
 export const NOTES_MAX = 10000
@@ -22,13 +23,14 @@ export function formFromSaved(sp) {
     notes: sp?.notes ?? '',
     kind: KINDS.includes(sp?.kind) ? sp.kind : DEFAULT_KIND,
     species_ids: [...(sp?.species_ids ?? [])],
+    labels: [...(sp?.labels ?? [])],
   }
 }
 
 /** Same ids, whatever the order (the API keeps its own). */
 const sameSet = (a, b) => a.length === b.length && a.every(id => b.includes(id))
 
-/** Body for POST: empty name/notes are left out (the server fills the name in); so are the default kind and no species. */
+/** Body for POST: empty name/notes are left out (the server fills the name in); so are the default kind, no species and no labels. */
 export function buildCreate(point, form) {
   return {
     lat: point.lat,
@@ -37,12 +39,13 @@ export function buildCreate(point, form) {
     notes: form.notes.trim(),
     ...(form.kind && form.kind !== DEFAULT_KIND ? { kind: form.kind } : {}),
     ...(form.species_ids?.length ? { species_ids: form.species_ids } : {}),
+    ...(uniqueLabels(form.labels).length ? { labels: uniqueLabels(form.labels) } : {}),
   }
 }
 
 /**
  * Body for PATCH with only what changed, using the API names. An emptied note becomes null. A blank
- * name is sent as it is: the server puts the place name back. `species_ids` replaces the whole list ([] clears it).
+ * name is sent as it is: the server puts the place name back. `species_ids` and `labels` replace the whole list ([] clears it).
  */
 export function buildChanges(original, form) {
   const changes = {}
@@ -53,6 +56,10 @@ export function buildChanges(original, form) {
   if (form.kind && form.kind !== (original.kind ?? DEFAULT_KIND)) changes.kind = form.kind
   const species = form.species_ids ?? []
   if (!sameSet(species, original.species_ids ?? [])) changes.species_ids = species
+  // The labels' order is the user's: a reorder counts as a change; case and accents alone do not (the server keeps the first form)
+  const labels = uniqueLabels(form.labels)
+  const before = original.labels ?? []
+  if (!sameLabels(labels, before) || labels.some((l, i) => l !== before[i])) changes.labels = labels
   return changes
 }
 

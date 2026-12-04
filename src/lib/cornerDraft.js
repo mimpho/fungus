@@ -1,7 +1,7 @@
 // =====================================================
 // Local draft of the edit-corner form (pure: the storage is passed in)
 //
-// The unsaved state of the form (name, kind, species, notes) is written to the browser's storage a moment after each
+// The unsaved state of the form (name, kind, species, labels, notes) is written to the browser's storage a moment after each
 // change, under a key per user and corner, so a refresh or a closed tab does not lose it. It is cleared when the form
 // saves, when the user discards, and on logout. Photos are not part of it: they act at once.
 // A draft stores the form as the corner was when it was written (`base`) so that a corner that changed on the server
@@ -14,15 +14,19 @@ export const DRAFT_DELAY_MS = 600
 export const draftKey = (userId, cornerId) => `${PREFIX}${userId}.${cornerId}`
 
 const FIELDS = ['name', 'kind', 'notes']
+// The labels are compared in order and as written (a draft from before the labels existed has none)
+const sameList = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i])
 const same = (a, b) => FIELDS.every(k => a[k] === b[k])
   && a.species_ids.length === b.species_ids.length
   && a.species_ids.every(id => b.species_ids.includes(id))
+  && sameList(a.labels, b.labels)
 
 /** True when the form is not what the corner started with. */
 export const differs = (form, initial) => !same(form, initial)
 
 const valid = f => !!f && typeof f.name === 'string' && typeof f.notes === 'string' && typeof f.kind === 'string'
   && Array.isArray(f.species_ids) && f.species_ids.every(id => typeof id === 'string')
+  && (f.labels === undefined || (Array.isArray(f.labels) && f.labels.every(l => typeof l === 'string')))
 
 /** Writes the draft; a full or unavailable storage is ignored (a draft is a courtesy). */
 export function saveDraft(storage, key, form, base, now = Date.now()) {

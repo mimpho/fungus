@@ -5,9 +5,11 @@ import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { plainExtract } from '../../lib/markdownExtract'
 import { CornerHeader, CornerTitle, headerState, placeName } from './CornerHeader'
 import { notesAreSpeciesNames } from './CornerSummary'
+import { LabelTags } from './LabelTags'
 
 const SHOWN = 3
 const EXTRACT_MAX = 200
+const LABELS_SHOWN = 2
 
 /**
  * A saved corner in brief, the same on the map's panel and in the observed zone's card: its title (the header photo's
@@ -50,6 +52,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
           ? <CornerHeader flush corner={corner} photos={photos} place={place} pending={!hasPhoto} />
           : <div className={`p-4 pb-0 ${topRight ? 'pr-32' : ''}`}><CornerTitle corner={corner} place={place} /></div>}
         <div className="space-y-3 p-4">
+          <LabelTags labels={corner.labels} max={LABELS_SHOWN} size="sm" onGround />
           {extract && <p data-testid="saved-notes" className="line-clamp-2 break-words text-sm text-cream/85">{extract}</p>}
           {total > 0 && (
             <ul aria-hidden="true" className="flex gap-2" data-testid="corner-brief-photos">

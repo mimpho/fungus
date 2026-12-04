@@ -159,6 +159,7 @@ export default function Observatory() {
     return () => clearTimeout(timer)
   }, [hintOn])
   const [savedOpen, setSavedOpen] = useState(false)
+  const [listLabel, setListLabel] = useState(null) // a label the list opens filtered by (clicked on a corner's dialog)
   // The map's navigation: tabs Meteo / Zonas / Bosque, each with a switch remembered in this browser, and
   // one panel open at a time (memory/observatory-navigation-plan.md, T1). First visit: Meteo on, Zonas on
   // if the user has corners, Bosque off.
@@ -551,7 +552,7 @@ export default function Observatory() {
   const zoneEl = observed && (
     <ObservedZone
       key={`${observed.lat},${observed.lon}`}
-      onOpenList={() => setSavedOpen(true)}
+      onOpenList={label => { setListLabel(label); setSavedOpen(true) }}
       point={observed}
       saved={saved}
       until={until}
@@ -636,7 +637,7 @@ export default function Observatory() {
             checked: cornersRow,
             onChange: setCornersRow,
             count: saved.status === 'ready' ? saved.points.length : null,
-            onList: () => setSavedOpen(true),
+            onList: () => { setListLabel(null); setSavedOpen(true) },
           }}
         />
       )}
@@ -653,7 +654,7 @@ export default function Observatory() {
       )}
     </NavPanel>
   )
-  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleObserve} />
+  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleObserve} initialLabel={listLabel} />
 
   // With all of Catalonia in view, the map moves it clear of whatever panels, cards and sheets are up (and back)
   const mapRootRef = useRef(null)

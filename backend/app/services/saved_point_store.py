@@ -2,18 +2,19 @@
 from collections import defaultdict
 from collections.abc import Iterable
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.saved_point import (
     SavedPoint,
+    SavedPointLabel,
     SavedPointPhoto,
     SavedPointPhotoSpecies,
     SavedPointSpecies,
 )
 from app.models.species import Species
-from app.services.saved_points import DuplicatePoint, SavedPointRecord
+from app.services.saved_points import DuplicatePoint, SavedPointRecord, label_key
 
 _FIELDS = (
     "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "id", "created_at",
@@ -23,12 +24,12 @@ _FIELDS = (
 
 def _record(
     row: SavedPoint, species: Iterable[str] = (), photo_species: Iterable[str] = (),
-    photo_count: int = 0, has_header: bool = False,
+    photo_count: int = 0, has_header: bool = False, labels: Iterable[str] = (),
 ) -> SavedPointRecord:
     data = {f: getattr(row, f) for f in _FIELDS}
     return SavedPointRecord(
         **data, species_ids=tuple(species), photo_species_ids=tuple(photo_species),
-        photo_count=photo_count, has_header=has_header,
+        photo_count=photo_count, has_header=has_header, labels=tuple(labels),
     )
 
 
@@ -67,10 +68,64 @@ class SqlSavedPointStore:
         direct, via_photos = await self._tags(ids)
         counts = await self._photo_counts(ids)
         headers = await self._header_ids(ids)
+        labels = await self._labels(ids)
         return [
-            _record(r, direct[r.id], via_photos[r.id], counts.get(r.id, 0), r.id in headers)
+            _record(
+                r, direct[r.id], via_photos[r.id], counts.get(r.id, 0), r.id in headers,
+                labels[r.id],
+            )
             for r in rows
         ]
+
+    async def _labels(self, point_ids: list[int]) -> dict[int, list[str]]:
+        """The labels of each point, in the order the user gave."""
+        found: dict[int, list[str]] = defaultdict(list)
+        if not point_ids:
+            return found
+        rows = await self.db.execute(
+            select(SavedPointLabel.saved_point_id, SavedPointLabel.label)
+            .where(SavedPointLabel.saved_point_id.in_(point_ids))
+            .order_by(SavedPointLabel.position)
+        )
+        for point_id, label in rows:
+            found[point_id].append(label)
+        return found
+
+    async def _write_labels(self, point_id: int, labels: Iterable[str]) -> None:
+        await self.db.execute(
+            delete(SavedPointLabel).where(SavedPointLabel.saved_point_id == point_id)
+        )
+        rows: dict[str, str] = {}
+        for label in labels:
+            rows.setdefault(label_key(label), label)
+        if rows:
+            await self.db.execute(
+                insert(SavedPointLabel),
+                [
+                    {"saved_point_id": point_id, "label_key": key, "label": label, "position": i}
+                    for i, (key, label) in enumerate(rows.items())
+                ],
+            )
+
+    async def label_vocabulary(
+        self, user_id: int, *, except_point: int | None = None
+    ) -> list[tuple[str, int]]:
+        rows = await self.db.execute(
+            select(SavedPointLabel.label_key, SavedPointLabel.label)
+            .join(SavedPoint, SavedPoint.id == SavedPointLabel.saved_point_id)
+            .where(
+                SavedPoint.user_id == user_id,
+                SavedPoint.id != except_point if except_point is not None else true(),
+            )
+            .order_by(SavedPointLabel.created_at, SavedPointLabel.label)
+        )
+        first: dict[str, str] = {}  # the form first used
+        count: dict[str, int] = defaultdict(int)
+        for key, label in rows:
+            first.setdefault(key, label)
+            count[key] += 1
+        found = [(first[k], n) for k, n in count.items()]
+        return sorted(found, key=lambda x: (-x[1], x[0].casefold()))
 
     async def _header_ids(self, point_ids: list[int]) -> set[int]:
         """The corners (of these) that have a photo marked as the header."""
@@ -131,6 +186,7 @@ class SqlSavedPointStore:
         try:
             await self.db.flush()  # the id, to tag the species in the same transaction
             await self._write_species(row.id, record.species_ids)
+            await self._write_labels(row.id, record.labels)
             await self.db.commit()
         except IntegrityError as exc:
             await self.db.rollback()
@@ -159,10 +215,13 @@ class SqlSavedPointStore:
             return None
         changes = dict(changes)
         species_ids = changes.pop("species_ids", None)
+        labels = changes.pop("labels", None)
         for field, value in changes.items():
             setattr(row, field, value)
         if species_ids is not None:
             await self._write_species(row.id, species_ids)
+        if labels is not None:
+            await self._write_labels(row.id, labels)
         row.updated_at = func.now()  # also when only the tagged species changed
         await self.db.commit()
         await self.db.refresh(row)

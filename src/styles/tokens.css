@@ -263,6 +263,14 @@
   --switch-thumb-shadow:  none;
   --count-badge-bg:       var(--color-coffee-light);   /* «Ver listado» count (Zonas): solid, as in the design */
   --count-badge-text:     #22281d;                     /* 6.3:1 on #c4a06b */
+  --ui-pill-bg:           var(--glass-white);   /* a species pill and the track of the editor's write/preview switch: glass in dark; light swaps it for a dark veil (white on white does not show) */
+  --ui-pill-hover:        color-mix(in srgb, var(--color-cream) 16%, transparent);   /* a species pill under the pointer: its glass a little more opaque, as if lit */
+  --label-tag-bg:         var(--nav-active);   /* the user's own label on a corner: a tag-shaped pill in the olive of the active states (the darker one in light, 5:1 with white), apart from the species' round ones */
+  --label-tag-bg-hover:   color-mix(in srgb, var(--nav-active) 78%, white);   /* a label that opens the list, under the pointer: lit in dark, darker in light */
+  --label-tag-ground-bg:  rgb(0 0 0 / 30%);   /* the same label over the ground colour (the corner's brief on the map and in the observed zone): a dark veil instead of the olive */
+  --label-tag-ground-bg-hover: rgb(0 0 0 / 44%);
+  --label-tag-ink:        var(--color-white);   /* white on the olive in both themes (the olive is dark in both) */
+  --label-tag-mark:       color-mix(in srgb, var(--color-white) 70%, transparent);   /* the «#» before the name */
   --btn-secondary:        rgb(0 0 0 / 18%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
   --btn-secondary-hover:  rgb(0 0 0 / 28%);
   --btn-card:             rgb(255 255 255 / 15%);   /* the primary button on a coloured card (point sheet, species sheet): translucent white */
@@ -453,6 +461,10 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
+  --ui-pill-bg:           var(--btn-secondary);   /* a dark veil: the glass is white 60 % over a white dialog */
+  --label-tag-bg-hover:   color-mix(in srgb, var(--nav-active) 82%, black);
+  --label-tag-ground-bg:  rgb(0 0 0 / 50%);   /* the earth is light here: a stronger veil keeps white text readable */
+  --label-tag-ground-bg-hover: rgb(0 0 0 / 62%);
   --color-bar-hover:      var(--olive-500);   /* was #667739 */
 }
 /* [generated:light-theme:end] */

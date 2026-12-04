@@ -35,10 +35,11 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
   // A form that saved: the edit goes back to the view, a new corner closes. By then Back may have moved on
   const onSaved = () => setMode(m => (m === 'edit' ? 'view' : m === 'create' ? 'idle' : m))
   // From the dialog the list takes its place; closed, the focus comes back to the card's button
-  const openListFromDialog = onOpenList && (() => {
+  // `label`: a label of the corner that was clicked, the list opens filtered by it
+  const openListFromDialog = onOpenList && ((label = null) => {
     actionRef.current?.focus({ preventScroll: true })
     setMode('idle')
-    onOpenList()
+    onOpenList(label)
   })
 
   const state = saved.status === 'error' ? 'error' : saved.status !== 'ready' ? 'loading' : corner ? 'saved' : 'new'
@@ -75,7 +76,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
           />
         )}
         {/* The corner in brief is one call to action: it opens the corner's dialog, where it is read in full and edited */}
-        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} topRight={onOpenList && <CornerListLink chip onClick={onOpenList} />} />}
+        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} topRight={onOpenList && <CornerListLink chip onClick={() => onOpenList()} />} />}
       </section>
       <CornerModals
         mode={mode}

@@ -8,6 +8,7 @@ from app.models.meteo_day_series import MeteoDaySeries
 from app.models.mushroom_visual_prompt import MushroomVisualPrompt
 from app.models.saved_point import (
     SavedPoint,
+    SavedPointLabel,
     SavedPointPhoto,
     SavedPointPhotoSpecies,
     SavedPointSpecies,
@@ -30,6 +31,7 @@ __all__ = [
     "CellLookup",
     "ClimateCellHistory",
     "SavedPoint",
+    "SavedPointLabel",
     "SavedPointPhoto",
     "SavedPointPhotoSpecies",
     "SavedPointSpecies",

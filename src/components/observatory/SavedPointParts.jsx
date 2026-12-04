@@ -4,6 +4,7 @@ import { NAME_MAX, NOTES_MAX, conflictKind } from '../../lib/savedPoints'
 import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
+import { CornerLabelPicker } from './CornerLabelPicker'
 import { MarkdownEditor } from './MarkdownEditor'
 import { DRAFT_DELAY_MS, clearDraft, differs, recover, saveDraft } from '../../lib/cornerDraft'
 
@@ -74,12 +75,13 @@ function KindField({ value, onChange, uid }) {
  * `draftKey`: the form keeps a local draft under it (see lib/cornerDraft.js): it opens on the recovered one, with a line that
  * says so and a button to discard it; it is cleared when the form saves. Without a key (a new corner) there is no draft.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null, labelVocabulary = [] }) {
   const { t, lang } = useApp()
   const uid = useId()
   // A draft written before a refresh or a closed tab: the form starts on it
   const [recovered, setRecovered] = useState(() => (draftKey ? recover(window.localStorage, draftKey, initial) : null))
-  const [form, setForm] = useState(recovered ? recovered.form : initial)
+  // A draft from before the labels existed has none
+  const [form, setForm] = useState(recovered ? { labels: [], ...recovered.form } : initial)
   const [nameError, setNameError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -99,6 +101,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
   // Whether the form differs from what it started with, so the dialog can ask before closing over unsaved changes
   const dirty = form.name !== initial.name || form.kind !== initial.kind || form.notes !== initial.notes
     || form.species_ids.length !== initial.species_ids.length || form.species_ids.some(id => !initial.species_ids.includes(id))
+    || form.labels.length !== initial.labels.length || form.labels.some((l, i) => l !== initial.labels[i])
   useEffect(() => {
     onDirtyChange?.(dirty)
   }, [dirty, onDirtyChange])
@@ -206,6 +209,10 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
             <button type="button" onClick={() => setForm(f => ({ ...f, kind: suggested }))} className="underline underline-offset-2 text-cream hover:text-white">{t.obsCornerSuggestYes}</button>
           </p>
         )}
+      </div>
+      <div>
+        <span className={LABEL}>{t.obsLabels}</span>
+        <CornerLabelPicker value={form.labels} onChange={labels => setForm(f => ({ ...f, labels }))} vocabulary={labelVocabulary} />
       </div>
       {photos}
       <div>

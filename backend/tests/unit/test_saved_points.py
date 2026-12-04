@@ -19,6 +19,7 @@ from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import (
     SavedPoint,
+    SavedPointLabel,
     SavedPointPhoto,
     SavedPointPhotoSpecies,
     SavedPointSpecies,
@@ -33,7 +34,10 @@ from app.services.saved_points import (
     PointContext,
     SavedPointRecord,
     all_species_ids,
+    canonical_labels,
+    clean_label,
     create_saved_point,
+    label_key,
 )
 from tests.unit.fakes import FakePhotoStore, FakeUsageLog
 from tests.unit.test_cell_provider import TODAY, _provider
@@ -119,6 +123,8 @@ class FakeSavedStore:
         changes = dict(changes)
         if "species_ids" in changes:
             changes["species_ids"] = tuple(changes["species_ids"])
+        if "labels" in changes:
+            changes["labels"] = tuple(changes["labels"])
         self.rows[point_id] = dataclasses.replace(row, **changes, updated_at=self._tick())
         return self.rows[point_id]
 
@@ -130,6 +136,19 @@ class FakeSavedStore:
 
     async def known_species(self, ids):
         return set(ids) & self.catalogue
+
+    async def label_vocabulary(self, user_id, *, except_point=None):
+        first: dict[str, str] = {}
+        count: dict[str, int] = {}
+        for row in sorted(self.rows.values(), key=lambda r: r.created_at):
+            if row.user_id != user_id or row.id == except_point:
+                continue
+            for label in row.labels:
+                key = label_key(label)
+                first.setdefault(key, label)
+                count[key] = count.get(key, 0) + 1
+        found = [(first[k], n) for k, n in count.items()]
+        return sorted(found, key=lambda x: (-x[1], x[0].casefold()))
 
 
 class _Db:
@@ -210,7 +229,7 @@ class TestLogin:
         ("method", "path"),
         [
             ("GET", BASE), ("POST", BASE), ("GET", f"{BASE}/1"), ("PATCH", f"{BASE}/1"),
-            ("DELETE", f"{BASE}/1"), ("GET", f"{BASE}/1/species"),
+            ("DELETE", f"{BASE}/1"), ("GET", f"{BASE}/1/species"), ("GET", f"{BASE}/labels"),
         ],
     )
     async def test_without_a_token_every_endpoint_answers_401(self, env, method, path):
@@ -405,6 +424,150 @@ class TestSpecies:
             body = (await c.get(f"{BASE}/{pid}")).json()
         assert body["species_ids"] == ["esp-001"]
         assert body["all_species_ids"] == ["esp-001", "esp-003"]
+
+
+# ── Labels (T8) ───────────────────────────────────────────────────────────────
+
+class TestLabels:
+    async def _patch(self, env, pid, body, user_id=1):
+        _login(env, user_id)
+        async with _client(env.app) as c:
+            return await c.patch(f"{BASE}/{pid}", json=body)
+
+    async def _vocabulary(self, env, user_id=1):
+        _login(env, user_id)
+        async with _client(env.app) as c:
+            r = await c.get(f"{BASE}/labels")
+        assert r.status_code == 200
+        return r.json()
+
+    async def test_a_corner_is_saved_with_its_labels_in_the_order_given(self, env):
+        body = (await _save(env, labels=["cerca de casa", "pinar"])).json()
+        assert body["labels"] == ["cerca de casa", "pinar"]
+
+    async def test_without_labels_the_list_is_empty(self, env):
+        assert (await _save(env)).json()["labels"] == []
+
+    async def test_labels_are_trimmed_and_lose_the_hash_and_blanks(self, env):
+        body = (await _save(env, labels=["  #pinar ", "   ", "", "fin   de  semana"])).json()
+        assert body["labels"] == ["pinar", "fin de semana"]
+
+    async def test_case_accents_and_repeats_make_one_label_and_the_first_form_stays(self, env):
+        body = (await _save(env, labels=["Pinar", "pínar", "PINAR", "Casa"])).json()
+        assert body["labels"] == ["Pinar", "Casa"]
+
+    async def test_the_case_the_user_wrote_is_kept(self, env):
+        body = (await _save(env, labels=["Fageda del Montseny"])).json()
+        assert body["labels"] == ["Fageda del Montseny"]
+
+    async def test_a_label_of_thirty_characters_fits_and_one_of_thirty_one_does_not(self, env):
+        assert (await _save(env, labels=["a" * 30])).status_code == 201
+        r = await _save(env, lat=41.9, labels=["a" * 31])
+        assert r.status_code == 422 and len(env.points.rows) == 1
+
+    async def test_ten_labels_fit_and_eleven_do_not(self, env):
+        assert (await _save(env, labels=[f"e{i}" for i in range(10)])).status_code == 201
+        assert (await _save(env, lat=41.9, labels=[f"e{i}" for i in range(11)])).status_code == 422
+
+    async def test_eleven_spellings_of_ten_labels_still_fit(self, env):
+        names = [f"e{i}" for i in range(10)] + ["E0"]
+        assert (await _save(env, labels=names)).status_code == 201
+
+    async def test_a_label_the_user_has_keeps_its_first_spelling_on_another_corner(self, env):
+        await _save(env, labels=["Pinar"])
+        body = (await _save(env, lat=41.9, labels=["pínar", "casa"])).json()
+        assert body["labels"] == ["Pinar", "casa"]
+
+    async def test_another_users_spelling_is_not_taken(self, env):
+        await _save(env, user_id=2, labels=["Pinar"])
+        body = (await _save(env, user_id=1, labels=["pinar"])).json()
+        assert body["labels"] == ["pinar"]
+
+    async def test_labels_are_replaced_as_a_whole_and_an_empty_list_clears_them(self, env):
+        pid = (await _save(env, labels=["a", "b"])).json()["id"]
+        assert (await self._patch(env, pid, {"labels": ["c"]})).json()["labels"] == ["c"]
+        assert (await self._patch(env, pid, {"labels": []})).json()["labels"] == []
+
+    async def test_a_name_change_leaves_the_labels_alone(self, env):
+        pid = (await _save(env, labels=["a"])).json()["id"]
+        assert (await self._patch(env, pid, {"name": "B"})).json()["labels"] == ["a"]
+
+    async def test_a_corner_can_change_the_spelling_of_a_label_only_it_holds(self, env):
+        pid = (await _save(env, labels=["Pinar"])).json()["id"]
+        assert (await self._patch(env, pid, {"labels": ["pinar"]})).json()["labels"] == ["pinar"]
+
+    async def test_null_labels_in_a_patch_are_422(self, env):
+        pid = (await _save(env)).json()["id"]
+        assert (await self._patch(env, pid, {"labels": None})).status_code == 422
+
+    async def test_a_patch_with_only_labels_is_accepted_and_bumps_updated_at(self, env):
+        first = (await _save(env)).json()
+        body = (await self._patch(env, first["id"], {"labels": ["a"]})).json()
+        assert body["updated_at"] != first["updated_at"]
+
+    async def test_someone_elses_corner_is_404_for_a_label_patch(self, env):
+        pid = (await _save(env, user_id=2)).json()["id"]
+        assert (await self._patch(env, pid, {"labels": ["a"]}, user_id=1)).status_code == 404
+
+    async def test_the_list_and_the_single_read_carry_the_labels(self, env):
+        pid = (await _save(env, labels=["a", "b"])).json()["id"]
+        _login(env)
+        async with _client(env.app) as c:
+            assert (await c.get(f"{BASE}/{pid}")).json()["labels"] == ["a", "b"]
+            assert (await c.get(BASE)).json()[0]["labels"] == ["a", "b"]
+
+    async def test_the_vocabulary_counts_corners_most_used_first(self, env):
+        await _save(env, labels=["Pinar", "casa"])
+        await _save(env, lat=41.9, labels=["pinar"])
+        await _save(env, lat=41.8, labels=["Pinar", "Alto"])
+        assert await self._vocabulary(env) == [
+            {"label": "Pinar", "count": 3},
+            {"label": "Alto", "count": 1},
+            {"label": "casa", "count": 1},
+        ]
+
+    async def test_the_vocabulary_is_the_users_own(self, env):
+        await _save(env, user_id=2, labels=["secreto"])
+        assert await self._vocabulary(env, user_id=1) == []
+
+    async def test_a_label_nobody_holds_any_more_leaves_the_vocabulary(self, env):
+        pid = (await _save(env, labels=["a"])).json()["id"]
+        await self._patch(env, pid, {"labels": []})
+        assert await self._vocabulary(env) == []
+
+    async def test_the_vocabulary_has_a_ceiling(self, env, monkeypatch):
+        monkeypatch.setattr(sp, "LABEL_VOCABULARY_MAX", 3)
+        assert (await _save(env, labels=["a", "b", "c"])).status_code == 201
+        assert (await _save(env, lat=41.9, labels=["a", "b"])).status_code == 201
+        r = await _save(env, lat=41.8, labels=["d"])
+        assert r.status_code == 422 and "different labels" in r.json()["detail"]
+
+
+class TestLabelHelpers:
+    @pytest.mark.parametrize(
+        ("raw", "clean"),
+        [("  pinar ", "pinar"), ("#pinar", "pinar"), ("a   b", "a b"), ("  # ", ""), ("ñu", "ñu")],
+    )
+    def test_clean_label(self, raw, clean):
+        assert clean_label(raw) == clean
+
+    @pytest.mark.parametrize(
+        ("a", "b"),
+        [("Pinar", "pínar"), ("Fageda  Montseny", "fageda montseny"), ("#Casa", "casa"),
+         ("ÇAMÓ", "camo")],
+    )
+    def test_labels_that_differ_only_in_case_accents_or_spaces_share_a_key(self, a, b):
+        assert label_key(a) == label_key(b)
+
+    def test_different_words_do_not_share_a_key(self):
+        assert label_key("pinar") != label_key("pinares")
+
+    def test_canonical_labels_use_the_known_form_once_per_key_in_order(self):
+        known = {"pinar": "Pinar"}
+        assert canonical_labels(["casa", "pínar", "PINAR"], known) == ("casa", "Pinar")
+
+    def test_canonical_labels_drop_blanks(self):
+        assert canonical_labels(["", " # "], {}) == ()
 
 
 # ── Service: create ───────────────────────────────────────────────────────────
@@ -687,6 +850,23 @@ class TestModel:
             'for table in ("saved_point_species", "saved_point_photos", '
             '"saved_point_photo_species")'
         ) in text
+
+    def test_a_label_is_once_per_corner_by_its_key_and_follows_its_deletion(self):
+        table = SavedPointLabel.__table__
+        assert [c.name for c in table.primary_key.columns] == ["saved_point_id", "label_key"]
+        fk = next(iter(table.c.saved_point_id.foreign_keys))
+        assert fk.column.table.name == "saved_points" and fk.ondelete == "CASCADE"
+        assert table.c.label.type.length == 30 and not table.c.label.nullable
+
+    def test_migration_028_follows_027_creates_the_table_and_enables_rls(self):
+        path = VERSIONS / "028_corner_labels.py"
+        spec = importlib.util.spec_from_file_location("m_028", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert (module.revision, module.down_revision) == ("028", "027")
+        text = path.read_text()
+        assert '"saved_point_labels"' in text and "ENABLE ROW LEVEL SECURITY" in text
+        assert len(list(VERSIONS.glob("028_*.py"))) == 1
 
     def test_the_migration_is_the_next_after_019_and_nothing_else_claims_020(self):
         revisions = {p.name[:3] for p in VERSIONS.glob("0*.py")}

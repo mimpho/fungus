@@ -8,3 +8,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* The user's own label on a corner: a tag with a pointed left side and a rectangular right side, every corner rounded.
+   Drawn as a mask (three pieces: left point, middle, right end) over the token's background, so the colour can be translucent. */
+.label-tag-shape {
+  --label-cap-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 28' preserveAspectRatio='none'%3E%3Cpath d='M12 0H10.5Q8 0 6.76 2.17L1.74 10.96Q0 14 1.74 17.04L6.76 25.83Q8 28 10.5 28H12Z'/%3E%3C/svg%3E");
+  --label-cap-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0A5 5 0 0 1 5 5V23A5 5 0 0 1 0 28Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--label-cap-l), linear-gradient(#000, #000), var(--label-cap-r);
+  mask-image: var(--label-cap-l), linear-gradient(#000, #000), var(--label-cap-r);
+  -webkit-mask-size: 12px 100%, calc(100% - 17px) 100%, 5px 100%;
+  mask-size: 12px 100%, calc(100% - 17px) 100%, 5px 100%;
+  -webkit-mask-position: left top, 12px 0, right top;
+  mask-position: left top, 12px 0, right top;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

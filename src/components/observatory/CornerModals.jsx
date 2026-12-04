@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { buildChanges, buildCreate, formFromSaved } from '../../lib/savedPoints'
 import { DEFAULT_KIND } from '../../lib/cornerKinds'
+import { vocabularyOf } from '../../lib/cornerLabels'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { MODAL } from '../../lib/constants'
 import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './SavedPointParts'
@@ -43,7 +44,7 @@ function DiscardConfirm({ onKeep, onDiscard }) {
   )
 }
 
-const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
+const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [], labels: [] }
 
 /**
  * The edit form of a saved corner. Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the
@@ -72,7 +73,7 @@ function EditForm({ corner, saved, shared, ...formProps }) {
  * `view`: what 'view' needs ({ toponym, onOpenList, onObserve }): `onObserve` is the map's «Observar zona», the block at the foot of the view.
  */
 export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
-  const { t, user } = useApp()
+  const { t, user, lang } = useApp()
   const existing = saved.find(point)
   // The edit form's local draft (see lib/cornerDraft.js) is per user and corner
   const editDraftKey = user && existing ? draftKey(user.id ?? user.email, existing.id) : null
@@ -82,6 +83,8 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const [asking, setAsking] = useState(false)
   const [startWith, setStartWith] = useState(null) // the empty spot of the view that opened the form: 'notes' | 'photo'
   // The corner's photos and viewer, once for the view (its header over the window's top, the photos in the text) and the form
+  // The labels the form suggests: the ones the user's other corners already hold
+  const labelVocabulary = useMemo(() => vocabularyOf(saved.points, { except: existing?.id ?? null, lang }), [saved.points, existing?.id, lang])
   const shared = useSharedPhotos(existing ?? null, () => saved.refresh(existing.id))
   const setDirty = useCallback(value => { dirty.current = value }, [])
   // ×, Esc, outside and the phone's handle go through here: with unsaved changes in the form they ask first
@@ -135,6 +138,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             </div>
           )}
           initial={EMPTY}
+          labelVocabulary={labelVocabulary}
           suggestedName={suggestedName}
           submitLabel={t.obsSaveSubmit}
           onSubmit={create}
@@ -170,6 +174,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             startWith={startWith}
             draftKey={editDraftKey}
             initial={formFromSaved(existing)}
+            labelVocabulary={labelVocabulary}
             cornerSpecies={existing.species_ids}
             suggestedName={suggestedName}
             // Back from the confirmation the focus is for «Eliminar rincón», not for the name

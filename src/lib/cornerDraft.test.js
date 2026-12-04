@@ -23,6 +23,16 @@ describe('cornerDraft', () => {
     expect(draftKey(3, 25)).not.toBe(draftKey(3, 26))
   })
 
+  it('compares the labels in order and as written, and a draft without them is still a draft', () => {
+    expect(differs({ ...base, labels: ['a', 'b'] }, { ...base, labels: ['b', 'a'] })).toBe(true)
+    expect(differs({ ...base, labels: ['a'] }, { ...base, labels: ['a'] })).toBe(false)
+    expect(differs(base, { ...base, labels: [] })).toBe(false)
+    saveDraft(storage, 'k', base, base)
+    expect(loadDraft(storage, 'k')).not.toBeNull()
+    saveDraft(storage, 'k', { ...base, labels: [1] }, base)
+    expect(loadDraft(storage, 'k')).toBeNull()
+  })
+
   it('compares forms whatever the order of the species', () => {
     expect(differs({ ...base, species_ids: ['a', 'b'] }, { ...base, species_ids: ['b', 'a'] })).toBe(false)
     expect(differs({ ...base, notes: 'x' }, base)).toBe(true)

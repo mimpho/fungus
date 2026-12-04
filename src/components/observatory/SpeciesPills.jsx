@@ -26,13 +26,13 @@ export function SpeciesPills({ ids, onRemove, size = 'md', className = '' }) {
     <>
       <ul className={`flex gap-2 ${small ? `flex-nowrap overflow-x-auto -mx-4 px-4 pb-1.5 ${SCROLL_THIN}` : 'flex-wrap'} ${className}`} aria-label={t.obsCornerSpecies} data-testid="species-pills">
         {items.map(r => (
-          <li key={r.id} className={`inline-flex items-center rounded-full glass text-cream max-w-full ${small ? 'shrink-0 text-xs' : 'text-sm'} ${onRemove ? 'pl-3 pr-1 py-1' : small ? 'px-2.5 py-0.5' : 'px-3 py-1'}`}>
+          <li key={r.id} className={`inline-flex items-center rounded-full bg-[var(--ui-pill-bg)] backdrop-blur-[16px] text-cream max-w-full transition-colors hover:[background-color:var(--ui-pill-hover)] focus-within:[background-color:var(--ui-pill-hover)] ${small ? 'shrink-0 text-xs' : 'text-sm'} ${onRemove ? 'pl-3 pr-1 py-1' : small ? 'px-2.5 py-0.5' : 'px-3 py-1'}`}>
             <button
               type="button"
               onClick={() => setViewing(r.id)}
               title={r.scientific || r.name}
               aria-label={t.obsCornerSpeciesOpen.replace('{name}', r.name)}
-              className={`${small ? 'whitespace-nowrap' : 'truncate'} outline-none hover:underline underline-offset-2 focus-visible:underline`}
+              className={`${small ? 'whitespace-nowrap' : 'truncate'} outline-none`}
             >
               {r.name}
             </button>
