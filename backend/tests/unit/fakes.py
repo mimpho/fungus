@@ -110,6 +110,15 @@ class FakePhotoStore:
         )
         return self.rows[photo_id]
 
+    async def set_description(self, point_id, photo_id, description):
+        import dataclasses
+
+        row = await self.get_photo(point_id, photo_id)
+        if row is None:
+            return None
+        self.rows[photo_id] = dataclasses.replace(row, description=description)
+        return self.rows[photo_id]
+
     async def set_header(self, point_id, photo_id, is_header):
         import dataclasses
 

@@ -26,6 +26,9 @@ class PhotoLimitReached(Exception):
         self.limit = limit
 
 
+PHOTO_DESCRIPTION_MAX = 300
+
+
 class DailyLimitExceeded(Exception):
     def __init__(self, kind: str, limit: int, retry_after: int) -> None:
         super().__init__(f"Daily limit of {limit} reached for {kind}")
@@ -42,6 +45,7 @@ class PhotoRecord:
     species_ids: tuple[str, ...] = ()
     created_at: datetime | None = None
     is_header: bool = False  # at most one photo of a corner
+    description: str | None = None  # up to PHOTO_DESCRIPTION_MAX characters
 
 
 class PhotoStore(Protocol):
@@ -63,6 +67,11 @@ class PhotoStore(Protocol):
     ) -> PhotoRecord | None:
         """Mark the photo as the corner's header (the corner's previous one is unmarked) or clear
         its mark. None if the photo is not the corner's."""
+        ...
+    async def set_description(
+        self, point_id: int, photo_id: int, description: str | None
+    ) -> PhotoRecord | None:
+        """Write the photo's description (None clears it). None if the photo is not the corner's."""
         ...
     async def remove_species(self, point_id: int, species_ids: Iterable[str]) -> None:
         """Take these species off every photo of the corner (the photos stay)."""

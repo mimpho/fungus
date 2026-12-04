@@ -763,3 +763,80 @@ class TestHeaderMigration:
                      if i.name == "uq_saved_point_photos_header")
         assert index.unique and [c.name for c in index.columns] == ["saved_point_id"]
         assert SavedPointPhoto.__table__.c.is_header.nullable is False
+
+
+# ── The photo's description (caption) ─────────────────────────────────────────
+
+async def _patch(env, point, photo, body):
+    async with _client(env.app) as c:
+        return await c.patch(f"{BASE}/{point}/photos/{photo}", json=body)
+
+
+class TestDescription:
+    async def test_a_photo_has_no_description_until_one_is_written(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()
+        assert photo["description"] is None
+
+    async def test_it_is_written_trimmed_and_listed(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        r = await _patch(env, point, photo, {"description": "  Un níscalo bajo el pino  "})
+        assert r.status_code == 200 and r.json()["description"] == "Un níscalo bajo el pino"
+        async with _client(env.app) as c:
+            listed = (await c.get(f"{BASE}/{point}/photos")).json()
+        assert listed[0]["description"] == "Un níscalo bajo el pino"
+
+    @pytest.mark.parametrize("blank", [None, "", "   "])
+    async def test_blank_or_null_clears_it(self, env, blank):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        await _patch(env, point, photo, {"description": "algo"})
+        r = await _patch(env, point, photo, {"description": blank})
+        assert r.status_code == 200 and r.json()["description"] is None
+
+    async def test_exactly_the_limit_goes_and_one_more_is_422(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        assert (await _patch(env, point, photo, {"description": "x" * 300})).status_code == 200
+        r = await _patch(env, point, photo, {"description": "x" * 301})
+        assert r.status_code == 422
+        assert env.photos.rows[photo].description == "x" * 300
+
+    async def test_it_changes_alone_or_with_the_species_and_the_header(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        body = {"description": "a", "is_header": True, "species_ids": []}
+        r = await _patch(env, point, photo, body)
+        assert r.status_code == 200 and r.json()["description"] == "a"
+        # a change of species leaves the description as it is
+        r = await _patch(env, point, photo, {"species_ids": []})
+        assert r.json()["description"] == "a"
+
+    async def test_a_photo_of_another_corner_or_user_is_404(self, env):
+        mine = await _corner(env)
+        stranger = await _corner(env, user_id=2, lat=42.0)
+        photo = (await _upload(env, stranger, user_id=2)).json()["id"]
+        _login(env, 1)
+        assert (await _patch(env, mine, photo, {"description": "x"})).status_code == 404
+        assert (await _patch(env, stranger, photo, {"description": "x"})).status_code == 404
+        assert env.photos.rows[photo].description is None
+
+
+class TestDescriptionMigration:
+    def test_027_follows_026_and_is_reversible(self):
+        import importlib.util
+        from pathlib import Path
+
+        path = Path(__file__).parents[2] / "migrations" / "versions" / "027_photo_description.py"
+        spec = importlib.util.spec_from_file_location("m_027", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert (module.revision, module.down_revision) == ("027", "026")
+        assert callable(module.upgrade) and callable(module.downgrade)
+
+    def test_the_model_has_the_nullable_column_the_migration_adds(self):
+        from app.models.saved_point import SavedPointPhoto
+
+        column = SavedPointPhoto.__table__.c.description
+        assert column.nullable is True and column.type.length == 300

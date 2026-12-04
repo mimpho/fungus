@@ -107,6 +107,8 @@ class SavedPointPhoto(Base):
     position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     # The corner's header: the card shows this photo wide at the top, with the title over it
     is_header: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    # What the photo shows, in the owner's words: under it in the viewer, and as its caption
+    description: Mapped[str | None] = mapped_column(String(300), nullable=True)
     thumb_key: Mapped[str] = mapped_column(Text, nullable=False)
     large_key: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

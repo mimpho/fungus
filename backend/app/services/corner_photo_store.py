@@ -62,6 +62,7 @@ class SqlPhotoStore:
                 id=r.id, saved_point_id=r.saved_point_id, position=r.position,
                 thumb_key=r.thumb_key, large_key=r.large_key,
                 species_ids=tuple(tags[r.id]), created_at=r.created_at, is_header=r.is_header,
+                description=r.description,
             )
             for r in rows
         ]
@@ -146,6 +147,21 @@ class SqlPhotoStore:
             return None
         await self._write_species(photo_id, species_ids)
         await self.db.commit()
+        return (await self._records([row]))[0]
+
+    async def set_description(
+        self, point_id: int, photo_id: int, description: str | None
+    ) -> PhotoRecord | None:
+        row = await self.db.scalar(
+            select(SavedPointPhoto).where(
+                SavedPointPhoto.id == photo_id, SavedPointPhoto.saved_point_id == point_id
+            )
+        )
+        if row is None:
+            return None
+        row.description = description
+        await self.db.commit()
+        await self.db.refresh(row)
         return (await self._records([row]))[0]
 
     async def set_header(

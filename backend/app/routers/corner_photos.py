@@ -156,7 +156,8 @@ async def tag_photo(
 ) -> PhotoOut:
     """Change a photo. `species_ids` replaces the species tagged on it: the corner follows, it
     gains the new ones and loses the ones no photo of it has any more. `is_header` marks it as the
-    corner's header (the previous header is unmarked) or clears its mark."""
+    corner's header (the previous header is unmarked) or clears its mark. `description` writes the
+    photo's caption (blank or null clears it)."""
     await _found(points, user, point_id)
     record = await photos.get_photo(point_id, photo_id)
     if record is None:
@@ -169,6 +170,8 @@ async def tag_photo(
         await _sync_corner(points, photos, user, point_id, list(record.species_ids), lost)
     if body.is_header is not None and body.is_header != record.is_header:
         record = await photos.set_header(point_id, photo_id, body.is_header)
+    if "description" in body.model_fields_set and body.description != record.description:
+        record = await photos.set_description(point_id, photo_id, body.description)
     return (await _signed(storage, [record]))[0]
 
 
