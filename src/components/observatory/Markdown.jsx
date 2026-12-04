@@ -27,6 +27,7 @@ function Photo({ src, photos, onOpenPhoto }) {
           {image}
         </button>
       ) : image}
+      {photo.description && <span data-testid="photo-caption" className="mt-1 block text-xs italic text-cream/65">{photo.description}</span>}
     </span>
   )
 }
@@ -34,7 +35,7 @@ function Photo({ src, photos, onOpenPhoto }) {
 /**
  * A corner's description, from markdown. Only what `lib/markdownSafe.js` allows: no raw HTML, http(s)
  * links that open in a new tab, and the corner's own photos by id. `photos` is the corner's list
- * (with its signed URLs); `onOpenPhoto(index)` opens the viewer on that photo. A single newline is
+ * (with its signed URLs, and its description, which is drawn under it as its caption); `onOpenPhoto(index)` opens the viewer on that photo. A single newline is
  * a line break (the notes written before markdown keep their look). `compact` is the small map
  * panel's size.
  */
@@ -60,7 +61,7 @@ export function Markdown({ text, photos = null, onOpenPhoto = null, compact = fa
           ul: ({ children }) => <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>,
           ol: ({ children }) => <ol className="my-2 ml-5 list-decimal space-y-1">{children}</ol>,
           li: ({ children }) => <li>{children}</li>,
-          h1: ({ children }) => <h3 className="mt-5 mb-1.5 text-xl font-semibold text-cream">{children}</h3>,
+          h1: ({ children }) => <h3 className="mt-5 mb-1.5 font-display text-2xl font-semibold text-cream">{children}</h3>,
           h2: ({ children }) => <h3 className="mt-4 mb-1 text-lg font-semibold text-cream">{children}</h3>,
           h3: ({ children }) => <h3 className="mt-4 mb-1 text-base font-semibold text-cream">{children}</h3>,
           h4: ({ children }) => <h4 className="mt-3 mb-1 text-sm font-semibold text-cream">{children}</h4>,

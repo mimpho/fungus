@@ -71,10 +71,11 @@ function KindField({ value, onChange, uid }) {
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
  * «Cancelar»: the dialog's own × closes it. `onDirtyChange(bool)` says whether there are unsaved changes.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, cornerSpecies = null, focusName = true, onDirtyChange = null }) {
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null }) {
   const { t } = useApp()
   const uid = useId()
   const [form, setForm] = useState(initial)
+  const [nameError, setNameError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const formRef = useRef(null)
@@ -99,14 +100,31 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
 
   // Opened by a button in a small scrolling panel: bring it into view and start at the name
+  // `startWith`: the empty spot of the corner's view that was pressed. 'notes' starts in the description's text area;
+  // 'photo' opens the file chooser (the press is still the user's gesture, so the browser allows it)
   useEffect(() => {
-    formRef.current?.scrollIntoView?.({ block: 'nearest' })
-    if (focusName) formRef.current?.querySelector('input[type=text]')?.focus({ preventScroll: true })
+    const form = formRef.current
+    form?.scrollIntoView?.({ block: 'nearest' })
+    if (startWith === 'notes') {
+      const area = form?.querySelector('textarea')
+      area?.focus({ preventScroll: true })
+      area?.scrollIntoView?.({ block: 'center' })
+    } else if (startWith === 'photo') {
+      const input = form?.querySelector('input[type=file]')
+      input?.scrollIntoView?.({ block: 'center' })
+      input?.click()
+    } else if (focusName) form?.querySelector('input[type=text]')?.focus({ preventScroll: true })
   }, [])
 
   async function submit(e) {
     e.preventDefault()
     if (busy) return
+    // A corner that exists keeps a name: when creating, empty means «the place's name», when editing it is an error
+    if (nameRequired && !form.name.trim()) {
+      setNameError(true)
+      formRef.current?.querySelector('input[type=text]')?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -125,11 +143,14 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           id={`${uid}-name`}
           type="text"
           value={form.name}
-          onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+          onChange={e => { setNameError(false); setForm(f => ({ ...f, name: e.target.value })) }}
           maxLength={NAME_MAX}
-          placeholder={suggestedName || t.obsSaveNameAuto}
-          className={FIELD}
+          placeholder={nameRequired ? undefined : suggestedName || t.obsSaveNameAuto}
+          aria-invalid={nameError || undefined}
+          aria-describedby={nameError ? `${uid}-name-error` : undefined}
+          className={`${FIELD} ${nameError ? 'ring-2 ring-red-400/70' : ''}`}
         />
+        {nameError && <p id={`${uid}-name-error`} role="alert" className="mt-2 text-xs text-red-300">{t.obsSaveNameRequired}</p>}
       </div>
       <KindField value={form.kind} onChange={kind => setForm(f => ({ ...f, kind }))} uid={uid} />
       <div>
@@ -153,6 +174,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           placeholder={t.obsSaveNotesPlaceholder}
           fieldClass={FIELD}
           photos={photoList}
+          onDescribePhoto={onDescribePhoto}
         />
       </div>
       <SaveError error={error} />

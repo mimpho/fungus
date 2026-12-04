@@ -4,15 +4,15 @@ import { BackCloseScope, useBackClose } from '../../hooks/useBackClose'
 import { BigCta } from './BigCta'
 import { SAVE_SCENES } from './BigCtaScenes'
 import { CornerModals } from './CornerModals'
-import { CORNER_ACTION_SECONDARY, CornerDetails, CornerListLink } from './CornerView'
+import { CornerBrief } from './CornerBrief'
+import { CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
 
-const CARD = 'rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
+const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
 
 /**
  * The observed point's corner, a card of the zone: on top of everything in one column, on top of the right column
- * from lg up; it scrolls away with the page. A saved corner is read here (notes, species, photos), and «Ver mi
- * rincón» opens it in its dialog, where «Editar» turns the same window into the form. A point not saved gets the
+ * from lg up; it scrolls away with the page. A saved corner is shown here in brief (title, two lines, three photos), all of it a button that opens it in its dialog, where «Editar» turns the same window into the form. A point not saved gets the
  * invitation, whose button opens the form. While the saved points load the card only holds a place, so it never
  * invites to save what is saved; if they fail, it asks for them again.
  * In the dialog each step has its turn for the browser's Back: the window, the form over the view, the
@@ -52,20 +52,13 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         className={state === 'new' ? 'min-w-0' : CARD}
       >
         {/* A point not saved gets no card around it: the call to action is the card, on the ground (khaki) surface */}
-        {state !== 'new' && (
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>
-            {state === 'saved' && onOpenList && <CornerListLink onClick={onOpenList} />}
-          </div>
-        )}
-
         {state === 'loading' && (
-          <div role="status" aria-label={t.obsSavedLoading} className="space-y-3 animate-pulse">
+          <div role="status" aria-label={t.obsSavedLoading} className="space-y-3 p-4 animate-pulse">
             <div className="h-[44px] rounded-xl bg-cream/[0.1]" />
             <div className="h-[44px] rounded-xl bg-cream/[0.1]" />
           </div>
         )}
-        {state === 'error' && <ObservatoryNotice error={saved.error} onRetry={saved.reload} />}
+        {state === 'error' && <div className="p-4"><ObservatoryNotice error={saved.error} onRetry={saved.reload} /></div>}
         {state === 'new' && (
           <BigCta
             buttonRef={actionRef}
@@ -78,22 +71,8 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
             onClick={() => setMode('create')}
           />
         )}
-        {state === 'saved' && <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="card" />}
-
-        {state === 'saved' && (
-          <div className="flex justify-end pt-1">
-            <button
-              ref={actionRef}
-              type="button"
-              data-testid="corner-action"
-              aria-haspopup="dialog"
-              onClick={() => setMode(state === 'saved' ? 'view' : 'create')}
-              className={CORNER_ACTION_SECONDARY}
-            >
-              {t.obsCornerOpen}
-            </button>
-          </div>
-        )}
+        {/* The corner in brief is one call to action: it opens the corner's dialog, where it is read in full and edited */}
+        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} topRight={onOpenList && <CornerListLink chip onClick={onOpenList} />} />}
       </section>
       <CornerModals
         mode={mode}

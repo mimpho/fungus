@@ -8,7 +8,9 @@ import { MODAL } from '../../lib/constants'
 import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './SavedPointParts'
 import { ObsModal, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
+import { CornerAction, CornerHeader, headerState, placeName } from './CornerHeader'
 import { CornerView } from './CornerView'
+import { IC } from '../../lib/helpers'
 
 /** «¿Descartar los cambios?» over the form: Esc is for it (it keeps editing), not for the dialog under it. */
 function DiscardConfirm({ onKeep, onDiscard }) {
@@ -44,16 +46,17 @@ const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [] }
 
 /**
  * The edit form of a saved corner. Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the
- * form between the species and the notes. Their list is shared with the description's editor (to insert a photo and to
- * draw it in the preview) and the viewer is the same one.
+ * form between the species and the notes. Their list (`shared`, owned by the dialog) is also the description's editor's (to
+ * insert a photo and to draw it in the preview) and the viewer is the same one.
  */
-function EditForm({ corner, saved, ...formProps }) {
-  const shared = useSharedPhotos(corner, () => saved.refresh(corner.id))
+function EditForm({ corner, saved, shared, ...formProps }) {
   return (
     <SavePointForm
       {...formProps}
+      nameRequired
       photos={<CornerPhotos variant="form" key={`photos-${corner.id}`} corner={corner} shared={shared} onChanged={() => saved.refresh(corner.id)} />}
       photoList={shared.api.photos}
+      onDescribePhoto={shared.api.describe}
     />
   )
 }
@@ -65,7 +68,7 @@ function EditForm({ corner, saved, ...formProps }) {
  * and says where each way out goes: `onClose` (×, Esc, outside, «keep it»), `onSaved` (a form that
  * saved) and `onRemoved`; the last two are `onClose` when not given. With `setMode` the edit dialog
  * offers «Eliminar rincón» (it switches to 'remove') and the view «Editar».
- * `view`: what 'view' needs ({ toponym, onOpenList }).
+ * `view`: what 'view' needs ({ toponym, onOpenList, onObserve }): `onObserve` is the map's «Observar zona», shown level with the title.
  */
 export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
   const { t } = useApp()
@@ -74,6 +77,9 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const cameFrom = useRef(mode)
   const dirty = useRef(false)
   const [asking, setAsking] = useState(false)
+  const [startWith, setStartWith] = useState(null) // the empty spot of the view that opened the form: 'notes' | 'photo'
+  // The corner's photos and viewer, once for the view (its header over the window's top, the photos in the text) and the form
+  const shared = useSharedPhotos(existing ?? null, () => saved.refresh(existing.id))
   const setDirty = useCallback(value => { dirty.current = value }, [])
   // ×, Esc, outside and the phone's handle go through here: with unsaved changes in the form they ask first
   const closeAsking = useCallback(() => {
@@ -87,12 +93,14 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
     onClose()
   }
 
+  useEffect(() => { if (mode !== 'edit') setStartWith(null) }, [mode])
+
   // Back from the form or from the confirmation, the focus returns to the button that led there
   useEffect(() => {
     const from = cameFrom.current
     cameFrom.current = mode
     const id = from === 'edit' && mode === 'view' ? 'edit' : from === 'remove' && mode === 'edit' ? 'remove' : null
-    if (id) bodyRef.current?.querySelector(`[data-focus="${id}"]`)?.focus()
+    if (id) (bodyRef.current?.closest('[data-obs-dialog]') ?? bodyRef.current)?.querySelector(`[data-focus="${id}"]`)?.focus()
   }, [mode])
 
   async function create(form) {
@@ -134,18 +142,30 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   }
   if (!existing || !['view', 'edit', 'remove'].includes(mode)) return null
   const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : t.obsSavedRemove
+  // The view: the header photo bleeds to the window's top, and «Editar» is the pencil beside the ×
+  const header = headerState(existing, shared.api)
+  // Opened from the map the view offers to observe the zone, level with the title
+  const observe = mode === 'view' && view?.onObserve ? <CornerAction label={t.obsPointObserveShort} onClick={view.onObserve} /> : null
+  const hero = mode === 'view' && header.band
+    ? <CornerHeader bleed corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} action={observe} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
+    : null
+  const actions = mode === 'view' && setMode
+    ? [{ key: 'edit', label: t.obsSavedEdit, icon: IC.pencil, onClick: () => setMode('edit'), focus: 'edit' }]
+    : []
   // With a view behind it the confirmation keeps the window's width, so it does not jump
   return (
-    <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode}>
+    <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode} actions={actions} hero={hero}>
       <div ref={bodyRef}>
         {mode === 'view' && (
-          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} onEdit={() => setMode('edit')} />
+          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} action={observe} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
         )}
         {mode === 'edit' && (
           <EditForm
             key={`edit-${existing.id}`}
             corner={existing}
             saved={saved}
+            shared={shared}
+            startWith={startWith}
             initial={formFromSaved(existing)}
             cornerSpecies={existing.species_ids}
             suggestedName={suggestedName}

@@ -12,8 +12,7 @@ const isImage = f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.nam
 
 const SLOT = 'shrink-0 w-[150px] aspect-[4/3] rounded-2xl overflow-hidden'
 /** The thumbnails row runs edge to edge of its container (negative margin = the container's padding); the first one starts where the content does (the same padding on the row). */
-const BLEED = { card: '-mx-4 px-4', dialog: '-mx-6 px-6', form: '-mx-6 px-6', strip: '-mx-4 px-4' }
-const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
+const BLEED = { card: '-mx-4 px-4', dialog: '-mx-6 px-6', form: '-mx-6 px-6' }
 
 /**
  * The corner's photos and the viewer's state in one place, for a parent that needs them beside `CornerPhotos`
@@ -33,15 +32,14 @@ export function useSharedPhotos(corner, onChanged) {
  * how many were left out when there are more than fit. A thumbnail opens the viewer, where the photo's mushrooms
  * are tagged and the photo deleted. Takes the corner's `onChanged` to keep its count and species.
  * `variant` 'card' sits in the corner's card and 'dialog' in its view (the row bleeds to their edges); 'form' is a section of
- * the edit dialog, with the label the other fields have; 'strip' is the map panel's: small
- * thumbnails (nothing for a corner without photos) that open the same viewer, where they are tagged and deleted (adding is in the card, the view and the edit dialog).
+ * the edit dialog, with the label the other fields have.
  */
 export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = null }) {
   const { t } = useApp()
   const inputId = useId()
   // With `shared` (from `useSharedPhotos`) the list and the viewer belong to the parent, which also draws the photos inside the description
   const own = useCornerPhotos(shared ? null : corner.id, corner.photo_count, onChanged, corner.updated_at)
-  const { status, photos, upload, tag, setHeader, remove, refreshUrls } = shared ? shared.api : own
+  const { status, photos, upload, tag, setHeader, describe, remove, refreshUrls } = shared ? shared.api : own
   const [error, setError] = useState(null) // an ObservatoryError
   const [notice, setNotice] = useState(null) // plain text (overflow, skipped files)
   const [progress, setProgress] = useState(null) // { i, total } while a batch uploads
@@ -54,7 +52,6 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
   const working = progress !== null
   const free = PHOTOS_MAX - photos.length
   const inForm = variant === 'form'
-  const strip = variant === 'strip'
 
   /** Uploads the chosen or dropped files one after another, up to the free places. */
   async function addFiles(fileList) {
@@ -122,57 +119,6 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
       setDragging(false)
       addFiles(e.dataTransfer.files)
     },
-  }
-
-  if (strip) {
-    if (photos.length === 0) {
-      // The corner says how many photos it has before they are read: while they load the row keeps its
-      // height with empty slots, so the panel does not jump when the thumbnails arrive
-      const waiting = corner.photo_count > 0 && (status === 'idle' || status === 'loading')
-      if (!waiting) return null
-      return (
-        <ul aria-hidden="true" className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED.strip} ${SCROLL_THIN}`} data-testid="corner-photos-placeholder">
-          {Array.from({ length: Math.min(corner.photo_count, PHOTOS_MAX) }, (_, i) => (
-            <li key={i} className={`${SLOT_SMALL} bg-cream/[0.08] animate-pulse`} />
-          ))}
-        </ul>
-      )
-    }
-    return (
-      <>
-        <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED.strip} ${SCROLL_THIN}`} aria-label={t.obsPhotos} data-testid="corner-photos-strip">
-          {photos.map((photo, i) => (
-            <li key={photo.id} className={SLOT_SMALL}>
-              <button
-                type="button"
-                onClick={() => setViewing(i)}
-                aria-haspopup="dialog"
-                aria-label={t.obsPhotoOpen.replace('{n}', i + 1).replace('{total}', photos.length)}
-                className="block w-full h-full bg-cream/[0.08] focus-visible:ring-2 focus-visible:ring-cream/40 outline-none"
-              >
-                {photo.thumb_url && (
-                  <img src={photo.thumb_url} alt="" loading="lazy" decoding="async" onError={refreshUrls} className="w-full h-full object-cover" />
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {viewing !== null && photos[viewing] && (
-          <PhotoViewer
-            photos={photos}
-            index={viewing}
-            onIndex={setViewing}
-            onClose={() => setViewing(null)}
-            onTag={tag}
-            onHeader={setHeader}
-            onDelete={async id => {
-              await remove(id)
-              setViewing(null)
-            }}
-          />
-        )}
-      </>
-    )
   }
 
   // A corner without photos shows nothing in its card or view (no dashed slot taking height): adding the first one is in the edit dialog
@@ -247,6 +193,7 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
           onClose={() => setViewing(null)}
           onTag={tag}
           onHeader={setHeader}
+          onDescribe={describe}
           onDelete={async id => {
             await remove(id)
             setViewing(null)

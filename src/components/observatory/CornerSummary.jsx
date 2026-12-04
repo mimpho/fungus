@@ -1,6 +1,3 @@
-import { CornerPhotos } from './CornerPhotos'
-import { SpeciesPills } from './SpeciesPills'
-
 export { SCROLL_THIN } from './scrollStyles'
 
 
@@ -12,15 +9,10 @@ export function notesAreSpeciesNames(notes, names) {
 }
 
 /**
- * What a corner has, for the map's small panel: its species as tag pills (the name opens the
- * species' sheet) and, when it has photos, a strip of small thumbnails that open the viewer (the same one as the card's, with tagging and deleting). The
- * kind is not written here: the pin before the corner's name says it.
+ * What a corner saved with little in it can still be given, the most important first: `'notes'` (no description, or only
+ * the species' names) and `'photo'` (no photos). Each is an empty spot of the corner's view that opens the form on it.
  */
-export function CornerSummary({ corner, onChanged }) {
-  return (
-    <div className="space-y-3.5" data-testid="corner-summary">
-      <SpeciesPills ids={corner.species_ids} size="sm" />
-      <CornerPhotos corner={corner} variant="strip" onChanged={onChanged} />
-    </div>
-  )
+export function emptySpots(corner, speciesNames = []) {
+  const hasNotes = !!corner.notes?.trim() && !notesAreSpeciesNames(corner.notes, speciesNames)
+  return [...(hasNotes ? [] : ['notes']), ...((corner.photo_count ?? 0) > 0 ? [] : ['photo'])]
 }

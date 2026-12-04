@@ -40,6 +40,11 @@ describe('Markdown: what it shows', () => {
   it('does not make a page out of a description: # and ## are as small as ###', () => {
     expect(html('# a\n\n## b')).not.toMatch(/<h1|<h2/)
   })
+
+  it('draws the # title in the serif face and the smaller ones in the sans', () => {
+    expect(html('# Título')).toMatch(/<h3[^>]*font-display[^>]*>Título/)
+    expect(html('### Título')).not.toContain('font-display')
+  })
 })
 
 describe('Markdown: hostile text', () => {
@@ -128,6 +133,19 @@ describe('Markdown: the corner\'s own photos', () => {
     expect(out).toContain('src="https://signed.example/11-large.webp"')
     expect(out).toContain('data-align="ancho"')
     expect(out).toContain('data-photo-id="11"')
+  })
+
+  it('draws the photo\'s description under it as its caption, and nothing when it has none', () => {
+    const photos = [{ ...PHOTOS[0], description: 'Un níscalo bajo el pino' }, PHOTOS[1]]
+    expect(html('![](foto:11)', { photos })).toMatch(/data-testid="photo-caption"[^>]*>Un níscalo bajo el pino/)
+    expect(html('![](foto:12)', { photos })).not.toContain('photo-caption')
+  })
+
+  it('draws the caption as text, never as markup', () => {
+    const photos = [{ ...PHOTOS[0], description: '<b onclick="x">hola</b>' }]
+    const out = html('![](foto:11)', { photos })
+    expect(out).not.toContain('<b ')
+    expect(out).toContain('&lt;b')
   })
 
   it('uses the thumbnail when there is no large one', () => {

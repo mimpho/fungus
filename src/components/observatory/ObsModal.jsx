@@ -45,6 +45,23 @@ function usePhone(active) {
  */
 export const ObsModalHeaderSlot = createContext(null)
 
+/** The × and the actions of a window: plain beside the title, or as chips over a hero picture. */
+function WindowButtons({ actions, onClose, closeLabel, overHero }) {
+  const base = overHero
+    ? 'p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all outline-none focus-visible:ring-2 focus-visible:ring-white/70'
+    : 'p-1 text-cream/40 hover:text-cream transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40 rounded-lg'
+  return (
+    <div className={`flex items-center ${overHero ? 'gap-2' : 'gap-1 -mr-1'}`}>
+      {actions.map(a => (
+        <button key={a.key} type="button" onClick={a.onClick} aria-label={a.label} title={a.label} data-focus={a.focus} className={`shrink-0 ${base}`}>
+          <span aria-hidden="true" className="block [&>svg]:w-[18px] [&>svg]:h-[18px]">{a.icon}</span>
+        </button>
+      ))}
+      <button type="button" onClick={onClose} aria-label={closeLabel} className={`shrink-0 ${base}`}>{IC.close}</button>
+    </div>
+  )
+}
+
 // ObsModals open at once (the photo viewer opens over the edit dialog): only the last one answers Esc
 const openStack = []
 
@@ -55,9 +72,11 @@ const openStack = []
  * needs. From 640px up it is the usual centred modal, of the size `size` says. `sheet={false}`
  * keeps the centred modal on a phone too. The focus moves in when it opens and goes back when it closes.
  * `contentKey`: the same window showing something else (a corner's view, its form): it starts at the top and
- * keeps the focus inside.
+ * keeps the focus inside. `actions`: icon buttons ({ key, label, icon, onClick, focus }) that sit beside the ×.
+ * `hero`: a picture that bleeds to the window's top and side edges, in place of the title's line; the × and the
+ * actions float over it as chips (the title stays for screen readers), as in a species' sheet.
  */
-export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, contentKey = null, children }) {
+export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, contentKey = null, actions = [], hero = null, children }) {
   const { t } = useApp()
   const titleId = useId()
   const token = useRef({})
@@ -127,7 +146,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           aria-labelledby={titleId}
           tabIndex={-1}
           data-obs-dialog=""
-          className="relative w-full rounded-t-2xl overflow-y-auto pointer-events-auto outline-none"
+          className="relative w-full rounded-t-2xl overflow-y-auto obs-modal-scroll pointer-events-auto outline-none"
           style={{
             ...MODAL.surface,
             // black shadows stay literal across the Observatory: black at an alpha is the same in both themes
@@ -138,26 +157,29 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           }}
         >
           <div
-            className="pt-4 pb-2 flex flex-col items-center touch-none cursor-grab select-none"
+            className={`flex flex-col items-center touch-none cursor-grab select-none ${hero ? 'absolute inset-x-0 top-0 z-20 pt-3 pb-4' : 'pt-4 pb-2'}`}
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
           >
-            <div className="w-10 h-1 rounded-full bg-cream/20" />
+            <div className={`w-10 h-1 rounded-full ${hero ? 'bg-white/70' : 'bg-cream/20'}`} />
           </div>
-          <div className="px-6 pb-8 pt-2">
-            {/* The × on the title's line */}
-            <div className="flex items-center justify-between gap-3 mb-5">
-              <h2 id={titleId} className="font-display text-2xl font-semibold text-cream">{title}</h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t.obsPointClose}
-                className="shrink-0 -mr-1 text-cream/40 hover:text-cream transition-colors p-1"
-              >
-                {IC.close}
-              </button>
+          {hero && (
+            <div className="relative">
+              {hero}
+              <h2 id={titleId} className="sr-only">{title}</h2>
+              <div className="absolute top-8 right-4 z-10">
+                <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero />
+              </div>
             </div>
+          )}
+          <div className={`px-6 pb-8 ${hero ? 'pt-5' : 'pt-2'}`}>
+            {!hero && (
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <h2 id={titleId} className="font-display text-2xl font-semibold text-cream">{title}</h2>
+                <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} />
+              </div>
+            )}
             {children}
           </div>
         </div>
@@ -180,25 +202,33 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
         aria-labelledby={titleId}
         tabIndex={-1}
         data-obs-dialog=""
-        className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} p-6 anim-scale max-h-[90vh] overflow-y-auto`}
+        className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} ${hero ? '' : 'p-6'} anim-scale max-h-[90vh] overflow-y-auto obs-modal-scroll`}
         style={MODAL.surface}
       >
+        {hero && (
+          <div className="relative">
+            {hero}
+            <h2 id={titleId} className="sr-only">{title}</h2>
+            <div className="absolute top-4 right-4 z-10">
+              <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero />
+            </div>
+          </div>
+        )}
+        <div className={hero ? 'p-6 pt-5' : undefined}>
         {/* Three columns so that whatever goes in the slot (a search) is centred on the dialog, not on the space left by the title */}
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] items-center gap-4 mb-5">
-          <h2 id={titleId} className={`font-display text-2xl font-semibold text-cream ${titleNowrap ? 'whitespace-nowrap' : ''}`}>{title}</h2>
-          <div ref={setHeaderSlot} className="min-w-0" />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.obsPointClose}
-            className="justify-self-end -mr-1 text-cream/40 hover:text-cream transition-colors p-1"
-          >
-            {IC.close}
-          </button>
-        </div>
+        {!hero && (
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] items-center gap-4 mb-5">
+            <h2 id={titleId} className={`font-display text-2xl font-semibold text-cream ${titleNowrap ? 'whitespace-nowrap' : ''}`}>{title}</h2>
+            <div ref={setHeaderSlot} className="min-w-0" />
+            <div className="justify-self-end">
+              <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} />
+            </div>
+          </div>
+        )}
         <ObsModalHeaderSlot.Provider value={headerSlot}>
           {children}
         </ObsModalHeaderSlot.Provider>
+        </div>
       </div>
     </div>,
     document.body,

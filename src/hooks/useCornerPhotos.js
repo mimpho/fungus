@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  fetchCornerPhotos, uploadCornerPhoto, tagCornerPhoto, setCornerPhotoHeader, deleteCornerPhoto,
+  fetchCornerPhotos, uploadCornerPhoto, tagCornerPhoto, setCornerPhotoHeader, describeCornerPhoto, deleteCornerPhoto,
 } from '../services/observatoryService'
 
 // The same corner's photos can be on screen twice (its card and its dialog): a change made in one is applied
@@ -105,6 +105,13 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
     return updated
   }, [cornerId])
 
+  // The photo's description: kept in the list like the other changes; the corner's own data does not change
+  const describe = useCallback(async (photoId, description) => {
+    const updated = await describeCornerPhoto(cornerId, photoId, description)
+    publish(cornerId, list => list.map(p => (p.id === photoId ? updated : p)))
+    return updated
+  }, [cornerId])
+
   const remove = useCallback(async photoId => {
     try {
       await deleteCornerPhoto(cornerId, photoId)
@@ -115,5 +122,5 @@ export function useCornerPhotos(cornerId, knownCount, onChanged, syncKey) {
     await changed.current?.()
   }, [cornerId])
 
-  return { status: state.status, photos: state.photos, error: state.error, busy, upload, tag, setHeader, remove, refreshUrls }
+  return { status: state.status, photos: state.photos, error: state.error, busy, upload, tag, setHeader, describe, remove, refreshUrls }
 }

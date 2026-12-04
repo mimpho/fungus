@@ -215,5 +215,8 @@ export const tagCornerPhoto = (id, photoId, species_ids) =>
 /** Marks the photo as the corner's header (the previous one is unmarked) or, with false, clears its mark. */
 export const setCornerPhotoHeader = (id, photoId, is_header) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { is_header } })
+/** Writes the photo's description (its caption); blank clears it. */
+export const describeCornerPhoto = (id, photoId, description) =>
+  request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { description } })
 export const deleteCornerPhoto = (id, photoId) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'DELETE' })

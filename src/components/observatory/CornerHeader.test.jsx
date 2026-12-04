@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { CornerHeader, headerPhoto } from './CornerHeader'
+import { CornerAction, CornerHeader, CornerTitle, headerPhoto } from './CornerHeader'
 
 vi.mock('../../contexts/AppContext', () => ({
   useApp: () => ({ t: { obsPhotoOpen: 'Ver foto {n} de {total}', obsKindFavorite: 'Favorito' } }),
@@ -29,6 +29,20 @@ describe('CornerHeader', () => {
     expect(out).not.toContain('1-l.webp')
     expect(out).toContain('Pinar de la fuente')
     expect(out).toContain('data-testid="saved-badge"')
+  })
+
+  it('writes the name in the serif face, larger when it bleeds to the window', () => {
+    expect(html()).toMatch(/<h3[^>]*font-display[^>]*text-xl/)
+    expect(html({ bleed: true })).toMatch(/<h3[^>]*font-display[^>]*text-3xl/)
+  })
+
+  it('puts the call to action level with the title, over the photo or beside the plain title', () => {
+    const action = <CornerAction label="Observar zona" onClick={() => {}} />
+    expect(html({ action })).toContain('data-testid="corner-observe"')
+    expect(html()).not.toContain('corner-observe')
+    const plain = renderToStaticMarkup(<CornerTitle corner={CORNER} action={action} />)
+    expect(plain).toContain('Observar zona')
+    expect(renderToStaticMarkup(<CornerTitle corner={CORNER} />)).not.toContain('Observar zona')
   })
 
   it('draws nothing without a header photo (the corner keeps its plain title) or while the photos are not there', () => {

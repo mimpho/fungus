@@ -6,7 +6,7 @@ vi.mock('../../contexts/AppContext', () => ({
   useApp: () => ({
     t: {
       obsMdPhotoPickTitle: 'Elige', obsMdPhotoPickItem: 'Foto {n} de {total}', obsMdPhotoPickClose: 'Cerrar',
-      obsMdPhotoLeft: 'Izq', obsMdPhotoRight: 'Der', obsMdPhotoFull: 'Ancho', obsMdPhotoAlign: 'Colocación', obsMdPhotoInsert: 'Insertar', obsMdPhotoApply: 'Aplicar',
+      obsMdPhotoLeft: 'Izq', obsMdPhotoRight: 'Der', obsMdPhotoFull: 'Ancho', obsMdPhotoAlign: 'Colocación', obsMdPhotoInsert: 'Insertar', obsMdPhotoApply: 'Aplicar', obsMdPhotoCaption: 'Pie de la foto {n}', obsMdPhotoCaptionPlaceholder: 'Pie de foto', obsMdPhotoCaptionError: 'Error',
     },
   }),
 }))
@@ -37,5 +37,14 @@ describe('PhotoPicker', () => {
     expect(out).toMatch(/aria-pressed="true"[^>]*aria-label="Foto 2 de 2"/)
     expect(out).toMatch(/aria-pressed="true"[^>]*aria-label="Der"/)
     expect(out).toMatch(/<button(?![^>]*disabled="")[^>]*>Aplicar<\/button>/)
+  })
+
+  it('has a line for the description under each photo only when it can save it, with the one it has', () => {
+    const photos = [{ id: 5, thumb_url: 'u', description: 'Bajo el pino' }, { id: 9, thumb_url: 'v', description: null }]
+    const withLines = render({ photos, onDescribe: () => {} })
+    expect(withLines.match(/<input/g)).toHaveLength(2)
+    expect(withLines).toContain('value="Bajo el pino"')
+    expect(withLines).toContain('aria-label="Pie de la foto 2"')
+    expect(render({ photos })).not.toContain('<input')
   })
 })

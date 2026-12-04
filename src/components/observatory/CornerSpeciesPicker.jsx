@@ -14,9 +14,10 @@ const VISIBLE_MAX = 30
  * names in the app language, Latin synonyms — the same match as the layer's picker); its matches
  * open as a plain list laid over the form, so nothing below moves. The chosen species stay under
  * the box as tag pills (name and ×; the name opens the species' sheet). `value` is the list of
- * ids. `withPhotos` gives each match of the list a small photo to help tell them apart.
+ * ids. `withPhotos` gives each match of the list a small photo to help tell them apart. `pillsFirst` puts the pills above the box;
+ * `dropUp` opens the list above it (for a box at the bottom of the screen).
  */
-export function CornerSpeciesPicker({ value, onChange, max = SPECIES_MAX, withPhotos = false }) {
+export function CornerSpeciesPicker({ value, onChange, max = SPECIES_MAX, withPhotos = false, pillsFirst = false, dropUp = false }) {
   const { t, lang } = useApp()
   const { species: catalog } = useSpecies()
   const listId = useId()
@@ -81,7 +82,7 @@ export function CornerSpeciesPicker({ value, onChange, max = SPECIES_MAX, withPh
   const showList = open && !full
 
   return (
-    <div ref={rootRef} className="space-y-3">
+    <div ref={rootRef} className={`flex gap-3 ${pillsFirst ? 'flex-col-reverse' : 'flex-col'}`}>
       {full ? (
         <p className="text-xs text-cream/60">{t.obsCornerSpeciesFull.replace('{n}', max)}</p>
       ) : (
@@ -107,7 +108,7 @@ export function CornerSpeciesPicker({ value, onChange, max = SPECIES_MAX, withPh
             className="w-full rounded-xl bg-cream/[0.08] px-3 py-2.5 text-base md:text-sm text-cream placeholder:text-cream/40 outline-none focus-visible:ring-2 focus-visible:ring-cream/30 transition-colors"
           />
           {showList && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-72 overflow-auto rounded-xl bg-modal shadow-xl ring-1 ring-cream/10 py-1">
+            <div className={`absolute left-0 right-0 z-30 ${dropUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} max-h-72 overflow-auto rounded-xl bg-modal shadow-xl ring-1 ring-cream/10 py-1`}>
               {options.length === 0 ? (
                 <p className="px-3 py-2.5 text-sm text-cream/60">{t.obsLayNoMatch}</p>
               ) : (

@@ -47,9 +47,10 @@ function Fullscreen({ title, onClose, children }) {
  * Ctrl/Cmd+B, I and K do the same as their buttons. At the limit of characters a notice says so for a few seconds
  * (the buttons that would add marks do nothing; the ones that take them off still work). `photos` is the corner's
  * list: it feeds «Insertar foto» (a picker: the photo, how it sits, then `![](foto:<id>)` at the cursor) and the preview; `null` is a corner
- * not saved yet, whose photos cannot exist, and the button says so. `fieldClass` is the textarea's own look (the form's).
+ * not saved yet, whose photos cannot exist, and the button says so. `onDescribePhoto(photoId, text)` saves a photo's
+ * description (its caption) from the picker. `fieldClass` is the textarea's own look (the form's).
  */
-export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, rows = 6, fieldClass, photos = null }) {
+export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, rows = 6, fieldClass, photos = null, onDescribePhoto = null }) {
   const { t } = useApp()
   const ref = useRef(null)
   const pending = useRef(null) // the selection to put back once React has written the new text
@@ -239,7 +240,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
         </button>
       </div>
     </div>
-    {picking && photos?.length > 0 && <div className="mt-2"><PhotoPicker photos={photos} current={image} onPick={pickPhoto} onClose={() => setPicking(false)} /></div>}
+    {picking && photos?.length > 0 && <div className="mt-2"><PhotoPicker photos={photos} current={image} onDescribe={onDescribePhoto} onPick={pickPhoto} onClose={() => setPicking(false)} /></div>}
     </>
   )
 
