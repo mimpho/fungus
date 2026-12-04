@@ -4,6 +4,16 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Own labels on a corner: a comparison key, a tag shape and a veil by theme (2026-12-04, `feat/corner-field-data`, T8)
+
+**Decision (Marcos, every row of a table, option A):** the user's own labels («etiquetas», `labels` in the code, because «tags» is the species) live in `saved_point_labels` (migration 028), kept as written and compared by a key without case, accents or extra spaces, so «Pinar» and «pínar» are one label and the form first used is shown. Up to 10 per corner, 30 characters, 200 distinct per user. Field = pills with × plus a box that suggests the user's labels; shown after the species in the dialog and, up to two and «+N», in the briefs; «Mis rincones» filters by them with OR inside the labels and AND with the other filters. **Look (Marcos):** a tag shape (pointed left side, rectangular right side with rounded corners) with a «#»; olive over the stone and the dialog, a dark veil over the ground colour; species pills and the editor's switch use a dark veil in light, because the glass is white over white.
+
+**Why:** a lower-cased label (the PRD's first proposal) loses the capitals of proper names; a table of labels apart would need its own management, and the vocabulary is already in the corners.
+
+**Discarded:** a comma-separated text line (awkward on a phone keyboard), a list with a «new label» dialog (more taps), the label as a plain glass pill with an icon (does not set it apart from the species), renaming or deleting a label everywhere now (later, Q15).
+
+---
+
 ## The score's green and red are lifted so every band takes the dark ink (2026-12-02, `feat/design-system`)
 
 **Decision (Marcos, test 2 of two):** in dark, «Excelente» `#448165` → `#4fa07c` and «Malo» `#a0514b` → `#db726a` (OKLCH, same hue, chroma +25 %, lightness up to 4.55:1 with `#2b2a1f`); the five bands share one ink. In light, the orange and the red are a little more saturated (`#ee8f4f`, `#e46a62`). **Why:** the two darkest bands were the only ones with a white ink. **Cost:** «Malo» is a salmon now, no longer a maroon; the heat layer's low band (opacity 0.34) should be looked at on the satellite. **Discarded:** the same chroma (`#609d80`, `#ce7a72`).
