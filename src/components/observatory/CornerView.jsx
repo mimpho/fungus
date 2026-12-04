@@ -2,6 +2,8 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { useMemo } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
+import { BigCta } from './BigCta'
+import { OBSERVE_SCENES } from './BigCtaScenes'
 import { CornerTitle, headerState, placeName } from './CornerHeader'
 import { CornerPhotos } from './CornerPhotos'
 import { SpeciesPills } from './SpeciesPills'
@@ -43,7 +45,7 @@ function EmptySpot({ label, onClick }) {
  * What a saved corner has, read in its dialog: the pin of its kind and its name (the dialog draws them over the header photo when it has one), its notes,
  * the species it has (as tag pills) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
-export function CornerDetails({ corner, saved, toponym = null, photos, shared, action = null, onAdd = null }) {
+export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const species = useMemo(() => {
@@ -58,7 +60,7 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, a
 
   return (
     <>
-      {!band && <CornerTitle corner={corner} place={place} action={action} />}
+      {!band && <CornerTitle corner={corner} place={place} />}
 
       {/* The tags go first, right under the title (the labels of T8 will join them) */}
       <SpeciesPills ids={corner.species_ids} />
@@ -67,7 +69,6 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, a
       {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} photos={shared.api.photos} onOpenPhoto={shared.setViewing} />}
 
       <CornerPhotos corner={corner} variant={photos} shared={shared} onChanged={() => saved.refresh(corner.id)} />
-      {onAdd && prompts.includes('photo') && <EmptySpot label={t.obsEmptyAddPhotos} onClick={() => onAdd('photo')} />}
     </>
   )
 }
@@ -77,13 +78,20 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, a
  * is in the edit form). `shared`: the corner's photos and viewer (`useSharedPhotos`), owned by the dialog, which also
  * draws the header photo.
  */
-export function CornerView({ corner, saved, toponym = null, onOpenList, shared, action = null, onAdd = null }) {
+export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null }) {
+  const { t } = useApp()
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
-      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} action={action} onAdd={onAdd} />
+      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} />
       {onOpenList && (
         <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-cream/10">
           <CornerListLink onClick={onOpenList} />
+        </div>
+      )}
+      {/* Opened from the map: the same block as the map's panel, last of all */}
+      {onObserve && (
+        <div className="max-w-[350px] mx-auto">
+          <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} testId="corner-observe" />
         </div>
       )}
     </div>

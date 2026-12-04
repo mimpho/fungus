@@ -166,11 +166,12 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           </div>
           {hero && (
             <div className="relative">
+              {/* Zero-height row that sticks to the top while the hero is on screen and scrolls away with it */}
+              <div className="sticky top-0 z-10 h-0 flex justify-end items-start px-4">
+                <div className="mt-4"><WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero /></div>
+              </div>
               {hero}
               <h2 id={titleId} className="sr-only">{title}</h2>
-              <div className="absolute top-8 right-4 z-10">
-                <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero />
-              </div>
             </div>
           )}
           <div className={`px-6 pb-8 ${hero ? 'pt-5' : 'pt-2'}`}>
@@ -202,16 +203,17 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
         aria-labelledby={titleId}
         tabIndex={-1}
         data-obs-dialog=""
-        className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} ${hero ? '' : 'p-6'} anim-scale max-h-[90vh] overflow-y-auto obs-modal-scroll`}
+        className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'xl' ? 'max-w-4xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} ${hero ? '' : 'p-6'} anim-scale max-h-[90vh] overflow-y-auto obs-modal-scroll`}
         style={MODAL.surface}
       >
         {hero && (
           <div className="relative">
+            {/* Zero-height row that sticks to the top while the hero is on screen and scrolls away with it */}
+            <div className="sticky top-0 z-10 h-0 flex justify-end items-start px-4">
+              <div className="mt-4"><WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero /></div>
+            </div>
             {hero}
             <h2 id={titleId} className="sr-only">{title}</h2>
-            <div className="absolute top-4 right-4 z-10">
-              <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} overHero />
-            </div>
           </div>
         )}
         <div className={hero ? 'p-6 pt-5' : undefined}>

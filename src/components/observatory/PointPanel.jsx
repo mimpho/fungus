@@ -15,6 +15,7 @@ import { PointHabitat } from './PointHabitat'
 import { InfoTip } from './InfoTip'
 import { CornerBrief } from './CornerBrief'
 import { CornerModals } from './CornerModals'
+import { useCornerUrl } from './cornerUrl'
 import { IC } from '../../lib/helpers'
 import { getScoreBand } from '../../lib/scoreBands'
 import { ScorePill } from '../ui/ScorePill'
@@ -224,6 +225,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   const shownFolded = folded || userFolded
   useEffect(() => { onFoldedChange?.(shownFolded) }, [shownFolded]) // eslint-disable-line react-hooks/exhaustive-deps
   const corner = saved.find(point)
+  useCornerUrl(corner, mode, setMode)
 
   useEffect(() => {
     if (sample) return undefined

@@ -17,6 +17,9 @@
 // (from `firstBarDay` to today + 7) and means nothing without `capa`. `seta` (species id) belongs to the whole map, not to Meteo:
 // it stays with Meteo off, and a link with only `seta` does not turn Meteo on. Whether it exists in the
 // catalogue is checked by the page once the catalogue has loaded.
+// The corner's dialog adds `rincon` (the saved corner's id: the dialog is open on it) and `editar` (=1, the dialog is the
+// form); `editar` means nothing without `rincon`. Whether the corner exists and is the user's is checked by the page
+// once the corners have loaded (the server decides, not the link).
 // =====================================================
 import { isInCatalonia } from './catalonia'
 import { addDays, firstBarDay, todayIso } from './layerDays'
@@ -100,6 +103,29 @@ export function withSpecies(params, id) {
   return next
 }
 
+const CORNER_ID = /^[1-9]\d{0,9}$/
+
+/** The corner's dialog in the URL: { id, edit } (`rincon`, and `editar=1`), or null without a valid `rincon`. */
+export function parseCorner(params) {
+  const id = params.get('rincon')
+  if (typeof id !== 'string' || !CORNER_ID.test(id)) return null
+  return { id: Number(id), edit: params.get('editar') === '1' }
+}
+
+/** New params with the corner's dialog set ({ id, edit }), or removed with null; every other parameter is kept. */
+export function withCorner(params, corner) {
+  const next = new URLSearchParams(params)
+  if (corner) {
+    next.set('rincon', String(corner.id))
+    if (corner.edit) next.set('editar', '1')
+    else next.delete('editar')
+  } else {
+    next.delete('rincon')
+    next.delete('editar')
+  }
+  return next
+}
+
 /**
  * New params with the Meteo state set, or removed with null (Meteo off, or a layer that cannot be
  * linked to); every other parameter is kept.
@@ -180,16 +206,16 @@ export function formatCoords(point) {
  * The URL's canonical form, or null when it already is. A link with a broken point loses it (and
  * the window with it), duplicated lat/lon collapse to the valid one, coordinates are rounded and
  * a broken or default window is dropped, and so are a `capa` that names no built layer (with its `dia`),
- * a broken `seta`, `dia`, `acum`, `temp` or `viento` (and the default one, or one without its layer); a `dia` out of range is clamped: the address bar always says
+ * a broken `rincon` (and `editar` without one), a broken `seta`, `dia`, `acum`, `temp` or `viento` (and the default one, or one without its layer); a `dia` out of range is clamped: the address bar always says
  * what the page shows.
  */
 export function canonicalParams(params, today = todayIso()) {
-  const keys = ['lat', 'lon', 'hasta', 'dias', 'capa', 'seta', 'dia', 'acum', 'temp', 'viento']
+  const keys = ['lat', 'lon', 'hasta', 'dias', 'capa', 'seta', 'dia', 'acum', 'temp', 'viento', 'rincon', 'editar']
   if (!keys.some(k => params.has(k))) return null
   const view = parseView(params, today)
   const withView = view.point
     ? withWindow(withPoint(params, view.point), { until: view.until, days: view.days })
     : withPoint(params, null)
-  const canonical = withSpecies(withMeteo(withView, parseMeteo(params, today)), parseSpecies(params))
+  const canonical = withCorner(withSpecies(withMeteo(withView, parseMeteo(params, today)), parseSpecies(params)), parseCorner(params))
   return canonical.toString() === params.toString() ? null : canonical
 }

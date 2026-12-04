@@ -135,7 +135,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
       )}
       <div className="flex items-center justify-between gap-3">
         <h4 className={inForm ? 'text-xs font-medium text-cream/70' : 'text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light'}>{t.obsPhotos}</h4>
-        <span className={inForm ? 'text-xs text-cream/50' : 'text-[11px] text-cream/60'}>{photos.length} / {PHOTOS_MAX}</span>
+        {/* The count of the limit is for the edit form, where photos are added */}
+        {inForm && <span className="text-xs text-cream/50">{photos.length} / {PHOTOS_MAX}</span>}
       </div>
       <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED[variant]} ${SCROLL_THIN}`} aria-label={t.obsPhotos}>
         {photos.map((photo, i) => (
@@ -160,7 +161,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = n
             </button>
           </li>
         ))}
-        {free > 0 && (
+        {/* Adding photos is for the edit form: the view only shows them */}
+        {free > 0 && inForm && (
           <li className={SLOT}>
             <label
               htmlFor={inputId}

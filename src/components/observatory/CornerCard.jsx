@@ -7,6 +7,7 @@ import { CornerModals } from './CornerModals'
 import { CornerBrief } from './CornerBrief'
 import { CornerListLink } from './CornerView'
 import { ObservatoryNotice } from './ObservatoryNotice'
+import { useCornerUrl } from './cornerUrl'
 
 const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
 
@@ -23,6 +24,8 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
   const [mode, setMode] = useState('idle') // 'idle' | 'create' | 'view' | 'edit' | 'remove'
   const actionRef = useRef(null)
   const corner = saved.find(point)
+  // The address says which corner's dialog is open (and in which step); a page opened on it reopens it here
+  useCornerUrl(corner, mode, setMode, { restore: true })
 
   useBackClose(mode !== 'idle', () => setMode('idle'))
   useBackClose(mode === 'edit' || mode === 'remove', () => setMode('view'))

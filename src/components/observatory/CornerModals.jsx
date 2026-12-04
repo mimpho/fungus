@@ -8,7 +8,7 @@ import { MODAL } from '../../lib/constants'
 import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './SavedPointParts'
 import { ObsModal, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
-import { CornerAction, CornerHeader, headerState, placeName } from './CornerHeader'
+import { CornerHeader, headerState, placeName } from './CornerHeader'
 import { CornerView } from './CornerView'
 import { IC } from '../../lib/helpers'
 
@@ -68,7 +68,7 @@ function EditForm({ corner, saved, shared, ...formProps }) {
  * and says where each way out goes: `onClose` (×, Esc, outside, «keep it»), `onSaved` (a form that
  * saved) and `onRemoved`; the last two are `onClose` when not given. With `setMode` the edit dialog
  * offers «Eliminar rincón» (it switches to 'remove') and the view «Editar».
- * `view`: what 'view' needs ({ toponym, onOpenList, onObserve }): `onObserve` is the map's «Observar zona», shown level with the title.
+ * `view`: what 'view' needs ({ toponym, onOpenList, onObserve }): `onObserve` is the map's «Observar zona», the block at the foot of the view.
  */
 export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
   const { t } = useApp()
@@ -121,7 +121,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
 
   if (mode === 'create' && !existing) {
     return (
-      <ObsModal title={t.obsSaveZoneTitle} onClose={closeAsking} size="lg" titleNowrap>
+      <ObsModal title={t.obsSaveZoneTitle} onClose={closeAsking} size="xl" titleNowrap>
         <SavePointForm
           key="new"
           photos={(
@@ -144,20 +144,18 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : t.obsSavedRemove
   // The view: the header photo bleeds to the window's top, and «Editar» is the pencil beside the ×
   const header = headerState(existing, shared.api)
-  // Opened from the map the view offers to observe the zone, level with the title
-  const observe = mode === 'view' && view?.onObserve ? <CornerAction label={t.obsPointObserveShort} onClick={view.onObserve} /> : null
   const hero = mode === 'view' && header.band
-    ? <CornerHeader bleed corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} action={observe} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
+    ? <CornerHeader bleed corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
     : null
   const actions = mode === 'view' && setMode
     ? [{ key: 'edit', label: t.obsSavedEdit, icon: IC.pencil, onClick: () => setMode('edit'), focus: 'edit' }]
     : []
   // With a view behind it the confirmation keeps the window's width, so it does not jump
   return (
-    <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'lg'} titleNowrap contentKey={mode} actions={actions} hero={hero}>
+    <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'xl'} titleNowrap contentKey={mode} actions={actions} hero={hero}>
       <div ref={bodyRef}>
         {mode === 'view' && (
-          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} action={observe} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
+          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} onObserve={view?.onObserve} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
         )}
         {mode === 'edit' && (
           <EditForm
