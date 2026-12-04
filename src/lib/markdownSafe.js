@@ -8,7 +8,7 @@
 // =====================================================
 
 /** Elements the description may use; anything else is unwrapped (its text stays). */
-export const ALLOWED_ELEMENTS = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'a', 'br', 'hr', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td']
+export const ALLOWED_ELEMENTS = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'a', 'br', 'hr', 'blockquote', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td']
 
 /** A paragraph that is only this ends the text wrapped around a half-width photo (and draws nothing). */
 export const CLEAR_MARK = '\\'

@@ -42,8 +42,8 @@ export function CornerHeader({ corner, photos, place = null, onOpen = null, onIm
           {corner.kind && corner.kind !== DEFAULT_KIND && (
             <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-cream">{t[kindMeta(corner.kind).labelKey]}</p>
           )}
-          <h3 data-testid="saved-badge" className={`font-display font-semibold leading-tight text-cream break-words ${bleed ? 'text-3xl' : 'text-xl'}`}>{corner.name}</h3>
-          {place && <p data-testid="saved-place" className="text-sm text-cream/90 break-words">{place}</p>}
+          <h3 data-testid="saved-badge" className={`font-display font-semibold leading-[0.95] text-cream break-words ${bleed ? 'text-3xl' : 'text-xl'}`}>{corner.name}</h3>
+          {place && <p data-testid="saved-place" className="mt-1.5 text-sm text-cream/90 break-words">{place}</p>}
         </div>
         </div>
         {action && <div className="pointer-events-auto shrink-0">{action}</div>}

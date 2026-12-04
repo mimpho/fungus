@@ -27,4 +27,8 @@ describe('plainExtract', () => {
   it('does not cut a short text', () => {
     expect(plainExtract('corto', 50)).toBe('corto')
   })
+
+  it('reads a quote as plain text, without its mark', () => {
+    expect(plainExtract('Ruta\n\n> Consejo: toma un **taxi**\n> desde Boí')).toBe('Ruta Consejo: toma un taxi desde Boí')
+  })
 })

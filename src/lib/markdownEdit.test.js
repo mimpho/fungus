@@ -82,6 +82,26 @@ describe('prefixLines (lists, title)', () => {
   })
 })
 
+describe('prefixLines (quote, «Bloque»)', () => {
+  it('writes the mark on each line touched, leaving blank lines alone', () => {
+    const r = prefixLines(at('uno\ndos\n\ntres', 0, 8), 'quote')
+    expect(r.text).toBe('> uno\n> dos\n\ntres')
+  })
+  it('works on the line of the cursor', () => {
+    expect(prefixLines(at('uno\ndos', 5), 'quote').text).toBe('uno\n> dos')
+  })
+  it('takes the mark off a quote, and turns a list or a title into one', () => {
+    expect(prefixLines(at('> a\n> b', 0, 7), 'quote').text).toBe('a\nb')
+    expect(prefixLines(at('- a', 0), 'quote').text).toBe('> a')
+    expect(prefixLines(at('## a', 0), 'quote').text).toBe('> a')
+    expect(prefixLines(at('> a', 0), 'bullet').text).toBe('- a')
+  })
+  it('is refused when it does not fit', () => {
+    const state = at('abc', 0, 3)
+    expect(prefixLines(state, 'quote', 4)).toEqual({ ...state, refused: true })
+  })
+})
+
 describe('removing marks at the limit', () => {
   it('still works when the text is full: it only gets shorter', () => {
     const full = at('**abcd**', 2, 6)

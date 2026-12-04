@@ -1,4 +1,4 @@
-import { Bold, CornerDownLeft, Eye, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Minus, Pencil, Redo2, Table as TableIcon, Undo2 } from 'lucide-react'
+import { Bold, CornerDownLeft, Eye, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Minus, Pencil, Quote, Redo2, Table as TableIcon, Undo2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
@@ -108,6 +108,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const h3 = () => apply(s => prefixLines(s, 'h3', maxLength))
   const bullets = () => apply(s => prefixLines(s, 'bullet', maxLength))
   const numbers = () => apply(s => prefixLines(s, 'number', maxLength))
+  const quote = () => apply(s => prefixLines(s, 'quote', maxLength))
   const addLink = () => apply(s => link(s, t.obsMdLinkText, maxLength))
   const addRule = () => apply(s => insertBlock(s, '---', maxLength))
   const addClear = () => apply(s => insertBlock(s, CLEAR_MARK, maxLength))
@@ -194,7 +195,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const tools = [
     [t.obsMdBold, Bold, bold], [t.obsMdItalic, Italic, italic],
     [t.obsMdH1, Heading1, h1], [t.obsMdH2, Heading2, h2], [t.obsMdTitle, Heading3, h3],
-    [t.obsMdBullets, List, bullets], [t.obsMdNumbers, ListOrdered, numbers], [t.obsMdLink, LinkIcon, addLink], [t.obsMdTable, TableIcon, addTable],
+    [t.obsMdBullets, List, bullets], [t.obsMdNumbers, ListOrdered, numbers], [t.obsMdLink, LinkIcon, addLink], [t.obsMdTable, TableIcon, addTable], [t.obsMdQuote, Quote, quote],
     [t.obsMdPhoto, ImageIcon, openPicker],
     [t.obsMdClear, CornerDownLeft, addClear], [t.obsMdRule, Minus, addRule],
   ]

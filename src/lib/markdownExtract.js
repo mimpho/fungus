@@ -2,7 +2,7 @@
 // A short plain-text extract of a markdown description, for the corner's summary (card and map panel)
 //
 // Only the words: no titles' marks, no emphasis, no lists' marks, no links (their text stays), and nothing
-// of what is not text: tables, rules, the end-of-wrap mark and the photos placed in the text. Cut at a word
+// of what is not text (a quote's `>` mark goes, its words stay): tables, rules, the end-of-wrap mark and the photos placed in the text. Cut at a word
 // with «…». Pure; used by `components/observatory/CornerBrief.jsx`.
 // =====================================================
 
@@ -14,6 +14,7 @@ export function plainExtract(markdown, max = 200) {
     .split('\n')
     .filter(l => !/^\s*\|/.test(l) && !RULE.test(l) && l.trim() !== '\\')
     .map(l => l
+      .replace(/^\s*(?:>\s?)+/, '')
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
       .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/^\s*#{1,6}\s+/, '')

@@ -89,9 +89,9 @@ describe('Markdown: hostile text', () => {
   })
 
   it('removes an element that is not on the list but keeps its text', () => {
-    const out = html('> cita\n\n`código`\n\n~~tachado~~')
-    expect(out).not.toMatch(/<blockquote|<code|<del/)
-    expect(out).toContain('cita')
+    const out = html('`código`\n\n~~tachado~~ y <del>x</del>')
+    expect(out).not.toMatch(/<code|<del/)
+    expect(out).toContain('código')
   })
 
   it('draws a table', () => {
@@ -105,6 +105,38 @@ describe('Markdown: hostile text', () => {
     const out = html('| a | b |\n| --- | --- |\n| <b>x</b> | [m](javascript:alert(1)) |')
     expect(out).not.toContain('<b>')
     expect(out).not.toContain('javascript:')
+  })
+})
+
+describe('Markdown: the «Bloque» (a quote drawn as a card)', () => {
+  it('draws a quote as a card with its own class', () => {
+    const out = html('antes\n\n> Consejo: **toma un taxi**\n\ndespués')
+    expect(out).toMatch(/<blockquote[^>]*corner-note/)
+    expect(out).toContain('data-testid="corner-note"')
+    expect(out).toContain('<strong')
+    expect(out).toContain('antes')
+    expect(out).toContain('después')
+  })
+
+  it('keeps lists and safe links inside a quote', () => {
+    const out = html('> - uno\n> - dos\n>\n> [web](https://example.com)')
+    expect(out).toMatch(/<blockquote[\s\S]*<ul[\s\S]*uno[\s\S]*<\/blockquote>/)
+    expect(out).toContain('href="https://example.com"')
+  })
+
+  it('does not draw the corner\'s photos inside a quote, but does outside it', () => {
+    const out = html('> ![](foto:11)\n\n![](foto:12)', { photos: PHOTOS })
+    expect(out).not.toContain('data-photo-id="11"')
+    expect(out).toContain('data-photo-id="12"')
+  })
+
+  it('stays safe inside a quote', () => {
+    const out = html('> <script>alert(1)</script> [x](javascript:alert(1)) ![](https://evil.example/p.png)')
+    expect(out).not.toMatch(/<script|javascript|<img|evil/i)
+  })
+
+  it('a quote inside a quote is one more card, not a way out of the list', () => {
+    expect(html('> a\n>\n> > b')).toContain('b')
   })
 })
 

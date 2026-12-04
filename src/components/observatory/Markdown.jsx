@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useApp } from '../../contexts/AppContext'
@@ -9,11 +10,15 @@ const ALIGN = {
   ancho: 'block w-full',
 }
 
-/** The photo a `foto:<id>` stands for, from the corner's own list; nothing if it is not there. */
+/** True inside a «Bloque» (a quote): the corner's photos are not drawn there. */
+const InQuote = createContext(false)
+
+/** The photo a `foto:<id>` stands for, from the corner's own list; nothing if it is not there (or inside a quote). */
 function Photo({ src, photos, onOpenPhoto }) {
   const { t } = useApp()
+  const quoted = useContext(InQuote)
   const ref = parsePhotoSrc(src)
-  const index = ref ? (photos ?? []).findIndex(p => p.id === ref.id) : -1
+  const index = ref && !quoted ? (photos ?? []).findIndex(p => p.id === ref.id) : -1
   if (index < 0) return null
   const photo = photos[index]
   const url = photo.large_url || photo.thumb_url
@@ -55,6 +60,12 @@ export function Markdown({ text, photos = null, onOpenPhoto = null, compact = fa
           p: ({ children }) => (children === CLEAR_MARK
             ? <div aria-hidden="true" data-clear="" className="clear-both" />
             : <p className="my-2 whitespace-pre-line">{children}</p>),
+          // «Bloque»: a quote is a card (a tip, a warning). The photos placed in the text stay out of it
+          blockquote: ({ children }) => (
+            <blockquote data-testid="corner-note" className="corner-note my-3 flow-root rounded-xl bg-cream/[0.07] px-4 py-3 ring-1 ring-cream/10 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+              <InQuote.Provider value>{children}</InQuote.Provider>
+            </blockquote>
+          ),
           hr: () => <hr className="my-4 clear-both border-0 border-t border-cream/25" />,
           strong: ({ children }) => <strong className="font-semibold text-cream">{children}</strong>,
           em: ({ children }) => <em className="italic">{children}</em>,

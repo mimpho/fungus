@@ -37,9 +37,9 @@ export function wrap({ text, start, end }, before, after = before, placeholder =
   return { text: next, start: start + before.length, end: start + before.length + body.length }
 }
 
-const PREFIXES = { bullet: /^[-*+] /, number: /^\d+\. /, h1: /^# /, h2: /^## /, h3: /^### / }
+const PREFIXES = { bullet: /^[-*+] /, number: /^\d+\. /, h1: /^# /, h2: /^## /, h3: /^### /, quote: /^> / }
 const HEADING_MARK = { h1: '# ', h2: '## ', h3: '### ' }
-const ANY_PREFIX = /^(?:[-*+] |\d+\. |#{1,6} )/
+const ANY_PREFIX = /^(?:[-*+] |\d+\. |#{1,6} |> )/
 
 /** The lines the selection touches: where they start and end in the text. */
 function lineRange(text, start, end) {
@@ -52,7 +52,7 @@ function lineRange(text, start, end) {
 
 /**
  * Turns the lines of the selection into a bulleted list (`- `), a numbered one (`1. `, `2. `…) or a
- * title (`# `, `## ` or `### `: kinds h1, h2, h3); takes the mark off when every line already has it, and replaces another list or
+ * title (`# `, `## ` or `### `: kinds h1, h2, h3) or a quote (`> `: kind quote, the «Bloque»); takes the mark off when every line already has it, and replaces another list or
  * title mark (so # turns into ## and not into ###: only the same level is taken off). Blank lines are left alone.
  */
 export function prefixLines({ text, start, end }, kind, max = 0) {
@@ -66,7 +66,7 @@ export function prefixLines({ text, start, end }, kind, max = 0) {
     const bare = line.replace(ANY_PREFIX, '')
     if (remove) return bare
     n += 1
-    return (kind === 'bullet' ? '- ' : kind === 'number' ? `${n}. ` : HEADING_MARK[kind]) + bare
+    return (kind === 'bullet' ? '- ' : kind === 'number' ? `${n}. ` : kind === 'quote' ? '> ' : HEADING_MARK[kind]) + bare
   })
   const block = out.join('\n')
   const next = text.slice(0, from) + block + text.slice(to)
