@@ -11,6 +11,7 @@ import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
 import { CornerHeader, headerState, placeName } from './CornerHeader'
 import { CornerView } from './CornerView'
 import { IC } from '../../lib/helpers'
+import { clearDraft, draftKey } from '../../lib/cornerDraft'
 
 /** «¿Descartar los cambios?» over the form: Esc is for it (it keeps editing), not for the dialog under it. */
 function DiscardConfirm({ onKeep, onDiscard }) {
@@ -71,8 +72,10 @@ function EditForm({ corner, saved, shared, ...formProps }) {
  * `view`: what 'view' needs ({ toponym, onOpenList, onObserve }): `onObserve` is the map's «Observar zona», the block at the foot of the view.
  */
 export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemoved = onClose, point, saved, suggestedName, view = null }) {
-  const { t } = useApp()
+  const { t, user } = useApp()
   const existing = saved.find(point)
+  // The edit form's local draft (see lib/cornerDraft.js) is per user and corner
+  const editDraftKey = user && existing ? draftKey(user.id ?? user.email, existing.id) : null
   const bodyRef = useRef(null)
   const cameFrom = useRef(mode)
   const dirty = useRef(false)
@@ -90,6 +93,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   const discard = () => {
     setAsking(false)
     dirty.current = false
+    if (editDraftKey) clearDraft(window.localStorage, editDraftKey) // “Descartar” also throws the draft away
     onClose()
   }
 
@@ -164,6 +168,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             saved={saved}
             shared={shared}
             startWith={startWith}
+            draftKey={editDraftKey}
             initial={formFromSaved(existing)}
             cornerSpecies={existing.species_ids}
             suggestedName={suggestedName}

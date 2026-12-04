@@ -3,6 +3,7 @@
 // =====================================================
 import { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { i18n } from '../data/i18n'
+import { clearDrafts } from '../lib/cornerDraft'
 import { mockSpecies } from '../data/species'
 import { mockZones } from '../data/zones'
 import {
@@ -185,6 +186,7 @@ export function AppProvider({ children }) {
 
   async function logout() {
     await apiLogout()
+    clearDrafts(window.localStorage, user?.id ?? user?.email) // the corners' unsaved drafts stay with the session
     setUser(null)
     // Clear persisted follows/favs so a subsequent guest session starts clean
     setFollowedZones([])
@@ -194,6 +196,7 @@ export function AppProvider({ children }) {
 
   async function deleteAccount() {
     await apiDeleteAccount()
+    clearDrafts(window.localStorage, user?.id ?? user?.email)
     setUser(null)
     setFollowedZones([])
     setFavoriteSpecies([])

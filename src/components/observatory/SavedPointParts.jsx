@@ -5,6 +5,7 @@ import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
 import { MarkdownEditor } from './MarkdownEditor'
+import { DRAFT_DELAY_MS, clearDraft, differs, recover, saveDraft } from '../../lib/cornerDraft'
 
 export const BTN_PRIMARY = 'px-4 py-2 rounded-lg bg-bar hover:bg-bar-hover disabled:opacity-60 disabled:hover:bg-bar text-white text-sm font-medium transition-all'
 export const BTN_SECONDARY = 'px-4 py-2 rounded-lg glass text-cream text-sm font-medium hover:[background-color:var(--ui-surface-hover)] disabled:opacity-60 transition-all'
@@ -70,11 +71,15 @@ function KindField({ value, onChange, uid }) {
  * the species that appear since the last time are added to the form too (what the user took off the form stays off). `onSubmit(form)` returns a promise; if it throws, the error is
  * shown here and the form stays as it was. With `onRemove` the footer has «Eliminar rincón» on the left; there is no
  * «Cancelar»: the dialog's own × closes it. `onDirtyChange(bool)` says whether there are unsaved changes.
+ * `draftKey`: the form keeps a local draft under it (see lib/cornerDraft.js): it opens on the recovered one, with a line that
+ * says so and a button to discard it; it is cleared when the form saves. Without a key (a new corner) there is no draft.
  */
-export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null }) {
-  const { t } = useApp()
+export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, focusName = true, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null }) {
+  const { t, lang } = useApp()
   const uid = useId()
-  const [form, setForm] = useState(initial)
+  // A draft written before a refresh or a closed tab: the form starts on it
+  const [recovered, setRecovered] = useState(() => (draftKey ? recover(window.localStorage, draftKey, initial) : null))
+  const [form, setForm] = useState(recovered ? recovered.form : initial)
   const [nameError, setNameError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -98,6 +103,37 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
     onDirtyChange?.(dirty)
   }, [dirty, onDirtyChange])
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
+
+  // `initial` is a new object on every render of the dialog: the effect reads it from here
+  const initialRef = useRef(initial)
+  initialRef.current = initial
+
+  // The draft follows the form a moment after each change (and at once if the page is going away); a form back at
+  // what the corner holds has none. Closing and refreshing with changes asks the browser for the usual confirmation
+  useEffect(() => {
+    if (!draftKey) return undefined
+    if (!dirty) {
+      clearDraft(window.localStorage, draftKey)
+      return undefined
+    }
+    const write = () => saveDraft(window.localStorage, draftKey, form, initialRef.current)
+    const timer = setTimeout(write, DRAFT_DELAY_MS)
+    const leaving = e => { write(); e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('pagehide', write)
+    window.addEventListener('beforeunload', leaving)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pagehide', write)
+      window.removeEventListener('beforeunload', leaving)
+    }
+  }, [draftKey, dirty, form])
+
+  function discardDraft() {
+    setForm(initial)
+    setNameError(false)
+    setRecovered(null)
+    clearDraft(window.localStorage, draftKey)
+  }
 
   // Opened by a button in a small scrolling panel: bring it into view and start at the name
   // `startWith`: the empty spot of the corner's view that was pressed. 'notes' starts in the description's text area;
@@ -129,6 +165,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
     setError(null)
     try {
       await onSubmit(form)
+      if (draftKey) clearDraft(window.localStorage, draftKey)
     } catch (err) {
       setError(err)
       setBusy(false)
@@ -137,6 +174,13 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
 
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-5" aria-label={t.obsSaveZoneTitle}>
+      {recovered && (
+        <div role="status" data-testid="draft-notice" className="rounded-xl bg-blue-500/20 ring-1 ring-blue-400/30 px-3 py-2 text-xs text-cream space-y-1.5">
+          <p>{t.obsDraftRecovered.replace('{date}', new Date(recovered.at).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }))}</p>
+          {recovered.serverChanged && <p>{t.obsDraftServerChanged}</p>}
+          <button type="button" onClick={discardDraft} className="underline underline-offset-2 text-cream hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-cream/40 rounded">{t.obsDraftDiscard}</button>
+        </div>
+      )}
       <div>
         <label htmlFor={`${uid}-name`} className={LABEL}>{t.obsSaveName}</label>
         <input
