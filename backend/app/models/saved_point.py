@@ -10,6 +10,7 @@ one derived value kept, until the cards can read the elevation model themselves.
 from datetime import datetime
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -20,7 +21,9 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -83,13 +86,38 @@ class SavedPointSpecies(Base):
     )
 
 
+class SavedPointLabel(Base):
+    """A label of the user's own on a corner («cerca de casa», «pinar»). Stored as the user wrote
+    it (`label`) with a comparison key without case or accents (`label_key`), so «Pinar» and
+    «pínar» are one label. `position` keeps the order the user gave. The user's vocabulary is
+    what their corners already hold: there is no table of labels apart (migration 028)."""
+
+    __tablename__ = "saved_point_labels"
+    __table_args__ = (Index("ix_saved_point_labels_label_key", "label_key"),)
+
+    saved_point_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("saved_points.id", ondelete="CASCADE"), primary_key=True
+    )
+    label_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    label: Mapped[str] = mapped_column(String(30), nullable=False)
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class SavedPointPhoto(Base):
-    """One of the (up to five) photos of a corner. The files live in private object storage;
-    here only their keys, thumbnail and large version."""
+    """One of the photos of a corner (up to `corner_photos_max_per_corner`, 15). The files live in
+    private object storage; here only their keys, thumbnail and large version."""
 
     __tablename__ = "saved_point_photos"
     __table_args__ = (
         UniqueConstraint("saved_point_id", "position", name="uq_saved_point_photos_position"),
+        # At most one header per corner (migration 026)
+        Index(
+            "uq_saved_point_photos_header", "saved_point_id", unique=True,
+            postgresql_where=text("is_header"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -97,6 +125,10 @@ class SavedPointPhoto(Base):
         Integer, ForeignKey("saved_points.id", ondelete="CASCADE"), nullable=False
     )
     position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    # The corner's header: the card shows this photo wide at the top, with the title over it
+    is_header: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    # What the photo shows, in the owner's words: under it in the viewer, and as its caption
+    description: Mapped[str | None] = mapped_column(String(300), nullable=True)
     thumb_key: Mapped[str] = mapped_column(Text, nullable=False)
     large_key: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

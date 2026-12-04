@@ -12,7 +12,9 @@ export const DEFAULT_KIND = 'unspecified'
 /** Tagged species per corner: the API's own limit (SPECIES_MAX). */
 export const SPECIES_MAX = 50
 /** Photos per corner: the API's own limit (corner_photos_max_per_corner). */
-export const PHOTOS_MAX = 5
+export const PHOTOS_MAX = 15
+/** The longest description of a photo (its caption); the same number as the server's. */
+export const PHOTO_DESCRIPTION_MAX = 300
 
 const CREAM = '#f4ebe1'
 

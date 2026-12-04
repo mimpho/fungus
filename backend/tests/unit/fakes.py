@@ -87,6 +87,7 @@ class FakePhotoStore:
         row = self._record(
             id=self._next, saved_point_id=point_id, position=free[0], thumb_key=thumb_key,
             large_key=large_key, species_ids=tuple(dict.fromkeys(species_ids)),
+            is_header=not used,
         )
         self.rows[row.id] = row
         self._next += 1
@@ -107,6 +108,28 @@ class FakePhotoStore:
         self.rows[photo_id] = dataclasses.replace(
             row, species_ids=tuple(dict.fromkeys(species_ids))
         )
+        return self.rows[photo_id]
+
+    async def set_description(self, point_id, photo_id, description):
+        import dataclasses
+
+        row = await self.get_photo(point_id, photo_id)
+        if row is None:
+            return None
+        self.rows[photo_id] = dataclasses.replace(row, description=description)
+        return self.rows[photo_id]
+
+    async def set_header(self, point_id, photo_id, is_header):
+        import dataclasses
+
+        row = await self.get_photo(point_id, photo_id)
+        if row is None:
+            return None
+        if is_header:
+            for other in await self.list_photos(point_id):
+                if other.is_header and other.id != photo_id:
+                    self.rows[other.id] = dataclasses.replace(other, is_header=False)
+        self.rows[photo_id] = dataclasses.replace(row, is_header=is_header)
         return self.rows[photo_id]
 
     async def remove_species(self, point_id, species_ids):

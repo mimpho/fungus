@@ -205,7 +205,8 @@ function RampSection({ rootRef }) {
 // ── 2. Semantic tokens by role ───────────────────────────────────────────────────────────────────────────────────────────
 const TOKEN_GROUPS = [
   { title: 'Superficies', tokens: ['--surface-stone', '--surface-olive', '--surface-ground', '--map-surface', '--surface-featured', '--surface-featured-action', '--modal-surface', '--color-search-bg'] },
-  { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text'] },
+  { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-on-card', '--btn-on-card-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text'] },
+  { title: 'Etiquetas propias del rincón', tokens: ['--ui-pill-bg', '--ui-pill-hover', '--label-tag-bg', '--label-tag-bg-hover', '--label-tag-ground-bg', '--label-tag-ground-bg-hover', '--label-tag-ink'] },
   { title: 'Scores (relleno, tinta, barra y texto)', tokens: SCORE_BANDS.flatMap(b => [`--ui-score-${b.key}-fill`, `--ui-score-${b.key}-fill-sm`, `--ui-score-${b.key}-ink`, `--ui-score-${b.key}-bar`, `--ui-score-${b.key}-text`]) },
   { title: 'Fijos en los dos temas (mapa, ilustración)', tokens: ['--color-white', '--map-ink', '--map-control-bg', '--cta-arrow-bg', '--ink-dark', '--infographic-bg', '--select-option-bg', '--heatmap-very-good', '--heatmap-best', '--color-green-f'] },
   { title: 'Gráficas de la zona observada', tokens: ['--chart-rain', '--chart-air', '--chart-soil', '--chart-soil-dark', '--chart-range-red', '--chart-acc-blue', '--chart-good', '--chart-warn', '--chart-wind', '--chart-wind-line'] },
@@ -449,6 +450,8 @@ const PAIRS = [
     ['Crema del .btn-secondary sobre olivo', T, ['var(--surface-olive)', 'var(--btn-secondary)'], [...OLIVE_LIGHT, 'var(--btn-secondary)']],
     ['Blanco sobre la acción de la tarjeta destacada', '#ffffff', ['var(--surface-featured-action)']],
     ['Texto del contador «Ver listado»', 'var(--count-badge-text)', ['var(--count-badge-bg)']],
+    ['Etiqueta propia del rincón sobre piedra', 'var(--label-tag-ink)', ['var(--surface-stone)', 'var(--label-tag-bg)'], ['var(--surface-stone)', 'var(--label-tag-bg)']],
+    ['Etiqueta propia del rincón sobre tierra', 'var(--label-tag-ink)', ['var(--surface-ground)', 'var(--label-tag-ground-bg)'], ['var(--surface-ground)', 'var(--label-tag-ground-bg)']],
     ['Título de BigCta (24 px) sobre piedra', '#ffffff', ['var(--surface-stone)'], null, true],
     ['Subtítulo de BigCta (12 px, 85 %) sobre piedra', 'rgba(255, 255, 255, 0.85)', ['var(--surface-stone)']],
   ] },

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useCornerPhotos } from '../../hooks/useCornerPhotos'
@@ -12,8 +12,84 @@ const isImage = f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.nam
 
 const SLOT = 'shrink-0 w-[150px] aspect-[4/3] rounded-2xl overflow-hidden'
 /** The thumbnails row runs edge to edge of its container (negative margin = the container's padding); the first one starts where the content does (the same padding on the row). */
-const BLEED = { card: '-mx-4 px-4', dialog: '-mx-6 px-6', form: '-mx-6 px-6', strip: '-mx-4 px-4' }
-const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
+const BLEED = { card: '-mx-4 px-4', dialog: '-mx-6 px-6', form: '-mx-6 px-6' }
+
+/**
+ * The corner's photos and the viewer's state in one place, for a parent that needs them beside `CornerPhotos`
+ * (the description draws the photos placed in it and opens the same viewer). Pass the result as `shared`.
+ */
+export function useSharedPhotos(corner, onChanged) {
+  const api = useCornerPhotos(corner?.id ?? null, corner?.photo_count, onChanged, corner?.updated_at)
+  const [viewing, setViewing] = useState(null)
+  return { api, viewing, setViewing }
+}
+
+/**
+ * The corner's header in the edit form, above the photos: the marked photo as a band (a press opens the viewer on it,
+ * where it can stop being the header) with «Cambiar», or, with none, a dashed «Elegir cabecera». Both open a strip
+ * with the corner's photos: choosing one makes it the header. With no photo at all the dashed tile is the file
+ * chooser (the first photo uploaded is marked by the server). `onView(index)`, `onPick(photo)`, `inputId` of the file input.
+ */
+function HeaderTile({ photos, working, inputId, onView, onPick, onImageError }) {
+  const { t } = useApp()
+  const [picking, setPicking] = useState(false)
+  const header = photos.find(p => p.is_header) ?? null
+  const index = header ? photos.findIndex(p => p.id === header.id) : -1
+  const action = 'inline-flex items-center rounded-lg bg-[var(--btn-on-card)] hover:bg-[var(--btn-on-card-hover)] px-3 min-h-[36px] text-sm font-medium text-white transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/60'
+  const empty = 'flex w-full min-h-[84px] items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-cream/25 text-sm text-cream/80 transition-colors hover:border-cream/40 outline-none focus-within:ring-2 focus-within:ring-cream/40'
+  return (
+    <div data-testid="header-tile" className="space-y-2 pb-3">
+      <h4 className="text-xs font-medium text-cream/70">{t.obsPhotoIsHeader}</h4>
+      {header ? (
+        <div className="relative min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] overflow-hidden rounded-2xl bg-cream/[0.08]">
+          <button
+            type="button"
+            onClick={() => onView(index)}
+            aria-haspopup="dialog"
+            aria-label={t.obsPhotoOpen.replace('{n}', index + 1).replace('{total}', photos.length)}
+            className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
+          >
+            {header.thumb_url && <img src={header.thumb_url} alt="" decoding="async" onError={onImageError} className="h-full w-full object-cover" />}
+          </button>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
+          <button type="button" onClick={() => setPicking(p => !p)} aria-expanded={picking} className={`absolute bottom-2 left-3 gap-1.5 ${action}`}><Pencil size={14} aria-hidden="true" />{t.obsHeaderChange}</button>
+        </div>
+      ) : photos.length > 0 ? (
+        <button type="button" onClick={() => setPicking(p => !p)} aria-expanded={picking} className={empty}>
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />{t.obsHeaderChoose}
+        </button>
+      ) : (
+        <label htmlFor={inputId} className={`${empty} cursor-pointer ${working ? 'opacity-60' : ''}`}>
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />{t.obsHeaderUpload}
+        </label>
+      )}
+      {picking && photos.length > 0 && (
+        <div role="group" aria-label={t.obsHeaderPickTitle} onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setPicking(false) } }} className="rounded-xl bg-cream/[0.08] p-3" data-testid="header-picker">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-xs font-medium text-cream/80">{t.obsHeaderPickTitle}</p>
+            <button type="button" onClick={() => setPicking(false)} aria-label={t.obsHeaderPickClose} title={t.obsHeaderPickClose} className="rounded-lg p-1.5 text-cream/70 hover:text-cream hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-cream/40"><X size={16} aria-hidden="true" /></button>
+          </div>
+          <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${SCROLL_THIN}`}>
+            {photos.map(photo => (
+              <li key={photo.id} className={`shrink-0 w-[96px] aspect-[4/3] overflow-hidden rounded-lg ${photo.is_header ? 'ring-2 ring-cream' : ''}`}>
+                <button
+                  type="button"
+                  autoFocus={photo.is_header}
+                  aria-pressed={photo.is_header}
+                  aria-label={photo.description || t.obsHeaderChoose}
+                  onClick={() => { setPicking(false); if (!photo.is_header) onPick(photo) }}
+                  className="block h-full w-full bg-cream/[0.08] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
+                >
+                  {photo.thumb_url && <img src={photo.thumb_url} alt="" loading="lazy" decoding="async" onError={onImageError} className="h-full w-full object-cover" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /**
  * The photos of a saved corner: a row of thumbnails (up to five, scrolling sideways when narrow)
@@ -23,24 +99,26 @@ const SLOT_SMALL = 'shrink-0 w-[133px] h-[100px] rounded-xl overflow-hidden'
  * how many were left out when there are more than fit. A thumbnail opens the viewer, where the photo's mushrooms
  * are tagged and the photo deleted. Takes the corner's `onChanged` to keep its count and species.
  * `variant` 'card' sits in the corner's card and 'dialog' in its view (the row bleeds to their edges); 'form' is a section of
- * the edit dialog, with the label the other fields have; 'strip' is the map panel's: small
- * thumbnails (nothing for a corner without photos) that open the same viewer, where they are tagged and deleted (adding is in the card, the view and the edit dialog).
+ * the edit dialog, with the label the other fields have.
  */
-export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
+export function CornerPhotos({ corner, onChanged, variant = 'dialog', shared = null }) {
   const { t } = useApp()
   const inputId = useId()
-  const { status, photos, upload, tag, remove, refreshUrls } = useCornerPhotos(corner.id, corner.photo_count, onChanged, corner.updated_at)
+  // With `shared` (from `useSharedPhotos`) the list and the viewer belong to the parent, which also draws the photos inside the description
+  const own = useCornerPhotos(shared ? null : corner.id, corner.photo_count, onChanged, corner.updated_at)
+  const { status, photos, upload, tag, setHeader, describe, remove, refreshUrls } = shared ? shared.api : own
   const [error, setError] = useState(null) // an ObservatoryError
   const [notice, setNotice] = useState(null) // plain text (overflow, skipped files)
   const [progress, setProgress] = useState(null) // { i, total } while a batch uploads
   const [dragging, setDragging] = useState(false)
-  const [viewing, setViewing] = useState(null) // index of the photo open in the viewer
+  const [ownViewing, setOwnViewing] = useState(null) // index of the photo open in the viewer
+  const viewing = shared ? shared.viewing : ownViewing
+  const setViewing = shared ? shared.setViewing : setOwnViewing
   const photosRef = useRef(photos)
   photosRef.current = photos
   const working = progress !== null
   const free = PHOTOS_MAX - photos.length
   const inForm = variant === 'form'
-  const strip = variant === 'strip'
 
   /** Uploads the chosen or dropped files one after another, up to the free places. */
   async function addFiles(fileList) {
@@ -110,56 +188,6 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
     },
   }
 
-  if (strip) {
-    if (photos.length === 0) {
-      // The corner says how many photos it has before they are read: while they load the row keeps its
-      // height with empty slots, so the panel does not jump when the thumbnails arrive
-      const waiting = corner.photo_count > 0 && (status === 'idle' || status === 'loading')
-      if (!waiting) return null
-      return (
-        <ul aria-hidden="true" className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED.strip} ${SCROLL_THIN}`} data-testid="corner-photos-placeholder">
-          {Array.from({ length: Math.min(corner.photo_count, PHOTOS_MAX) }, (_, i) => (
-            <li key={i} className={`${SLOT_SMALL} bg-cream/[0.08] animate-pulse`} />
-          ))}
-        </ul>
-      )
-    }
-    return (
-      <>
-        <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED.strip} ${SCROLL_THIN}`} aria-label={t.obsPhotos} data-testid="corner-photos-strip">
-          {photos.map((photo, i) => (
-            <li key={photo.id} className={SLOT_SMALL}>
-              <button
-                type="button"
-                onClick={() => setViewing(i)}
-                aria-haspopup="dialog"
-                aria-label={t.obsPhotoOpen.replace('{n}', i + 1).replace('{total}', photos.length)}
-                className="block w-full h-full bg-cream/[0.08] focus-visible:ring-2 focus-visible:ring-cream/40 outline-none"
-              >
-                {photo.thumb_url && (
-                  <img src={photo.thumb_url} alt="" loading="lazy" decoding="async" onError={refreshUrls} className="w-full h-full object-cover" />
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {viewing !== null && photos[viewing] && (
-          <PhotoViewer
-            photos={photos}
-            index={viewing}
-            onIndex={setViewing}
-            onClose={() => setViewing(null)}
-            onTag={tag}
-            onDelete={async id => {
-              await remove(id)
-              setViewing(null)
-            }}
-          />
-        )}
-      </>
-    )
-  }
-
   // A corner without photos shows nothing in its card or view (no dashed slot taking height): adding the first one is in the edit dialog
   if ((variant === 'card' || variant === 'dialog') && corner.photo_count === 0 && photos.length === 0 && !working) return null
 
@@ -172,9 +200,23 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
           {t.obsPhotoDrop}
         </div>
       )}
+      {inForm && (
+        <HeaderTile
+          photos={photos}
+          working={working}
+          inputId={inputId}
+          onView={setViewing}
+          onImageError={refreshUrls}
+          onPick={async photo => {
+            setError(null)
+            try { await setHeader(photo.id, true) } catch (e) { setError(e) }
+          }}
+        />
+      )}
       <div className="flex items-center justify-between gap-3">
         <h4 className={inForm ? 'text-xs font-medium text-cream/70' : 'text-[11px] uppercase tracking-[1.4px] font-medium text-coffee-light'}>{t.obsPhotos}</h4>
-        <span className={inForm ? 'text-xs text-cream/50' : 'text-[11px] text-cream/60'}>{photos.length} / {PHOTOS_MAX}</span>
+        {/* The count of the limit is for the edit form, where photos are added */}
+        {inForm && <span className="text-xs text-cream/50">{photos.length} / {PHOTOS_MAX}</span>}
       </div>
       <ul className={`flex gap-2 overflow-x-auto pb-1.5 ${BLEED[variant]} ${SCROLL_THIN}`} aria-label={t.obsPhotos}>
         {photos.map((photo, i) => (
@@ -199,7 +241,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
             </button>
           </li>
         ))}
-        {free > 0 && (
+        {/* Adding photos is for the edit form: the view only shows them */}
+        {free > 0 && inForm && (
           <li className={SLOT}>
             <label
               htmlFor={inputId}
@@ -231,6 +274,8 @@ export function CornerPhotos({ corner, onChanged, variant = 'dialog' }) {
           onIndex={setViewing}
           onClose={() => setViewing(null)}
           onTag={tag}
+          onHeader={setHeader}
+          onDescribe={describe}
           onDelete={async id => {
             await remove(id)
             setViewing(null)

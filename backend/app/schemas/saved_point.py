@@ -7,11 +7,15 @@ from app.services.geo_bounds import LAT_RANGE, LON_RANGE
 from app.services.saved_points import (
     DEFAULT_KIND,
     KINDS,
+    LABEL_MAX_LEN,
+    LABELS_MAX,
     NAME_MAX,
     NOTES_MAX,
     SPECIES_MAX,
     SavedPointRecord,
     all_species_ids,
+    clean_label,
+    label_key,
 )
 
 
@@ -35,6 +39,20 @@ def _species_ids(value: list[str]) -> list[str]:
     return list(dict.fromkeys(value))  # no duplicates, order kept
 
 
+def _labels(value: list[str]) -> list[str]:
+    """Cleaned, blank ones dropped, once per key (the first spelling wins), order kept."""
+    out: dict[str, str] = {}
+    for raw in value:
+        label = clean_label(raw)
+        if len(label) > LABEL_MAX_LEN:
+            raise ValueError(f"a label has at most {LABEL_MAX_LEN} characters")
+        if label:
+            out.setdefault(label_key(label), label)
+    if len(out) > LABELS_MAX:
+        raise ValueError(f"at most {LABELS_MAX} labels per corner")
+    return list(out.values())
+
+
 class SavedPointCreate(BaseModel):
     """What the client sends. The elevation is filled in by the server: sending it (or anything
     else not listed here) is a 422."""
@@ -48,6 +66,10 @@ class SavedPointCreate(BaseModel):
     kind: str = Field(DEFAULT_KIND, description=f"One of {list(KINDS)}")
     species_ids: list[str] = Field(
         default_factory=list, description="Catalogue species tagged on the corner"
+    )
+    labels: list[str] = Field(
+        default_factory=list,
+        description=f"The user's own labels: up to {LABELS_MAX}, {LABEL_MAX_LEN} characters each",
     )
 
     @field_validator("name")
@@ -65,6 +87,11 @@ class SavedPointCreate(BaseModel):
     def _check_species(cls, value: list[str]) -> list[str]:
         return _species_ids(value)
 
+    @field_validator("labels")
+    @classmethod
+    def _check_labels(cls, value: list[str]) -> list[str]:
+        return _labels(value)
+
 
 class SavedPointUpdate(BaseModel):
     """Only these can change. Coordinates cannot: moving a point means saving another one.
@@ -77,6 +104,7 @@ class SavedPointUpdate(BaseModel):
     notes: str | None = Field(None, max_length=NOTES_MAX)
     kind: str | None = None
     species_ids: list[str] | None = None
+    labels: list[str] | None = None
 
     @field_validator("name")
     @classmethod
@@ -99,6 +127,13 @@ class SavedPointUpdate(BaseModel):
             raise ValueError("species_ids cannot be null; send [] to clear it")
         return _species_ids(value)
 
+    @field_validator("labels")
+    @classmethod
+    def _check_labels(cls, value: list[str] | None) -> list[str]:
+        if value is None:
+            raise ValueError("labels cannot be null; send [] to clear them")
+        return _labels(value)
+
 
 class SavedPointOut(BaseModel):
     id: int
@@ -109,10 +144,14 @@ class SavedPointOut(BaseModel):
     kind: str
     elevation_m: float | None
     species_ids: list[str] = Field(description="Tagged on the corner itself (what a change writes)")
+    labels: list[str] = Field([], description="The user's own labels, in the order given")
     all_species_ids: list[str] = Field(
         description="Those plus the ones tagged on its photos, once each"
     )
     photo_count: int = Field(0, description="Photos of the corner; the list is /{id}/photos")
+    has_header: bool = Field(
+        False, description="A photo of it is marked as the header (a view reserves its place)"
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -120,7 +159,12 @@ class SavedPointOut(BaseModel):
 def to_out(r: SavedPointRecord) -> SavedPointOut:
     return SavedPointOut(
         id=r.id, lat=r.lat, lon=r.lon, name=r.name, notes=r.notes, kind=r.kind,
-        elevation_m=r.elevation_m, species_ids=list(r.species_ids),
+        elevation_m=r.elevation_m, species_ids=list(r.species_ids), labels=list(r.labels),
         all_species_ids=all_species_ids(r), photo_count=r.photo_count,
-        created_at=r.created_at, updated_at=r.updated_at,
+        has_header=r.has_header, created_at=r.created_at, updated_at=r.updated_at,
     )
+
+
+class LabelOut(BaseModel):
+    label: str
+    count: int = Field(description="Corners of the user that hold it")

@@ -179,7 +179,7 @@ export const fetchClassRaster = (kind, { signal } = {}) =>
 // ── Saved points ─────────────────────────────────────────────────────────────
 
 export const fetchSavedPoints = ({ signal } = {}) => request('/saved-points', { signal })
-export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids }) =>
+export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels }) =>
   request('/saved-points', {
     method: 'POST',
     body: {
@@ -188,10 +188,11 @@ export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids }) =
       ...(notes ? { notes } : {}),
       ...(kind ? { kind } : {}),
       ...(species_ids?.length ? { species_ids } : {}),
+      ...(labels?.length ? { labels } : {}),
     },
   })
 export const fetchSavedPoint = (id, { signal } = {}) => request(`/saved-points/${id}`, { signal })
-/** `changes` uses the API names: { name, notes, kind, species_ids } (notes: null = remove them; species_ids replaces the list). */
+/** `changes` uses the API names: { name, notes, kind, species_ids, labels } (notes: null = remove them; species_ids and labels replace the list). */
 export const updateSavedPoint = (id, changes) => request(`/saved-points/${id}`, { method: 'PATCH', body: changes })
 export const deleteSavedPoint = id => request(`/saved-points/${id}`, { method: 'DELETE' })
 export const fetchSavedPointSpecies = (id, { date, signal } = {}) =>
@@ -212,5 +213,11 @@ export function uploadCornerPhoto(id, file, speciesIds = []) {
 /** Replaces the species tagged on the photo (an empty list clears them). */
 export const tagCornerPhoto = (id, photoId, species_ids) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { species_ids } })
+/** Marks the photo as the corner's header (the previous one is unmarked) or, with false, clears its mark. */
+export const setCornerPhotoHeader = (id, photoId, is_header) =>
+  request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { is_header } })
+/** Writes the photo's description (its caption); blank clears it. */
+export const describeCornerPhoto = (id, photoId, description) =>
+  request(`/saved-points/${id}/photos/${photoId}`, { method: 'PATCH', body: { description } })
 export const deleteCornerPhoto = (id, photoId) =>
   request(`/saved-points/${id}/photos/${photoId}`, { method: 'DELETE' })

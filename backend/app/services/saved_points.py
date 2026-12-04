@@ -6,6 +6,8 @@ what it needs to fill in: the nearest toponym (the default name) and the elevati
 that fails leaves its field null: it never blocks the save. Nothing else a service or a model
 derives is stored (see app.models.saved_point).
 """
+import re
+import unicodedata
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,11 +18,16 @@ from app.services.corner_photos import EVENT_CORNER_CREATE, UsageLog, check_dail
 from app.services.point_forest import Toponym
 
 NAME_MAX = 80
-NOTES_MAX = 2000
+NOTES_MAX = 10000  # the description is markdown, written like a short article
 SPECIES_MAX = 50  # tagged species per corner, an abuse guard rather than a product limit
 COORD_DECIMALS = 5  # ~1 m
+LABEL_MAX_LEN = 30  # characters of one label
+LABELS_MAX = 10  # labels per corner
+LABEL_VOCABULARY_MAX = 200  # distinct labels per user, an abuse guard
 
 __all__ = [
+    "LABELS_MAX", "LABEL_MAX_LEN", "LABEL_VOCABULARY_MAX", "canonical_labels", "clean_label",
+    "label_key",
     "COORD_DECIMALS", "DEFAULT_KIND", "KINDS", "NAME_MAX", "NOTES_MAX", "SPECIES_MAX",
     "DuplicatePoint", "NewPoint", "PointContext", "SavedPointLimitExceeded", "SavedPointRecord",
     "SavedPointStore", "all_species_ids", "create_saved_point",
@@ -52,9 +59,12 @@ class SavedPointRecord:
     elevation_m: float | None = None
     # Species the user tagged on the corner itself (what a change writes) ...
     species_ids: tuple[str, ...] = ()
+    # The user's own labels, as written (their comparison keys are the store's business)
+    labels: tuple[str, ...] = ()
     # ... and the ones tagged on its photos (read only here)
     photo_species_ids: tuple[str, ...] = ()
     photo_count: int = 0  # read only here; the photos themselves are /{id}/photos
+    has_header: bool = False  # read only here: one of its photos is marked as the header
     id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -68,6 +78,7 @@ class NewPoint:
     notes: str | None
     kind: str = DEFAULT_KIND
     species_ids: tuple[str, ...] = ()
+    labels: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,6 +100,38 @@ class SavedPointStore(Protocol):
     ) -> SavedPointRecord | None: ...
     async def delete(self, user_id: int, point_id: int) -> bool: ...
     async def known_species(self, ids: Iterable[str]) -> set[str]: ...
+    async def label_vocabulary(
+        self, user_id: int, *, except_point: int | None = None
+    ) -> list[tuple[str, int]]:
+        """The user's labels, one per comparison key, in the form first used, with the number
+        of corners that hold each; most used first, then alphabetical. `except_point`: leave
+        that corner out (the one being rewritten, so it can change a label's spelling)."""
+        ...
+
+
+def clean_label(value: str) -> str:
+    """A label as it is kept: single spaces, no edge spaces, no leading «#» (the interface draws
+    it). May come out empty."""
+    return re.sub(r"\s+", " ", value.strip().lstrip("#")).strip()
+
+
+def label_key(label: str) -> str:
+    """What two labels are compared by: no accents, no case, single spaces."""
+    plain = unicodedata.normalize("NFKD", clean_label(label))
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return plain.casefold()
+
+
+def canonical_labels(labels: Iterable[str], known: dict[str, str]) -> tuple[str, ...]:
+    """The labels of a corner as they will be stored: a label the user already has under another
+    spelling takes the form first used (`known`: comparison key to that form), once per key, in
+    the order given."""
+    out: dict[str, str] = {}
+    for label in labels:
+        key = label_key(label)
+        if key and key not in out:
+            out[key] = known.get(key, clean_label(label))
+    return tuple(out.values())
 
 
 def all_species_ids(record: SavedPointRecord) -> list[str]:
@@ -128,7 +171,7 @@ async def create_saved_point(
     saved = await store.add(
         SavedPointRecord(
             user_id=user_id, lat=lat, lon=lon, name=name, notes=point.notes, kind=point.kind,
-            elevation_m=ctx.elevation_m, species_ids=point.species_ids,
+            elevation_m=ctx.elevation_m, species_ids=point.species_ids, labels=point.labels,
         )
     )
     if usage is not None:

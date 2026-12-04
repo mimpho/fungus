@@ -1,5 +1,6 @@
-"""Photos of a saved point ("corner"): up to five per corner, two WebP copies each in a private
-bucket, shown through short-lived signed URLs. Login required; someone else's corner is a 404.
+"""Photos of a saved point ("corner"): up to `corner_photos_max_per_corner` (15) per corner, two
+WebP copies each in a private bucket, shown through short-lived signed URLs. Login required;
+someone else's corner is a 404.
 """
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 
@@ -16,7 +17,7 @@ from app.routers.saved_points import (
     no_store,
     storage_error,
 )
-from app.schemas.corner_photo import PhotoOut, PhotoSpeciesUpdate, clean_species_ids, to_out
+from app.schemas.corner_photo import PhotoOut, PhotoUpdate, clean_species_ids, to_out
 from app.services.corner_photos import (
     EVENT_PHOTO_UPLOAD,
     DailyLimitExceeded,
@@ -147,22 +148,30 @@ async def upload_photo(
 async def tag_photo(
     point_id: int,
     photo_id: int,
-    body: PhotoSpeciesUpdate,
+    body: PhotoUpdate,
     user: User = Depends(get_current_user),
     points: SavedPointStore = Depends(get_saved_point_store),
     photos: PhotoStore = Depends(get_photo_store),
     storage: PhotoStorage | None = Depends(get_photo_storage),
 ) -> PhotoOut:
-    """Replace the species tagged on a photo. The corner follows: it gains the new ones and loses
-    the ones no photo of it has any more."""
+    """Change a photo. `species_ids` replaces the species tagged on it: the corner follows, it
+    gains the new ones and loses the ones no photo of it has any more. `is_header` marks it as the
+    corner's header (the previous header is unmarked) or clears its mark. `description` writes the
+    photo's caption (blank or null clears it)."""
     await _found(points, user, point_id)
-    before = await photos.get_photo(point_id, photo_id)
-    if before is None:
+    record = await photos.get_photo(point_id, photo_id)
+    if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")
-    await _check_species(points, body.species_ids)
-    record = await photos.set_photo_species(point_id, photo_id, body.species_ids)
-    lost = [s for s in before.species_ids if s not in record.species_ids]
-    await _sync_corner(points, photos, user, point_id, list(record.species_ids), lost)
+    if body.species_ids is not None:
+        await _check_species(points, body.species_ids)
+        before = record
+        record = await photos.set_photo_species(point_id, photo_id, body.species_ids)
+        lost = [s for s in before.species_ids if s not in record.species_ids]
+        await _sync_corner(points, photos, user, point_id, list(record.species_ids), lost)
+    if body.is_header is not None and body.is_header != record.is_header:
+        record = await photos.set_header(point_id, photo_id, body.is_header)
+    if "description" in body.model_fields_set and body.description != record.description:
+        record = await photos.set_description(point_id, photo_id, body.description)
     return (await _signed(storage, [record]))[0]
 
 

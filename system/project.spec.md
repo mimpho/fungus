@@ -55,6 +55,7 @@ fungus/
 # From repo root:
 npm run dev      # Dev server → http://localhost:5173
 npm run build    # Production build (dist/)
+npm test         # Front-end tests (vitest, no browser; *.test.js and *.test.jsx under src/)
 npm run preview  # Preview local build
 
 # Backend (from backend/):
@@ -455,14 +456,15 @@ GET    /api/v1/observatory/layer/substrate-raster[/meta] ← private substrate c
 GET    /api/v1/observatory/saved-points        ← my saved points
 POST   /api/v1/observatory/saved-points
 GET    /api/v1/observatory/saved-points/{id}
-PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes, kind, species_ids (responses carry species_ids and all_species_ids)
+PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes (markdown, 10,000), kind, species_ids, labels (responses carry species_ids, all_species_ids, labels and has_header)
+GET    /api/v1/observatory/saved-points/labels ← the user's label vocabulary [{label, count}], most used first
 DELETE /api/v1/observatory/saved-points/{id}
 GET    /api/v1/observatory/saved-points/{id}/species
 GET    /api/v1/observatory/saved-points/{id}/photos           ← a corner's photos with signed URLs (login, owner only)
-POST   /api/v1/observatory/saved-points/{id}/photos           ← multipart file + species_ids; WebP thumb + large, no EXIF; max 5
-PATCH  /api/v1/observatory/saved-points/{id}/photos/{photo_id} ← replaces the photo's species; the corner gains the new ones and loses those no photo has any more
+POST   /api/v1/observatory/saved-points/{id}/photos           ← multipart file + species_ids; WebP thumb + large, no EXIF; max 15
+PATCH  /api/v1/observatory/saved-points/{id}/photos/{photo_id} ← species_ids (replaces the photo's species), is_header (at most one per corner), description (300); the corner gains the new ones and loses those no photo has any more
 DELETE /api/v1/observatory/saved-points/{id}/photos/{photo_id}
-       (objects in a private Supabase bucket; limits: 5 photos/corner, 30 uploads and 50 new corners per user and UTC day;
+       (objects in a private Supabase bucket; limits: 15 photos/corner, 30 uploads and 50 new corners per user and UTC day;
         a species taken off the corner via PATCH saved-points/{id} also leaves its photos; all these routes: Cache-Control private, no-store)
 ```
 

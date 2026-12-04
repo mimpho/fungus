@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { parseView, parseMeteo, parseSpecies, canonicalParams, withPoint, withWindow, withMeteo, withSpecies } from '../lib/observatoryView'
+import { parseView, parseMeteo, parseSpecies, parseCorner, canonicalParams, withPoint, withWindow, withMeteo, withSpecies, withCorner } from '../lib/observatoryView'
 
 /**
  * The Observatory's view state, kept in the URL: shareable, and the back button walks through
@@ -16,6 +16,8 @@ export function useObservatoryView() {
   const view = useMemo(() => parseView(params), [params])
   const [initialMeteo] = useState(() => parseMeteo(params))
   const [initialSpecies] = useState(() => parseSpecies(params))
+  // The corner's dialog the page was opened with ({ id, edit } or null): the dialog reopens on it; after that the dialog owns it and writes it with `setCorner`
+  const [initialCorner] = useState(() => parseCorner(params))
   // The params as last written. React Router's functional `setParams(prev => …)` hands every call of the same
   // tick the same stale `prev`, so two writers (Meteo and the species) would undo each other: they build on this.
   const latest = useRef(params)
@@ -69,5 +71,16 @@ export function useObservatoryView() {
     [setParams],
   )
 
-  return { point: view.point, until: view.until, days: view.days, initialMeteo, initialSpecies, observe, clear, setWindow, setMeteo, setSpecies }
+  /** The corner's dialog ({ id, edit }, or null for none). Replaces the entry: the dialog's own Back entries are the history. */
+  const setCorner = useCallback(
+    corner => {
+      const next = withCorner(latest.current, corner)
+      if (next.toString() === latest.current.toString()) return
+      latest.current = next
+      setParams(next, { replace: true })
+    },
+    [setParams],
+  )
+
+  return { point: view.point, until: view.until, days: view.days, initialMeteo, initialSpecies, initialCorner, setCorner, observe, clear, setWindow, setMeteo, setSpecies }
 }

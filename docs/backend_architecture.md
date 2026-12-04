@@ -413,6 +413,9 @@ Wind follows the same states and neighbours, with no altitude; neighbouring dire
 GET  /api/v1/observatory/point/snapshot?lat=&lon=&date=YYYY-MM-DD&species=
 GET  /api/v1/observatory/point/species?lat=&lon=&date=YYYY-MM-DD
 GET  /api/v1/observatory/saved-points/{id}/species?date=YYYY-MM-DD
+GET  /api/v1/observatory/saved-points/labels
+     → The user's label vocabulary `[{label, count}]` (labels are stored as written, compared by `label_key`:
+       no accents, no case, single spaces, no leading `#`); a corner holds up to 10, a user up to 200 distinct
      → Default `date`: last observed day. Up to today+7, scored with the observed days and then
        the cell's stored forecast; a later one is cut to `max_date`
      → date: the day scored · last_data_date: last observed day · max_date: last day that can

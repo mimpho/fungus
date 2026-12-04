@@ -9,6 +9,8 @@ import { ScorePill } from '../ui/ScorePill'
 import { formatCoords, samePoint } from '../../lib/observatoryView'
 import { applyCornerFilters, comarcasOf, DEFAULT_SORT, forestOf, forestsOf, SORTS } from '../../lib/cornerFilters'
 import { DEFAULT_KIND, KINDS, kindMeta, pinSvg } from '../../lib/cornerKinds'
+import { labelKey, vocabularyOf } from '../../lib/cornerLabels'
+import { LabelTags } from './LabelTags'
 import { forestIcon, forestParts } from '../../lib/habitat'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { ObsModalHeaderSlot } from './ObsModal'
@@ -120,6 +122,7 @@ function Card({ sp, info, observed, onSelect }) {
           </div>
           <CardMeter info={info} label={meterLabel} />
         </div>
+        {sp.labels?.length > 0 && <LabelTags labels={sp.labels} max={2} size="sm" className="relative z-[1] pointer-events-none mt-3" />}
       </div>
     </li>
   )
@@ -152,9 +155,9 @@ function Block({ title, children }) {
  * the order. There is no «apply»: every change shows at once. The place, forest and score of each
  * corner are asked from the browser (`useCornerInsights`), so the filters that need them fill in as
  * the answers arrive. It is the content of the «Mis rincones» dialog, in the Observatory and in the
- * profile; `onSelect(corner)` is what a click does (observe it, or go and observe it).
+ * profile; `onSelect(corner)` is what a click does (observe it, or go and observe it). `initialLabel`: it opens filtered by that label.
  */
-export function SavedPointsList({ saved, observed, onSelect }) {
+export function SavedPointsList({ saved, observed, onSelect, initialLabel = null }) {
   const { t, lang } = useApp()
   const { infoOf, done, total, loading } = useCornerInsights(saved.points)
 
@@ -162,6 +165,7 @@ export function SavedPointsList({ saved, observed, onSelect }) {
   const [comarca, setComarca] = useState('')
   const [forests, setForests] = useState([])
   const [kinds, setKinds] = useState([])
+  const [labels, setLabels] = useState(() => (initialLabel ? [labelKey(initialLabel)] : [])) // comparison keys; the list opens on the one that was clicked
   const [sort, setSort] = useState(DEFAULT_SORT)
   const [panelOpen, setPanelOpen] = useState(false)
   const headerSlot = useContext(ObsModalHeaderSlot) // the dialog's title line on a desktop: the search goes there
@@ -169,17 +173,19 @@ export function SavedPointsList({ saved, observed, onSelect }) {
   const comarcas = useMemo(() => comarcasOf(saved.points, infoOf, lang), [saved.points, infoOf, lang])
   const forestOptions = useMemo(() => forestsOf(saved.points, infoOf), [saved.points, infoOf])
   const kindOptions = useMemo(() => KINDS.filter(k => saved.points.some(p => (p.kind ?? DEFAULT_KIND) === k)), [saved.points])
+  const labelOptions = useMemo(() => vocabularyOf(saved.points, { lang }), [saved.points, lang])
   const visible = useMemo(
-    () => applyCornerFilters(saved.points, infoOf, { query, comarca, forests, kinds, sort }, lang),
-    [saved.points, infoOf, query, comarca, forests, kinds, sort, lang],
+    () => applyCornerFilters(saved.points, infoOf, { query, comarca, forests, kinds, labels, sort }, lang),
+    [saved.points, infoOf, query, comarca, forests, kinds, labels, sort, lang],
   )
 
   // A choice that no longer exists (the corner was removed or moved) stops filtering
   const activeComarca = comarca && comarcas.includes(comarca) ? comarca : ''
   const activeForests = forests.filter(k => forestOptions.includes(k))
   const activeKinds = kinds.filter(k => kindOptions.includes(k))
-  const filterCount = (activeComarca ? 1 : 0) + activeForests.length + activeKinds.length
-  const clearAll = () => { setQuery(''); setComarca(''); setForests([]); setKinds([]) }
+  const activeLabels = labelOptions.filter(o => labels.includes(o.key))
+  const filterCount = (activeComarca ? 1 : 0) + activeForests.length + activeKinds.length + activeLabels.length
+  const clearAll = () => { setQuery(''); setComarca(''); setForests([]); setKinds([]); setLabels([]) }
 
   const searchBar = (
     <SearchFilterBar
@@ -250,6 +256,18 @@ export function SavedPointsList({ saved, observed, onSelect }) {
                   </OptionGrid>
                 </Block>
               )}
+              {labelOptions.length > 0 && (
+                <Block title={t.obsLabels}>
+                  <OptionGrid role="group" aria-label={t.obsLabels}>
+                    {labelOptions.map(o => (
+                      <Option key={o.key} type="checkbox" checked={labels.includes(o.key)} onChange={() => setLabels(toggled(labels, o.key))}>
+                        <span className="truncate">{o.label}</span>
+                        <span className="shrink-0 text-xs text-cream/55">{o.count}</span>
+                      </Option>
+                    ))}
+                  </OptionGrid>
+                </Block>
+              )}
               <Block title={t.ordenarPor}>
                 <OptionGrid role="radiogroup" aria-label={t.ordenarPor}>
                   {SORTS.map(s => (
@@ -265,6 +283,7 @@ export function SavedPointsList({ saved, observed, onSelect }) {
               {query.trim() && <ActiveFilterChip emoji="🔍" label={`"${query.trim()}"`} onRemove={() => setQuery('')} />}
               {activeKinds.map(k => <ActiveFilterChip key={k} emoji="📍" label={t[kindMeta(k).labelKey]} color="yellow" onRemove={() => setKinds(toggled(kinds, k))} />)}
               {activeComarca && <ActiveFilterChip emoji="🗺️" label={activeComarca} onRemove={() => setComarca('')} />}
+              {activeLabels.map(o => <ActiveFilterChip key={o.key} emoji="#" label={o.label} onRemove={() => setLabels(toggled(labels, o.key))} />)}
               {activeForests.map(k => <ActiveFilterChip key={k} emoji="🌲" label={t[FOREST_LABEL_KEY[k]]} color="emerald" onRemove={() => setForests(toggled(forests, k))} />)}
             </div>
           )}

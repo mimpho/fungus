@@ -9,6 +9,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Epic summary — corner content, `feat/corner-field-data` (2026-12-04, v7.11.0)
+
+- **A corner is now written like a short article:** a markdown description (10,000 characters; titles, lists, tables, links, a highlighted «Bloque»), up to 15 photos, a description on each photo, photos placed inside the text (full width, left or right), a header photo with the title over it, and its own labels («etiquetas»).
+- **Summary views and the corner's own view:** the zone's card and the map's panel show a summary (header or name, species, labels, two lines of the description) that is one call to action to the corner's dialog; «Editar» lives only inside it. The dialog has an address of its own (`?rincon=<id>`, `&editar=1`), so a refresh, a link and Back work. Choosing a corner in «Mis rincones» opens its zone with the dialog over it.
+- **The form:** name and kind on one row, the editor first, then photos, species and labels, a sticky footer, a local draft that survives a refresh.
+- **Back end:** migrations `026` (`is_header`), `027` (photo `description`) and `028` (`saved_point_labels`), all applied by the deploy; `GET /observatory/saved-points/labels`; `labels` on create and update; `has_header` on the corner. No new variable or service; scoring unchanged. `corner_photos_max_per_corner` defaults to 15.
+- **Front end:** `Markdown` renderer with safety tests (the first front-end tests: `npm test`, vitest), `MarkdownEditor`, `PhotoPicker`, `CornerHeader`, `CornerBrief`, `CornerLabelPicker`, `LabelTags`; new dependencies `react-markdown`, `remark-gfm`, `vitest`. New tokens `--ui-pill-*`, `--label-tag-*`, `--btn-on-card*`, all on `/admin/design-system`.
+- **Left for later:** renaming or deleting a label everywhere, the label filter in the Zonas tab, uploading photos before saving a new corner, the field data (months, ground, aspect, access, last visit), the photos placed in the text on the map's small panel.
+
+### Changed — the edit-corner form as a whole (2026-12-04, `feat/corner-field-data`, T8b)
+
+- **Name and kind on one row** (the kind is a select with its pin; it drops to its own line on a phone), the description editor taller (10 rows), the full-screen button to the left of the write/preview switch, and the species picker showing the mushrooms' photos.
+- **Sticky footer** fixed at the bottom at any scroll on desktop and on the phone's sheet (two CSS variables from `ObsModal`); **no field takes the focus on opening** and the dialog is not scrolled down.
+- **Labels lose the «#»** (`--label-tag-mark` removed). **The corner's preview** has no pin or kind over the title and no «Mis rincones» link (it lives at the foot of the dialog); «Ver datos en tabla» and the zone card's buttons use `--btn-on-card`, lighter than `--btn-secondary`.
+- **A corner chosen in «Mis rincones»** opens its zone with the corner's dialog over it.
+- **The corner's summary card changes by its own width** (a container query, not the page's layout): from 500 px with a header photo the photo is a column on the left, rounded on its right side, and the text goes beside it; narrower, the band is on top and rounded below. It fixes the tall card on a tablet's one column.
+- **The header can be changed from the form:** a tile above the photos shows it (a press opens the viewer) with «Cambiar», or offers «Elegir cabecera» when there is none; both open a strip with the corner's photos to choose from.
+- **Tried by Marcos in the browser.**
+
+### Added — own labels on a corner (2026-12-04, `feat/corner-field-data`, T8)
+
+- **Labels («etiquetas»):** up to 10 per corner, 30 characters, 200 distinct per user; kept as written, compared without case or accents. A field with suggestions from the user's own labels in the form, tag-shaped pills on the dialog, the summary and the list's cards, a filter group in «Mis rincones» (OR inside, AND with the rest) and a click on a label that opens the list filtered.
+- **Back end:** migration `028` (`saved_point_labels`, RLS on), `labels` on create and update, `GET /observatory/saved-points/labels` (the vocabulary; not used by the front end yet).
+- **Tried by Marcos in the browser,** dark and light.
+
+### Added — local draft of the edit form (2026-12-04, `feat/corner-field-data`, T4b)
+
+- **The form's unsaved state is kept in `localStorage`** (per user and corner) and comes back after a refresh with a «Recuperado» line and «Descartar borrador»; `beforeunload` warns; cleared on save, discard and logout. Photos are not part of it. No server autosave.
+
+### Added — the corner's summary views and its own address (2026-12-04, `feat/corner-field-data`, T7b)
+
+- **The zone's card and the map's panel show a summary** that opens the corner's dialog; «Editar» is only inside it. The dialog is `?rincon=<id>` (`&editar=1` for the form), read once when a page opens on a link; a corner that is not the user's loses the parameters.
+- **Tried by Marcos in the browser:** open, refresh, edit, refresh, Back.
+
+### Added — «Bloque» and a description on each photo (2026-12-04, `feat/corner-field-data`, T7c, T7d)
+
+- **«Bloque»:** a button that writes a markdown quote, drawn as a highlighted card (`corner-note`).
+- **A description per photo** (migration `027`, 300 characters, `PATCH` photo): shown under the picture in the viewer, editable in place and in the photo picker, and used as the caption where the photo is placed in the text.
+- **Tried by Marcos in the browser.**
+
+### Added — a header photo band and photos inside the description (2026-12-03, `feat/corner-field-data`, T5, T6, T7)
+
+- **«Insertar foto»** in the editor (picker with full width, left, right; «Aplicar» on a photo already placed; separator and «Seguir debajo de la foto»), photos drawn in the card, the dialog and the preview.
+- **The photo marked as header** becomes a band with the pin, kind and name over it; `has_header` in the corner's answer reserves the band so nothing jumps. No migration (it reads 026).
+- **Tried by Marcos in the browser.**
+
+### Added — an editor for the corner's description (2026-12-03, `feat/corner-field-data`, T4)
+
+- **The «Notas» field of «Guardar rincón» / «Editar» is now «Descripción», with a bar of buttons** (bold, italic, titles 1, 2 and 3, bulleted list, numbered list, link, table), a «Escribir» / «Vista previa» switch (the app's own `Tabs`) and a **full screen** mode. The buttons write standard markdown, so typing `**negrita**` gives the same; Ctrl/Cmd+B, I and K work too.
+- **Limit raised from 2,000 to 10,000 characters** (back end and front end): a description is written like a short article. At the limit a **warning (amber) notice appears under the text for a few seconds** (typing, pasting or a button that would add marks); the buttons that take marks off still work.
+- **Undo and redo** in the editor (own history: buttons, Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), and **a question before closing the form with unsaved changes** (×, Esc, outside, the phone's handle): «¿Descartar los cambios?».
+- **Tables** in the description (GFM, `remark-gfm`, new dependency), drawn in the card; `#` and `##` have their own sizes.
+- **Not seen by Claude:** the editor in a browser (clicks, selection, the bar at 360 px, the light theme).
+
+### Added — a corner's description is read as markdown (2026-12-03, `feat/corner-field-data`, T3)
+
+- **The description of a corner («notas») is rendered as markdown** in the corner's card, its dialog and the map's small panel: bold, italic, bulleted and numbered lists, titles and links. It is what other users will read once a corner is public, so it is **safe by construction**: no raw HTML, links only `http(s)` and opened in a new tab, no images from a URL; the only image is the corner's own photo, written `![](foto:<id>)` (shown from T5 on). Notes written before keep their look (a single newline is a line break).
+- **Front-end tests for the first time:** `npm test` (vitest) with 52 tests on the renderer and its safety, including hostile text. New dependencies: `react-markdown` and, for development, `vitest`.
+- **Not seen by Claude:** the card, dialog and panel with a formatted text; the editor that writes it comes in T4.
+
+### Added — a corner's header photo, in the gallery (2026-12-03, `feat/corner-field-data`, T2)
+
+- **A photo can be marked as the corner's header** from the photo viewer («Usar como cabecera» / «Quitar de cabecera»; a «Cabecera» label shows on the marked one). At most one per corner; marking another moves the mark; the order of the photos does not change. The first photo of a corner without photos is marked by itself; deleting the header leaves the corner without one. The header is shown on the card in a later step (T7).
+- **Back end:** migration `026` (`saved_point_photos.is_header`, a partial unique index so two headers cannot exist), `PATCH /saved-points/{id}/photos/{photo_id}` accepts `is_header` (alone or with `species_ids`), the photo list returns it.
+- **Migration 026 goes with the deploy** (applied at start-up).
+- **Checked against a real Postgres (local):** migration 026, the header marks and a race of three concurrent requests (always exactly one header).
+- **Tried by Marcos in the browser** (local): the header was set from the viewer and stored. **Not seen by Claude:** how the button and the label look.
+
+### Changed — a corner holds up to 15 photos (2026-12-03, `feat/corner-field-data`, T1)
+
+- **15 photos per corner** (was 5): `corner_photos_max_per_corner` defaults to 15 and the front end's `PHOTOS_MAX` is 15, so the counter reads `n / 15`, the «add» slot and the overflow messages follow. The strips already scroll sideways, so the layout is unchanged. The daily limit of 30 uploads per user is unchanged.
+- **Back end:** a test fixes the default (15 photos in, the 16th answers 409 and the positions are 0–14). No migration. If `CORNER_PHOTOS_MAX_PER_CORNER` is set in Render it overrides the default: remove it or set it to 15.
+- **Not seen by Claude:** the corner's card, form and viewer with 15 photos, on a phone and on desktop.
+
 ### Epic summary — colour palette and design system, `feat/design-system` (2026-12-03, v7.10.0)
 
 - **A palette instead of loose colours:** three ramps (`--stone-*`, `--olive-*`, `--ground-*`), semantic tokens that point into them, and fixed tokens for what must not follow the theme. Every UI colour of the app (outside `articles/` and `components/admin/`) is a token or a literal with a comment saying why (Leaflet, raster scales, black and white alphas, illustrations). The rules are in `system/project.spec.md`, «Design system».

@@ -43,6 +43,7 @@ import { WindPanel } from '../components/observatory/nav/WindPanel'
 import { ZonasPanel } from '../components/observatory/nav/ZonasPanel'
 import { HabitatPanel } from '../components/observatory/nav/HabitatPanel'
 import { ObservedZone } from '../components/observatory/ObservedZone'
+import { CornerUrlContext } from '../components/observatory/cornerUrl'
 import { ZoneLayer } from '../components/observatory/ZoneLayer'
 import { useBackClose, useBackTakeOver } from '../hooks/useBackClose'
 import { SavedPointsList } from '../components/observatory/SavedPoints'
@@ -122,8 +123,26 @@ function store(key, value) {
  */
 export default function Observatory() {
   const { t, lang, isAuthenticated, authLoading, setAuthModal } = useApp()
-  const { point: observed, until, days, initialMeteo, initialSpecies, observe, clear, setWindow, setMeteo, setSpecies: writeSpecies } = useObservatoryView()
+  const { point: observed, until, days, initialMeteo, initialSpecies, initialCorner, setCorner, observe, clear, setWindow, setMeteo, setSpecies: writeSpecies } = useObservatoryView()
   const saved = useSavedPoints(isAuthenticated)
+  // A link with `rincon` reopens that corner's dialog (see cornerUrl.jsx). Until the corners load nothing can be said of it;
+  // then a corner that is not the user's (deleted, another's, made up) loses the parameters, and one that is is observed, so
+  // that the zone's card (which has its toponym and keeps the point in the address) is what opens it.
+  const [cornerInitial, setCornerInitial] = useState(initialCorner)
+  const cornerUrl = useMemo(
+    () => ({ initial: cornerInitial, consume: () => setCornerInitial(null), write: setCorner, clear: () => setCorner(null) }),
+    [cornerInitial, setCorner],
+  )
+  useEffect(() => {
+    if (!cornerInitial || saved.status !== 'ready') return
+    const corner = saved.points.find(p => p.id === cornerInitial.id)
+    if (!corner) {
+      setCornerInitial(null)
+      setCorner(null)
+    } else if (!samePoint(observed, corner)) {
+      observe(corner.lat, corner.lon, { replace: true })
+    }
+  }, [cornerInitial, saved.status, saved.points, observed]) // eslint-disable-line react-hooks/exhaustive-deps
   // A page opened on a point (URL) starts with that point's panel on the map
   const [pending, setPending] = useState(() => (observed ? { lat: observed.lat, lon: observed.lon } : null))
   const [flyTo, setFlyTo] = useState(null)
@@ -140,6 +159,7 @@ export default function Observatory() {
     return () => clearTimeout(timer)
   }, [hintOn])
   const [savedOpen, setSavedOpen] = useState(false)
+  const [listLabel, setListLabel] = useState(null) // a label the list opens filtered by (clicked on a corner's dialog)
   // The map's navigation: tabs Meteo / Zonas / Bosque, each with a switch remembered in this browser, and
   // one panel open at a time (memory/observatory-navigation-plan.md, T1). First visit: Meteo on, Zonas on
   // if the user has corners, Bosque off.
@@ -528,11 +548,17 @@ export default function Observatory() {
     nav.close() // the zone takes the screen
   }
 
+  // A corner chosen in «Mis rincones»: its zone opens and the corner's dialog over it (the same path as a link with `rincon`)
+  function handleOpenCorner(corner) {
+    handleObserve(corner)
+    setCornerInitial({ id: corner.id, edit: false })
+  }
+
   // The observed zone: the content of the layer over the map
   const zoneEl = observed && (
     <ObservedZone
       key={`${observed.lat},${observed.lon}`}
-      onOpenList={() => setSavedOpen(true)}
+      onOpenList={label => { setListLabel(label); setSavedOpen(true) }}
       point={observed}
       saved={saved}
       until={until}
@@ -617,7 +643,7 @@ export default function Observatory() {
             checked: cornersRow,
             onChange: setCornersRow,
             count: saved.status === 'ready' ? saved.points.length : null,
-            onList: () => setSavedOpen(true),
+            onList: () => { setListLabel(null); setSavedOpen(true) },
           }}
         />
       )}
@@ -634,7 +660,7 @@ export default function Observatory() {
       )}
     </NavPanel>
   )
-  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleObserve} />
+  const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleOpenCorner} initialLabel={listLabel} />
 
   // With all of Catalonia in view, the map moves it clear of whatever panels, cards and sheets are up (and back)
   const mapRootRef = useRef(null)
@@ -651,6 +677,7 @@ export default function Observatory() {
   return (
     // No `anim-up` on the map page: its opacity animation (fill `both`) leaves a stacking context around the page, which
     // traps the fullscreen map (fixed, z-150) under the site's header (z-40). Only the login card fades in.
+    <CornerUrlContext.Provider value={cornerUrl}>
     <div className={isAuthenticated ? undefined : 'anim-up'}>
       {!isAuthenticated ? (
         <div className="max-w-7xl mx-auto px-4 py-8 space-y-6 pb-20">
@@ -854,5 +881,6 @@ export default function Observatory() {
         </ObsModal>
       )}
     </div>
+    </CornerUrlContext.Provider>
   )
 }

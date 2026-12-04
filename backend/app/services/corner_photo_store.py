@@ -3,7 +3,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -61,7 +61,8 @@ class SqlPhotoStore:
             PhotoRecord(
                 id=r.id, saved_point_id=r.saved_point_id, position=r.position,
                 thumb_key=r.thumb_key, large_key=r.large_key,
-                species_ids=tuple(tags[r.id]), created_at=r.created_at,
+                species_ids=tuple(tags[r.id]), created_at=r.created_at, is_header=r.is_header,
+                description=r.description,
             )
             for r in rows
         ]
@@ -105,8 +106,11 @@ class SqlPhotoStore:
         free = [p for p in range(max_photos) if p not in used]
         if not free:
             raise PhotoLimitReached(max_photos)
+        # The first photo of a corner is its header; later ones are not, and a corner whose header
+        # was deleted stays without one until its owner chooses
         row = SavedPointPhoto(
-            saved_point_id=point_id, position=free[0], thumb_key=thumb_key, large_key=large_key
+            saved_point_id=point_id, position=free[0], thumb_key=thumb_key, large_key=large_key,
+            is_header=not used,
         )
         self.db.add(row)
         try:
@@ -144,6 +148,56 @@ class SqlPhotoStore:
         await self._write_species(photo_id, species_ids)
         await self.db.commit()
         return (await self._records([row]))[0]
+
+    async def set_description(
+        self, point_id: int, photo_id: int, description: str | None
+    ) -> PhotoRecord | None:
+        row = await self.db.scalar(
+            select(SavedPointPhoto).where(
+                SavedPointPhoto.id == photo_id, SavedPointPhoto.saved_point_id == point_id
+            )
+        )
+        if row is None:
+            return None
+        row.description = description
+        await self.db.commit()
+        await self.db.refresh(row)
+        return (await self._records([row]))[0]
+
+    async def set_header(
+        self, point_id: int, photo_id: int, is_header: bool
+    ) -> PhotoRecord | None:
+        """Unmark the corner's current header and mark this photo in one transaction. The partial
+        unique index is the guard: if two requests race and one loses, it is tried once more."""
+        for attempt in (1, 2):
+            row = await self.db.scalar(
+                select(SavedPointPhoto).where(
+                    SavedPointPhoto.id == photo_id, SavedPointPhoto.saved_point_id == point_id
+                )
+            )
+            if row is None:
+                return None
+            try:
+                if is_header:
+                    await self.db.execute(
+                        update(SavedPointPhoto)
+                        .where(
+                            SavedPointPhoto.saved_point_id == point_id,
+                            SavedPointPhoto.is_header.is_(True),
+                            SavedPointPhoto.id != photo_id,
+                        )
+                        .values(is_header=False)
+                    )
+                row.is_header = is_header
+                await self.db.commit()
+            except IntegrityError:
+                await self.db.rollback()
+                if attempt == 2:
+                    raise
+                continue
+            await self.db.refresh(row)
+            return (await self._records([row]))[0]
+        return None  # unreachable
 
     async def remove_species(self, point_id: int, species_ids: Iterable[str]) -> None:
         ids = list(dict.fromkeys(species_ids))

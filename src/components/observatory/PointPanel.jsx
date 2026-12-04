@@ -13,10 +13,9 @@ import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { PointHabitat } from './PointHabitat'
 import { InfoTip } from './InfoTip'
-import { CornerSummary, notesAreSpeciesNames } from './CornerSummary'
-import { useSpeciesRows } from '../../hooks/useSpeciesRows'
+import { CornerBrief } from './CornerBrief'
 import { CornerModals } from './CornerModals'
-import { DEFAULT_KIND, kindMeta, pinSvg } from '../../lib/cornerKinds'
+import { useCornerUrl } from './cornerUrl'
 import { IC } from '../../lib/helpers'
 import { getScoreBand } from '../../lib/scoreBands'
 import { ScorePill } from '../ui/ScorePill'
@@ -226,7 +225,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   const shownFolded = folded || userFolded
   useEffect(() => { onFoldedChange?.(shownFolded) }, [shownFolded]) // eslint-disable-line react-hooks/exhaustive-deps
   const corner = saved.find(point)
-  const speciesRows = useSpeciesRows()
+  useCornerUrl(corner, mode, setMode)
 
   useEffect(() => {
     if (sample) return undefined
@@ -300,31 +299,9 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
       </div>
 
       {corner && (
-        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl p-4 space-y-3 min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
-          {/* The title (with the pencil to edit on its right), then the pin beside the kind and the name */}
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-[27px] leading-tight text-cream">{t.obsCornerCardTitle}</h2>
-            <button
-              type="button"
-              onClick={() => setMode('edit')}
-              aria-label={t.obsSavedEdit}
-              title={t.obsSavedEdit}
-              className="shrink-0 p-2 rounded-lg text-cream/80 hover:text-cream hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40"
-            >
-              <span aria-hidden="true" className="block [&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.pencil}</span>
-            </button>
-          </div>
-          <div className="flex items-center gap-3 min-w-0">
-            <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />
-            <div className="min-w-0">
-              {corner.kind && corner.kind !== DEFAULT_KIND && (
-                <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-cream">{t[kindMeta(corner.kind).labelKey]}</p>
-              )}
-              <h3 className="text-sm font-semibold leading-tight text-cream break-words">{corner.name}</h3>
-            </div>
-          </div>
-          {corner.notes && !notesAreSpeciesNames(corner.notes, speciesRows.filter(r => corner.species_ids?.includes(r.id)).map(r => r.scientific)) && <p className="text-sm text-cream/75 whitespace-pre-line break-words">{corner.notes}</p>}
-          <CornerSummary corner={corner} onChanged={() => saved.refresh(corner.id)} />
+        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
+          {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
+          <CornerBrief corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
         </section>
       )}
 
@@ -364,7 +341,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
 
       <PointHabitat habitat={d?.habitat} compact loading={state.status === 'loading'} />
 
-      {/* The two things to do with a point: look at it (the zone below the map) and keep it. Saved already: the corner above has its own «Editar». */}
+      {/* The two things to do with a point: look at it (the zone below the map) and keep it. Saved already: the corner above opens its dialog, where «Editar» is. */}
       <div className="grid gap-2">
         {!corner && (
           <button
@@ -379,7 +356,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
-      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode('idle')} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />
+      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={() => setMode(m => (m === 'edit' ? 'view' : 'idle'))} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) } }} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />
     </>
   )
 

@@ -1,7 +1,7 @@
 """Corner photos, endpoints and flow (feat/observatory-corners-photos).
 
 No DB, no network: in-memory stores and a fake object storage. Scenarios agreed on 2026-10-22/24:
-up to 5 photos per corner, WebP thumbnail + large, no EXIF, private storage with short-lived signed
+up to 15 photos per corner, WebP thumbnail + large, no EXIF, private storage with short-lived signed
 URLs, species tagged per photo, anti-abuse limits (size, pixels, uploads/day, new corners/day),
 objects removed when a photo, a corner or the account goes away.
 """
@@ -183,6 +183,17 @@ class TestUpload:
         r = await _upload(env, point)
         assert r.status_code == 409 and "5" in r.json()["detail"]
         assert env.storage.objects == before
+
+    async def test_a_corner_holds_fifteen_photos_by_default_and_the_sixteenth_is_409(self, env):
+        from app.config import Settings
+
+        default = Settings.model_fields["corner_photos_max_per_corner"].default
+        env.mp.setattr(cp.settings, "corner_photos_max_per_corner", default)
+        point = await _corner(env)
+        positions = [(await _upload(env, point)).json()["position"] for _ in range(15)]
+        assert positions == list(range(15))
+        r = await _upload(env, point)
+        assert r.status_code == 409 and "15" in r.json()["detail"]
 
     async def test_a_full_corner_is_checked_before_the_file_is_decoded(self, env):
         point = await _corner(env)
@@ -632,5 +643,200 @@ class TestDailyCornerLimit:
         assert field.default == 50
         defaults = Settings.model_fields
         assert defaults["corner_photo_uploads_per_user_per_day"].default == 30
-        assert defaults["corner_photos_max_per_corner"].default == 5
+        assert defaults["corner_photos_max_per_corner"].default == 15
         assert defaults["corner_photo_max_bytes"].default == 15 * 1024 * 1024
+
+
+# ── The corner's header photo ─────────────────────────────────────────────────
+
+async def _headers(env, point):
+    async with _client(env.app) as c:
+        return [p["id"] for p in (await c.get(f"{BASE}/{point}/photos")).json() if p["is_header"]]
+
+
+class TestHeader:
+    async def test_the_first_photo_of_a_corner_is_its_header_and_later_ones_are_not(self, env):
+        point = await _corner(env)
+        first = (await _upload(env, point)).json()
+        second = (await _upload(env, point)).json()
+        assert first["is_header"] is True and second["is_header"] is False
+        assert await _headers(env, point) == [first["id"]]
+
+    async def test_choosing_another_photo_moves_the_mark_and_keeps_the_order(self, env):
+        point = await _corner(env)
+        first = (await _upload(env, point)).json()["id"]
+        second = (await _upload(env, point)).json()["id"]
+        async with _client(env.app) as c:
+            r = await c.patch(f"{BASE}/{point}/photos/{second}", json={"is_header": True})
+            listed = (await c.get(f"{BASE}/{point}/photos")).json()
+        assert r.status_code == 200 and r.json()["is_header"] is True
+        assert [p["id"] for p in listed] == [first, second]  # no reordering
+        assert await _headers(env, point) == [second]
+
+    async def test_the_mark_can_be_cleared(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        async with _client(env.app) as c:
+            r = await c.patch(f"{BASE}/{point}/photos/{photo}", json={"is_header": False})
+        assert r.status_code == 200 and r.json()["is_header"] is False
+        assert await _headers(env, point) == []
+
+    async def test_deleting_the_header_leaves_none_and_a_new_photo_does_not_take_it(self, env):
+        point = await _corner(env)
+        first = (await _upload(env, point)).json()["id"]
+        await _upload(env, point)
+        async with _client(env.app) as c:
+            assert (await c.delete(f"{BASE}/{point}/photos/{first}")).status_code == 204
+        assert await _headers(env, point) == []
+        await _upload(env, point)
+        assert await _headers(env, point) == []
+
+    async def test_a_corner_that_lost_all_its_photos_marks_the_next_first_one(self, env):
+        point = await _corner(env)
+        only = (await _upload(env, point)).json()["id"]
+        async with _client(env.app) as c:
+            await c.delete(f"{BASE}/{point}/photos/{only}")
+        again = (await _upload(env, point)).json()["id"]
+        assert await _headers(env, point) == [again]
+
+    async def test_species_and_header_can_change_in_one_call(self, env):
+        point = await _corner(env)
+        await _upload(env, point)
+        second = (await _upload(env, point)).json()["id"]
+        async with _client(env.app) as c:
+            r = await c.patch(f"{BASE}/{point}/photos/{second}",
+                              json={"species_ids": ["esp-002"], "is_header": True})
+        assert r.json()["species_ids"] == ["esp-002"] and r.json()["is_header"] is True
+
+    async def test_the_header_of_one_corner_does_not_touch_another(self, env):
+        mine, other = await _corner(env), await _corner(env, lat=41.9)
+        a = (await _upload(env, mine)).json()["id"]
+        b = (await _upload(env, other)).json()["id"]
+        c2 = (await _upload(env, other)).json()["id"]
+        async with _client(env.app) as c:
+            await c.patch(f"{BASE}/{other}/photos/{c2}", json={"is_header": True})
+        assert await _headers(env, mine) == [a]
+        assert await _headers(env, other) == [c2]
+        assert b != c2
+
+    async def test_a_photo_of_another_corner_or_user_is_404_and_nothing_changes(self, env):
+        mine, other = await _corner(env), await _corner(env, lat=41.9)
+        await _upload(env, mine)
+        theirs = (await _upload(env, other)).json()["id"]
+        async with _client(env.app) as c:
+            r = await c.patch(f"{BASE}/{mine}/photos/{theirs}", json={"is_header": False})
+        assert r.status_code == 404
+        assert await _headers(env, other) == [theirs]
+        stranger = await _corner(env, user_id=2, lat=42.0)
+        photo = (await _upload(env, stranger, user_id=2)).json()["id"]
+        _login(env, 1)
+        async with _client(env.app) as c:
+            r = await c.patch(f"{BASE}/{stranger}/photos/{photo}", json={"is_header": False})
+        assert r.status_code == 404
+        assert env.photos.rows[photo].is_header is True
+
+    @pytest.mark.parametrize("body", [{}, {"is_header": None}, {"is_header": "x"},
+                                      {"is_header": True, "position": 0}])
+    async def test_bad_bodies_are_422(self, env, body):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        async with _client(env.app) as c:
+            assert (await c.patch(f"{BASE}/{point}/photos/{photo}", json=body)).status_code == 422
+
+
+class TestHeaderMigration:
+    def test_026_follows_025_and_is_reversible_with_one_header_per_corner(self):
+        import importlib.util
+        from pathlib import Path
+
+        path = Path(__file__).parents[2] / "migrations" / "versions" / "026_photo_header.py"
+        spec = importlib.util.spec_from_file_location("m_026", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert (module.revision, module.down_revision) == ("026", "025")
+        assert callable(module.upgrade) and callable(module.downgrade)
+
+    def test_the_model_carries_the_partial_unique_index_the_migration_creates(self):
+        from app.models.saved_point import SavedPointPhoto
+
+        index = next(i for i in SavedPointPhoto.__table__.indexes
+                     if i.name == "uq_saved_point_photos_header")
+        assert index.unique and [c.name for c in index.columns] == ["saved_point_id"]
+        assert SavedPointPhoto.__table__.c.is_header.nullable is False
+
+
+# ── The photo's description (caption) ─────────────────────────────────────────
+
+async def _patch(env, point, photo, body):
+    async with _client(env.app) as c:
+        return await c.patch(f"{BASE}/{point}/photos/{photo}", json=body)
+
+
+class TestDescription:
+    async def test_a_photo_has_no_description_until_one_is_written(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()
+        assert photo["description"] is None
+
+    async def test_it_is_written_trimmed_and_listed(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        r = await _patch(env, point, photo, {"description": "  Un níscalo bajo el pino  "})
+        assert r.status_code == 200 and r.json()["description"] == "Un níscalo bajo el pino"
+        async with _client(env.app) as c:
+            listed = (await c.get(f"{BASE}/{point}/photos")).json()
+        assert listed[0]["description"] == "Un níscalo bajo el pino"
+
+    @pytest.mark.parametrize("blank", [None, "", "   "])
+    async def test_blank_or_null_clears_it(self, env, blank):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        await _patch(env, point, photo, {"description": "algo"})
+        r = await _patch(env, point, photo, {"description": blank})
+        assert r.status_code == 200 and r.json()["description"] is None
+
+    async def test_exactly_the_limit_goes_and_one_more_is_422(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        assert (await _patch(env, point, photo, {"description": "x" * 300})).status_code == 200
+        r = await _patch(env, point, photo, {"description": "x" * 301})
+        assert r.status_code == 422
+        assert env.photos.rows[photo].description == "x" * 300
+
+    async def test_it_changes_alone_or_with_the_species_and_the_header(self, env):
+        point = await _corner(env)
+        photo = (await _upload(env, point)).json()["id"]
+        body = {"description": "a", "is_header": True, "species_ids": []}
+        r = await _patch(env, point, photo, body)
+        assert r.status_code == 200 and r.json()["description"] == "a"
+        # a change of species leaves the description as it is
+        r = await _patch(env, point, photo, {"species_ids": []})
+        assert r.json()["description"] == "a"
+
+    async def test_a_photo_of_another_corner_or_user_is_404(self, env):
+        mine = await _corner(env)
+        stranger = await _corner(env, user_id=2, lat=42.0)
+        photo = (await _upload(env, stranger, user_id=2)).json()["id"]
+        _login(env, 1)
+        assert (await _patch(env, mine, photo, {"description": "x"})).status_code == 404
+        assert (await _patch(env, stranger, photo, {"description": "x"})).status_code == 404
+        assert env.photos.rows[photo].description is None
+
+
+class TestDescriptionMigration:
+    def test_027_follows_026_and_is_reversible(self):
+        import importlib.util
+        from pathlib import Path
+
+        path = Path(__file__).parents[2] / "migrations" / "versions" / "027_photo_description.py"
+        spec = importlib.util.spec_from_file_location("m_027", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert (module.revision, module.down_revision) == ("027", "026")
+        assert callable(module.upgrade) and callable(module.downgrade)
+
+    def test_the_model_has_the_nullable_column_the_migration_adds(self):
+        from app.models.saved_point import SavedPointPhoto
+
+        column = SavedPointPhoto.__table__.c.description
+        assert column.nullable is True and column.type.length == 300
