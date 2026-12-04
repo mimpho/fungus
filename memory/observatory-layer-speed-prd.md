@@ -27,6 +27,20 @@ Opening the Observatory map with the «Condiciones» layer takes about **20 seco
 - **Cold start** (Render free, ~30–60 s) adds to the first opening after an idle spell. No cache can fix that.
 - **Compression is not the issue for the layers.** Render's proxy already sends JSON with brotli (`/zones` checked on 2026-11-04). The raster `.bin` files are a separate check (item 1 of «Production checks left from v7.2.0» in `pending.md`).
 
+**Local measurements, 2026-12-04 (Claude, cloud session; synthetic climate, not production).** 423 cells on the real cell size, 153 days each, 36 species, Python 3.12, single thread. Production was not reachable (the environment's proxy blocks `fungus-api.onrender.com` and Vercel) and the layer needs a login, so these say nothing about Render's cold start, its 0.1 CPU or Supabase's latency.
+
+| What | Result |
+|---|---|
+| `excellent_layer`, whole map (server) | 4.6–4.8 s (~11 ms per cell); close to the 5.6 s of 2026-11-30 |
+| Same, 1/4 of the cells (117) / 1/16 (35) | 1.3 s / 0.37 s: linear in the cells |
+| Subset vs whole map | **Identical score and bands per cell** (checked on both subsets): splitting by area is exact, as item 5 assumes |
+| Where the server time goes (profile) | `_series` (4.5 s of 11.6 s profiled), `ClimateDay.from_row` (390,000 calls, 2.6 s), `prepare_climate`/`correct_day`/`dataclasses.replace` (~4 s together): the conversions and objects the PRD already names, so the level 1 refactor has a clear target |
+| Client, Condiciones, `paintReliefMany` (36 species, 1100 × 1111 px, **no forest or soil rasters**) | ~440–510 ms in Node |
+| Client, rain, `paintRain` | ~150–165 ms in Node |
+| Client, `putImageData` + `toDataURL` of the 1100 × 1111 picture (headless Chromium) | ~6–15 ms, ~31 KB PNG on a synthetic picture |
+
+**Reading:** with these numbers the server is the big cost (seconds) and the client's painting is a few hundred ms on a desktop. So item 6 (paint only the visible part) is worth little for the first paint, and item 5 and the `scoring_v2` refactor are what move the time. **Not measured, so not ruled out:** painting on a phone (several times slower than this machine), the real forest and soil rasters (they add work per pixel in `paintReliefMany`), the picture being rebuilt on every day change, and everything on Render. Q8 stays open for the DevTools figures. The picture is a fixed 1100 × ~1100 px grid whatever the zoom, so its cost does not fall when zooming in unless it is cut to the view. Scripts (not in the repo): `bench_server.py`, `client.bench.test.js`, in the session's scratchpad.
+
 **The rule behind the design (agreed with Marcos):**
 - Store all raw weather data, because every Open-Meteo call saved is future money.
 - Store a computed answer only when it is **expensive, asked often and final**.
@@ -52,8 +66,16 @@ Opening the Observatory map with the «Condiciones» layer takes about **20 seco
 |---|---|
 | Storing every species, every day | ~202 species × 365 days × ~15 KB gzip ≈ 1 GB a year, against Supabase free's 500 MB. One species computed when asked stays cached in memory (or later in the table with an expiry; see Q2). |
 | Rewriting `scoring_v2` | Its own block. Level 1, a refactor with the same model (convert each day once per cell, shift temperatures without new dataclasses), is estimated at 2–3× faster with low risk. Level 2, vectorising with numpy, could be 10–50× but needs regression tests that prove identical scores (Montseny 49, La Molina 7, Setcases 16, Costabona 20 on 2026-10-06; `scoring.md`). Not measured yet. |
+| **Fewer cells by zoom level** (skip neighbours in the overview) | Discarded 2026-12-04 (Marcos, after Claude's opinion). At zoom 7 a cell is ~7 px wide, so dropping 3 of 4 loses the Pyrenees' relief; the same place would change colour with the zoom and stop matching the point card and the weekly band (mean of all 423 cells); it multiplies cache keys (zoom × date × species). The overview is the view everyone opens first and the one the nightly job precomputes, so there it saves nothing. |
 | Raster compression | Already its own decision (`decisions.md`, «Raster compression: wait for the real transfer size»). |
 | More Open-Meteo data (earlier years, wind history) | Their own blocks in `pending.md`. This epic reads only what is stored. |
+
+### Later — only if items 0–3 and the `scoring_v2` refactor are not enough
+
+| Feature | Notes |
+|---|---|
+| **5. Answers by area when zoomed in** (Marcos's idea, 2026-12-04) | The layer is asked per **fixed tile** (a block of cells with a stable id), not per free bbox, so each tile's answer can be cached, stored and shared between users; a free bbox would give a new key on every pan. Cells are scored independently (own 100-day window), so splitting by area gives the same figures. The client asks the visible tiles plus a ring around them (the smoothing needs the neighbours' cells, and the ring avoids seams and pre-loads what a pan will need), and paints the visible ones first. Helps what is computed on demand (one species, a date not stored); the overview keeps using the whole-map stored answer. |
+| **6. Paint only what is in view (client)** | `gotchas.md` records that working out the conditions picture in the browser takes seconds. Painting only the visible area (plus margin) cuts that without touching the API. **Not measured:** how much of the ~20 s is the request and how much the painting; measure first (Q8). |
 
 ---
 
@@ -84,6 +106,9 @@ Opening the Observatory map with the «Condiciones» layer takes about **20 seco
 | 4 | Cold start: an external ping every ~10 min (free; uses ~730 of Render's 750 free hours a month for one service) or the smallest paid instance (more CPU too). | Marcos | ⬜ Pending |
 | 5 | What makes the key change: `model_version`, a fingerprint of the excellent species' fields that the score reads, and the cell set. Check that nothing else the layer reads (for example the forest or substrate weights) is left out. | Claude, at task start | ⬜ Pending |
 | 6 | Whether the `scoring_v2` refactor (level 1) goes in this epic as its last task or in its own block. | Marcos | ⬜ Pending |
+| 7 | Tiles (item 5): size of a tile (rows of the grid? a fixed number of cells?), and whether the stored answers of item 1 are kept per tile or per whole map. | Claude, at task start | ⬜ Pending (only if item 5 is taken up) |
+| 8 | Measure before deciding items 5–6: in DevTools, request time against painting time for Condiciones and for rain, and the time of rain on the server. Rain, temperature and wind do not use `scoring_v2` (sums over stored rows): their slowness, if any, is probably the cold start or the painting. | Marcos (DevTools) / Claude | 🟡 Partly: local figures above (server 4.6 s, painting 0.15–0.5 s on a desktop); the production DevTools figures are still Marcos's |
+| 9 | Which services to pay and in what order (cold start, CPU, Open-Meteo quota, Supabase limits). Analysis in the session of 2026-12-04; decision with Q4. | Marcos | ⬜ Pending |
 
 ---
 
