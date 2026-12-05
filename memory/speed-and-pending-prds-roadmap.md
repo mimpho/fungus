@@ -1,0 +1,109 @@
+# Roadmap — speed (map and observed zone) and the PRDs not yet done
+
+> Written 2026-12-05 by Claude from a read of every PRD in `memory/`, `pending.md`, `product-ideas.md`, `gotchas.md` and the code of the point endpoints. **Nothing here is decided or scheduled**: it is the input for choosing a small epic. Figures marked *PRD* come from `observatory-layer-speed-prd.md` (local measurements on Claude's machine, not Render). Production was never measured.
+
+## 1. How the list is ordered
+
+Not by complexity. Each item gets four numbers and the order balances them:
+
+| Column | Meaning |
+|---|---|
+| **Gain** | What the user feels: ★ small … ★★★★★ the wait disappears |
+| **Claude** | Development time with tests: XS < 30 min · S 1–2 h · M half a day · L days |
+| **Marcos / deploy** | Supervision that slows QA: `0` nothing · `5 min` a setting or a look · `deploy` a normal deploy and a check · `migration` Alembic on production · `prod run` a script or SQL run by Marcos against production (never Claude) |
+| **Risk** | Of changing a score, a look or what users see |
+
+A hard item that is only development (tests prove it) goes before an easy one that needs production back and forth. Items marked ⚖ depend on a measurement that nobody has taken.
+
+## 2. State of every PRD
+
+| PRD | State | What is left |
+|---|---|---|
+| `observatory-layer-speed-prd.md` | **Not started** (8 questions ⬜, 10 DoD boxes open) | Section 3 below |
+| `observatory-zones-of-interest-prd.md` | **Not started** (9 questions ⬜, 13 DoD boxes open) | Section 4 |
+| `corner-field-data-prd.md` | Built, closed v7.11.0; its 12 «⬜» questions carry old proposals that were taken while building | Marcos: push, PR into `main`, tag after merge, bucket size. Tick the boxes and mark the questions answered (housekeeping) |
+| `observatory-meteo-prd.md` (rain, temperature, wind) | Delivered v7.6–v7.8 | Production checks of the wind (needs the cell refresh and the history backfill), temperature and rain checks, real phone |
+| `observatory-zone-time-prd.md` | Delivered v7.9.0 | Only post-deploy checks and the loose ends of `pending.md` |
+| `observatory-navigation-prd.md`, `observatory-species-filter-prd.md` | Delivered (v7.4, v7.5.0) | Real-device checks (iOS Safari, Android Chrome); species sheet T4 stays or goes (Marcos) |
+| `design-system-prd.md` | Delivered v7.10.0 | By-eye pass of the screens that changed |
+| `observatory-prd.md` (phase 1) | Delivered; its 11 DoD boxes were never ticked | Housekeeping only |
+| `observatory-free-map-prd.md` | Delivered; no DoD | Composition wiring (`feat/observatory-composition`) is its one open build item |
+| Ideas without a PRD | `pending.md`: previous years' history, hourly breakdown of forecast days, wind history backfill; `product-ideas.md` §9–§10 | Section 4 |
+
+## 3. Speed — one ordered list
+
+Two different problems hide behind «slow»:
+
+- **The map layers** (Condiciones, rain, temperature, wind, Hábitat). Cause measured (*PRD*): `scoring_v2` in pure Python, ~5 s per date for the whole map on a fast machine, several times more on Render's 0.1 CPU; a memory cache that dies every day and every restart; no debounce; cold start of 30–60 s.
+- **The observed zone.** Not measured at all. Read from the code: opening a point fires six requests at once (`species`, `snapshot`, `series`, `forest`, `forecast`, `calendar`, in `ObservedZone.jsx`). Each one resolves the cell and reads its rows again (`_cell_and_rows`), and each scores the series on its own. They all wait on one external call, Open-Meteo's elevation API, cached per ~500 m bucket (`point_elevation.py`), so **the first open of a new place pays an outside round trip**. The date is already debounced (250 ms, `ObservedZone.jsx:52`); the map layers' date is not.
+
+| # | Item | Targets | Gain | Claude | Marcos / deploy | Risk | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | **Measure on production** with DevTools → Network → Timing: the default «Condiciones», an old date, rain/temperature/wind, and the six calls of a point (cold and warm) | both | decides everything | 0 | 15 min | none | Q8 of the PRD. Without it items 10–12 and 15 are guesses. Write the figures in the plan |
+| 2 | **Keep the API awake**: free external ping to `/health` every ~10 min | both | ★★★★★ for the first open after idle | 0 | 10 min | none | Removes the 30–60 s cold start. Uses ~730 of Render's 750 free hours (one service). Does not add CPU; the paid instance (Q4/Q9) does |
+| 3 | **Raster size check** (`forest-raster`, `substrate-raster`: «transferred» against «size», second visit from disk cache) | Hábitat layer | ★★ if big | 0 (or M for the compression) | 5 min | none | Item 1 of «Production checks left from v7.2.0». ~1 MB: close it. ~13 MB: build option C of `decisions.md` |
+| 4 | **Debounce the layers' date** (~300 ms) in `useProbabilityLayer`, `useRainLayer`, `useTemperatureLayer`, `useWindLayer`; the zone already has it | layers | ★★★ when scrubbing | XS | deploy (front only) | none | Reuses `useDebouncedValue`. The browser aborts, the server does not: pairs with item 5 |
+| 5 | **Single-flight on the server**: one computation per key, a second request waits for the first | layers | ★★★ when scrubbing, ★★ when two people open | S | deploy | low | Pattern exists (`_species_series_lock`) |
+| 6 | **Cache key without `today` and the data signature for final dates** (older than 8 days) in `layer_cache.py` | layers | ★★ | XS–S | deploy | low | Today an old date's answer expires every day for nothing. Memory only, so restarts still lose it |
+| 7 | **HTTP cache headers by answer**: final-date layers `private, max-age` long; point endpoints `private, max-age=60`; today `public, max-age=3600` on login-only answers | both | ★★★ going back to a seen date or point, instant | S | deploy | low | Already an open idea in `pending.md` («Browser cache»). Side effect to know: a new field in an answer can wait up to the max-age (`gotchas.md`) |
+| 8 | **Warm the cache at start-up and after the nightly refresh**: compute the excellent edibles for the default date in the background, so the first user finds it ready | layers | ★★★★ for the default opening | S–M | deploy + a look at the log | low | *Claude's variant of item 0 of the PRD with no table.* Weak spot: on 0.1 CPU the warm-up may take a minute and slow requests meanwhile; restarts repeat it. Strong with item 2 |
+| 9 | **`scoring_v2` level-1 refactor** (convert each day once per cell, shift temperatures without new dataclasses), same model, same numbers | layers, **observed zone**, nightly job | ★★★★ (2–3× estimated, all scoring) | M | deploy | low if golden tests hold | The profile names the target (*PRD*: `_series`, `ClimateDay.from_row` ~390,000 calls, `correct_day`). **Complex but pure development**: tests must give identical scores (Montseny 49, La Molina 7, Setcases 16, Costabona 20 on 2026-10-06) and a byte-equal layer. Speeds the observed zone's three scoring endpoints too |
+| 10 | ⚖ **Share the work of the six point requests**: a short in-memory cache of «cell rows + species params» per cell and data signature | observed zone | ★★★ if the six queue on 0.1 CPU | S–M | deploy | low | Only after item 1 shows the zone is CPU- or DB-bound. Same pattern as item 6 |
+| 11 | ⚖ **Staged start in the zone**: the three requests that draw the first screen go first; `forecast`, `calendar`, `forest` wait for idle or for the first answer (`usePointData` already has `enabled`) | observed zone | ★★ perceived | S | deploy (front) | low | Does not make the server faster, only paints sooner. Try with the fake API; check on a real phone |
+| 12 | ⚖ **Observed-zone elevation from our own raster** instead of Open-Meteo's elevation call | observed zone | ★★★ first open of a new place; frees quota; ends the card/zone elevation mismatch noted in `decisions.md` | M | deploy + a look at the figures | **medium**: scores move slightly (16 m steps against a 90 m DEM; the raster misreads the low coast as sea, `gotchas.md`) | Needs a decision: accept small score changes and re-pin the golden tests, or keep Open-Meteo. The raster lives in `public/data/` and the API would need it loaded like the forest raster |
+| 13 | **Stored answers for final dates + today precomputed by the nightly job + backfill** (items 0–2 of the PRD; Q1, Q2, Q3, Q5) | layers | ★★★★★ old dates ≈ 1 s forever, independent of restarts and CPU | M | **migration + prod run**: Alembic table, a backfill from the Mac at night, table size check; the nightly job must not break `cell_refresh` | medium (key must change with model and species) | The only item that is both big and slow to supervise. Decide **after** 8 and 9: if warm-up + refactor give ≤ 2 s for the default and a few seconds for old dates, it may only be worth it for scrubbing far back |
+| 14 | ⚖ **Rain / temperature / wind layers**: no work until measured | layers | ? | ? | — | — | They sum stored rows, not `scoring_v2`; slowness is probably cold start or painting (PRD) |
+| 15 | ⚖ **Paint only the visible part** (client) | layers, phone | ★ on desktop (0.15–0.5 s), unknown on a phone | M | deploy | low | Measure a real phone first (item 1) |
+| 16 | **One bundled point endpoint** (`series` + `snapshot` + `calendar` + `forecast` in one read and one pass) | observed zone | ★★★ | L | deploy | medium (front hooks change) | Only if 10 + 11 are not enough |
+| 17 | **Money**: Render's smallest paid instance (CPU, no sleep); Open-Meteo paid plan (quota, ends the 429s, needed to monetise) | both | ★★★★ CPU | 0 | decision + setting | none | Q9 of the PRD. The one lever that speeds every item above |
+| 18 | **`scoring_v2` with numpy** (10–50× possible) | all scoring | ★★★★★ | L | deploy | **high**: regression tests that prove identical scores | Only if the level-1 refactor is not enough |
+| 19 | **Answers by tile when zoomed in** (item 5 of the PRD) | layers | ★★ | L | deploy | medium | Only for what is computed on demand; the overview keeps the stored answer |
+| — | Fewer cells by zoom level | — | — | — | — | — | **Discarded** (Marcos, 2026-12-04), reasons in the PRD |
+
+**Related, not speed, but the precompute chain depends on it:** *Cell refresh stops when the archive API is slow* (`pending.md`, 2026-12-01). If the nightly refresh does not run, items 8 and 13 precompute stale data. S, a `fix/` branch with tests; Marcos then checks `Cell refresh finished … refreshed≈423` in Render's log.
+
+## 4. The rest of the unfinished PRDs and ideas
+
+Ordered by the same balance. None is speed.
+
+| # | Item | Claude | Marcos / deploy | Why here |
+|---|---|---|---|---|
+| A | **Close what is built**: corner-content PR, tag v7.11.0, bucket size; readability branch PR; PRD housekeeping (tick boxes, mark answered questions) | XS | 20 min of git | Pure paperwork; unblocks the next epic's base |
+| B | **Cell-refresh fix** (see above) | S | deploy + a look at the log | Small, protects data freshness |
+| C | **Chance of rain on the forecast card**: migration 025 and the 136 px check (built, not pushed) | 0 | **migration** + a look | Done; only its deploy |
+| D | **Wind history backfill**: `ingest_cells backfill` from the Mac at night (script written, not run); then step 2 of the wind check | 0 | **prod run** (several nights, `caffeinate`) | No code, but days of calendar time and the quota; it is also the data for previous years |
+| E | **Production checks pending** (v7.2.0 raster and login, v7.8.0 wind, temperature, rain, a real phone) | 0 | 5–10 min each | Cheap; item 3 above is one of them |
+| F | **Zones of interest** (`epic/observatory-zones-of-interest`) | L: table with visibility, admin endpoints, pins, list, form switch, tests that a private corner never leaks | **migration**, and Marcos supplies 10–15 places with coordinates and answers 9 questions | The biggest unbuilt PRD. Corner content (v7.11.0) was its prerequisite and is done. Cannot start before the answers |
+| G | **Previous years / a whole year of history** | M backend + M front | **prod run** (backfill of 423 cells × a year ≈ 26 weighted calls each, nights) + a `SELECT` to size it | Needs D first or at the same time; open design questions (which series, 29 Feb, phone) |
+| H | **Hourly breakdown of forecast days** (cache table `cell_hourly_forecast`) | M (4 tasks) | first step: Marcos measures one Open-Meteo request's weight; then **migration** | Idea only; its first step is a measurement |
+| I | **Composition wiring** (`feat/observatory-composition`) | M–L | tiles to a private bucket; licence answer from CREAF needed before monetising | Open since phase 1 |
+| J | Species photos (148 files missing, one duplicate) | S–M | Marcos decides where the images come from | Content, not code |
+| K | Email domain for Resend | 0 | Marcos buys the domain, DNS | Blocks sign-up emails for every user but one; 🔴 in `pending.md` |
+
+## 5. Proposal for a small epic
+
+**`epic/observatory-speed`, one-branch epic cut in two.** Cut 1 is only development and settings; cut 2 only if the figures say so.
+
+**Before any branch (Marcos, 30 min, no code):** items 1, 2 and 3. The figures of item 1 go into the PRD (closes Q8, helps Q4 and Q9).
+
+**Cut 1 — branches, in this order**
+
+| Task | Items | Claude | Supervision |
+|---|---|---|---|
+| T1 `fix/cell-refresh-archive-slow` (chore before the epic) | B | S | deploy + log |
+| T2 Requests and caches | 4, 5, 6, 7 | ~half a day | one deploy; a look at Timing with a scrub of the day bar |
+| T3 Warm start | 8 | S–M | one deploy; read the start-up log |
+| T4 `scoring_v2` level 1 | 9 | M | one deploy; golden tests are the proof, then re-run item 1 |
+| T5 Observed zone, only if item 1 shows it needs it | 10, 11 | S–M | one deploy; real phone |
+
+Rough total **2–3 working days of Claude** and **three or four deploys**, no migration and no production SQL. Everything is reversible by reverting the branch.
+
+**Cut 2 (decide with the new figures):** 13 (the stored answers, the only one that needs a migration and a night backfill), 12 (elevation from our raster, needs Marcos's decision on score drift), then 17 (money). 16, 18 and 19 stay parked.
+
+**Not in the epic, in this order after it:** F (zones of interest, once Marcos answers the questions and gives the places), then D → G.
+
+## 6. What this document did not do
+
+- No production figure exists. Every «gain» is an estimate from local measurements and from reading the code.
+- The six point endpoints were read in their routers, not profiled: items 10–12 are hypotheses until item 1 is done.
+- The PRD's open questions (1–9) are Marcos's; this file only marks which items need which answer: Q1–Q3 and Q5 for item 13, Q4 and Q9 for items 2 and 17, Q6 for item 9 (here proposed inside the epic).
