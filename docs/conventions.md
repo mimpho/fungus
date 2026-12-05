@@ -122,7 +122,7 @@ Offset-based pagination (`?page=N`) is **not used** — behaves incorrectly when
 
 ### Cache headers
 
-All `GET 200` responses: `Cache-Control: public, max-age=3600` via middleware in `main.py`.
+All `GET 200` responses: `Cache-Control: private, max-age=3600` via middleware in `main.py`.
 
 ### Datetime format
 

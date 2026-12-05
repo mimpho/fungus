@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
+
+- **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.
+- **Scoring layers one at a time:** `probability` and `probability-excellent` go through `layer_cache.compute_once`: one computation at a time, the same date asked twice is worked out once (the second finds it remembered), and a request whose client has already gone (the browser aborted) is dropped when its turn comes (`499`). Measured before (`scripts/perf/baseline/2026-12-05/`): five dates scrubbed back cost 31–43 s each, queued, on Render.
+- **`Cache-Control: private, max-age=3600`** instead of `public` on cached GETs: the answers need a login.
+- Tests: `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
+
 ### Epic summary — corner content, `feat/corner-field-data` (2026-12-04, v7.11.0)
 
 - **A corner is now written like a short article:** a markdown description (10,000 characters; titles, lists, tables, links, a highlighted «Bloque»), up to 15 photos, a description on each photo, photos placed inside the text (full width, left or right), a header photo with the title over it, and its own labels («etiquetas»).

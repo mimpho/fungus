@@ -337,7 +337,7 @@ python -m scripts.backfill --zona all --desde 2024-01-01 --hasta 2026-02-28
 
 ## 8. API Endpoints (FastAPI)
 
-All endpoints return `Cache-Control: public, max-age=3600` (1h). The frontend removes the current 3h localStorage and trusts HTTP headers.
+All endpoints return `Cache-Control: private, max-age=3600` (1h). The frontend removes the current 3h localStorage and trusts HTTP headers.
 
 ```
 GET  /api/v1/zonas

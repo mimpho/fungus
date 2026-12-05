@@ -138,3 +138,15 @@ Harness in `scripts/perf/` (`feat/perf-harness`; see its README). Baseline in `s
 **Limits and open points:** the server's cache survives between runs, so later «cold» numbers are not cold; a true cold start needs `--idle-wait 20` (not run: `/health` was always awake). `zone-species` does not trigger requests (the URL does not drive the species): to rewrite with clicks. The numbers come from the cloud container's network.
 
 **Next:** real cold run; fix `zone-species`; then T1 onwards. The account is `FUNGUS_PERF_EMAIL` / `FUNGUS_PERF_PASSWORD` in the environment (cloud) or the shell (a Mac).
+
+## 8. T2 as built (`feat/speed-requests-caches`, 2026-12-05)
+
+Built: item 4 (debounce 300 ms in the four layer hooks), item 5 (`layer_cache.compute_once`: one scoring layer at a time, one computation per key, a request whose client left is dropped, `499`), and the `public` → `private` change of item 7. `npm run build` and the back end's 1499 unit tests pass; ruff clean.
+
+**Changed from the plan after reading the code and the baseline:**
+- **Item 6 (cache key without `today` and the signature for final dates) was not done.** The answer carries `max_date` and `clamped`, which depend on today, so a key that outlives the day would serve a stale `max_date`; and the signature already changes only at the nightly refresh, as `today` does. Persistence is what would help, and that is item 13.
+- **Item 7 was nearly moot:** the baseline's repeat phase shows the layers already come from the browser cache (0 ms); only the header's `public` was wrong.
+- **Not tried in production:** the drop of an abandoned request depends on Render's proxy closing the upstream connection when the browser aborts; if it does not, nothing is skipped and the behaviour is as before (never worse). To check after the deploy with `map-scrub` and the server's log (`499`).
+- **Found, not done:** `/point/forest` is requested twice when a point opens (`PointPanel.jsx` and `ObservedZone.jsx`): item 11 / T5.
+
+**To measure after the deploy:** `node scripts/perf/run.mjs --scenario map-scrub,map-old-date --profile desktop` and compare with the baseline (31–43 s per date, queued).
