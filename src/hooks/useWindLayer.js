@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { LAYER_DATE_DEBOUNCE_MS, useDebouncedValue } from './useDebouncedValue'
 import { fetchWindLayer } from '../services/observatoryService'
 
 const IDLE = { status: 'idle', data: null, error: null, key: null }
@@ -13,20 +14,22 @@ const IDLE = { status: 'idle', data: null, error: null, key: null }
 export function useWindLayer({ date, enabled = true } = {}) {
   const [state, setState] = useState(IDLE)
   const [attempt, setAttempt] = useState(0)
+  const askedDate = useDebouncedValue(date, LAYER_DATE_DEBOUNCE_MS) // a scrub asks only where it stops
   const key = enabled ? `${date ?? ''}` : null
+  const askedKey = enabled ? `${askedDate ?? ''}` : null
 
   useEffect(() => {
-    if (key === null) { setState(IDLE); return undefined }
+    if (askedKey === null) { setState(IDLE); return undefined }
     const ctrl = new AbortController()
-    setState(prev => ({ status: 'loading', data: prev.data, error: null, key }))
-    fetchWindLayer({ date, signal: ctrl.signal })
-      .then(data => setState({ status: 'ready', data, error: null, key }))
+    setState(prev => ({ status: 'loading', data: prev.data, error: null, key: askedKey }))
+    fetchWindLayer({ date: askedDate, signal: ctrl.signal })
+      .then(data => setState({ status: 'ready', data, error: null, key: askedKey }))
       .catch(error => {
         if (error?.name === 'AbortError') return
-        setState({ status: 'error', data: null, error, key })
+        setState({ status: 'error', data: null, error, key: askedKey })
       })
     return () => ctrl.abort()
-  }, [key, attempt]) // eslint-disable-line react-hooks/exhaustive-deps -- `key` holds the date
+  }, [askedKey, attempt]) // eslint-disable-line react-hooks/exhaustive-deps -- `key` holds the date
 
   const retry = useCallback(() => setAttempt(a => a + 1), [])
   const { key: answered, ...rest } = state

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
+
+- **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.
+- **Scoring layers one at a time:** `probability` and `probability-excellent` go through `layer_cache.compute_once`: one computation at a time, the same date asked twice is worked out once (the second finds it remembered), and a request whose client has already gone (the browser aborted) is dropped when its turn comes (`499`). Measured before (`scripts/perf/baseline/2026-12-05/`): five dates scrubbed back cost 31–43 s each, queued, on Render.
+- **`Cache-Control: private, max-age=3600`** instead of `public` on cached GETs: the answers need a login.
+- Tests: `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
+- **Why it matters, seen in production on 2026-12-05:** moving the day bar asked three dates in a few seconds; the server worked all of them out at once, the scoring of one starved the reading of rows of the next (`load` 3 s → 24 s) and the last answer took 52 s against ~30 s of a date asked alone. The log line of each computation now also says `queue=`, the time spent waiting for its turn.
+
+### Added — stage timing of the scoring layers (2026-12-05, `chore/layer-timing`, #230)
+
+- `probability-excellent` and `probability` write one log line per real computation (none for an answer from the cache): `layer excellent computed: species=… signature=… load=… score=… total=… cells=… rows=…`. Production's first lines: score 23 s, load 3.5 s alone.
+
 ### Changed — faster `scoring_v2` for the map's layers (2026-12-05, `feat/scoring-v2-level1`, T4 of the speed epic)
 
 - **Same model, same numbers, about 2.8× less time per layer.** A cell's days are read and windowed once per layer and only shifted (temperatures and humidity) for each elevation band, instead of being read from the stored rows again for every band. `ClimateDay.from_row` has no generator, `correct_day` builds the day directly instead of `dataclasses.replace`, and `_activation` reads the fruiting curve from two tables computed once.

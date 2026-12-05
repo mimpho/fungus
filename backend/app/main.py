@@ -420,7 +420,8 @@ async def add_cache_control(request, call_next):
         if "/species" in request.url.path:
             response.headers["Cache-Control"] = "no-store"
         else:
-            response.headers["Cache-Control"] = "public, max-age=3600"
+            # `private`: the answers need a login, so a shared cache must not keep them
+            response.headers["Cache-Control"] = "private, max-age=3600"
     return response
 
 

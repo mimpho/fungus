@@ -1,0 +1,2655 @@
+{
+  "stamp": "2026-12-05T10-07-29",
+  "web": "https://fungus-ashen.vercel.app",
+  "api": "https://fungus-api.onrender.com/api/v1",
+  "net": "none",
+  "idleMin": 0,
+  "results": [
+    {
+      "profile": "desktop",
+      "scenario": "map-scrub",
+      "phase": "cold",
+      "net": "none",
+      "loginMs": 2013,
+      "status": 200,
+      "domContentLoadedMs": 401,
+      "settleMs": 5439,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 178,
+          "waitMs": 75,
+          "downloadMs": 65,
+          "endMs": 375,
+          "transferredKB": 138.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 179,
+          "waitMs": 90,
+          "downloadMs": 28,
+          "endMs": 366,
+          "transferredKB": 56.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 179,
+          "waitMs": 109,
+          "downloadMs": 29,
+          "endMs": 373,
+          "transferredKB": 69.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 180,
+          "waitMs": 102,
+          "downloadMs": 12,
+          "endMs": 372,
+          "transferredKB": 12.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 181,
+          "waitMs": 94,
+          "downloadMs": 30,
+          "endMs": 358,
+          "transferredKB": 29.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 181,
+          "waitMs": 83,
+          "downloadMs": 51,
+          "endMs": 396,
+          "transferredKB": 44.9,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 411,
+          "waitMs": 45,
+          "downloadMs": 4,
+          "endMs": 515,
+          "transferredKB": 71.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 411,
+          "waitMs": 44,
+          "downloadMs": 5,
+          "endMs": 515,
+          "transferredKB": 107.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 412,
+          "waitMs": 42,
+          "downloadMs": 1,
+          "endMs": 509,
+          "transferredKB": 0.2,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 412,
+          "waitMs": 49,
+          "downloadMs": 1,
+          "endMs": 518,
+          "transferredKB": 0.4,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 412,
+          "waitMs": 60,
+          "downloadMs": 1,
+          "endMs": 530,
+          "transferredKB": 0.9,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 412,
+          "waitMs": 52,
+          "downloadMs": 1,
+          "endMs": 538,
+          "transferredKB": 0.3,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 548,
+          "waitMs": 423,
+          "downloadMs": 2,
+          "endMs": 1095,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 769,
+          "waitMs": 286,
+          "downloadMs": 339,
+          "endMs": 1441,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1109,
+          "waitMs": 43,
+          "downloadMs": 2,
+          "endMs": 1204,
+          "transferredKB": 0.4,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1110,
+          "waitMs": 46,
+          "downloadMs": 48,
+          "endMs": 1254,
+          "transferredKB": 473.3,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1307,
+          "waitMs": 584,
+          "downloadMs": 201,
+          "endMs": 2159,
+          "transferredKB": 28.5,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1346,
+          "waitMs": 503,
+          "downloadMs": 243,
+          "endMs": 2140,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1354,
+          "waitMs": 320,
+          "downloadMs": 248,
+          "endMs": 1972,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1365,
+          "waitMs": 506,
+          "downloadMs": 262,
+          "endMs": 2185,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1535,
+          "waitMs": 275,
+          "downloadMs": 427,
+          "endMs": 2285,
+          "transferredKB": 0.2,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1550,
+          "waitMs": 302,
+          "downloadMs": 443,
+          "endMs": 2343,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1558,
+          "waitMs": 511,
+          "downloadMs": 1901,
+          "endMs": 4187,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1590,
+          "waitMs": 279,
+          "downloadMs": 800,
+          "endMs": 2991,
+          "transferredKB": 3580.4,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 894,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 274,
+              "waitMs": 437,
+              "downloadMs": 237,
+              "endMs": 1014,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 32417,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 523,
+              "waitMs": 31092,
+              "downloadMs": 224,
+              "endMs": 31888,
+              "transferredKB": 29.1,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 33601,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 673,
+              "waitMs": 32106,
+              "downloadMs": 381,
+              "endMs": 33234,
+              "transferredKB": 29.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 35496,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 664,
+              "waitMs": 34023,
+              "downloadMs": 369,
+              "endMs": 35107,
+              "transferredKB": 30.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 44955,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 662,
+              "waitMs": 43030,
+              "downloadMs": 372,
+              "endMs": 44113,
+              "transferredKB": 60.3,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 45008,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 844,
+              "waitMs": 42881,
+              "downloadMs": 550,
+              "endMs": 44337,
+              "transferredKB": 60.4,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "desktop",
+      "scenario": "map-scrub",
+      "phase": "warm",
+      "net": "none",
+      "loginMs": 2150,
+      "status": 200,
+      "domContentLoadedMs": 741,
+      "settleMs": 4790,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 293,
+          "waitMs": 103,
+          "downloadMs": 24,
+          "endMs": 679,
+          "transferredKB": 56.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 293,
+          "waitMs": 101,
+          "downloadMs": 45,
+          "endMs": 689,
+          "transferredKB": 138.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 293,
+          "waitMs": 119,
+          "downloadMs": 26,
+          "endMs": 695,
+          "transferredKB": 69.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 294,
+          "waitMs": 91,
+          "downloadMs": 23,
+          "endMs": 641,
+          "transferredKB": 29.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 294,
+          "waitMs": 151,
+          "downloadMs": 7,
+          "endMs": 713,
+          "transferredKB": 12.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 294,
+          "waitMs": 127,
+          "downloadMs": 26,
+          "endMs": 732,
+          "transferredKB": 44.9,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 754,
+          "waitMs": 46,
+          "downloadMs": 1,
+          "endMs": 854,
+          "transferredKB": 0.4,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 754,
+          "waitMs": 43,
+          "downloadMs": 19,
+          "endMs": 867,
+          "transferredKB": 71.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 754,
+          "waitMs": 47,
+          "downloadMs": 39,
+          "endMs": 892,
+          "transferredKB": 107.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 755,
+          "waitMs": 43,
+          "downloadMs": 1,
+          "endMs": 851,
+          "transferredKB": 0.9,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 755,
+          "waitMs": 48,
+          "downloadMs": 1,
+          "endMs": 852,
+          "transferredKB": 0.2,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 755,
+          "waitMs": 65,
+          "downloadMs": 2,
+          "endMs": 894,
+          "transferredKB": 0.3,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 903,
+          "waitMs": 467,
+          "downloadMs": 1,
+          "endMs": 1442,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 1188,
+          "waitMs": 320,
+          "downloadMs": 417,
+          "endMs": 1976,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1565,
+          "waitMs": 84,
+          "downloadMs": 1,
+          "endMs": 1698,
+          "transferredKB": 0.4,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1566,
+          "waitMs": 65,
+          "downloadMs": 92,
+          "endMs": 1772,
+          "transferredKB": 473.3,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1756,
+          "waitMs": 306,
+          "downloadMs": 195,
+          "endMs": 2306,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1782,
+          "waitMs": 327,
+          "downloadMs": 221,
+          "endMs": 2376,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1805,
+          "waitMs": 300,
+          "downloadMs": 240,
+          "endMs": 2393,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1808,
+          "waitMs": 330,
+          "downloadMs": 244,
+          "endMs": 2433,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1915,
+          "waitMs": 293,
+          "downloadMs": 1089,
+          "endMs": 3343,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1996,
+          "waitMs": 336,
+          "downloadMs": 431,
+          "endMs": 2812,
+          "transferredKB": 0.2,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 2008,
+          "waitMs": 721,
+          "downloadMs": 462,
+          "endMs": 3342,
+          "transferredKB": 28.5,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 2009,
+          "waitMs": 531,
+          "downloadMs": 1694,
+          "endMs": 4430,
+          "transferredKB": 3580.4,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 900,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 348,
+              "waitMs": 476,
+              "downloadMs": 315,
+              "endMs": 1186,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 1240,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 549,
+              "waitMs": 519,
+              "downloadMs": 248,
+              "endMs": 1367,
+              "transferredKB": 29.1,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 2041,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 688,
+              "waitMs": 514,
+              "downloadMs": 378,
+              "endMs": 1650,
+              "transferredKB": 29.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 1907,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 522,
+              "waitMs": 509,
+              "downloadMs": 233,
+              "endMs": 1314,
+              "transferredKB": 30.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 2624,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 690,
+              "waitMs": 507,
+              "downloadMs": 399,
+              "endMs": 1647,
+              "transferredKB": 60.3,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 2479,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 515,
+              "waitMs": 506,
+              "downloadMs": 225,
+              "endMs": 1297,
+              "transferredKB": 60.4,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "desktop",
+      "scenario": "map-scrub",
+      "phase": "repeat",
+      "net": "none",
+      "loginMs": 2150,
+      "status": 200,
+      "domContentLoadedMs": 366,
+      "settleMs": 3936,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 148,
+          "waitMs": 77,
+          "downloadMs": 2,
+          "endMs": 280,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 148,
+          "waitMs": 94,
+          "downloadMs": 2,
+          "endMs": 296,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 148,
+          "waitMs": 97,
+          "downloadMs": 2,
+          "endMs": 301,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 148,
+          "waitMs": 100,
+          "downloadMs": 2,
+          "endMs": 311,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 148,
+          "waitMs": 114,
+          "downloadMs": 2,
+          "endMs": 316,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 304,
+          "startMs": 150,
+          "waitMs": 157,
+          "downloadMs": 4,
+          "endMs": 359,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 372,
+          "waitMs": 39,
+          "downloadMs": 3,
+          "endMs": 467,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 373,
+          "waitMs": 40,
+          "downloadMs": 3,
+          "endMs": 469,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 373,
+          "waitMs": 37,
+          "downloadMs": 3,
+          "endMs": 469,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 373,
+          "waitMs": 43,
+          "downloadMs": 3,
+          "endMs": 474,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 373,
+          "waitMs": 68,
+          "downloadMs": 4,
+          "endMs": 500,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 304,
+          "startMs": 376,
+          "waitMs": 40,
+          "downloadMs": 7,
+          "endMs": 470,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 376,
+          "waitMs": 305,
+          "downloadMs": 3,
+          "endMs": 736,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 509,
+          "waitMs": 646,
+          "downloadMs": 66,
+          "endMs": 1273,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 735,
+          "waitMs": 0,
+          "downloadMs": 1,
+          "endMs": 736,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 736,
+          "waitMs": 0,
+          "downloadMs": 2,
+          "endMs": 738,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 737,
+          "waitMs": 412,
+          "downloadMs": 1,
+          "endMs": 1206,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 738,
+          "waitMs": 1,
+          "downloadMs": 3,
+          "endMs": 741,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 738,
+          "waitMs": 45,
+          "downloadMs": 1,
+          "endMs": 838,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": true
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 738,
+          "waitMs": 81,
+          "downloadMs": 5,
+          "endMs": 879,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 741,
+          "waitMs": 1,
+          "downloadMs": 3,
+          "endMs": 745,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 741,
+          "waitMs": 0,
+          "downloadMs": 3,
+          "endMs": 745,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 741,
+          "waitMs": 0,
+          "downloadMs": 19,
+          "endMs": 761,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 741,
+          "waitMs": 302,
+          "downloadMs": 615,
+          "endMs": 1733,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 461,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 30,
+              "waitMs": 348,
+              "downloadMs": 1,
+              "endMs": 431,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 973,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 309,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 311,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 163,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 310,
+              "waitMs": 0,
+              "downloadMs": 3,
+              "endMs": 313,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 172,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 312,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 313,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 625,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 313,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 315,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 669,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 308,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 310,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "phone",
+      "scenario": "map-scrub",
+      "phase": "cold",
+      "net": "none",
+      "loginMs": 1996,
+      "status": 200,
+      "domContentLoadedMs": 557,
+      "settleMs": 9727,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 253,
+          "waitMs": 63,
+          "downloadMs": 24,
+          "endMs": 478,
+          "transferredKB": 69.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 253,
+          "waitMs": 67,
+          "downloadMs": 42,
+          "endMs": 490,
+          "transferredKB": 138.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 254,
+          "waitMs": 119,
+          "downloadMs": 24,
+          "endMs": 456,
+          "transferredKB": 29.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 254,
+          "waitMs": 67,
+          "downloadMs": 24,
+          "endMs": 484,
+          "transferredKB": 56.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 254,
+          "waitMs": 83,
+          "downloadMs": 4,
+          "endMs": 501,
+          "transferredKB": 12.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 254,
+          "waitMs": 46,
+          "downloadMs": 40,
+          "endMs": 503,
+          "transferredKB": 44.9,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 611,
+          "waitMs": 45,
+          "downloadMs": 17,
+          "endMs": 722,
+          "transferredKB": 71.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 613,
+          "waitMs": 51,
+          "downloadMs": 1,
+          "endMs": 719,
+          "transferredKB": 0.3,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 613,
+          "waitMs": 68,
+          "downloadMs": 1,
+          "endMs": 733,
+          "transferredKB": 0.9,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 613,
+          "waitMs": 71,
+          "downloadMs": 2,
+          "endMs": 736,
+          "transferredKB": 0.4,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 613,
+          "waitMs": 62,
+          "downloadMs": 23,
+          "endMs": 746,
+          "transferredKB": 107.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 615,
+          "waitMs": 70,
+          "downloadMs": 3,
+          "endMs": 733,
+          "transferredKB": 0.2,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 806,
+          "waitMs": 398,
+          "downloadMs": 2,
+          "endMs": 1257,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 921,
+          "waitMs": 297,
+          "downloadMs": 244,
+          "endMs": 1512,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1281,
+          "waitMs": 42,
+          "downloadMs": 1,
+          "endMs": 1374,
+          "transferredKB": 0.4,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1282,
+          "waitMs": 44,
+          "downloadMs": 56,
+          "endMs": 1433,
+          "transferredKB": 473.3,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1466,
+          "waitMs": 332,
+          "downloadMs": 193,
+          "endMs": 2040,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1477,
+          "waitMs": 302,
+          "downloadMs": 204,
+          "endMs": 2031,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1514,
+          "waitMs": 315,
+          "downloadMs": 236,
+          "endMs": 2114,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1515,
+          "waitMs": 623,
+          "downloadMs": 234,
+          "endMs": 2421,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1523,
+          "waitMs": 915,
+          "downloadMs": 310,
+          "endMs": 2797,
+          "transferredKB": 28.5,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1540,
+          "waitMs": 332,
+          "downloadMs": 872,
+          "endMs": 2810,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1703,
+          "waitMs": 385,
+          "downloadMs": 936,
+          "endMs": 3197,
+          "transferredKB": 3580.4,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1719,
+          "waitMs": 534,
+          "downloadMs": 437,
+          "endMs": 2867,
+          "transferredKB": 0.2,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 876,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 370,
+              "waitMs": 373,
+              "downloadMs": 214,
+              "endMs": 1007,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4833,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 546,
+              "waitMs": 688,
+              "downloadMs": 265,
+              "endMs": 1549,
+              "transferredKB": 29.1,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4421,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 599,
+              "waitMs": 497,
+              "downloadMs": 293,
+              "endMs": 1439,
+              "transferredKB": 29.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4727,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 546,
+              "waitMs": 662,
+              "downloadMs": 272,
+              "endMs": 1530,
+              "transferredKB": 30.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 6121,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 641,
+              "waitMs": 523,
+              "downloadMs": 328,
+              "endMs": 1558,
+              "transferredKB": 60.3,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 6581,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 561,
+              "waitMs": 782,
+              "downloadMs": 300,
+              "endMs": 1709,
+              "transferredKB": 60.3,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "phone",
+      "scenario": "map-scrub",
+      "phase": "warm",
+      "net": "none",
+      "loginMs": 2068,
+      "status": 200,
+      "domContentLoadedMs": 845,
+      "settleMs": 9963,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 267,
+          "waitMs": 107,
+          "downloadMs": 39,
+          "endMs": 676,
+          "transferredKB": 69.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 267,
+          "waitMs": 106,
+          "downloadMs": 59,
+          "endMs": 694,
+          "transferredKB": 138.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 268,
+          "waitMs": 103,
+          "downloadMs": 22,
+          "endMs": 670,
+          "transferredKB": 56.6,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 268,
+          "waitMs": 93,
+          "downloadMs": 26,
+          "endMs": 688,
+          "transferredKB": 12.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 270,
+          "waitMs": 125,
+          "downloadMs": 21,
+          "endMs": 655,
+          "transferredKB": 29.1,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 270,
+          "waitMs": 171,
+          "downloadMs": 23,
+          "endMs": 788,
+          "transferredKB": 44.9,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 896,
+          "waitMs": 44,
+          "downloadMs": 5,
+          "endMs": 998,
+          "transferredKB": 71.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 898,
+          "waitMs": 45,
+          "downloadMs": 26,
+          "endMs": 1020,
+          "transferredKB": 107.7,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 898,
+          "waitMs": 103,
+          "downloadMs": 2,
+          "endMs": 1056,
+          "transferredKB": 0.4,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 899,
+          "waitMs": 117,
+          "downloadMs": 2,
+          "endMs": 1082,
+          "transferredKB": 0.9,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 200,
+          "startMs": 900,
+          "waitMs": 91,
+          "downloadMs": 1,
+          "endMs": 1057,
+          "transferredKB": 0.3,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 200,
+          "startMs": 901,
+          "waitMs": 42,
+          "downloadMs": 2,
+          "endMs": 992,
+          "transferredKB": 0.2,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1136,
+          "waitMs": 470,
+          "downloadMs": 2,
+          "endMs": 1667,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 1213,
+          "waitMs": 277,
+          "downloadMs": 225,
+          "endMs": 1763,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1565,
+          "waitMs": 42,
+          "downloadMs": 1,
+          "endMs": 1660,
+          "transferredKB": 0.4,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1567,
+          "waitMs": 65,
+          "downloadMs": 81,
+          "endMs": 1780,
+          "transferredKB": 473.3,
+          "encoding": "br",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1731,
+          "waitMs": 308,
+          "downloadMs": 185,
+          "endMs": 2273,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1796,
+          "waitMs": 433,
+          "downloadMs": 248,
+          "endMs": 2526,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1805,
+          "waitMs": 314,
+          "downloadMs": 238,
+          "endMs": 2422,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1852,
+          "waitMs": 285,
+          "downloadMs": 1017,
+          "endMs": 3204,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1969,
+          "waitMs": 527,
+          "downloadMs": 409,
+          "endMs": 2993,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1992,
+          "waitMs": 753,
+          "downloadMs": 448,
+          "endMs": 3339,
+          "transferredKB": 28.5,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 2017,
+          "waitMs": 356,
+          "downloadMs": 682,
+          "endMs": 3290,
+          "transferredKB": 3580.4,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 2137,
+          "waitMs": 375,
+          "downloadMs": 567,
+          "endMs": 3260,
+          "transferredKB": 0.2,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 847,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 408,
+              "waitMs": 330,
+              "downloadMs": 225,
+              "endMs": 1014,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4639,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 561,
+              "waitMs": 519,
+              "downloadMs": 226,
+              "endMs": 1415,
+              "transferredKB": 29.1,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4692,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 523,
+              "waitMs": 490,
+              "downloadMs": 227,
+              "endMs": 1291,
+              "transferredKB": 29.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 4622,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 537,
+              "waitMs": 512,
+              "downloadMs": 229,
+              "endMs": 1331,
+              "transferredKB": 30.7,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 6518,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 529,
+              "waitMs": 509,
+              "downloadMs": 217,
+              "endMs": 1305,
+              "transferredKB": 60.3,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 6489,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 536,
+              "waitMs": 494,
+              "downloadMs": 226,
+              "endMs": 1305,
+              "transferredKB": 60.4,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "phone",
+      "scenario": "map-scrub",
+      "phase": "repeat",
+      "net": "none",
+      "loginMs": 2068,
+      "status": 200,
+      "domContentLoadedMs": 551,
+      "settleMs": 11491,
+      "settled": true,
+      "requests": [
+        {
+          "what": "WEB /assets/index-DvIgKnBb.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 174,
+          "waitMs": 75,
+          "downloadMs": 1,
+          "endMs": 457,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/react-vendor-C70RIlPP.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 174,
+          "waitMs": 75,
+          "downloadMs": 1,
+          "endMs": 503,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-zones-CEWCY9eN.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 174,
+          "waitMs": 67,
+          "downloadMs": 1,
+          "endMs": 506,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/data-species-C09cMK6n.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 174,
+          "waitMs": 89,
+          "downloadMs": 1,
+          "endMs": 525,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/leaflet-vendor-jBRwKcs2.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 175,
+          "waitMs": 83,
+          "downloadMs": 1,
+          "endMs": 529,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/index-C_NCr6TW.css",
+          "method": "GET",
+          "status": 304,
+          "startMs": 176,
+          "waitMs": 39,
+          "downloadMs": 3,
+          "endMs": 269,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-DJqRkJXM.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 569,
+          "waitMs": 54,
+          "downloadMs": 1,
+          "endMs": 675,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/plus-D4B7n0J0.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 570,
+          "waitMs": 37,
+          "downloadMs": 1,
+          "endMs": 659,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/trash-2-C2hZiw8o.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 570,
+          "waitMs": 45,
+          "downloadMs": 1,
+          "endMs": 666,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/NavCheckbox-C_hrjQ4A.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 570,
+          "waitMs": 48,
+          "downloadMs": 1,
+          "endMs": 669,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/Observatory-4Oo7lyRB.css",
+          "method": "GET",
+          "status": 304,
+          "startMs": 571,
+          "waitMs": 36,
+          "downloadMs": 2,
+          "endMs": 654,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "WEB /assets/loader-circle-asS1cA68.js",
+          "method": "GET",
+          "status": 304,
+          "startMs": 571,
+          "waitMs": 41,
+          "downloadMs": 1,
+          "endMs": 664,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": false
+        },
+        {
+          "what": "API /auth/refresh",
+          "method": "POST",
+          "status": 200,
+          "startMs": 669,
+          "waitMs": 469,
+          "downloadMs": 2,
+          "endMs": 1195,
+          "transferredKB": 0.3,
+          "encoding": "br",
+          "cacheControl": "",
+          "fromCache": false
+        },
+        {
+          "what": "API /species ?limit=500&lang=es",
+          "method": "GET",
+          "status": 200,
+          "startMs": 759,
+          "waitMs": 512,
+          "downloadMs": 1,
+          "endMs": 1321,
+          "transferredKB": 10.2,
+          "encoding": "br",
+          "cacheControl": "no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /me/fav-species",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1199,
+          "waitMs": 0,
+          "downloadMs": 2,
+          "endMs": 1201,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "API /me/followed-zones",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1199,
+          "waitMs": 0,
+          "downloadMs": 1,
+          "endMs": 1200,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/saved-points",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1204,
+          "waitMs": 670,
+          "downloadMs": 2,
+          "endMs": 1926,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, no-store",
+          "fromCache": false
+        },
+        {
+          "what": "API /observatory/layer/probability-excellent",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1205,
+          "waitMs": 0,
+          "downloadMs": 1,
+          "endMs": 1206,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "public, max-age=3600",
+          "fromCache": true
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.json",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1206,
+          "waitMs": 42,
+          "downloadMs": 2,
+          "endMs": 1299,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": true
+        },
+        {
+          "what": "WEB /data/elevation-catalonia.bin",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1206,
+          "waitMs": 56,
+          "downloadMs": 5,
+          "endMs": 1319,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/forest-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1207,
+          "waitMs": 0,
+          "downloadMs": 2,
+          "endMs": 1209,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster/meta",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1208,
+          "waitMs": 0,
+          "downloadMs": 2,
+          "endMs": 1210,
+          "transferredKB": 0,
+          "encoding": "br",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/substrate-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1208,
+          "waitMs": 1,
+          "downloadMs": 34,
+          "endMs": 1242,
+          "transferredKB": 0,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": true
+        },
+        {
+          "what": "API /observatory/layer/forest-raster",
+          "method": "GET",
+          "status": 200,
+          "startMs": 1208,
+          "waitMs": 294,
+          "downloadMs": 2830,
+          "endMs": 4385,
+          "transferredKB": 13128,
+          "encoding": "",
+          "cacheControl": "private, max-age=86400",
+          "fromCache": false
+        }
+      ],
+      "steps": [
+        {
+          "query": "click Meteo",
+          "settleMs": 626,
+          "requests": [
+            {
+              "what": "API /observatory/layer/weeks ?layer=conditions",
+              "method": "GET",
+              "status": 200,
+              "startMs": 99,
+              "waitMs": 329,
+              "downloadMs": 1,
+              "endMs": 484,
+              "transferredKB": 0.4,
+              "encoding": "br",
+              "cacheControl": "private, no-cache",
+              "fromCache": false
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 3345,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-03",
+              "method": "GET",
+              "status": 200,
+              "startMs": 329,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 332,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 2357,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-02",
+              "method": "GET",
+              "status": 200,
+              "startMs": 325,
+              "waitMs": 0,
+              "downloadMs": 2,
+              "endMs": 328,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 3318,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-12-01",
+              "method": "GET",
+              "status": 200,
+              "startMs": 358,
+              "waitMs": 0,
+              "downloadMs": 3,
+              "endMs": 361,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 5958,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-30",
+              "method": "GET",
+              "status": 200,
+              "startMs": 338,
+              "waitMs": 0,
+              "downloadMs": 3,
+              "endMs": 341,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        },
+        {
+          "query": "press ArrowLeft",
+          "settleMs": 5899,
+          "requests": [
+            {
+              "what": "API /observatory/layer/probability-excellent ?date=2026-11-29",
+              "method": "GET",
+              "status": 200,
+              "startMs": 331,
+              "waitMs": 0,
+              "downloadMs": 25,
+              "endMs": 356,
+              "transferredKB": 0,
+              "encoding": "br",
+              "cacheControl": "public, max-age=3600",
+              "fromCache": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

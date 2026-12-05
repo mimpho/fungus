@@ -7,8 +7,10 @@ carries a signature of the stored data (SqlCellStore.data_signature), so new cli
 reloaded cell or an edited species make a new key and the old answers simply age out.
 """
 
+import asyncio
+import weakref
 from collections import OrderedDict
-from collections.abc import Hashable
+from collections.abc import Awaitable, Callable, Hashable
 
 MAX_ENTRIES = 64  # a day slider of ~40 positions per species fills 24 at once
 
@@ -36,3 +38,38 @@ class LayerCache:
 
 
 answers = LayerCache()
+
+
+class Abandoned(Exception):
+    """The client that asked has gone: its answer is not worked out."""
+
+
+# The scoring layers cost seconds of CPU each. On a small instance two at once finish later than
+# one after the other, and a day bar dragged back asks for many dates of which only the last
+# matters: one at a time, and a request whose client has already gone is dropped when its
+# turn comes.
+# One turn per event loop (a loop of its own per test; the server has one)
+_heavy: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+
+
+def _turn() -> asyncio.Semaphore:
+    loop = asyncio.get_running_loop()
+    if loop not in _heavy:
+        _heavy[loop] = asyncio.Semaphore(1)
+    return _heavy[loop]
+
+
+async def compute_once(key: Hashable, request, compute: Callable[[], Awaitable[dict]]) -> dict:
+    """The remembered answer, or `compute()` once for everyone asking the same key.
+
+    Requests for a key that is being computed wait their turn and find the answer remembered, so
+    the same date is never worked out twice. `request` (Starlette's) lets a request whose client
+    disconnected while waiting raise Abandoned instead of computing; None never skips."""
+    if (hit := answers.get(key)) is not None:
+        return hit
+    async with _turn():
+        if (hit := answers.get(key)) is not None:
+            return hit
+        if request is not None and await request.is_disconnected():
+            raise Abandoned
+        return answers.put(key, await compute())

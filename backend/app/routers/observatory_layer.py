@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -64,6 +64,14 @@ def get_series_store(db: AsyncSession = Depends(get_db)) -> SqlDaySeriesStore:
 _species_series_lock = asyncio.Lock()
 
 
+async def _scored_once(key, request: Request, compute) -> dict:
+    """A scoring layer, one at a time (see layer_cache.compute_once). 499 when the client left."""
+    try:
+        return await layer_cache.compute_once(key, request, compute)
+    except layer_cache.Abandoned:
+        raise HTTPException(499, detail="The client closed the request") from None
+
+
 def get_forest_dir() -> Path:
     return Path(settings.forest_raster_dir)
 
@@ -91,6 +99,7 @@ def _until(today: date, on: date | None) -> dict:
 
 @router.get("/probability")
 async def probability_layer(
+    request: Request,
     species: str = Query(..., description="Species id; one at a time"),
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     db: AsyncSession = Depends(get_db),
@@ -113,22 +122,26 @@ async def probability_layer(
     signature = await store.data_signature()
     stages.mark("signature")
     key = ("species", today, on, signature, record)
-    if (cached := layer_cache.answers.get(key)) is not None:
-        return cached
-    stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
-    cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
-    stages.mark("load")
-    # ~420 cells of pure arithmetic: off the event loop so other requests keep answering
-    answer = await asyncio.to_thread(
-        species_layer, cells, today, record, on, forecast_fresh_since(today)
-    )
-    stages.mark("score")
-    stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored))
-    return layer_cache.answers.put(key, answer)
+
+    async def compute() -> dict:
+        stages.mark("queue")  # waiting for its turn: one scoring layer at a time
+        stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
+        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+        stages.mark("load")
+        # ~420 cells of pure arithmetic: off the event loop so other requests keep answering
+        answer = await asyncio.to_thread(
+            species_layer, cells, today, record, on, forecast_fresh_since(today)
+        )
+        stages.mark("score")
+        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored))
+        return answer
+
+    return await _scored_once(key, request, compute)
 
 
 @router.get("/probability-excellent")
 async def probability_excellent_layer(
+    request: Request,
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     db: AsyncSession = Depends(get_db),
     store: SqlCellStore = Depends(get_layer_store),
@@ -145,17 +158,20 @@ async def probability_excellent_layer(
     signature = await store.data_signature()
     stages.mark("signature")
     key = ("excellent", today, on, signature, tuple(species))
-    if (cached := layer_cache.answers.get(key)) is not None:
-        return cached
-    stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
-    cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
-    stages.mark("load")
-    answer = await asyncio.to_thread(
-        excellent_layer, cells, today, species, on, forecast_fresh_since(today)
-    )
-    stages.mark("score")
-    stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species))
-    return layer_cache.answers.put(key, answer)
+
+    async def compute() -> dict:
+        stages.mark("queue")  # waiting for its turn: one scoring layer at a time
+        stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
+        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
+        stages.mark("load")
+        answer = await asyncio.to_thread(
+            excellent_layer, cells, today, species, on, forecast_fresh_since(today)
+        )
+        stages.mark("score")
+        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species))
+        return answer
+
+    return await _scored_once(key, request, compute)
 
 
 @router.get("/rain")
