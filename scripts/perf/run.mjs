@@ -72,6 +72,14 @@ try {
         console.log(`[${profile}/${scenario.id}] idle ${idleMin} min so the API sleeps…`)
         await new Promise(r => setTimeout(r, idleMin * 60000))
       }
+      // Real cold start check: time the very first request to the API, before anything else touches it.
+      let firstHealthMs = null
+      if (phases.includes('cold')) {
+        const t = Date.now()
+        await fetch(`${API}/health`).catch(() => null)
+        firstHealthMs = Date.now() - t
+        console.log(`[${profile}/${scenario.id}] first /health ${firstHealthMs} ms${firstHealthMs > 10000 ? ' (real cold start)' : ' (API was awake)'}`)
+      }
       let session = null
       for (const phase of phases) {
         if (phase !== 'repeat') {
@@ -82,7 +90,7 @@ try {
         const rec = recorder(session.page)
         // The initial load's rows are lost to `mark()` inside measure; keep them per call.
         const m = await measure(session.page, rec, scenario)
-        const row = { profile, scenario: scenario.id, phase, net, loginMs: session.loginMs, ...m }
+        const row = { profile, scenario: scenario.id, phase, net, loginMs: session.loginMs, ...(phase === 'cold' ? { firstHealthMs } : {}), ...m }
         results.push(row)
         console.log(`${profile.padEnd(7)} ${scenario.id.padEnd(18)} ${phase.padEnd(6)} dcl=${m.domContentLoadedMs}ms settle=${m.settleMs ?? 'timeout'}ms${m.steps.length ? ` steps=${m.steps.map(s => s.settleMs ?? 'timeout').join('/')}` : ''}`)
       }
