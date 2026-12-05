@@ -48,9 +48,14 @@ async function measure(page, rec, scenario) {
   const steps = []
   for (const step of scenario.then ?? []) {
     rec.mark()
-    await setQuery(page, fill(step.query))
+    if (step.click) await page.getByRole('button', { name: step.click, exact: false }).first().click()
+    else if (step.press) {
+      const slider = page.locator('[role="slider"]').nth(step.slider ?? 0)
+      await slider.focus()
+      await page.keyboard.press(step.press)
+    } else await setQuery(page, fill(step.query))
     const r = await settle(page, rec)
-    steps.push({ query: fill(step.query), settleMs: r.settled ? r.settleMs : null, requests: rec.rows() })
+    steps.push({ query: step.click ? `click ${step.click}` : step.press ? `press ${step.press}` : fill(step.query), settleMs: r.settled ? r.settleMs : null, requests: rec.rows() })
   }
   return { status: nav?.status() ?? null, domContentLoadedMs: dcl, settleMs: first.settled ? first.settleMs : null, settled: first.settled, requests: loadRows, steps }
 }
