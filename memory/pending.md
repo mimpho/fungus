@@ -4,6 +4,16 @@ Completed items are removed from this file — history lives in `CHANGELOG.md`.
 
 ---
 
+## 🚀 Active: speed epic (loading of the map's layers and the observed zone; started 2026-12-05)
+
+Plan and order: [`speed-and-pending-prds-roadmap.md`](speed-and-pending-prds-roadmap.md) (section 5 epic proposal, 7 T0 and the baseline, 8 T2 as built). Harness: `scripts/perf/` (README there; baseline in `scripts/perf/baseline/2026-12-05/`). The three branches are stacked in one line: `docs/speed-roadmap` → `feat/perf-harness` (T0) → `feat/speed-requests-caches` (T2, holds everything); all pushed. No epic branch exists yet.
+
+- **T0 harness: built.** **T2 requests and caches: built, not deployed.** T1 `fix/cell-refresh-archive-slow`, T3 warm cache at start-up and after the nightly refresh, T4 `scoring_v2` level 1 and T5 observed zone (conditional): not started.
+- **Real cold start not measured yet.** On 2026-12-05 Render was awake after 80 min idle (first `/health` 775 ms), so the earlier «cold» numbers are not a real cold start. A run is scheduled for Sunday 2026-12-06 08:00 Madrid (in the session that started it; it pushes `cold-real-*` into the baseline folder and a finding in section 7 of the roadmap). **Until it has run, nobody touches the app, Render or production, and nothing is merged or deployed.** Marcos has no ping and no paid plan on Render.
+- **Next after the cold run:** Marcos opens the PR of the stack into `main` (T2 alone, option A) and deploys; Claude measures with `map-scrub` and `map-old-date` and looks for `499` in the Render log; then T1 and T3.
+- **Local `.env.local` points at local** (Marcos, 2026-12-05); `npm run dev:prod` / `dev:local` pick the API without editing it.
+- **Not integrated yet** (branch close with CHANGELOG, specs and the PR waits for the cold run and the deploy decision); the CHANGELOG already has «Faster map layers, cut 1» under `[Unreleased]`.
+
 ## 🚀 Active: corner content (`feat/corner-field-data`, one-branch epic, from `main` 2026-12-03)
 
 PRD: `memory/corner-field-data-prd.md`; plan: `memory/corner-field-data-plan.md` (every task T1–T9 with its «As built»). Comes before `epic/observatory-zones-of-interest` because a zone of interest is a public corner and uses the same form. **Built and tried by Marcos in the browser (2026-12-04); closed with CHANGELOG, specs and version 7.11.0 (`backend/pyproject.toml`).** Migrations 026, 027 and 028 go with the deploy. **Still to do, Marcos:** the retro (below, once confirmed), push and the PR into `main` (merge commit, as for an epic), then the tag `v7.11.0` once the merge is in `origin/main`; before the deploy, the size of the `corner-photos` bucket in Supabase. **Left for later:** renaming or deleting a label everywhere (Q15) and the label filter in the Zonas tab (Q13); uploading photos before saving a new corner; the field data (months, ground, aspect, access, last visit); the photos placed in the text on the map's small panel; the `GET /saved-points/labels` endpoint is built and tested but unused by the front end.
