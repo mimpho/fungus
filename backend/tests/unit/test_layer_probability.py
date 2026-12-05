@@ -414,6 +414,41 @@ class TestExcellentEndpoint:
         assert len(body["cells"]) == len(CELLS) and body["date"] == REF.isoformat()
 
 
+class TestLayersLogOncePerComputation:
+    """One log line with the stages of a real computation, none when the cache answers."""
+
+    LOGGER = "app.services.layer_timing"
+
+    async def _get(self, env, path, **params):
+        async with _client(env.app) as c:
+            return await c.get(f"/observatory/layer/{path}", params=params)
+
+    async def test_the_excellent_layer_logs_its_stages_then_is_silent_from_the_cache(
+        self, env, caplog
+    ):
+        import logging
+
+        _logged_in(env)
+        caplog.set_level(logging.INFO, logger=self.LOGGER)
+        await self._get(env, "probability-excellent")
+        lines = [r.getMessage() for r in caplog.records]
+        assert len(lines) == 1 and lines[0].startswith("layer excellent computed: species=")
+        for part in ("signature=", "load=", "score=", "total=", f"cells={len(CELLS)}", "rows="):
+            assert part in lines[0]
+        await self._get(env, "probability-excellent")
+        assert len(caplog.records) == 1  # the second answer came from the cache
+
+    async def test_the_species_layer_logs_its_stages_too(self, env, caplog):
+        import logging
+
+        _logged_in(env)
+        caplog.set_level(logging.INFO, logger=self.LOGGER)
+        await self._get(env, "probability", species="esp-1")
+        (line,) = [r.getMessage() for r in caplog.records]
+        assert line.startswith("layer species computed: signature=")
+        assert "load=" in line and "score=" in line
+
+
 class TestAnswersAreRemembered:
     async def _get(self, env, path, **params):
         async with _client(env.app) as c:
