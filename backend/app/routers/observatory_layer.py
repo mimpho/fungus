@@ -30,6 +30,7 @@ from app.services.layer_probability import (
 from app.services.layer_rain import DEFAULT_RAIN_WINDOW, history_since, rain_layer
 from app.services.layer_temperature import history_since as temperature_since
 from app.services.layer_temperature import temperature_layer
+from app.services.layer_timing import Stages
 from app.services.layer_wind import history_since as wind_since
 from app.services.layer_wind import wind_layer
 from app.services.meteo_weeks import (
@@ -106,20 +107,24 @@ async def probability_layer(
     row = await db.get(Species, species)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Unknown species {species!r}")
+    stages = Stages("species")
     today = _today()
     record = SpeciesRecord.from_row(row)
-    key = ("species", today, on, await store.data_signature(), record)
+    signature = await store.data_signature()
+    stages.mark("signature")
+    key = ("species", today, on, signature, record)
     if (cached := layer_cache.answers.get(key)) is not None:
         return cached
     stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
     cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+    stages.mark("load")
     # ~420 cells of pure arithmetic: off the event loop so other requests keep answering
-    return layer_cache.answers.put(
-        key,
-        await asyncio.to_thread(
-            species_layer, cells, today, record, on, forecast_fresh_since(today)
-        ),
+    answer = await asyncio.to_thread(
+        species_layer, cells, today, record, on, forecast_fresh_since(today)
     )
+    stages.mark("score")
+    stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored))
+    return layer_cache.answers.put(key, answer)
 
 
 @router.get("/probability-excellent")
@@ -133,19 +138,24 @@ async def probability_excellent_layer(
     each pixel, the species that grow there (altitude, forest and soil judged per pixel). One
     pass shares the part of the model that does not depend on the species, so all of them cost
     little more than one. Answers are remembered while the stored data does not change."""
+    stages = Stages("excellent")
     species = await excellent_species(db)
+    stages.mark("species")
     today = _today()
-    key = ("excellent", today, on, await store.data_signature(), tuple(species))
+    signature = await store.data_signature()
+    stages.mark("signature")
+    key = ("excellent", today, on, signature, tuple(species))
     if (cached := layer_cache.answers.get(key)) is not None:
         return cached
     stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
     cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
-    return layer_cache.answers.put(
-        key,
-        await asyncio.to_thread(
-            excellent_layer, cells, today, species, on, forecast_fresh_since(today)
-        ),
+    stages.mark("load")
+    answer = await asyncio.to_thread(
+        excellent_layer, cells, today, species, on, forecast_fresh_since(today)
     )
+    stages.mark("score")
+    stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species))
+    return layer_cache.answers.put(key, answer)
 
 
 @router.get("/rain")
