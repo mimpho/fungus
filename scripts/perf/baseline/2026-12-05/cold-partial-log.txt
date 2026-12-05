@@ -1,0 +1,9 @@
+[desktop/map-default] idle 20 min so the API sleeps…
+desktop map-default        cold   dcl=918ms settle=5373ms
+desktop map-default        warm   dcl=388ms settle=4172ms
+[desktop/map-old-date] idle 20 min so the API sleeps…
+desktop map-old-date       cold   dcl=933ms settle=7586ms
+desktop map-old-date       warm   dcl=405ms settle=7801ms
+[desktop/zone-open] idle 20 min so the API sleeps…
+
+(run interrupted: the container restarted before zone-open finished; no report.md/results.json was written)
