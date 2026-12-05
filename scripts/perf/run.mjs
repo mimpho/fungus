@@ -48,14 +48,16 @@ async function measure(page, rec, scenario) {
   const steps = []
   for (const step of scenario.then ?? []) {
     rec.mark()
-    if (step.click) await page.getByRole('button', { name: step.click, exact: false }).first().click()
+    if (step.clickLabel) await page.locator(`button[aria-label^="${step.clickLabel}"]`).nth(step.nth ?? 0).click()
+    else if (step.clickText) await page.getByText(step.clickText, { exact: false }).first().click()
+    else if (step.click) await page.getByRole('button', { name: step.click, exact: false }).first().click()
     else if (step.press) {
       const slider = page.locator('[role="slider"]').nth(step.slider ?? 0)
       await slider.focus()
       await page.keyboard.press(step.press)
     } else await setQuery(page, fill(step.query))
     const r = await settle(page, rec)
-    steps.push({ query: step.click ? `click ${step.click}` : step.press ? `press ${step.press}` : fill(step.query), settleMs: r.settled ? r.settleMs : null, requests: rec.rows() })
+    steps.push({ query: step.clickLabel ? `click ${step.clickLabel}#${step.nth ?? 0}` : step.clickText ? `click ${step.clickText}` : step.click ? `click ${step.click}` : step.press ? `press ${step.press}` : fill(step.query), settleMs: r.settled ? r.settleMs : null, requests: rec.rows() })
   }
   return { status: nav?.status() ?? null, domContentLoadedMs: dcl, settleMs: first.settled ? first.settleMs : null, settled: first.settled, requests: loadRows, steps }
 }
@@ -65,6 +67,7 @@ const browser = await launch()
 try {
   for (const profile of profiles) {
     for (const scenario of runnable) {
+      if (scenario.desktopOnly && profile !== 'desktop') continue
       if (idleMin > 0 && phases.includes('cold')) {
         console.log(`[${profile}/${scenario.id}] idle ${idleMin} min so the API sleeps…`)
         await new Promise(r => setTimeout(r, idleMin * 60000))

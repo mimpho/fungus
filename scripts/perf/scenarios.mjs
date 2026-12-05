@@ -18,8 +18,8 @@ export const SCENARIOS = [
   { id: 'zone-open', auth: true, path: `/observatorio?${POINT}`, note: 'Observed zone: the point\'s six requests' },
   { id: 'zone-date', auth: true, path: `/observatorio?${POINT}`, note: 'Observed zone, then its date moved 3 times',
     then: [{ query: `${POINT}&hasta={daysAgo:3}` }, { query: `${POINT}&hasta={daysAgo:6}` }, { query: `${POINT}&hasta={daysAgo:9}` }] },
-  { id: 'zone-species', auth: true, path: `/observatorio?${POINT}`, note: 'Observed zone, then a species chosen',
-    then: [{ query: `${POINT}&seta=esp-001` }] },
+  { id: 'zone-species', auth: true, desktopOnly: true, path: `/observatorio?${POINT}`, note: 'Observed zone, then two species picked from its list (clicks)',
+    then: [{ clickLabel: 'Mirar ', nth: 0 }, { clickLabel: 'Mirar ', nth: 1 }] },
 ]
 
 /** `{daysAgo:N}` → YYYY-MM-DD, N days before today (UTC). */
