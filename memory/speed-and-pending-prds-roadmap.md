@@ -84,12 +84,23 @@ Ordered by the same balance. None is speed.
 
 **`epic/observatory-speed`, one-branch epic cut in two.** Cut 1 is only development and settings; cut 2 only if the figures say so.
 
-**Before any branch (Marcos, 30 min, no code):** items 1, 2 and 3. The figures of item 1 go into the PRD (closes Q8, helps Q4 and Q9).
+**Before any branch (Marcos, 30 min, no code):** items 2 and 3, and the access for T0 below. Item 1 (the measuring) is done by T0, not by hand; its figures go into the PRD (closes Q8, helps Q4 and Q9).
+
+**T0 — Playwright performance harness (first task, `feat/perf-harness`; decided 2026-12-05).** So Claude can measure production without Marcos relaying DevTools figures.
+- **Access it needs (Marcos, once):** this cloud environment must allow `fungus-api.onrender.com` and `fungus-ashen.vercel.app` (Network access of the environment; the first proposal was declined, so Marcos does it in settings or says so and Claude asks again); a **dedicated test account** (email and password saved as environment secrets or variables on Marcos's Mac, never in the chat or the repo); read-only use only (no saving corners, no uploads).
+- **What it builds:** `scripts/perf/` with Playwright (already installed in the cloud image; the repo pins no version). Scenarios as data, one run per scenario, results as JSON and a Markdown table (per request: start, wait, download, size; time to first paint of the layer).
+- **Phases of each scenario:** cold (wait past Render's sleep, or the first hit after a long idle), warm (same again), repeat visit (browser cache), and scrub (drag of the day bar).
+- **Profiles:** desktop 1440 × 900 and phone (375 × 812, CPU throttled 4× to stand in for a real phone; a real phone stays Marcos's check).
+- **Scenarios:** open the map with Condiciones; an old date; each of rain, temperature, wind and Hábitat; a species chosen; open a point (the six calls, cold cell and stored cell); change the point's date; change species in the zone; back to a seen date.
+- **Output rule:** every later task of the epic re-runs it and writes before/after in its plan.
+- **Limits to state:** one network path from the cloud, not Marcos's; Render's free instance varies by hour; the Open-Meteo quota is not touched (reads only, but a point in an unstored cell would spend it: use stored cells).
+- Size: M. Supervision: access once, then none.
 
 **Cut 1 — branches, in this order**
 
 | Task | Items | Claude | Supervision |
 |---|---|---|---|
+| T0 `feat/perf-harness` | 1 | M | access once |
 | T1 `fix/cell-refresh-archive-slow` (chore before the epic) | B | S | deploy + log |
 | T2 Requests and caches | 4, 5, 6, 7 | ~half a day | one deploy; a look at Timing with a scrub of the day bar |
 | T3 Warm start | 8 | S–M | one deploy; read the start-up log |
