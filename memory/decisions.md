@@ -1586,3 +1586,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** `--color-coffee-rgb` for the icons (it is another brown in light); tokens for black and white alphas (no role to retune).
 
 **Unverified:** by eye, the screens that use the changed literals, in dark and light.
+
+---
+
+## `scoring_v2` level 1 only in the map's layers; the observed zone is not a scoring problem (2026-12-05, `feat/scoring-v2-level1`)
+
+**Decision (Marcos, recommendation applied):** T4 goes alone, in its own branch from `main` and its own deploy, apart from T2 (debounce and single-flight), so the time each one saves can be told apart. Only the layer code changes (`layer_probability`, `ClimateDay.from_row`, `correct_day`, the curve tables of `_activation`); the model, its parameters and `MODEL_VERSION` do not, and the answer is byte-identical.
+
+**Why:** the profile of the layer put 47 % of the time in `from_row` and 28 % in `replace` / `correct_day`, both repeated for every elevation band of every cell. The same measurement on the observed zone (six calculation functions, 300 days, 202 species) gave 50 ms in all, so level 1 there would save about 35 ms (the species list calls `compute_v2_series` 202 times where `compute_v2_multi` exists) against a wait of 2.5–3.7 s per endpoint in the baseline. That wait is before the calculation: the cell and its rows read again by each of the six requests, Open-Meteo's elevation call (timeout 5 s, once per ~500 m bucket) and, for `species` and `snapshot`, the ICGC land cover.
+
+**Discarded:** also refactoring `_series` and the zone's endpoints now (no measurable gain); `compute_v2_multi` in `species_for_point` as a task of its own (35 ms); putting T4 in T2's branch (it would stop being «T2 alone», option A, and could not be reverted by itself).
+
+**Unverified:** equal answers on production's real data (checked with synthetic cells, 60 and 423); the time on Render's 0.1 CPU; which stage of the zone's wait weighs most, which needs `Server-Timing` per stage (cell and rows, elevation, land cover, calculation) in a deploy.
