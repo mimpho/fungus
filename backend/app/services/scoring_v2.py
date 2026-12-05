@@ -129,21 +129,25 @@ class ClimateDay:
 
         Returns None when a value the model needs is missing, so the day is treated as a gap.
         """
-        values = [getattr(row, name, None) for name in _CLIMATE_FIELDS]
-        if any(v is None for v in values) or getattr(row, "date", None) is None:
+        # Unrolled on purpose: this runs once per stored row of every cell, hundreds of
+        # thousands of times per map layer.
+        day = getattr(row, "date", None)
+        tmax = getattr(row, "temp_max_c", None)
+        tmin = getattr(row, "temp_min_c", None)
+        tavg = getattr(row, "temp_avg_c", None)
+        soil = getattr(row, "soil_temp_c", None)
+        rain = getattr(row, "precipitation_mm", None)
+        hum = getattr(row, "humidity_pct", None)
+        wind = getattr(row, "wind_kmh", None)
+        if (
+            day is None or tmax is None or tmin is None or tavg is None
+            or soil is None or rain is None or hum is None or wind is None
+        ):
             return None
-        return cls(row.date, *(float(v) for v in values))
-
-
-_CLIMATE_FIELDS = (
-    "temp_max_c",
-    "temp_min_c",
-    "temp_avg_c",
-    "soil_temp_c",
-    "precipitation_mm",
-    "humidity_pct",
-    "wind_kmh",
-)
+        return cls(
+            day, float(tmax), float(tmin), float(tavg), float(soil),
+            float(rain), float(hum), float(wind),
+        )
 
 
 @dataclass(frozen=True)
@@ -266,6 +270,12 @@ def fruiting_curve(days_since_rain: int, warm: bool) -> float:
     return 0.0
 
 
+# fruiting_curve for every lag the activation looks at (0..ACTIVATION_MAX_LAG), by warm state:
+# the same values, computed once instead of once per rain day and lag.
+_CURVE_COLD = tuple(fruiting_curve(lag, False) for lag in range(ACTIVATION_MAX_LAG + 1))
+_CURVE_WARM = tuple(fruiting_curve(lag, True) for lag in range(ACTIVATION_MAX_LAG + 1))
+
+
 def bell(x: float, optimum: float, sigma: float) -> float:
     """Gaussian bell, 100 at the optimum."""
     return 100 * math.exp(-0.5 * ((x - optimum) / sigma) ** 2)
@@ -379,7 +389,7 @@ def _activation(
                 break
             if not eff[e]:
                 continue
-            w = fruiting_curve(lag, warm[e])
+            w = (_CURVE_WARM if warm[e] else _CURVE_COLD)[lag]
             if not w:
                 continue
             alive = moist_prefix[k + 1] - moist_prefix[e + 1]  # moist days in (e, k]

@@ -150,3 +150,19 @@ Built: item 4 (debounce 300 ms in the four layer hooks), item 5 (`layer_cache.co
 - **Found, not done:** `/point/forest` is requested twice when a point opens (`PointPanel.jsx` and `ObservedZone.jsx`): item 11 / T5.
 
 **To measure after the deploy:** `node scripts/perf/run.mjs --scenario map-scrub,map-old-date --profile desktop` and compare with the baseline (31–43 s per date, queued).
+
+## 9. T4 and the stage timing, measured in production (2026-12-05)
+
+**T4** (`scoring_v2` level 1, #229, deployed 14:06): the layer reads and windows each cell's days once and shifts them per band. On Claude's machine, with the local database's real data (426 cells, 64,752 rows, 36 excellent species, a date 40 days back): scoring 3.13 s → 1.68 s, same answer (same hash). The profile after it puts most of the rest in `_series` (54,238 calls, one per species and band, rebuilding lists that do not depend on the species): a level 1b is possible (~1.3×) and not done.
+
+**Stage timing** (#230): one log line per real computation. First lines from Render:
+
+| Case | species | signature | load | score | total |
+|---|---|---|---|---|---|
+| One date asked alone | 0.5 s | 2.0 s | 3.5 s | **23.2 s** | 29.2 s |
+| Second, overlapping the third | 0.2 s | 0.2 s | 3.0 s | 30.1 s | 33.6 s |
+| Third, overlapping the second | 1.0 s | 0.8 s | **23.9 s** | 25.8 s | 51.5 s |
+
+**Findings:** (1) scoring is ~80 % of a layer on Render; reading the 64,872 rows from Supabase is ~12 %, so the database is not the cost. (2) T4 gave about 10 % there (31 s before, 29 s now), not 1.9×: Render's core is not just «slower», it does not scale the same; not explained. (3) **Concurrency is what hurts:** with two scoring threads the single throttled core leaves nothing for the event loop, and `load` went 3 → 24 s with the query unchanged; the browser's cancelled requests are still worked out by the server (the 4th request of the scrub took 52 s). T2 (one scoring layer at a time, a gone client dropped) answers exactly that, and its log line adds `queue=`. (4) Level 1b would take the alone case to ~17 s: not seconds. T3 (warm the default date) and item 13 (stored answers for final dates) are the levers that reach seconds.
+
+**Also measured:** the harness's «cold» runs of that day were all against an awake server (first `/health` 322–775 ms); a layer already in the server's memory answers in 1–2.4 s, so what is slow is the computation, not the sending (75 KB, brotli). The same date asked twice is served from memory until the server restarts.

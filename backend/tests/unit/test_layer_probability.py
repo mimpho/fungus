@@ -14,11 +14,15 @@ from app.services.layer_probability import (
     BAND_SPREAD_M,
     BAND_STEP_M,
     CellClimate,
+    _cell_window,
+    _score_at,
     band_elevations,
     excellent_layer,
     history_start,
+    scores_at_many,
     species_layer,
 )
+from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
 from app.services.scoring_v2 import round_half_up
 from tests.unit.test_point_series import TODAY, _rows
@@ -372,6 +376,29 @@ class TestExcellent:
         assert excellent_layer([], TODAY, [_sp()])["cells"] == []
 
 
+class TestPreparedOncePerCell:
+    """A cell's days are read and windowed once and shifted per band (T4): the same numbers as
+    preparing the climate again for every band."""
+
+    @pytest.mark.parametrize("offset", [-40, -1, 0, 3])
+    def test_the_prepared_window_gives_the_scores_of_preparing_each_band(self, offset):
+        from app.services.forecast_window import forecast_limit
+
+        cell = _cell("a", 41.6, 2.0, elevation=900.0)
+        ref = TODAY + timedelta(days=offset)
+        prepared = prepare_climate(cell.rows, TODAY, cell.elevation_m, None, forecast_limit(TODAY))
+        window = _cell_window(prepared, ref)
+        species = [_sp(), _sp(id="b", temp_opt_c=9.0, temp_min_c=2.0, temp_max_c=16.0)]
+        for e in [cell.elevation_m, *band_elevations(cell.elevation_m)]:
+            assert scores_at_many(cell, TODAY, species, ref, e, [True, True], None, window) \
+                == scores_at_many(cell, TODAY, species, ref, e, [True, True])
+            assert _score_at(cell, TODAY, species[0], ref, e, None, window) \
+                == _score_at(cell, TODAY, species[0], ref, e)
+
+    def test_a_cell_with_no_usable_days_has_no_window(self):
+        assert _cell_window(None, TODAY) is None
+
+
 class TestExcellentEndpoint:
     async def test_it_needs_a_login(self, env):
         async with _client(env.app) as c:
@@ -385,6 +412,41 @@ class TestExcellentEndpoint:
         body = r.json()
         assert r.status_code == 200 and [s["id"] for s in body["species"]] == ["esp-1"]
         assert len(body["cells"]) == len(CELLS) and body["date"] == REF.isoformat()
+
+
+class TestLayersLogOncePerComputation:
+    """One log line with the stages of a real computation, none when the cache answers."""
+
+    LOGGER = "app.services.layer_timing"
+
+    async def _get(self, env, path, **params):
+        async with _client(env.app) as c:
+            return await c.get(f"/observatory/layer/{path}", params=params)
+
+    async def test_the_excellent_layer_logs_its_stages_then_is_silent_from_the_cache(
+        self, env, caplog
+    ):
+        import logging
+
+        _logged_in(env)
+        caplog.set_level(logging.INFO, logger=self.LOGGER)
+        await self._get(env, "probability-excellent")
+        lines = [r.getMessage() for r in caplog.records]
+        assert len(lines) == 1 and lines[0].startswith("layer excellent computed: species=")
+        for part in ("signature=", "load=", "score=", "total=", f"cells={len(CELLS)}", "rows="):
+            assert part in lines[0]
+        await self._get(env, "probability-excellent")
+        assert len(caplog.records) == 1  # the second answer came from the cache
+
+    async def test_the_species_layer_logs_its_stages_too(self, env, caplog):
+        import logging
+
+        _logged_in(env)
+        caplog.set_level(logging.INFO, logger=self.LOGGER)
+        await self._get(env, "probability", species="esp-1")
+        (line,) = [r.getMessage() for r in caplog.records]
+        assert line.startswith("layer species computed: signature=")
+        assert "load=" in line and "score=" in line
 
 
 class TestAnswersAreRemembered:

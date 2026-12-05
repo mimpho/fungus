@@ -19,6 +19,7 @@ from typing import Any
 
 from app.services.altitude_fit import altitude_fit, zone_band
 from app.services.cell_discovery import Grid, build_grid
+from app.services.elevation_correction import correct_days, elevation_delta_m
 from app.services.forecast_window import FORECAST_LAYER_DAYS as FORECAST_LAYER_DAYS
 from app.services.forecast_window import FORECAST_MAX_AGE_DAYS as FORECAST_MAX_AGE_DAYS
 from app.services.forecast_window import forecast_fresh_since as forecast_fresh_since
@@ -105,6 +106,20 @@ def _prepare(
     return prepare_climate(c.rows, today, c.elevation_m, elevation_m, until, fresh_since)
 
 
+def _cell_window(prepared, ref: date) -> list | None:
+    """The days of a cell's prepared climate (at its own elevation) that the model reads for the
+    date `ref`. Done once per cell: every elevation band of the cell shifts the same days."""
+    if prepared is None:
+        return None
+    start = ref - timedelta(days=V2_WINDOW_DAYS)
+    return [d for d in prepared[0] if start <= d.date <= ref]
+
+
+def _at_elevation(c: CellClimate, window: list, elevation_m: float) -> list:
+    """The cell's window seen from `elevation_m` (the same days when it is the cell's own)."""
+    return correct_days(window, elevation_delta_m(elevation_m, c.elevation_m))
+
+
 def _score_at(
     c: CellClimate,
     today: date,
@@ -112,18 +127,26 @@ def _score_at(
     ref: date,
     elevation_m: float,
     fresh_since: datetime | None = None,
+    window: list | None = None,
 ) -> tuple[int | None, bool]:
     """Score of the species in the cell's climate seen from `elevation_m`, and whether the
-    species reaches that altitude at all. (None, True) when there is no model answer."""
+    species reaches that altitude at all. (None, True) when there is no model answer.
+
+    `window` is the cell's `_cell_window` when the caller has it; without it the climate is
+    prepared here (the same answer, slower when asked for many bands)."""
     fit = altitude_fit(zone_band(round(elevation_m), None, None),
                        sp.elevation_min_m, sp.elevation_max_m)
     if not fit.compatible:
         return None, False
-    prepared = _prepare(c, today, elevation_m, ref, fresh_since)
-    if prepared is None:
-        return None, True
-    corrected, elevation = prepared
-    window = [d for d in corrected if ref - timedelta(days=V2_WINDOW_DAYS) <= d.date <= ref]
+    if window is None:
+        prepared = _prepare(c, today, elevation_m, ref, fresh_since)
+        if prepared is None:
+            return None, True
+        corrected, elevation = prepared
+        window = [d for d in corrected if ref - timedelta(days=V2_WINDOW_DAYS) <= d.date <= ref]
+    else:
+        corrected, elevation = _at_elevation(c, window, elevation_m), elevation_m
+        window = corrected
     series = compute_v2_series(window, elevation, sp.params, output_from=ref)
     if not series or series[-1].date != ref:
         return None, True
@@ -171,11 +194,12 @@ def species_layer(
         if prepared[c.id] is None or not in_season:
             out.append(cell_dict(c, grid, status="no_data", score=None, bands=[]))
             continue
-        score, reaches = _score_at(c, today, sp, ref, c.elevation_m, fresh_since)
+        window = _cell_window(prepared[c.id], ref)
+        score, reaches = _score_at(c, today, sp, ref, c.elevation_m, fresh_since, window)
         status = "scored" if score is not None else ("altitude" if not reaches else "no_data")
         bands = []
         for e in band_elevations(c.elevation_m):
-            band_score, _ = _score_at(c, today, sp, ref, e, fresh_since)
+            band_score, _ = _score_at(c, today, sp, ref, e, fresh_since, window)
             if band_score is not None:
                 bands.append([e, band_score])
         out.append(cell_dict(c, grid, status=status, score=score, bands=bands))
@@ -213,10 +237,11 @@ def scores_at_many(
     elevation_m: float,
     in_season: Sequence[bool],
     fresh_since: datetime | None = None,
+    window: list | None = None,
 ) -> list[int | None]:
     """`_score_at` for several species at one elevation: one climate preparation and one pass
     over the part of the model that does not depend on the species. None for each species that
-    does not reach the elevation, is out of season or has no answer."""
+    does not reach the elevation, is out of season or has no answer. `window` as in `_score_at`."""
     out: list[int | None] = [None] * len(species)
     band = zone_band(round(elevation_m), None, None)
     fits = {
@@ -224,12 +249,17 @@ def scores_at_many(
         for i, sp in enumerate(species) if in_season[i]
     }
     todo = [i for i, fit in fits.items() if fit.compatible]
-    prepared = _prepare(c, today, elevation_m, ref, fresh_since) if todo else None
-    if prepared is None:
+    if not todo:
         return out
-    corrected, elevation = prepared
-    window = [d for d in corrected if ref - timedelta(days=V2_WINDOW_DAYS) <= d.date <= ref]
-    series = compute_v2_multi(window, elevation, [species[i].params for i in todo], output_from=ref)
+    if window is None:
+        prepared = _prepare(c, today, elevation_m, ref, fresh_since)
+        if prepared is None:
+            return out
+        corrected, elevation = prepared
+        days = [d for d in corrected if ref - timedelta(days=V2_WINDOW_DAYS) <= d.date <= ref]
+    else:
+        days, elevation = _at_elevation(c, window, elevation_m), elevation_m
+    series = compute_v2_multi(days, elevation, [species[i].params for i in todo], output_from=ref)
     for i, rows in zip(todo, series, strict=True):
         if rows and rows[-1].date == ref:
             out[i] = min(100, round_half_up(rows[-1].score * fits[i].score_factor))
@@ -265,10 +295,11 @@ def excellent_layer(
         if prepared[c.id] is None or not any(in_season):
             out.append(cell_dict(c, grid, status="no_data", score=none, bands=[]))
             continue
-        mean = scores_at_many(c, today, species, ref, c.elevation_m, in_season, fresh_since)
+        window = _cell_window(prepared[c.id], ref)
+        mean = scores_at_many(c, today, species, ref, c.elevation_m, in_season, fresh_since, window)
         bands = []
         for e in band_elevations(c.elevation_m):
-            scores = scores_at_many(c, today, species, ref, e, in_season, fresh_since)
+            scores = scores_at_many(c, today, species, ref, e, in_season, fresh_since, window)
             if any(v is not None for v in scores):
                 bands.append([e, scores])
         status = "scored" if any(v is not None for v in mean) else (
