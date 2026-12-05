@@ -7,7 +7,6 @@ by the elevation difference. Rain and wind are not altitude-corrected: at cell s
 a regional value, and the user is told so.
 """
 from collections.abc import Iterable
-from dataclasses import replace
 
 from app.services.scoring_v2 import ClimateDay
 
@@ -28,13 +27,18 @@ def correct_day(day: ClimateDay, delta_m: float) -> ClimateDay:
         return day
     dt = TEMP_LAPSE_C_PER_100M * delta_m / 100
     dh = HUMIDITY_PTS_PER_100M * delta_m / 100
-    return replace(
-        day,
-        temp_max_c=day.temp_max_c - dt,
-        temp_min_c=day.temp_min_c - dt,
-        temp_avg_c=day.temp_avg_c - dt,
-        soil_temp_c=day.soil_temp_c - dt,
-        humidity_pct=min(100.0, max(0.0, day.humidity_pct - dh)),
+    # Built directly: `dataclasses.replace` costs several times more and this runs for every day
+    # of every cell at every elevation band of a map layer. Keep the fields in step with ClimateDay.
+    return ClimateDay(
+        day.date,
+        day.temp_max_c - dt,
+        day.temp_min_c - dt,
+        day.temp_avg_c - dt,
+        day.soil_temp_c - dt,
+        day.precipitation_mm,
+        min(100.0, max(0.0, day.humidity_pct - dh)),
+        day.wind_kmh,
+        day.filled,
     )
 
 
