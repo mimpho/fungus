@@ -197,6 +197,10 @@ Everything else was tried on a real device (Marcos, 2026-11-26). Marcos has no i
 
 In `src/pages/Dashboard.jsx` the name's column has no `min-w-0`, so `truncate` cannot cut it. Probable fix: add it, a `gap-3` between the two columns and `shrink-0` on the score. Read from the code, not reproduced in the browser.
 
+## 🟡 Sign-up: a rejected password shows «No se ha podido conectar» (found 2026-12-05)
+
+Marcos registered the perf test account with a password under 8 characters. The API answered 422 with `msg: "Value error, Password must be at least 8 characters"` (`loc: ["body","password"]`), and the form said «No se ha podido conectar. Comprueba tu conexión.» (screenshot in the session). **Cause, read from the code, not reproduced:** FastAPI's 422 puts a **list** in `detail`; `apiRegister` does `throw new Error(data.detail ?? …)`, so the message becomes `[object Object]`, `translateApiError` (`src/services/authService.js`) finds no match and falls back to `t.errRed`, the network message. The same happens in `apiLogin` and the reset-password call, and for any field error. **Fix, small (`fix/auth-validation-errors`):** (1) when `detail` is an array, read `detail[0].loc` and `type` and show an own message per rule («La contraseña debe tener al menos 8 caracteres», in ES/CA/EN; the server's text stays English); (2) show the rule under the password field before sending (the 8 characters, as `PasswordField` or the form decides); (3) keep `errRed` only for a real network failure; (4) a test of `translateApiError` with a 422 list. Check the register, login, reset and the Google-only paths.
+
 ## 🟡 Password recovery — to check after the deploy (`feat/password-reset`, 2026-11-25)
 
 Built and unit-tested (decision in `decisions.md`, same date). Marcos, after the deploy:
