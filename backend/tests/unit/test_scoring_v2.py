@@ -503,3 +503,28 @@ def test_fit_parts_multiply_the_score_and_the_default_is_the_climate_alone():
     assert fitted.score == pytest.approx(plain.score * 0.25, abs=1)
     assert SpeciesParams(8, 14, 20).fit_factor == 1.0
     assert fitted.factors.fit == pytest.approx(0.25) and plain.factors.fit == 1.0
+
+
+class TestSpeedUpsKeepTheNumbers:
+    def test_the_curve_tables_hold_fruiting_curve_for_every_lag(self):
+        from app.services.scoring_v2 import _CURVE_COLD, _CURVE_WARM
+
+        assert len(_CURVE_COLD) == len(_CURVE_WARM) == 36
+        for lag in range(36):
+            assert _CURVE_COLD[lag] == fruiting_curve(lag, False)
+            assert _CURVE_WARM[lag] == fruiting_curve(lag, True)
+
+    def test_from_row_turns_numbers_into_floats_and_a_missing_value_into_a_gap(self):
+        from types import SimpleNamespace
+
+        row = dict(
+            date=date(2026, 10, 1), temp_max_c=20, temp_min_c=8, temp_avg_c=14, soil_temp_c=13,
+            precipitation_mm=4, humidity_pct=70, wind_kmh=12,
+        )
+        day = ClimateDay.from_row(SimpleNamespace(**row))
+        assert day == ClimateDay(date(2026, 10, 1), 20.0, 8.0, 14.0, 13.0, 4.0, 70.0, 12.0)
+        assert all(type(getattr(day, k)) is float for k in row if k != "date")
+        for missing in row:
+            assert ClimateDay.from_row(SimpleNamespace(**{**row, missing: None})) is None
+        no_wind = {k: v for k, v in row.items() if k != "wind_kmh"}
+        assert ClimateDay.from_row(SimpleNamespace(**no_wind)) is None

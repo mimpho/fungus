@@ -74,3 +74,22 @@ class TestDelta:
     def test_unknown_elevation_means_no_correction(self):
         assert elevation_delta_m(None, 667) == 0.0
         assert elevation_delta_m(1380, None) == 0.0
+
+
+class TestSameAsReplace:
+    """`correct_day` builds the day directly (faster than `dataclasses.replace`): same result."""
+
+    @pytest.mark.parametrize("delta", [-700, -35.5, 0, 120, 2500])
+    @pytest.mark.parametrize("humidity", [0.0, 3.0, 70.0, 99.5])
+    def test_it_matches_replace_field_by_field(self, delta, humidity):
+        from dataclasses import replace
+
+        day = _day(humidity_pct=humidity, filled=True)
+        dt, dh = 0.65 * delta / 100, 0.13 * delta / 100
+        expected = day if delta == 0 else replace(
+            day,
+            temp_max_c=day.temp_max_c - dt, temp_min_c=day.temp_min_c - dt,
+            temp_avg_c=day.temp_avg_c - dt, soil_temp_c=day.soil_temp_c - dt,
+            humidity_pct=min(100.0, max(0.0, day.humidity_pct - dh)),
+        )
+        assert correct_day(day, delta) == expected

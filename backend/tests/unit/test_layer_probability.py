@@ -14,11 +14,15 @@ from app.services.layer_probability import (
     BAND_SPREAD_M,
     BAND_STEP_M,
     CellClimate,
+    _cell_window,
+    _score_at,
     band_elevations,
     excellent_layer,
     history_start,
+    scores_at_many,
     species_layer,
 )
+from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
 from app.services.scoring_v2 import round_half_up
 from tests.unit.test_point_series import TODAY, _rows
@@ -370,6 +374,29 @@ class TestExcellent:
     def test_without_species_or_cells_it_is_empty_not_an_error(self):
         assert excellent_layer(CELLS, TODAY, [])["species"] == []
         assert excellent_layer([], TODAY, [_sp()])["cells"] == []
+
+
+class TestPreparedOncePerCell:
+    """A cell's days are read and windowed once and shifted per band (T4): the same numbers as
+    preparing the climate again for every band."""
+
+    @pytest.mark.parametrize("offset", [-40, -1, 0, 3])
+    def test_the_prepared_window_gives_the_scores_of_preparing_each_band(self, offset):
+        from app.services.forecast_window import forecast_limit
+
+        cell = _cell("a", 41.6, 2.0, elevation=900.0)
+        ref = TODAY + timedelta(days=offset)
+        prepared = prepare_climate(cell.rows, TODAY, cell.elevation_m, None, forecast_limit(TODAY))
+        window = _cell_window(prepared, ref)
+        species = [_sp(), _sp(id="b", temp_opt_c=9.0, temp_min_c=2.0, temp_max_c=16.0)]
+        for e in [cell.elevation_m, *band_elevations(cell.elevation_m)]:
+            assert scores_at_many(cell, TODAY, species, ref, e, [True, True], None, window) \
+                == scores_at_many(cell, TODAY, species, ref, e, [True, True])
+            assert _score_at(cell, TODAY, species[0], ref, e, None, window) \
+                == _score_at(cell, TODAY, species[0], ref, e)
+
+    def test_a_cell_with_no_usable_days_has_no_window(self):
+        assert _cell_window(None, TODAY) is None
 
 
 class TestExcellentEndpoint:

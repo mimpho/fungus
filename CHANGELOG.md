@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — faster `scoring_v2` for the map's layers (2026-12-05, `feat/scoring-v2-level1`, T4 of the speed epic)
+
+- **Same model, same numbers, about 2.8× less time per layer.** A cell's days are read and windowed once per layer and only shifted (temperatures and humidity) for each elevation band, instead of being read from the stored rows again for every band. `ClimateDay.from_row` has no generator, `correct_day` builds the day directly instead of `dataclasses.replace`, and `_activation` reads the fruiting curve from two tables computed once.
+- **Measured on 2026-12-05** (Claude's machine, synthetic cells with gaps and forecast, 5 species, 3 dates): 423 cells 7.04 s → 2.54 s; 60 cells 0.98 s → 0.36 s; the answers are byte-identical to `HEAD`'s. Render's 0.1 CPU is not measured: to check after the deploy with `map-old-date` on dates the server does not have in memory.
+- **Not touched:** the observed zone. Its six endpoints use 50 ms of calculation together (44 ms the species list), so its 2.5–3.7 s are waiting (cell and rows, elevation, land cover), not scoring: see `decisions.md`, same date.
+- **Tests:** 27 new ones (prepared window against preparing every band, past, today and forecast dates; `correct_day` against `replace`; curve tables; `from_row`). No migration, no endpoint change, no new setting.
+
 ### Epic summary — corner content, `feat/corner-field-data` (2026-12-04, v7.11.0)
 
 - **A corner is now written like a short article:** a markdown description (10,000 characters; titles, lists, tables, links, a highlighted «Bloque»), up to 15 photos, a description on each photo, photos placed inside the text (full width, left or right), a header photo with the title over it, and its own labels («etiquetas»).
