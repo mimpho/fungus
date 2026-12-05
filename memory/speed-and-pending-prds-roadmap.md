@@ -118,3 +118,23 @@ Rough total **2–3 working days of Claude** and **three or four deploys**, no m
 - No production figure exists. Every «gain» is an estimate from local measurements and from reading the code.
 - The six point endpoints were read in their routers, not profiled: items 10–12 are hypotheses until item 1 is done.
 - The PRD's open questions (1–9) are Marcos's; this file only marks which items need which answer: Q1–Q3 and Q5 for item 13, Q4 and Q9 for items 2 and 17, Q6 for item 9 (here proposed inside the epic).
+
+## 7. T0 as built and the baseline of 2026-12-05
+
+Harness in `scripts/perf/` (`feat/perf-harness`; see its README). Baseline in `scripts/perf/baseline/2026-12-05/` (`full-*` all scenarios, desktop and phone with CPU 4×; `scrub-*` the day bar moved back five days). Run from the cloud container, API awake, production as of that day.
+
+| Scenario (desktop) | Cold (first of the day on the server) | Warm | Repeat (browser cache) |
+|---|---|---|---|
+| `/health` | 0.7 s | 0.7 s | 0.05 s |
+| Condiciones, default date | **36 s** the very first time, then 4–5 s | 4.7 s | 4.0 s |
+| Rain / temperature / wind | 3.8 / 3.8 / 2.8 s | 2.2 / 1.7 / 1.9 s | 1.3 / 1.4 / 1.5 s |
+| Date 40 days ago | **31 s** | **71 s** | 5.5 s |
+| Day bar, five days back | **31–43 s per date**, queued | 0.5 s per date | 0 s |
+| Observed zone, open a point | 6.2 s (phone 11–14 s) | 6.7 s | 4.5 s |
+| Observed zone, change date | 2.2 s per step | 2.2 s | 1.7 s |
+
+**Findings:** (1) the cost is `scoring_v2` on Render: one date ≈ 31 s there against ≈ 5 s on Claude's machine; the server's memory cache turns 31 s into 0.5 s, so items 8 and 13 pay most. (2) `forest-raster` is 13 MB and `substrate-raster` 3.5 MB, **uncompressed**: the check of v7.2.0 is answered, option C of `decisions.md` applies. (3) Opening a point sends six requests at once; `species` 3.7 s, `calendar` 2.7 s, `series` 2.7 s, `snapshot` 2.5 s; `/point/forest` is requested **twice**. (4) On the throttled phone the map and the zone take 6–14 s: part of it looks like painting in the browser (a stand-in, not a real phone).
+
+**Limits and open points:** the server's cache survives between runs, so later «cold» numbers are not cold; a true cold start needs `--idle-wait 20` (not run: `/health` was always awake). `zone-species` does not trigger requests (the URL does not drive the species): to rewrite with clicks. The numbers come from the cloud container's network.
+
+**Next:** real cold run; fix `zone-species`; then T1 onwards. The account is `FUNGUS_PERF_EMAIL` / `FUNGUS_PERF_PASSWORD` in the environment (cloud) or the shell (a Mac).
