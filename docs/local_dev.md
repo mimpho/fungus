@@ -149,3 +149,10 @@ pytest
 # Lint
 ruff check app/
 ```
+
+
+---
+
+## Front end against production or local (no `.env.local` edits)
+
+`npm run dev:prod` serves the front end against the production API (`https://fungus-api.onrender.com/api/v1`); `npm run dev:local` against `http://localhost:8000/api/v1`. A variable set on the command line wins over `.env.local`, so the file can stay without `VITE_API_BASE` (then `npm run dev` uses production, the default of `apiService.js`). With `dev:prod` it is real data: use the dedicated test account (see `scripts/perf/README.md`) and read, never save or upload. Mac and Linux shells only.

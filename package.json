@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:prod": "VITE_API_BASE=https://fungus-api.onrender.com/api/v1 vite",
+    "dev:local": "VITE_API_BASE=http://localhost:8000/api/v1 vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
