@@ -7,6 +7,7 @@
       "Bash(git branch --show-current)",
       "Bash(git fetch:*)",
       "Bash(npm run build)",
+      "Bash(cp .claude/settings.local.json .claude/settings.local.json.bak)",
       "Bash(node scripts/perf/run.mjs:*)"
     ]
   }
