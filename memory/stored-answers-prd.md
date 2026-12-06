@@ -32,7 +32,7 @@ A map layer costs seconds of CPU to compute (the excellent edibles ~18 s, one sp
 | **4. Read path** | `_scored_once`: memory → table → compute. A hit in the table is put in memory too. A computed final answer is written to the table (after the response, so it does not delay it). `max_date`, `clamped`, `basis` (they depend on today) are **added when reading**, not stored. Served with the same JSON as now. |
 | **5. Latest-slot for the default date** | The default date (last day with data, not final) is also stored, in a slot **replaced** each time the data signature changes. That survives a restart or a deploy: the first visit of the day reads it instead of computing. Only one such row per layer and species. |
 | **6. Excellent edibles precomputed** | After the nightly refresh the T3 warm start computes the default date's excellent layer (already does); now it also stores it (item 5). The backfill (7) fills the rest of the day bar. |
-| **7. Backfill** | A script that asks the API for each date of the day bar's ~26 weeks, one at a time and oldest-first-or-newest-first as configured; each request computes and stores through the normal path. Run from the Mac against production, in the background, never during the 00:00–01:00 UTC refresh. No new endpoint. |
+| **7. Backfill** | A script that asks the API for each date of every date the data has (`--from`/`--to`, default the whole stored history), one at a time and oldest-first-or-newest-first as configured; each request computes and stores through the normal path. Run from the Mac against production, in the background, never during the 00:00–01:00 UTC refresh. No new endpoint. |
 | **8. Species on demand, with a cap** | A single species is stored the first time someone asks for a final date. The table has a size cap (below); beyond it the rows with the oldest `last_used_at` are deleted. `last_used_at` is updated at most once a day per row. |
 
 ### Out — explicitly excluded
@@ -77,7 +77,7 @@ A map layer costs seconds of CPU to compute (the excellent edibles ~18 s, one sp
 | # | Question | Owner | Answer |
 |---|---|---|---|
 | 1 | Cap of the table: proposed **60 MB** for lazy species (about 10,000 species-days at ~6 KB), plus ~10 MB for the excellent ones. Leaves 400 MB free of the 500. | Marcos | ⬜ Pending (default 60 MB if not answered) |
-| 2 | How far back the backfill goes: the day bar's ~26 weeks (~5 MB for the excellent) or the whole stored history since 2026-01-29 (~8 MB). | Marcos | ⬜ Pending (proposed: 26 weeks, then extend if used) |
+| 2 | How far back the backfill goes. **Marcos, 2026-12-06: the idea is to look at all of 2025 to compare one season with another**, so not only the day bar's 26 weeks: the backfill covers **everything the data has** (today from 2026-01-29; from 2025 once `python -m scripts.ingest_cells backfill` is run, see `pending.md` «Weather history of previous years»). The design is date-agnostic (the key is by date), so nothing changes; only the size: ~680 days (2025 + 2026) × ~27 KB ≈ 18 MB for the excellent edibles, which are outside the cap. One species over two seasons ≈ 700 × ~6 KB ≈ 4 MB. | Marcos | ✅ Decided: all the data there is; the 2025 data must be loaded first (separate task) |
 | 3 | Check that nothing else the layer reads is left out of the key (forest and substrate weights are applied on the client; the layer reads cells, climate rows and species fields). | Claude, task S2 | ⬜ Pending |
 | 4 | How the key hash handles the window the layer reads (date − 107 days to date, plus the recent days for `max_date`): which rows exactly enter the fingerprint. | Claude, task S2 | ⬜ Pending |
 
@@ -88,7 +88,7 @@ A map layer costs seconds of CPU to compute (the excellent edibles ~18 s, one sp
 - The table arrives by Alembic and applies on production's start-up (`ENVIRONMENT=production`). Any manual SQL is Marcos's.
 - On the first deploy the table is empty: everything computes as today and fills as it is asked. The backfill (item 7) is run by Marcos or Claude on his go-ahead, one request at a time, outside the 00:00–01:00 UTC window.
 - Measure on Render with the harness: `map-default` cold after a forced restart, `map-old-date` and `map-scrub`, before and after (baseline: first load 24.8 s before cut 2; 6.8 s after cut 2 with a warm API; scrub 31–43 s per date).
-- Watch the table size after the backfill (expected ~5 MB for the excellent) and write it in `pending.md`. Read-only aggregates through the Supabase connector are allowed for this (`CLAUDE.md`).
+- Watch the table size after the backfill (expected ~5 MB for 26 weeks, ~18 MB with 2025 and 2026) and write it in `pending.md`. Read-only aggregates through the Supabase connector are allowed for this (`CLAUDE.md`).
 
 ---
 
