@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Stored layer answers, S1 — the table and its store, `feat/stored-answers` (2026-12-06)
+
+- **Migration 029, table `layer_answers`:** one row per layer (`excellent` or `species`), species id (null for the excellent set), date scored and key hash, with the answer's JSON gzip-compressed in a `bytea` column, its size, `final`, `created_at` and `last_used_at`. Unique on the four key columns with `NULLS NOT DISTINCT` (the excellent set has no species id), a check that only the excellent set has a null species, an index on `last_used_at`, row level security on. A cache: it starts empty and can be emptied. Applied by the deploy at start-up, no manual SQL.
+- **`services/layer_answer_store.py`:** `get`, `put` (insert or replace), `total_bytes`, `evict_to` (deletes the least recently used rows of the species layer until it fits; the excellent set is outside the cap) and a `last_used_at` written at most once a day per row. The gzip header is pinned, so the same answer is always the same bytes; a NaN is refused; an unreadable row reads as a miss.
+- Nothing reads or writes the table yet: the read path is S3. No endpoint, no behaviour change.
+- Tests: `test_layer_answer_store.py` (codec, touch rule, model, migration, SQL). Also run against a throwaway local Postgres 16 (migration up and down, one row for the excellent set, the check, touch after exactly a day, eviction order), which caught a boundary slip in the touch guard (`<` against `<=`).
+
 ### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
 
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.

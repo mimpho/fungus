@@ -12,7 +12,7 @@ One branch, `feat/stored-answers`, from `main`. Commits per task, code then docs
 | Stage | State |
 |---|---|
 | 0 · PRD and plan | 🟡 2026-12-06 |
-| S1 · Table and store | ⬜ |
+| S1 · Table and store | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
 | S2 · Final-date rule and key | ⬜ |
 | S3 · Read path (memory → table → compute) | ⬜ |
 | S4 · Cap, eviction and latest-slot | ⬜ |
@@ -46,6 +46,8 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 - Migration `029_layer_answers.py` (Alembic) and model `LayerAnswer`: `id`, `layer` (`excellent`|`species`), `species_id` (nullable), `answer_date` (the date scored), `model_version`, `key_hash` (text), `payload` (`bytea`, gzip JSON), `size_bytes`, `final` (bool), `created_at`, `last_used_at`. Unique `(layer, species_id, answer_date, key_hash)`; index on `last_used_at`.
 - `services/layer_answer_store.py`: `get(layer, species_id, date, key_hash) -> dict | None`, `put(...)`, `touch` (once a day per row), `total_bytes()`, `evict_to(limit)`. Compress with gzip level 6; decode returns the dict.
 - Tests: round trip byte for byte, unique key, touch only after a day, eviction order.
+
+**As built (2026-12-06):** `app/models/layer_answer.py`, `migrations/versions/029_layer_answers.py`, `app/services/layer_answer_store.py`, `tests/unit/test_layer_answer_store.py`. Unique constraint `NULLS NOT DISTINCT` (Supabase is Postgres 17) and a check that `species_id` is null only for `excellent`. Eviction is one `DELETE` with a running sum over the layer's rows ordered by last use, newest first. The touch guard in SQL repeats the Python rule (`<=`, exactly a day old is touched). The store has no tests against a database in the repo (`tests/unit` is DB-free; a `tests/integration/` folder would make the CI integration job strict, not decided).
 
 ### S2 · Final-date rule and key (TDD)
 
