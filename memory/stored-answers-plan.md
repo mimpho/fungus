@@ -1,0 +1,90 @@
+# Plan — Stored layer answers (`feat/stored-answers`)
+
+> Technical plan of [`stored-answers-prd.md`](stored-answers-prd.md). Written 2026-12-06 from the code (`routers/observatory_layer.py`, `services/layer_cache.py`, `services/cell_store.py`, `services/layer_warmup.py`, `services/forecast_window.py`).
+> **Status: 🟡 draft, waiting for Marcos on the two open questions of the PRD (cap, backfill depth). The defaults below apply if he does not answer.**
+
+---
+
+## Branch, order and state
+
+One branch, `feat/stored-answers`, from `main`. Commits per task, code then docs, squash into `main`. Each stage leaves the app working and the tests passing (`npm run build` and the unit suite) before its commit.
+
+| Stage | State |
+|---|---|
+| 0 · PRD and plan | 🟡 2026-12-06 |
+| S1 · Table and store | ⬜ |
+| S2 · Final-date rule and key | ⬜ |
+| S3 · Read path (memory → table → compute) | ⬜ |
+| S4 · Cap, eviction and latest-slot | ⬜ |
+| S5 · Warm start stores; restart check | ⬜ |
+| S6 · Backfill script, measurement, docs | ⬜ |
+
+Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in production.
+
+---
+
+## Found while reading the code
+
+| Finding | Effect on the plan |
+|---|---|
+| The keys are `("excellent", today, on, signature, tuple(species))` and `("species", today, on, signature, record)`; `signature = store.data_signature()` is global (cell count, latest `refreshed_at`, `loaded_to`, latest `fetched_at`, forecast signature). | It changes every night, so it cannot key a final answer. S2 builds a per-date fingerprint instead. |
+| `_scored_once(key, request, compute)` wraps `layer_cache.compute_once` and turns `Abandoned` into 499. | The table lookup goes inside `compute` of `_scored_once`'s caller, or just before it, so single-flight still applies. S3 decides after reading it again. |
+| `window_fields(ref, last, reach, today, on)` builds `date`, `last_data_date`, `max_date`, `forecast_from`, `basis`, `clamped`; those depend on `today`. | The stored part is the answer without them; they are added at read (PRD item 4). S3 must find where in `species_layer` / `excellent_layer` they are merged. |
+| `_until(today, on)` limits the read to `until=on` plus `recent_from` (today − RECENT_DAYS) for old dates. | The fingerprint covers `[history_start, on]` for the score; the recent days only feed `max_date`/`clamped`, so they stay out of the key. To confirm in S2 (PRD question 4). |
+| `MODEL_VERSION = "2.1"` exists in `scoring_v2.py`; `day_series.py` already digests `(MODEL_VERSION, SERIES_VERSION, species)`. | Reuse that pattern for the species digest. |
+| `forecast_fresh_since(today)` filters old forecast rows. | A date whose window has no forecast row is unaffected, so final answers do not depend on it; check in S2 that it cannot change a final date's score. |
+| Migrations stop at `028_corner_labels.py`. | New migration is `029_layer_answers.py`. |
+| `layer_warmup.warm_default_layers()` calls the endpoint functions with `on=None`, `request=None`. | With S3 in place, the warm start stores by itself; S5 only adds the check and the latest-slot. |
+| `layer_cache.answers` holds 64 entries; a restart empties it. | The table makes a restart harmless; memory stays as the first level. |
+
+---
+
+## Tasks
+
+### S1 · Table and store (TDD)
+
+- Migration `029_layer_answers.py` (Alembic) and model `LayerAnswer`: `id`, `layer` (`excellent`|`species`), `species_id` (nullable), `answer_date` (the date scored), `model_version`, `key_hash` (text), `payload` (`bytea`, gzip JSON), `size_bytes`, `final` (bool), `created_at`, `last_used_at`. Unique `(layer, species_id, answer_date, key_hash)`; index on `last_used_at`.
+- `services/layer_answer_store.py`: `get(layer, species_id, date, key_hash) -> dict | None`, `put(...)`, `touch` (once a day per row), `total_bytes()`, `evict_to(limit)`. Compress with gzip level 6; decode returns the dict.
+- Tests: round trip byte for byte, unique key, touch only after a day, eviction order.
+
+### S2 · Final-date rule and key (TDD)
+
+- `store.final_fingerprint(on)`: one aggregate query over `climate_cell_history` for the window the score reads (`history_start(today, on)` … `on`): count, latest `fetched_at`, and `bool_or(source = 'forecast')`. Returns `(final, fingerprint)`.
+- `answer_key(layer, species_records, cells, fingerprint)` → hash of `MODEL_VERSION`, species digest, cells (ids + elevations) and the fingerprint. Not `today`, not `refreshed_at`.
+- Closes PRD questions 3 and 4 in writing (`decisions.md`).
+- Tests: a forecast row in the window → not final; archive only → final; adding or correcting a row changes the fingerprint; editing a species or `MODEL_VERSION` changes the key; `today` does not.
+
+### S3 · Read path (TDD)
+
+- In `/probability` and `/probability-excellent`: for a date with `final` true, look in memory (`layer_cache`), then in the table; on a miss compute through `compute_once` and write the table after the response. A failure of the table (read or write) logs a warning and falls back to computing.
+- Split the answer: stored part vs the fields that depend on `today` (`max_date`, `clamped`, `basis`, `forecast_from`), added at read. Test: stored then read equals computed, byte for byte after decoding, on a final date and on a date near `max_date`.
+- Header: keep what T2 set (`private` cache).
+
+### S4 · Cap, eviction and latest-slot (TDD)
+
+- After a write, if `total_bytes()` exceeds the cap (`LAYER_ANSWERS_CAP_MB`, default 60 for species; the excellent are exempt), delete the rows with the oldest `last_used_at` of the species layer.
+- Latest-slot: for the default date (not final) store with `final=false` and the key of the **current data signature**; keep one per (layer, species) and delete the older ones in the same transaction. A hit requires the signature to match, so a stale slot is never served.
+- Tests: cap respected, eviction order, one latest row per layer, a changed signature misses.
+
+### S5 · Warm start and restart check
+
+- `warm_default_layers()` already runs the default layers; with S3/S4 it stores the default answer. Add: at start-up, before the warm start, check the latest-slot; if it matches the signature, skip computing (the first visit reads it), else compute and store.
+- Check on production after a deploy: the logs say «stored» or «computed»; the harness `map-default` cold after the restart paints in ≤ 2 s.
+
+### S6 · Backfill, measurement, docs
+
+- `scripts/perf/backfill-answers.mjs` (or `scripts/`): for each date of the day bar's 26 weeks (default; `--weeks`), `GET /probability-excellent?date=` one at a time, printing time and status; stop on 5xx; never between 00:00 and 01:00 UTC. It writes nothing itself: the request stores.
+- Measure with the harness (`map-default` cold after a restart, `map-old-date`, `map-scrub`) and write the figures in the roadmap and `pending.md`; read-only aggregates of the table size (Supabase connector).
+- Docs: `decisions.md` (the stored-answers rule), `gotchas.md` if something turns up, `backend_architecture.md`, `CHANGELOG.md`, `pending.md`, roadmap section 11.
+
+---
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| A stored answer goes stale and is served wrong | The key carries the fingerprint of the rows read, the species digest and `MODEL_VERSION`; tests for each; a latest-slot is served only when its signature matches. |
+| The table fills Supabase's free quota | Cap with eviction; excellent ≈ 5 MB; size checked after the backfill. |
+| Writing the answer slows the response on 0.1 CPU | Write after the response; compression is cheap against the seconds of scoring. |
+| The backfill holds the 0.1 CPU for an hour | One request at a time, outside the nightly refresh, stoppable; Marcos starts it. |
+| The 00:45 restarts still happen | Out of scope here (own branch); this makes them harmless. |

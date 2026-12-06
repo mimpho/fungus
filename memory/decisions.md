@@ -1611,3 +1611,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Unverified:** that a first visit after the refresh finds the warmed answers (keys equal by construction); what the warm-up costs while a user arrives; that Render's proxy closes the upstream when the browser aborts (the `499`).
 
+
+---
+
+## Stored layer answers: table, lazy species, memory first (2026-12-06)
+
+**Context:** the answers of the map layers live only in the process memory, and Render restarts the instance every night after the 00:40 UTC refresh (health check timed out at 00:45:15 and 00:53:14 UTC on 2026-12-06), so the first visit of the day and every old date pay the full computation (excellent ~18 s on 0.1 CPU).
+
+**Decision (Marcos):** store the answers in a Postgres table with a gzip `bytea` column (not Supabase Storage). The excellent edibles are precomputed; the other species are stored lazily, with a size cap and eviction of the least recently used. Lookup order: memory, then the table, then compute. A date's answer is final when no climate row of date ≤ D is `forecast`; the key carries `MODEL_VERSION`, a digest of the species records, the cells (ids and elevations, not `refreshed_at`) and the fingerprint of the rows read. `max_date`, `clamped` and `basis` (they depend on today) are added at read.
+
+**Measured first (read-only aggregates, 2026-12-06):** 202 species; database 101 MB of the 500 MB; ~424 cells. All species for all days would be ~220 MB, so lazy with a cap.
+
+**Where:** [`stored-answers-prd.md`](stored-answers-prd.md) and [`stored-answers-plan.md`](stored-answers-plan.md).
