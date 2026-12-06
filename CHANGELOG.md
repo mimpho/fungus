@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Faster map layers, cut 2 — warm start, `feat/speed-requests-caches` (2026-12-06, T3 of the speed epic)
 
 - **The map's default layers are worked out right after the nightly cell refresh and after a start-up** (`services/layer_warmup.py`, called at the end of `_scheduled_cell_refresh` and `_startup_cell_refresh`): the excellent edibles, rain (7 d), temperature and wind, for the day the page asks when it sends no date. They use the endpoints' own functions, so the keys are the same and the first visit finds them in the answer cache. Measured before: the first map load of a day cost 25–37 s (`scripts/perf/baseline/2026-12-05/cold-real-report.md`).
-- One layer at a time, each on its own (a failure is only logged); off with `OBSERVATORY_LAYER_WARMUP=false`. No migration, no endpoint change.
+- One layer at a time, each on its own (a failure is only logged); off with `OBSERVATORY_LAYER_WARMUP=false`. No migration, no new endpoint.
 - Not covered: a date other than the default one (the day bar still computes it the first time), and the hours between 00:00 UTC (the day changes, so the key changes) and the end of the refresh.
 - Tests: `test_layer_warmup.py`.
 
