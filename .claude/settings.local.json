@@ -13,7 +13,8 @@
       "Bash(git push origin feat/speed-requests-caches)",
       "Bash(git push -u origin feat/speed-requests-caches)",
       "Bash(git push origin docs/speed-roadmap)",
-      "Bash(git push -u origin docs/speed-roadmap)"
+      "Bash(git push -u origin docs/speed-roadmap)",
+      "Bash(git merge --no-edit FETCH_HEAD)"
     ]
   }
 }
