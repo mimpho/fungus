@@ -9,6 +9,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Stored layer answers, S1 — the table and its store, `feat/stored-answers` (2026-12-06)
+
+- **Migration 029, table `layer_answers`:** one row per layer (`excellent` or `species`), species id (null for the excellent set), date scored and key hash, with the answer's JSON gzip-compressed in a `bytea` column, its size, `final`, `created_at` and `last_used_at`. Unique on the four key columns with `NULLS NOT DISTINCT` (the excellent set has no species id), a check that only the excellent set has a null species, an index on `last_used_at`, row level security on. A cache: it starts empty and can be emptied. Applied by the deploy at start-up, no manual SQL.
+- **`services/layer_answer_store.py`:** `get`, `put` (insert or replace), `total_bytes`, `evict_to` (deletes the least recently used rows of the species layer until it fits; the excellent set is outside the cap) and a `last_used_at` written at most once a day per row. The gzip header is pinned, so the same answer is always the same bytes; a NaN is refused; an unreadable row reads as a miss.
+- Nothing reads or writes the table yet: the read path is S3. No endpoint, no behaviour change.
+- Tests: `test_layer_answer_store.py` (codec, touch rule, model, migration, SQL). Also run against a throwaway local Postgres 16 (migration up and down, one row for the excellent set, the check, touch after exactly a day, eviction order), which caught a boundary slip in the touch guard (`<` against `<=`).
+
+### Stored layer answers, S2 — final-date rule and key, `feat/stored-answers` (2026-12-06)
+
+- **`services/layer_answer_key.py`:** `is_final` (a past day, the data reaches it, no row of the window the layer reads is a forecast), `fingerprint_window` and `answer_key`, a hash of the scoring version, the layer's constants, the species records, the loaded cells and the fingerprint of the rows. `ANSWER_VERSION` is raised when the layer's answer changes with no new `MODEL_VERSION`.
+- **`SqlCellStore.rows_fingerprint`:** one aggregate over the loaded cells' rows of the window (count, last day, any forecast, digest of the values the model reads). A download of the same values does not change it (the nightly refresh rewrites the last 10 days); a filled or corrected day does. 28–46 ms for 45,792 rows on a local Postgres.
+- Still not read by any endpoint (S3). No migration, no behaviour change.
+- Tests: `test_layer_answer_key.py`.
+
+### Stored layer answers, S3 — the read path, `feat/stored-answers` (2026-12-06)
+
+- **`/probability` and `/probability-excellent` answer a final date from memory, then the table, then the computation.** The computing request writes the table after the response. What is stored is the answer without `date`, `last_data_date`, `max_date`, `forecast_from`, `basis` and `clamped`: they are worked out when it is read (from the last 30 days, once per day and state of the data), so the JSON is the same as before.
+- A failure of the table or of the fingerprint is logged and the layer is computed as before. The default date and any date from today on are not stored (S4, S5). `LAYER_ANSWERS_ENABLED=false` turns it off.
+- No migration beyond 029, no new endpoint, no change in the answer. The first map load of the day is not improved yet.
+- Tests: `test_layer_answer_path.py` (the split and the reference dates; first ask, restart, memory, a corrected day, a forecast row, a failing table, another day's fields; the excellent set and a species apart).
+
+### Stored layer answers, S4 — slots for the dates that are not final, and the cap, `feat/stored-answers` (2026-12-06)
+
+- **Every date that is not final is kept in the table as well:** the default one (the last day with data), the last week and today up to +7. Each is a slot with the whole answer, under a key that holds the day and the state of the data, so it is served only while neither changes: the nightly refresh retires it, a restart or a deploy does not. Writing a slot replaces the older ones of the same layer, species and date and drops those not read for 2 days. The first to ask pays the computation and the rest read it.
+- **No date asked is the last day with data** and shares its answer with asking for that date.
+- **Cap:** `LAYER_ANSWERS_CAP_MB` (60 by default) on the species' layer, final answers and slots together; over it the least recently used go. The excellent set is outside it.
+- Tests: slots, purge and cap in `test_layer_answer_store.py`; `slot_key` in `test_layer_answer_key.py`; the default date, a day ahead, new data, the next day and equality with the answer without the table in `test_layer_answer_path.py`.
+
+### Stored layer answers, S5 — the warm start goes through the table, `feat/stored-answers` (2026-12-06)
+
+- **The warm start stores the default date's excellent layer** (the write is awaited there, since no response is sent), and at every start-up it first looks for it in the table: after a restart, with the day and the data unchanged, it reads it and computes nothing.
+- The log says where an answer came from: `read from the table` or `computed (slot|final, to be stored)`.
+- Tests: `test_layer_warmup.py` (the table handed in, the write awaited, the table off, a failing write).
+
+
+### Stored layer answers, S6 — backfill script and docs, `feat/stored-answers` (2026-12-06)
+
+- **`scripts/perf/backfill-answers.mjs`:** asks `/probability-excellent?date=` for each date from 2025-01-01 (newest first by default) so the API stores the final answers; it writes nothing itself. `--from`, `--to`, `--order`, `--stop-after-empty`, `--dry-run`; stops at the first 5xx; refuses to run between 00:00 and 01:00 UTC. See `scripts/perf/README.md`.
+- **An answer with no scored cell is no longer stored** (dates before the data starts): nothing worth keeping, and cheap to compute again. Test in `test_layer_answer_path.py`.
+- Docs: `docs/backend_architecture.md` (table, read path, slots, `LAYER_ANSWERS_ENABLED`, `LAYER_ANSWERS_CAP_MB`), roadmap section 11.
 ### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
 
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.

@@ -12,12 +12,37 @@ class _Session:
         return False
 
 
+_stored: list = []
+seen_args: list = []
+queued: list = []
+TABLE = object()
+
+
+async def _write():
+    _stored.append("written")
+
+
+async def _broken_write():
+    raise RuntimeError("table down")
+
+
+@pytest.fixture(autouse=True)
+def _reset(monkeypatch):
+    _stored.clear()
+    seen_args.clear()
+    queued.clear()
+    monkeypatch.setattr(layers, "get_layer_answers", lambda: TABLE)
+
+
 @pytest.fixture
 def calls(monkeypatch):
     seen: list[tuple] = []
 
-    async def excellent(request, on, db, store):
+    async def excellent(request, on, db, store, answers, background):
         seen.append(("excellent", request, on))
+        seen_args.append((answers, background))
+        for task in queued:  # what the endpoint does when it computed: queue its write
+            background.add_task(task)
         return {}
 
     async def rain(window, on, store):
@@ -58,3 +83,23 @@ async def test_a_failing_layer_does_not_stop_the_next_ones(calls, monkeypatch):
     took = await layer_warmup.warm_default_layers()
     assert took["rain"] is None
     assert [c[0] for c in calls] == ["excellent", "temperature", "wind"]
+
+
+async def test_the_default_answer_is_handed_the_table_and_written_before_the_next_layer(calls):
+    queued.append(_write)
+    await layer_warmup.warm_default_layers()
+    answers, background = seen_args[0]
+    assert answers is TABLE and background is not None
+    assert _stored == ["written"]  # the write the endpoint queued has run when the warm start ends
+
+
+async def test_with_the_table_off_the_endpoint_gets_none(calls, monkeypatch):
+    monkeypatch.setattr(layers, "get_layer_answers", lambda: None)
+    await layer_warmup.warm_default_layers()
+    assert seen_args[0][0] is None
+
+
+async def test_a_write_that_fails_does_not_stop_the_next_layers(calls):
+    queued.append(_broken_write)
+    await layer_warmup.warm_default_layers()
+    assert [c[0] for c in calls] == ["excellent", "rain", "temperature", "wind"]

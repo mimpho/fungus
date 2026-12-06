@@ -4,6 +4,7 @@ SQLAlchemy models. Import here so Alembic detects them during autogenerate.
 from app.models.climate_cell import Cell, CellLookup, ClimateCellHistory
 from app.models.climate_history import ClimateHistory
 from app.models.corner_usage import CornerUsageEvent
+from app.models.layer_answer import LayerAnswer
 from app.models.meteo_day_series import MeteoDaySeries
 from app.models.mushroom_visual_prompt import MushroomVisualPrompt
 from app.models.saved_point import (
@@ -43,4 +44,5 @@ __all__ = [
     "WeatherCache",
     "MushroomVisualPrompt",
     "MeteoDaySeries",
+    "LayerAnswer",
 ]

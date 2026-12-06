@@ -18,3 +18,9 @@ def _no_open_meteo_pause():
     open_meteo.reset_rate_limit_pause()
     yield
     open_meteo.reset_rate_limit_pause()
+
+
+@pytest.fixture(autouse=True)
+def _no_stored_answers(monkeypatch):
+    """The layers' table of stored answers is off unless a test hands one in."""
+    monkeypatch.setattr(settings, "layer_answers_enabled", False)

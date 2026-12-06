@@ -84,6 +84,20 @@ def _reference(
     return (min(on, reach) if on else last), last, reach
 
 
+def reference_dates(
+    cells: Sequence[CellClimate], today: date, fresh_since: datetime | None = None
+) -> tuple[date | None, date | None]:
+    """(last observed day, last day that can be asked) as a layer's answer reports them, from
+    cells that carry at least the recent days: all a stored answer needs to say about `today`."""
+    limit = forecast_limit(today)
+    prepared = {
+        c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
+        for c in cells
+    }
+    _, last, reach = _reference(prepared, today, None)
+    return last, reach
+
+
 def band_elevations(
     cell_elevation_m: float, spread_m: float = BAND_SPREAD_M, step_m: int = BAND_STEP_M
 ) -> list[int]:

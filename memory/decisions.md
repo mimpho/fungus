@@ -1611,3 +1611,58 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Unverified:** that a first visit after the refresh finds the warmed answers (keys equal by construction); what the warm-up costs while a user arrives; that Render's proxy closes the upstream when the browser aborts (the `499`).
 
+
+---
+
+## Stored layer answers: table, lazy species, memory first (2026-12-06)
+
+**Context:** the answers of the map layers live only in the process memory, and Render restarts the instance every night after the 00:40 UTC refresh (health check timed out at 00:45:15 and 00:53:14 UTC on 2026-12-06), so the first visit of the day and every old date pay the full computation (excellent ~18 s on 0.1 CPU).
+
+**Decision (Marcos):** store the answers in a Postgres table with a gzip `bytea` column (not Supabase Storage). The excellent edibles are precomputed; the other species are stored lazily, with a size cap and eviction of the least recently used. Lookup order: memory, then the table, then compute. A date's answer is final when no climate row of date ≤ D is `forecast`; the key carries `MODEL_VERSION`, a digest of the species records, the cells (ids and elevations, not `refreshed_at`) and the fingerprint of the rows read. `max_date`, `clamped` and `basis` (they depend on today) are added at read.
+
+**Measured first (read-only aggregates, 2026-12-06):** 202 species; database 101 MB of the 500 MB; ~424 cells. All species for all days would be ~220 MB, so lazy with a cap.
+
+**Where:** [`stored-answers-prd.md`](stored-answers-prd.md) and [`stored-answers-plan.md`](stored-answers-plan.md).
+
+---
+
+## Stored layer answers: final-date rule and key (2026-12-06, `feat/stored-answers`, S2)
+
+**Decision:** a date's answer is final when it is a past day, the stored rows reach it, and **no row of the window the layer reads is a `forecast`** (Marcos's rule; the window is `history_start(today, on)` to `on`, 107 days, which for a past date does not move with `today`, so a forecast row older than what the score reads cannot block). The key hash is a sha256 of: `ANSWER_VERSION`, `MODEL_VERSION`, the layer's constants (`V2_WINDOW_DAYS`, `HISTORY_MARGIN_DAYS`, `BAND_STEP_M`, `BAND_SPREAD_M`), the species records in the order the answer lists them, the loaded cells (id, position, mean elevation, in any order) and the fingerprint of the rows. Not in the key: `today` and `refreshed_at`.
+
+**The fingerprint is a digest of the values the model reads, not `count` + `max(fetched_at)` as the plan said.** One aggregate over the loaded cells' rows in the window: count, last day, `bool_or(source = 'forecast')` and the sum of `hashtextextended` of each row's cell, date and the seven columns of `ClimateDay.from_row`. **Why:** the upsert writes `fetched_at = now()` on every conflict, and the nightly refresh rewrites the last 10 days, so `max(fetched_at)` would give every date of the last 10 days (the ones asked most) a new key each night with the same values. With the digest a re-download of the same values keeps the key and a corrected or filled day changes it. **Cost, measured on a local Postgres 16 with 424 cells × 108 days (45,792 rows):** 28–46 ms, paid on every request, a stored hit included; no index added (the primary key is `(cell_id, date)`, so it scans the table, as `data_signature` already does). To measure on Supabase after the deploy.
+
+**Closes PRD questions 3 and 4.** (3) What else the layer reads: the cells, the species, the rows, and the code. The forest and substrate weights are applied on the client, but `forest_classes`, `forest_class_weights` and `substrate_factors` are in the answer and come from the species record plus tables in code (`forest_classes.py`, `substrate_classes.py`, `altitude_fit.py`, `elevation_correction.py`). A change there is not seen by `MODEL_VERSION`: **raise `ANSWER_VERSION`** (`layer_answer_key.py`) whenever the layer's answer changes without a new `MODEL_VERSION`. (4) Which rows: those of loaded cells (`loaded_to` not null) with date in the window; the recent days that only feed `max_date` and `clamped` are out of the key (S3 adds those when reading).
+
+**Two guards the rule did not say:** `on < today` (a day from today on is a forecast whatever is stored) and `last_date == on` (if the data stops before `on` the layer answers for an earlier day, `clamped`; that answer is not stored as the answer of `on`).
+
+**What the code treats as observed (found while reading, unchanged):** `_usable` takes every row with date `< today`, whatever its `source`; this is the loose end «one rule for past days that were only forecast». A final date never depends on it, because the rule excludes forecast rows from the window.
+
+---
+
+## Stored layer answers: read path, what is stored and what is read (2026-12-06, `feat/stored-answers`, S3)
+
+**Decision:** for a final date (S2) the two scoring endpoints answer from memory, then the table, then the computation; the computing request writes the table **after the response** (`BackgroundTasks`, on a session of its own: the request's is closed by then). Only the stored part is kept: the answer **without** `date`, `last_data_date`, `max_date`, `forecast_from`, `basis` and `clamped`, the six fields that depend on `today` and on rows after the date. They are put back, in the place the layers put them (just before `in_season`), when the answer is read, so the JSON is the same as before.
+
+**How those fields are read without scoring:** `reference_dates` (the same `prepare_climate` and `_reference` the layers use) over the last 30 days only, once per day and state of the data (`("window", today, data_signature)` in `layer_cache`), whatever the date or species asked. After a restart the first hit reads ~30 days of rows, not the 107 of the window. Tested equal to what the layer reports.
+
+**Rules:** a failure of the fingerprint, the table read or the write is logged and the layer is computed as before; an answer is stored only if it is for the date asked (`date` equals `on`); the excellent set and each species are separate rows; the date by default and any date from today on never go through here (S4 and S5). Off with `LAYER_ANSWERS_ENABLED=false`. A request that waited for another one's computation takes its result from memory.
+
+**Cost of a hit:** the cells list, the fingerprint (28–46 ms locally), the species list and `data_signature`, plus the decode. To measure on Render with the harness (`map-old-date`, `map-scrub`).
+
+**Not solved by S3:** the first map load of the day. The default date is not final (its last days are forecast or recent), so it still goes through the old path until the latest-slot (S4, S5).
+
+---
+
+## Stored layer answers: slots for every date that is not final, and the cap (2026-12-06, `feat/stored-answers`, S4)
+
+**Decision (Marcos, 2026-12-06, going further than the PRD's item 5):** not only the default date: **every date that is not final** is kept in the table: the default one, the last week (its rows stay `forecast` until the archive confirms them, ~8 days) and today up to +7. A slot keeps the **whole** answer (it has no stored/read split) under a key that holds the day and the state of the data: `slot_key` = species, `today` and `SqlCellStore.data_signature`, plus the versions and constants of the final key. It is therefore served only while neither has changed: the nightly refresh retires it by itself, a restart or a deploy does not. **Replacing:** writing a slot deletes the slots of the same layer, species and date with another key, and those nobody has read for 2 days (`STALE_SLOT_AFTER`); a final answer is never dropped that way.
+
+**No date asked = the last day with data.** It is resolved from the recent days (`last_data_date`, cached per day and state of the data) and addressed in the table as that date: the same answer as asking for it (tested, both layers). A default date whose rows the archive has already confirmed is **final** and is stored for good: a refresh that re-downloads the same values does not retire it.
+
+**Lazy, not precomputed:** the first one to ask for a date pays the computation and the rest read it. Precomputing the 9 dates after the refresh would be ~18 s each of throttled CPU. Only the default date is precomputed (S5, the warm start).
+
+**Cap:** `LAYER_ANSWERS_CAP_MB` (60 by default, the open question 1 of the PRD) on the species' layer, final answers and slots together; after each species write, if it is over, the least recently used go. The excellent set is outside it (~27 KB per date). **Cost of a miss in the slot path:** `data_signature` (4 small queries) and the table lookup; when the date is in the past, also the fingerprint.
+
+**Not covered:** from 00:00 UTC to the end of the refresh the day has changed and the data has not, so every slot misses (the key holds `today`), as before the table; the warm start fills the default date when the refresh ends.
+
