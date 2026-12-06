@@ -1,6 +1,6 @@
 """GET /api/v1/health — system status endpoint."""
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from importlib.metadata import version as pkg_version
 
 from fastapi import APIRouter, Depends
@@ -18,6 +18,15 @@ from app.services.weather_refresh import get_outdated_weather_zones
 
 log = logging.getLogger(__name__)
 router = APIRouter()
+
+# When this process started (the module is imported at start-up). A change between two probes
+# means a restart: a deploy, a crash or Render waking the instance. The in-memory answer cache
+# starts empty each time, so the first scoring after it is slow.
+STARTED_AT = datetime.now(UTC)
+
+
+def uptime_seconds(now: datetime | None = None) -> int:
+    return max(0, int(((now or datetime.now(UTC)) - STARTED_AT).total_seconds()))
 
 
 @router.head("/health", tags=["System"], status_code=200)
@@ -81,4 +90,6 @@ async def health(db: AsyncSession = Depends(get_db)) -> HealthResponse:
         weather_outdated=weather_outdated,
         rasters=rasters,
         rasters_missing=rasters_missing,
+        started_at=STARTED_AT,
+        uptime_s=uptime_seconds(),
     )

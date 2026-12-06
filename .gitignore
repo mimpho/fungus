@@ -31,3 +31,6 @@ dist/
 
 # Documentación privada de negocio (no publicar)
 memory/business.md
+# Personal Claude Code permissions (push, merge, curl…): not shared, see docs/local_dev.md
+.claude/settings.local.json
+.claude/settings.local.json.bak

@@ -650,3 +650,6 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 
 **Also:** `scrollIntoView({ block: 'nearest' })` of a form taller than its dialog scrolls the dialog down; the form skips it inside `[data-obs-dialog]`. And a field that takes the focus on opening scrolls the dialog too: no field is focused.
 
+### ⚠️ A slow first map load is not a cold start: the layer-answer cache is empty
+Render does not sleep here (UptimeRobot pings `/health`, `docs/deploy.md` §6). The 25–37 s of the first map load of a day or after a deploy is the scoring over every cell with the in-memory answer cache (`layer_cache`, 64 answers, key with `today` and the data signature) empty: it is emptied by a new UTC day, any refresh of the data and every restart. Before reading a slow load as a cold start, look at `started_at` / `uptime_s` in `/health` (a recent start = restart) and at the «Layer warm-up finished» line of the log after the 00:40 UTC refresh.
+

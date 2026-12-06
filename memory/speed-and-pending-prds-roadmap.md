@@ -139,6 +139,14 @@ Harness in `scripts/perf/` (`feat/perf-harness`; see its README). Baseline in `s
 
 **Next:** real cold run; fix `zone-species`; then T1 onwards. The account is `FUNGUS_PERF_EMAIL` / `FUNGUS_PERF_PASSWORD` in the environment (cloud) or the shell (a Mac).
 
+### Real cold start, 2026-12-06 07:00 UTC (08:00 Madrid)
+
+Run after about 18 hours without anyone touching the app (no ping, no paid plan). Desktop, `cold-real-report.md`.
+
+- **The first `/health` took 541 ms: Render was NOT asleep**, so the 30–60 s cold start still has not been seen in these measurements. Three probes in two days (775, 541 ms and the earlier ones) all found the API awake: the free instance does not seem to sleep here, or something wakes it that is not known.
+- **What was seen instead is the first scoring of the day:** `map-default` cold 24.8 s (warm 6.2 s), `map-old-date` cold 36.9 s (warm 7.8 s), `zone-open` 6.0 s (warm 5.5 s). The server's answer cache (key includes `today`) was empty, so the first map load of a new day pays the whole scoring (item 8, warm start, is what removes it). It matches the first-of-the-day 36 s of the baseline.
+- Consequence: item 2 (keep-alive ping) can drop in priority; item 8 (warm the cache at start-up and after the nightly refresh) is the one that matters for the first visitor of the day.
+
 ## 8. T2 as built (`feat/speed-requests-caches`, 2026-12-05)
 
 Built: item 4 (debounce 300 ms in the four layer hooks), item 5 (`layer_cache.compute_once`: one scoring layer at a time, one computation per key, a request whose client left is dropped, `499`), and the `public` → `private` change of item 7. `npm run build` and the back end's 1499 unit tests pass; ruff clean.
@@ -166,3 +174,14 @@ Built: item 4 (debounce 300 ms in the four layer hooks), item 5 (`layer_cache.co
 **Findings:** (1) scoring is ~80 % of a layer on Render; reading the 64,872 rows from Supabase is ~12 %, so the database is not the cost. (2) T4 gave about 10 % there (31 s before, 29 s now), not 1.9×: Render's core is not just «slower», it does not scale the same; not explained. (3) **Concurrency is what hurts:** with two scoring threads the single throttled core leaves nothing for the event loop, and `load` went 3 → 24 s with the query unchanged; the browser's cancelled requests are still worked out by the server (the 4th request of the scrub took 52 s). T2 (one scoring layer at a time, a gone client dropped) answers exactly that, and its log line adds `queue=`. (4) Level 1b would take the alone case to ~17 s: not seconds. T3 (warm the default date) and item 13 (stored answers for final dates) are the levers that reach seconds.
 
 **Also measured:** the harness's «cold» runs of that day were all against an awake server (first `/health` 322–775 ms); a layer already in the server's memory answers in 1–2.4 s, so what is slow is the computation, not the sending (75 KB, brotli). The same date asked twice is served from memory until the server restarts.
+
+## 10. T3 as built (`feat/speed-requests-caches`, 2026-12-06)
+
+Built: item 8 (warm start). `app/services/layer_warmup.py` (`warm_default_layers`) calls the endpoints' own functions (`probability_excellent_layer`, `rain` 7 d, `temperature`, `wind`) with no date and `request=None`, so the answer-cache keys are the ones the page asks first. It runs at the end of `_scheduled_cell_refresh` and `_startup_cell_refresh` (after the day series), behind `observatory_layer_warmup` (default on). Unit suite passes; `test_layer_warmup.py` covers the calls and a failing layer.
+
+**Cost to expect:** production showed ~29 s of 0.1 CPU per scoring layer (section 9), so the warm-up keeps the instance busy for about half a minute for the excellent layer plus the three meteo ones after each refresh and each start-up; it runs after the day series, the scoring layers go one at a time, and a visitor arriving meanwhile waits for the one in progress and then finds the others cached.
+
+**Why only the default day:** a scrub asks other dates, which still pay the first time; warming 30+ dates per species would hold the 0.1 CPU for minutes after each refresh. Decide after measuring.
+
+**Not tried in production:** that a first visit after the refresh finds the answers (keys equal by construction, not observed), and what the warm-up costs Render while users arrive. **To check after the deploy:** the log line «Layer warm-up finished: {…}» after 00:40 UTC and after a deploy; then `node scripts/perf/run.mjs --scenario map-default --profile desktop --phases cold` and compare with 24.8 s (cold-real) and `started_at` in `/health`.
+

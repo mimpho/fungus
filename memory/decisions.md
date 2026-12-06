@@ -1598,3 +1598,16 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** also refactoring `_series` and the zone's endpoints now (no measurable gain); `compute_v2_multi` in `species_for_point` as a task of its own (35 ms); putting T4 in T2's branch (it would stop being «T2 alone», option A, and could not be reverted by itself).
 
 **Unverified:** equal answers on production's real data (checked with synthetic cells, 60 and 423); the time on Render's 0.1 CPU; which stage of the zone's wait weighs most, which needs `Server-Timing` per stage (cell and rows, elevation, land cover, calculation) in a deploy.
+
+## Speed epic, cut 1 and 2: what the map's layers do and do not cache (2026-12-06, `feat/speed-requests-caches`)
+
+**Decision:** (1) the day bar waits 300 ms before asking, and the scoring layers (`probability`, `probability-excellent`) run one at a time, the same key once, a request whose client has gone dropped (`499`): on Render's 0.1 CPU two computations at once finished later than one after the other and the browser's cancelled requests were still worked out. (2) After the nightly cell refresh and at start-up the server works out the default day of the map's layers (`layer_warmup.py`) so the first visit of the day finds them. (3) `GET /health` says when the process started. (4) `Cache-Control` of cached GETs is `private`, not `public`: the answers need a login.
+
+**Why:** measured on production (`scripts/perf/baseline/2026-12-05/`): five dates scrubbed back cost 31–43 s each, queued; the first map load of a day, 25–37 s (empty answer cache). Render does not sleep (UptimeRobot), so none of it was a cold start.
+
+**Discarded:** a key without `today` and the data signature for final dates (the answer carries `max_date` and `clamped`, which depend on today: it needs those two fields split from the final part; left for the next branch, with stored answers); warming every date or species (it would hold 0.1 CPU for minutes after each refresh); a keep-alive ping (it already exists).
+
+**Decided by Marcos (2026-12-06), for the next branches (stored answers, items 6 and 13):** a date's answer is final when its climate rows say so, not after a number of days: each row has `source` (`archive` or `forecast`, and the upsert never replaces an archive row with a forecast one). Store a layer answer only when no row of date ≤ D is `forecast`, keyed by the scoring version and a fingerprint of the rows up to D (count and latest `fetched_at`), so a day filled or corrected later makes a new key by itself. Store per species, not only the excellent edibles. `max_date` / `clamped` (which depend on today) are added when reading. **Open:** how much it weighs (a species layer is ~6 KB compressed on the wire, the excellent one ~27 KB; the number of species and the database size decide if every species and day can be kept or if it is lazy with a limit), memory first or database directly.
+
+**Unverified:** that a first visit after the refresh finds the warmed answers (keys equal by construction); what the warm-up costs while a user arrives; that Render's proxy closes the upstream when the browser aborts (the `499`).
+

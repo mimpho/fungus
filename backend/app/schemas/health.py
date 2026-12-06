@@ -19,3 +19,7 @@ class HealthResponse(BaseModel):
     # to download: scores run without that habitat factor until a retry succeeds)
     rasters: str = "off"
     rasters_missing: list[str] = []
+    # When the process started and for how long it has run: a change in `started_at` between two
+    # probes means a restart (deploy, crash, or Render waking the instance)
+    started_at: datetime | None = None
+    uptime_s: int = 0

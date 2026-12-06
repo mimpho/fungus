@@ -365,7 +365,9 @@ GET  /api/v1/prediccion/mejores-zonas
      → Top 10 zones by IB right now + main species for each
 
 GET  /api/v1/health
-     → System status: last ingestion, active sources, national average score
+     → System status: last ingestion, active sources, national average score,
+       `started_at` / `uptime_s` (when the process started: a change between two probes is
+       a restart, after which the in-memory layer-answer cache is empty)
 ```
 
 ### Observatory: rain layer (login required)

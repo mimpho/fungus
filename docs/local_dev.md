@@ -156,3 +156,27 @@ ruff check app/
 ## Front end against production or local (no `.env.local` edits)
 
 `npm run dev:prod` serves the front end against the production API (`https://fungus-api.onrender.com/api/v1`); `npm run dev:local` against `http://localhost:8000/api/v1`. A variable set on the command line wins over `.env.local`, so the file can stay without `VITE_API_BASE` (then `npm run dev` uses production, the default of `apiService.js`). With `dev:prod` it is real data: use the dedicated test account (see `scripts/perf/README.md`) and read, never save or upload. Mac and Linux shells only.
+
+---
+
+## Claude Code permissions: shared and personal
+
+- `.claude/settings.json` (in git): only safe rules every environment gets — reading git, `git fetch`, `npm run build`, the perf harness.
+- `.claude/settings.local.json` (**not in git**, ignored): your own, broader rules. It is not synced: each place has its own copy — your computer, and every cloud session, which starts without it. Keep a copy of your computer's file (for example `cp .claude/settings.local.json ~/fungus-settings.local.json.bak`) before a `git pull` that removes it from tracking.
+
+Rules used on 2026-12-05/06 for the speed epic (recreate where needed; push and merge rules name the branch, change them per epic):
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin feat/speed-requests-caches)",
+      "Bash(git push -u origin feat/speed-requests-caches)",
+      "Bash(git merge --no-edit FETCH_HEAD)"
+    ]
+  }
+}
+```
+
+In a cloud session, ask Claude to create it at the start (it is a local file, never committed).
+
