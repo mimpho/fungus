@@ -53,6 +53,7 @@ from app.services.cell_store import SqlCellStore
 from app.services.day_series import update_day_series
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
 from app.services.ingest import run_backfill, run_daily_ingest
+from app.services.layer_warmup import warm_default_layers
 from app.services.raster_loader import retry_missing, startup_load
 from app.services.weather_refresh import get_outdated_weather_zones, refresh_weather_cache
 
@@ -164,6 +165,16 @@ async def _update_day_series() -> None:
             log.exception("Day series failed: %s", exc)
 
 
+async def _warm_layers() -> None:
+    """The map's default layers, worked out now that the data is fresh (see layer_warmup)."""
+    if not settings.observatory_layer_warmup:
+        return
+    try:
+        await warm_default_layers()
+    except Exception as exc:
+        log.exception("Layer warm-up failed: %s", exc)
+
+
 async def _scheduled_cell_refresh() -> None:
     """Refresh the last days and the forecast of every stored Observatory cell, within the
     daily call budget (the cells load at first click or with scripts/ingest_cells.py). The day
@@ -179,6 +190,7 @@ async def _scheduled_cell_refresh() -> None:
             except Exception as exc:
                 log.exception("Cell refresh failed: %s", exc)
     await _update_day_series()
+    await _warm_layers()
 
 
 async def _startup_cell_refresh() -> None:
@@ -205,6 +217,7 @@ async def _startup_cell_refresh() -> None:
     # days missing from the series (a first deploy, a restart half way) are computed even when
     # the refresh is not due
     await _update_day_series()
+    await _warm_layers()
 
 
 async def _startup_ingest_if_empty() -> None:

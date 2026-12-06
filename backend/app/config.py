@@ -102,6 +102,10 @@ class Settings(BaseSettings):
     # with the zone ingest and the weather cache.
     observatory_cell_refresh_budget: int = 1500
 
+    # Work out the map's default layers right after the nightly cell refresh and after a start-up,
+    # so the first visit of the day does not pay for them. False = off.
+    observatory_layer_warmup: bool = True
+
     # New corners per user and UTC day (abuse guard, not a product limit). Over it: 429 until
     # midnight UTC. 0 = no limit.
     observatory_max_new_corners_per_user_per_day: int = 50

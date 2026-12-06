@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Tests: `test_health_started_at.py`; `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
 - **Why it matters, seen in production on 2026-12-05:** moving the day bar asked three dates in a few seconds; the server worked all of them out at once, the scoring of one starved the reading of rows of the next (`load` 3 s → 24 s) and the last answer took 52 s against ~30 s of a date asked alone. The log line of each computation now also says `queue=`, the time spent waiting for its turn.
 
+### Faster map layers, cut 2 — warm start, `feat/speed-requests-caches` (2026-12-06, T3 of the speed epic)
+
+- **The map's default layers are worked out right after the nightly cell refresh and after a start-up** (`services/layer_warmup.py`, called at the end of `_scheduled_cell_refresh` and `_startup_cell_refresh`): the excellent edibles, rain (7 d), temperature and wind, for the day the page asks when it sends no date. They use the endpoints' own functions, so the keys are the same and the first visit finds them in the answer cache. Measured before: the first map load of a day cost 25–37 s (`scripts/perf/baseline/2026-12-05/cold-real-report.md`).
+- One layer at a time, each on its own (a failure is only logged); off with `OBSERVATORY_LAYER_WARMUP=false`. No migration, no endpoint change.
+- Not covered: a date other than the default one (the day bar still computes it the first time), and the hours between 00:00 UTC (the day changes, so the key changes) and the end of the refresh.
+- Tests: `test_layer_warmup.py`.
+
 ### Added — stage timing of the scoring layers (2026-12-05, `chore/layer-timing`, #230)
 
 - `probability-excellent` and `probability` write one log line per real computation (none for an answer from the cache): `layer excellent computed: species=… signature=… load=… score=… total=… cells=… rows=…`. Production's first lines: score 23 s, load 3.5 s alone.
