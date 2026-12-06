@@ -19,3 +19,15 @@ Needs `playwright` resolvable from Node (preinstalled in the cloud image; on a M
 **Other targets:** `FUNGUS_PERF_WEB`, `FUNGUS_PERF_API` (for example a local stack).
 
 **Known limits:** measures from the machine that runs it (the cloud container is not Marcos's network); Render's free instance varies by hour; a point in a cell that is not stored would spend Open-Meteo quota (the scenarios use a stored area); the Observatory scenarios are written but were not run until the account exists.
+
+## Backfill of stored answers (`backfill-answers.mjs`)
+
+Fills the table of stored layer answers (`feat/stored-answers`) for the past dates by asking the API for them one by one; the API stores every final answer it computes, the script writes nothing. Needs the same `FUNGUS_PERF_EMAIL` / `FUNGUS_PERF_PASSWORD`, plain Node (no browser).
+
+```
+node scripts/perf/backfill-answers.mjs --dry-run                 # how many dates, nothing asked
+node scripts/perf/backfill-answers.mjs                           # 2025-01-01 → last day with data, newest first
+node scripts/perf/backfill-answers.mjs --from 2026-09-01 --order oldest
+```
+
+Prints the status, time and scored cells of each date. Newest first it ends by itself after `--stop-after-empty` (7) dates in a row with no scored cell, i.e. before the data starts (2025 must be loaded first: `python -m scripts.ingest_cells backfill --from 2025-01-01`). Stops at the first 5xx and refuses to run between 00:00 and 01:00 UTC (nightly refresh). Safe to repeat: a date already stored is a read. Species other than the excellent set are not backfilled: they fill lazily, capped at 60 MB.

@@ -97,10 +97,10 @@ A map layer costs seconds of CPU to compute (the excellent edibles ~18 s, one sp
 
 - [ ] After a restart, the first map load of the default date paints in ≤ 2 s (harness `map-default` cold right after a restart; figure in the plan).
 - [ ] A final date already stored answers in ≤ 1 s, also after a restart.
-- [ ] A stored answer is identical to a computed one (test: byte for byte after decoding, with `max_date`/`clamped` added at read).
-- [ ] Not stored when any row of date ≤ D is `forecast` (test); a row filled or corrected later makes a new key (test); an edited species or a new `MODEL_VERSION` stops serving the old answer (test).
-- [ ] The table respects its cap and evicts the least recently used (test); a failure writing or reading the table never breaks the layer (it computes, as today).
-- [ ] The default date's answer survives a restart (the latest-slot).
+- [x] A stored answer is identical to a computed one (test: byte for byte after decoding, with `max_date`/`clamped` added at read).
+- [x] Not stored when any row of date ≤ D is `forecast` (test); a row filled or corrected later makes a new key (test); an edited species or a new `MODEL_VERSION` stops serving the old answer (test).
+- [x] The table respects its cap and evicts the least recently used (test); a failure writing or reading the table never breaks the layer (it computes, as today).
+- [x] The default date's answer survives a restart (the latest-slot).
 - [ ] Backfill script run on production; table size checked and written in `pending.md`.
-- [ ] Docs: `decisions.md`, `gotchas.md` if needed, `backend_architecture.md`, `CHANGELOG.md`, roadmap and `pending.md` updated.
+- [x] Docs: `decisions.md`, `gotchas.md` if needed, `backend_architecture.md`, `CHANGELOG.md`, roadmap and `pending.md` updated.
 - [ ] Branch squash-merged into `main`; tag only after the merge is in `origin/main`.

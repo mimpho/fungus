@@ -37,6 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Cap:** `LAYER_ANSWERS_CAP_MB` (60 by default) on the species' layer, final answers and slots together; over it the least recently used go. The excellent set is outside it.
 - Tests: slots, purge and cap in `test_layer_answer_store.py`; `slot_key` in `test_layer_answer_key.py`; the default date, a day ahead, new data, the next day and equality with the answer without the table in `test_layer_answer_path.py`.
 
+### Stored layer answers, S5 — the warm start goes through the table, `feat/stored-answers` (2026-12-06)
+
+- **The warm start stores the default date's excellent layer** (the write is awaited there, since no response is sent), and at every start-up it first looks for it in the table: after a restart, with the day and the data unchanged, it reads it and computes nothing.
+- The log says where an answer came from: `read from the table` or `computed (slot|final, to be stored)`.
+- Tests: `test_layer_warmup.py` (the table handed in, the write awaited, the table off, a failing write).
+
+
+### Stored layer answers, S6 — backfill script and docs, `feat/stored-answers` (2026-12-06)
+
+- **`scripts/perf/backfill-answers.mjs`:** asks `/probability-excellent?date=` for each date from 2025-01-01 (newest first by default) so the API stores the final answers; it writes nothing itself. `--from`, `--to`, `--order`, `--stop-after-empty`, `--dry-run`; stops at the first 5xx; refuses to run between 00:00 and 01:00 UTC. See `scripts/perf/README.md`.
+- **An answer with no scored cell is no longer stored** (dates before the data starts): nothing worth keeping, and cheap to compute again. Test in `test_layer_answer_path.py`.
+- Docs: `docs/backend_architecture.md` (table, read path, slots, `LAYER_ANSWERS_ENABLED`, `LAYER_ANSWERS_CAP_MB`), roadmap section 11.
 ### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
 
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.

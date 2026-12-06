@@ -185,3 +185,8 @@ Built: item 8 (warm start). `app/services/layer_warmup.py` (`warm_default_layers
 
 **Not tried in production:** that a first visit after the refresh finds the answers (keys equal by construction, not observed), and what the warm-up costs Render while users arrive. **To check after the deploy:** the log line «Layer warm-up finished: {…}» after 00:40 UTC and after a deploy; then `node scripts/perf/run.mjs --scenario map-default --profile desktop --phases cold` and compare with 24.8 s (cold-real) and `started_at` in `/health`.
 
+## 11. Stored answers as built (`feat/stored-answers`, 2026-12-06)
+
+Items 6 and 13: the map's layer answers live in the table `layer_answers` (gzip `bytea`), read memory → table → compute. S1 table and store, S2 final-date rule and key, S3 read path (written after the response), S4 slots for the dates that are not final, S5 warm start through the table, S6 backfill script and docs. Details in `stored-answers-plan.md` and `decisions.md`.
+
+**Not measured yet (needs Render after the deploy):** `map-default` cold right after a restart (target ≤ 2 s), `map-old-date` and `map-scrub` once the backfill ran, the fingerprint's cost on Supabase, the table's size. Local figures on a throwaway Postgres only show the shape (0.1 s read against 0.6 s computed at that size).

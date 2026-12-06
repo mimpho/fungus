@@ -16,8 +16,8 @@ One branch, `feat/stored-answers`, from `main`. Commits per task, code then docs
 | S2 · Final-date rule and key | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
 | S3 · Read path (memory → table → compute) | ✅ 2026-12-06 (built and tried end to end on a local Postgres 16; not deployed) |
 | S4 · Cap, eviction and slots | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
-| S5 · Warm start stores; restart check | ⬜ |
-| S6 · Backfill script, measurement, docs | ⬜ |
+| S5 · Warm start stores; restart check | ✅ 2026-12-06 (built and tried on a local Postgres 16; **the restart check on Render is still to do after the deploy**) |
+| S6 · Backfill script, measurement, docs | ✅ script and docs (2026-12-06); measurement and the backfill run wait for the deploy |
 
 Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in production.
 
@@ -79,7 +79,11 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 - `warm_default_layers()` already runs the default layers; with S3/S4 it stores the default answer. Add: at start-up, before the warm start, check the latest-slot; if it matches the signature, skip computing (the first visit reads it), else compute and store.
 - Check on production after a deploy: the logs say «stored» or «computed»; the harness `map-default` cold after the restart paints in ≤ 2 s.
 
+**As built (2026-12-06):** `warm_default_layers()` hands the excellent layer the table (`layers.get_layer_answers()`) and a `BackgroundTasks` it awaits, so the write the endpoint queues for after the response runs before the next layer (nobody sends a response there). No separate «is the slot there?» step: the read path looks in memory, then in the table, and only computes on a miss, so a start-up with the slot of today's data computes nothing. The warm start runs at every start-up (`_startup_cell_refresh`, also when the refresh is not due), so after the 00:45 restart it finds the slot the 00:40 warm start stored. New log lines of `layer_answer_path`: `<layer> on <date> read from the table` and `… computed (slot|final, to be stored)`. Tried on a throwaway Postgres: warm start after a deploy computes and stores; after a simulated restart it reads the table (0.1 s against 0.6 s at that small size); after a refresh it computes and replaces the slot. **To check on Render after the deploy:** those two log lines at the start-up, and the harness's `map-default` cold right after a restart (≤ 2 s).
+
 ### S6 · Backfill, measurement, docs
+
+**As built (2026-12-06):** `scripts/perf/backfill-answers.mjs` (plain Node, no browser; options in `scripts/perf/README.md`). Newest first it stops by itself after 7 dates in a row with no scored cell, which is how it finds where the data starts; the API no longer stores an answer with no scored cell. **Left for after the deploy (Marcos):** the harness measurements, the backfill run (outside 00:00–01:00 UTC, after loading 2025 with `ingest_cells backfill`) and the table size (read-only aggregate), whose figures go in the roadmap and `pending.md`.
 
 - `scripts/perf/backfill-answers.mjs` (or `scripts/`): for each date the data has (default `--from 2025-01-01` up to the last day with data; dates with no stored data are skipped and reported, so it can run before 2025 is loaded and again after; `--to` to narrow), `GET /probability-excellent?date=` one at a time, printing time and status; stop on 5xx; never between 00:00 and 01:00 UTC. It writes nothing itself: the request stores.
 - Measure with the harness (`map-default` cold after a restart, `map-old-date`, `map-scrub`) and write the figures in the roadmap and `pending.md`; read-only aggregates of the table size (Supabase connector).
