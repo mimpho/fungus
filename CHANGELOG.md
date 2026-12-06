@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Nothing reads or writes the table yet: the read path is S3. No endpoint, no behaviour change.
 - Tests: `test_layer_answer_store.py` (codec, touch rule, model, migration, SQL). Also run against a throwaway local Postgres 16 (migration up and down, one row for the excellent set, the check, touch after exactly a day, eviction order), which caught a boundary slip in the touch guard (`<` against `<=`).
 
+### Stored layer answers, S2 — final-date rule and key, `feat/stored-answers` (2026-12-06)
+
+- **`services/layer_answer_key.py`:** `is_final` (a past day, the data reaches it, no row of the window the layer reads is a forecast), `fingerprint_window` and `answer_key`, a hash of the scoring version, the layer's constants, the species records, the loaded cells and the fingerprint of the rows. `ANSWER_VERSION` is raised when the layer's answer changes with no new `MODEL_VERSION`.
+- **`SqlCellStore.rows_fingerprint`:** one aggregate over the loaded cells' rows of the window (count, last day, any forecast, digest of the values the model reads). A download of the same values does not change it (the nightly refresh rewrites the last 10 days); a filled or corrected day does. 28–46 ms for 45,792 rows on a local Postgres.
+- Still not read by any endpoint (S3). No migration, no behaviour change.
+- Tests: `test_layer_answer_key.py`.
+
 ### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
 
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.

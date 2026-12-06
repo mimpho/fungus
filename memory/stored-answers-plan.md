@@ -13,7 +13,7 @@ One branch, `feat/stored-answers`, from `main`. Commits per task, code then docs
 |---|---|
 | 0 · PRD and plan | 🟡 2026-12-06 |
 | S1 · Table and store | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
-| S2 · Final-date rule and key | ⬜ |
+| S2 · Final-date rule and key | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
 | S3 · Read path (memory → table → compute) | ⬜ |
 | S4 · Cap, eviction and latest-slot | ⬜ |
 | S5 · Warm start stores; restart check | ⬜ |
@@ -55,6 +55,8 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 - `answer_key(layer, species_records, cells, fingerprint)` → hash of `MODEL_VERSION`, species digest, cells (ids + elevations) and the fingerprint. Not `today`, not `refreshed_at`.
 - Closes PRD questions 3 and 4 in writing (`decisions.md`).
 - Tests: a forecast row in the window → not final; archive only → final; adding or correcting a row changes the fingerprint; editing a species or `MODEL_VERSION` changes the key; `today` does not.
+
+**As built (2026-12-06):** `app/services/layer_answer_key.py` (`fingerprint_window`, `is_final`, `answer_key`, `ANSWER_VERSION`) and, in `cell_store.py`, `RowsFingerprint`, `rows_fingerprint_statement` and `SqlCellStore.rows_fingerprint`. The fingerprint is a digest of the values, not `count` + `max(fetched_at)`: see `decisions.md`, 2026-12-06. Tests: `test_layer_answer_key.py`. **For S3:** the key needs the loaded cells and the species the request already has (`list_cells`, `excellent_species`), the fingerprint costs one aggregate (28–46 ms locally) on every request, and `is_final` also asks `on < today` and that the data reaches `on`.
 
 ### S3 · Read path (TDD)
 

@@ -1623,3 +1623,18 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Measured first (read-only aggregates, 2026-12-06):** 202 species; database 101 MB of the 500 MB; ~424 cells. All species for all days would be ~220 MB, so lazy with a cap.
 
 **Where:** [`stored-answers-prd.md`](stored-answers-prd.md) and [`stored-answers-plan.md`](stored-answers-plan.md).
+
+---
+
+## Stored layer answers: final-date rule and key (2026-12-06, `feat/stored-answers`, S2)
+
+**Decision:** a date's answer is final when it is a past day, the stored rows reach it, and **no row of the window the layer reads is a `forecast`** (Marcos's rule; the window is `history_start(today, on)` to `on`, 107 days, which for a past date does not move with `today`, so a forecast row older than what the score reads cannot block). The key hash is a sha256 of: `ANSWER_VERSION`, `MODEL_VERSION`, the layer's constants (`V2_WINDOW_DAYS`, `HISTORY_MARGIN_DAYS`, `BAND_STEP_M`, `BAND_SPREAD_M`), the species records in the order the answer lists them, the loaded cells (id, position, mean elevation, in any order) and the fingerprint of the rows. Not in the key: `today` and `refreshed_at`.
+
+**The fingerprint is a digest of the values the model reads, not `count` + `max(fetched_at)` as the plan said.** One aggregate over the loaded cells' rows in the window: count, last day, `bool_or(source = 'forecast')` and the sum of `hashtextextended` of each row's cell, date and the seven columns of `ClimateDay.from_row`. **Why:** the upsert writes `fetched_at = now()` on every conflict, and the nightly refresh rewrites the last 10 days, so `max(fetched_at)` would give every date of the last 10 days (the ones asked most) a new key each night with the same values. With the digest a re-download of the same values keeps the key and a corrected or filled day changes it. **Cost, measured on a local Postgres 16 with 424 cells × 108 days (45,792 rows):** 28–46 ms, paid on every request, a stored hit included; no index added (the primary key is `(cell_id, date)`, so it scans the table, as `data_signature` already does). To measure on Supabase after the deploy.
+
+**Closes PRD questions 3 and 4.** (3) What else the layer reads: the cells, the species, the rows, and the code. The forest and substrate weights are applied on the client, but `forest_classes`, `forest_class_weights` and `substrate_factors` are in the answer and come from the species record plus tables in code (`forest_classes.py`, `substrate_classes.py`, `altitude_fit.py`, `elevation_correction.py`). A change there is not seen by `MODEL_VERSION`: **raise `ANSWER_VERSION`** (`layer_answer_key.py`) whenever the layer's answer changes without a new `MODEL_VERSION`. (4) Which rows: those of loaded cells (`loaded_to` not null) with date in the window; the recent days that only feed `max_date` and `clamped` are out of the key (S3 adds those when reading).
+
+**Two guards the rule did not say:** `on < today` (a day from today on is a forecast whatever is stored) and `last_date == on` (if the data stops before `on` the layer answers for an earlier day, `clamped`; that answer is not stored as the answer of `on`).
+
+**What the code treats as observed (found while reading, unchanged):** `_usable` takes every row with date `< today`, whatever its `source`; this is the loose end «one rule for past days that were only forecast». A final date never depends on it, because the rule excludes forecast rows from the window.
+
