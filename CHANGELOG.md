@@ -23,6 +23,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Still not read by any endpoint (S3). No migration, no behaviour change.
 - Tests: `test_layer_answer_key.py`.
 
+### Stored layer answers, S3 — the read path, `feat/stored-answers` (2026-12-06)
+
+- **`/probability` and `/probability-excellent` answer a final date from memory, then the table, then the computation.** The computing request writes the table after the response. What is stored is the answer without `date`, `last_data_date`, `max_date`, `forecast_from`, `basis` and `clamped`: they are worked out when it is read (from the last 30 days, once per day and state of the data), so the JSON is the same as before.
+- A failure of the table or of the fingerprint is logged and the layer is computed as before. The default date and any date from today on are not stored (S4, S5). `LAYER_ANSWERS_ENABLED=false` turns it off.
+- No migration beyond 029, no new endpoint, no change in the answer. The first map load of the day is not improved yet.
+- Tests: `test_layer_answer_path.py` (the split and the reference dates; first ask, restart, memory, a corrected day, a forecast row, a failing table, another day's fields; the excellent set and a species apart).
+
+### Stored layer answers, S4 — slots for the dates that are not final, and the cap, `feat/stored-answers` (2026-12-06)
+
+- **Every date that is not final is kept in the table as well:** the default one (the last day with data), the last week and today up to +7. Each is a slot with the whole answer, under a key that holds the day and the state of the data, so it is served only while neither changes: the nightly refresh retires it, a restart or a deploy does not. Writing a slot replaces the older ones of the same layer, species and date and drops those not read for 2 days. The first to ask pays the computation and the rest read it.
+- **No date asked is the last day with data** and shares its answer with asking for that date.
+- **Cap:** `LAYER_ANSWERS_CAP_MB` (60 by default) on the species' layer, final answers and slots together; over it the least recently used go. The excellent set is outside it.
+- Tests: slots, purge and cap in `test_layer_answer_store.py`; `slot_key` in `test_layer_answer_key.py`; the default date, a day ahead, new data, the next day and equality with the answer without the table in `test_layer_answer_path.py`.
+
 ### Faster map layers, cut 1 — requests and caches, `feat/speed-requests-caches` (2026-12-05)
 
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.

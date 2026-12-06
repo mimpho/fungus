@@ -14,8 +14,8 @@ One branch, `feat/stored-answers`, from `main`. Commits per task, code then docs
 | 0 · PRD and plan | 🟡 2026-12-06 |
 | S1 · Table and store | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
 | S2 · Final-date rule and key | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
-| S3 · Read path (memory → table → compute) | ⬜ |
-| S4 · Cap, eviction and latest-slot | ⬜ |
+| S3 · Read path (memory → table → compute) | ✅ 2026-12-06 (built and tried end to end on a local Postgres 16; not deployed) |
+| S4 · Cap, eviction and slots | ✅ 2026-12-06 (built and tried on a local Postgres 16; not deployed) |
 | S5 · Warm start stores; restart check | ⬜ |
 | S6 · Backfill script, measurement, docs | ⬜ |
 
@@ -64,11 +64,15 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 - Split the answer: stored part vs the fields that depend on `today` (`max_date`, `clamped`, `basis`, `forecast_from`), added at read. Test: stored then read equals computed, byte for byte after decoding, on a final date and on a date near `max_date`.
 - Header: keep what T2 set (`private` cache).
 
-### S4 · Cap, eviction and latest-slot (TDD)
+**As built (2026-12-06):** `app/services/layer_answer_path.py` (`serve_final`, `split_answer`, `join_answer`, `WINDOW_KEYS`), `reference_dates` in `layer_probability.py`, `LayerAnswers` in `layer_answer_store.py` (a session per call), `get_layer_answers` and `_final_or_scored` in `routers/observatory_layer.py`, `LAYER_ANSWERS_ENABLED` in `config.py`. `tests/unit/conftest.py` switches it off for the existing tests; the new ones hand in a fake table. The warm start is not touched (it asks with no date). Tried through HTTP with the real `SqlCellStore` and `LayerAnswers` on a throwaway Postgres: computed once, written after the response, read from the table after a simulated restart with the same JSON and key order, not stored for today. See `decisions.md`, 2026-12-06 (S3). **What S3 does not do:** the default date, so the DoD's «first load after a restart ≤ 2 s» waits for S4 and S5.
+
+### S4 · Cap, eviction and slots (TDD)
 
 - After a write, if `total_bytes()` exceeds the cap (`LAYER_ANSWERS_CAP_MB`, default 60 for species; the excellent are exempt), delete the rows with the oldest `last_used_at` of the species layer.
 - Latest-slot: for the default date (not final) store with `final=false` and the key of the **current data signature**; keep one per (layer, species) and delete the older ones in the same transaction. A hit requires the signature to match, so a stale slot is never served.
 - Tests: cap respected, eviction order, one latest row per layer, a changed signature misses.
+
+**As built (2026-12-06), wider than planned:** the «latest-slot» became a slot **per date that is not final** (default, last week, days ahead), see `decisions.md` (S4). `layer_answer_path.serve` replaces `serve_final` (final → stored part + fields at read; otherwise a slot with the whole answer); `slot_key` in `layer_answer_key.py`; in the store `replace_slot_statement`, `purge_slots_statement`, `enforce_cap` and `LayerAnswers(cap_bytes=…)`; `LAYER_ANSWERS_CAP_MB` in `config.py`. Tried on a throwaway Postgres: one slot per date replaced when the data changes, a stale slot purged and an old final one kept, the oldest species evicted and the excellent set kept, a restart reading the slot.
 
 ### S5 · Warm start and restart check
 
