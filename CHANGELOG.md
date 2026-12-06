@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Day bar:** the four map layers (Condiciones, rain, temperature, wind) wait 300 ms after a day change before asking, so a scrub asks only where it stops (`useDebouncedValue`, `LAYER_DATE_DEBOUNCE_MS`). The layer reads «loading» during the wait.
 - **Scoring layers one at a time:** `probability` and `probability-excellent` go through `layer_cache.compute_once`: one computation at a time, the same date asked twice is worked out once (the second finds it remembered), and a request whose client has already gone (the browser aborted) is dropped when its turn comes (`499`). Measured before (`scripts/perf/baseline/2026-12-05/`): five dates scrubbed back cost 31–43 s each, queued, on Render.
 - **`Cache-Control: private, max-age=3600`** instead of `public` on cached GETs: the answers need a login.
-- Tests: `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
+- **`GET /health` says when the process started** (`started_at`, `uptime_s`): a change between two probes is a restart, after which the answer cache is empty and the first map load is slow. The perf harness prints it before each cold run.
+- Tests: `test_health_started_at.py`; `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
 
 ### Epic summary — corner content, `feat/corner-field-data` (2026-12-04, v7.11.0)
 
