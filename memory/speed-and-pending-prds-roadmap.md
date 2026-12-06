@@ -139,6 +139,14 @@ Harness in `scripts/perf/` (`feat/perf-harness`; see its README). Baseline in `s
 
 **Next:** real cold run; fix `zone-species`; then T1 onwards. The account is `FUNGUS_PERF_EMAIL` / `FUNGUS_PERF_PASSWORD` in the environment (cloud) or the shell (a Mac).
 
+### Real cold start, 2026-12-06 07:00 UTC (08:00 Madrid)
+
+Run after about 18 hours without anyone touching the app (no ping, no paid plan). Desktop, `cold-real-report.md`.
+
+- **The first `/health` took 541 ms: Render was NOT asleep**, so the 30–60 s cold start still has not been seen in these measurements. Three probes in two days (775, 541 ms and the earlier ones) all found the API awake: the free instance does not seem to sleep here, or something wakes it that is not known.
+- **What was seen instead is the first scoring of the day:** `map-default` cold 24.8 s (warm 6.2 s), `map-old-date` cold 36.9 s (warm 7.8 s), `zone-open` 6.0 s (warm 5.5 s). The server's answer cache (key includes `today`) was empty, so the first map load of a new day pays the whole scoring (item 8, warm start, is what removes it). It matches the first-of-the-day 36 s of the baseline.
+- Consequence: item 2 (keep-alive ping) can drop in priority; item 8 (warm the cache at start-up and after the nightly refresh) is the one that matters for the first visitor of the day.
+
 ## 8. T2 as built (`feat/speed-requests-caches`, 2026-12-05)
 
 Built: item 4 (debounce 300 ms in the four layer hooks), item 5 (`layer_cache.compute_once`: one scoring layer at a time, one computation per key, a request whose client left is dropped, `499`), and the `public` → `private` change of item 7. `npm run build` and the back end's 1499 unit tests pass; ruff clean.
