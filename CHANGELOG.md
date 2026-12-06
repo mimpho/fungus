@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **`Cache-Control: private, max-age=3600`** instead of `public` on cached GETs: the answers need a login.
 - **`GET /health` says when the process started** (`started_at`, `uptime_s`): a change between two probes is a restart, after which the answer cache is empty and the first map load is slow. The perf harness prints it before each cold run.
 - Tests: `test_health_started_at.py`; `test_layer_cache_once.py` (once per key, one at a time, a gone client dropped, a failure not remembered).
+- **Why it matters, seen in production on 2026-12-05:** moving the day bar asked three dates in a few seconds; the server worked all of them out at once, the scoring of one starved the reading of rows of the next (`load` 3 s → 24 s) and the last answer took 52 s against ~30 s of a date asked alone. The log line of each computation now also says `queue=`, the time spent waiting for its turn.
+
+### Added — stage timing of the scoring layers (2026-12-05, `chore/layer-timing`, #230)
+
+- `probability-excellent` and `probability` write one log line per real computation (none for an answer from the cache): `layer excellent computed: species=… signature=… load=… score=… total=… cells=… rows=…`. Production's first lines: score 23 s, load 3.5 s alone.
+
+### Changed — faster `scoring_v2` for the map's layers (2026-12-05, `feat/scoring-v2-level1`, T4 of the speed epic)
+
+- **Same model, same numbers, about 2.8× less time per layer.** A cell's days are read and windowed once per layer and only shifted (temperatures and humidity) for each elevation band, instead of being read from the stored rows again for every band. `ClimateDay.from_row` has no generator, `correct_day` builds the day directly instead of `dataclasses.replace`, and `_activation` reads the fruiting curve from two tables computed once.
+- **Measured on 2026-12-05** (Claude's machine, synthetic cells with gaps and forecast, 5 species, 3 dates): 423 cells 7.04 s → 2.54 s; 60 cells 0.98 s → 0.36 s; the answers are byte-identical to `HEAD`'s. Render's 0.1 CPU is not measured: to check after the deploy with `map-old-date` on dates the server does not have in memory.
+- **Not touched:** the observed zone. Its six endpoints use 50 ms of calculation together (44 ms the species list), so its 2.5–3.7 s are waiting (cell and rows, elevation, land cover), not scoring: see `decisions.md`, same date.
+- **Tests:** 27 new ones (prepared window against preparing every band, past, today and forecast dates; `correct_day` against `replace`; curve tables; `from_row`). No migration, no endpoint change, no new setting.
 
 ### Epic summary — corner content, `feat/corner-field-data` (2026-12-04, v7.11.0)
 
