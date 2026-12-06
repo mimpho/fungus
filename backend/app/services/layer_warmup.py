@@ -6,10 +6,17 @@ changes when the nightly cell refresh finishes, so right after it (and after a s
 answers the map asks first are worked out here, with the very same functions the endpoints use
 and `request=None` (nobody to disconnect). One at a time and each on its own: one failing does
 not stop the next, and a failure is only logged.
+
+The excellent edibles go through the table of stored answers (layer_answer_path): when its slot
+for the default date is there and the data has not changed, as after a restart, it is read and
+nothing is computed; otherwise it is computed and stored, and the write is awaited here (the
+endpoint queues it for after the response, and nobody sends one).
 """
 
 import logging
 import time
+
+from fastapi import BackgroundTasks
 
 from app.database import AsyncSessionLocal
 from app.services.cell_store import SqlCellStore
@@ -26,12 +33,20 @@ async def warm_default_layers() -> dict[str, float | None]:
     from app.routers import observatory_layer as layers
 
     took: dict[str, float | None] = {}
+    answers = layers.get_layer_answers()  # None when the table is switched off
     async with AsyncSessionLocal() as db:
         store = SqlCellStore(db)
+
+        async def excellent():
+            background = BackgroundTasks()
+            await layers.probability_excellent_layer(
+                request=None, on=None, db=db, store=store, answers=answers,
+                background=background,
+            )
+            await background()
+
         steps = {
-            "excellent": lambda: layers.probability_excellent_layer(
-                request=None, on=None, db=db, store=store
-            ),
+            "excellent": excellent,
             "rain": lambda: layers.rain(window=DEFAULT_RAIN_WINDOW, on=None, store=store),
             "temperature": lambda: layers.temperature(on=None, store=store),
             "wind": lambda: layers.wind(on=None, store=store),

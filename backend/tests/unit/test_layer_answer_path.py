@@ -290,6 +290,14 @@ class TestReadPath:
         await _get(url, None, store, answers, monkeypatch, today=TODAY + timedelta(days=1))
         assert scored["n"] == 1
 
+    async def test_an_answer_with_nothing_scored_is_not_stored(self, url, monkeypatch, scored):
+        # before the first stored day no cell is scored: nothing worth keeping, and it is
+        # cheap to work out again
+        answers, store = FakeAnswers(), _Store()
+        got = await _get(url, TODAY - timedelta(days=800), store, answers, monkeypatch)
+        assert "scored" not in {c["status"] for c in got["cells"]}
+        assert answers.puts == []
+
     async def test_a_table_that_fails_never_breaks_the_layer(self, url, monkeypatch, scored):
         answers = FakeAnswers()
         answers.fail = True

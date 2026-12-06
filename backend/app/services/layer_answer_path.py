@@ -118,6 +118,7 @@ async def _from_table(answers, layer, species_id, asked, key_hash, memory_key) -
         except Exception as exc:
             log.warning("Stored answers: reading %s on %s failed: %s", layer, asked, exc)
         if stored is not None:
+            log.info("Stored answers: %s on %s read from the table", layer, asked)
             layer_cache.answers.put(memory_key, stored)
     return stored
 
@@ -133,6 +134,7 @@ async def _serve_final(
     computed: dict = {}
 
     async def compute_stored() -> dict:
+        log.info("Stored answers: %s on %s computed (final, to be stored)", layer, on)
         full = await compute()
         computed.update(full)
         return split_answer(full)
@@ -141,7 +143,7 @@ async def _serve_final(
     if not computed:  # another request computed it while this one waited
         return join_answer(stored, await _window_fields(store, today, on))
     # only an answer for the date asked is the answer of that date (the data may stop before it)
-    if computed.get("date") == on.isoformat() and background is not None:
+    if computed.get("date") == on.isoformat() and _has_scores(computed) and background is not None:
         background.add_task(_write, answers, layer, species_id, on, key_hash, stored, True)
     return computed
 
@@ -159,12 +161,19 @@ async def _serve_slot(
     async def compute_slot() -> dict:
         nonlocal mine
         mine = True
+        log.info("Stored answers: %s on %s computed (slot, to be stored)", layer, on)
         return await compute()
 
     answer = await layer_cache.compute_once(memory_key, request, compute_slot)
-    if mine and background is not None:
+    if mine and _has_scores(answer) and background is not None:
         background.add_task(_write, answers, layer, species_id, on, key_hash, answer, False)
     return answer
+
+
+def _has_scores(answer: dict) -> bool:
+    """Before the first stored day no cell is scored: nothing worth keeping, and cheap to work
+    out again."""
+    return any(c.get("status") == "scored" for c in answer.get("cells", ()))
 
 
 async def _write(answers, layer, species_id, on, key_hash, stored, final) -> None:
