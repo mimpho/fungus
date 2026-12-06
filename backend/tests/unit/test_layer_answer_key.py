@@ -147,3 +147,27 @@ class TestAnswerKey:
         before = self._key()
         monkeypatch.setattr(key, "BAND_STEP_M", 200)
         assert self._key() != before
+
+
+class TestSlotKey:
+    SPECIES = [_sp()]
+    SIGNATURE = (424, "2026-12-06 00:44", "2026-12-05", "2026-12-06 00:45", "2026-12-06 00:45")
+
+    def _key(self, signature=None, today=TODAY, species=None):
+        return key.slot_key(self.SPECIES if species is None else species, today,
+                            self.SIGNATURE if signature is None else signature)
+
+    def test_it_is_stable(self):
+        assert self._key() == self._key() and len(self._key()) == 32
+
+    def test_new_data_makes_a_new_key(self):
+        assert self._key(signature=self.SIGNATURE[:-1] + ("2026-12-06 07:00",)) != self._key()
+
+    def test_the_next_day_makes_a_new_key(self):
+        assert self._key(today=TODAY + timedelta(days=1)) != self._key()
+
+    def test_an_edited_species_makes_a_new_key(self):
+        assert self._key(species=[_sp(temp_opt_c=15.0)]) != self._key()
+
+    def test_it_is_never_the_key_of_a_final_answer(self):
+        assert self._key() != key.answer_key(self.SPECIES, [_cell()], _fp())

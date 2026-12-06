@@ -62,3 +62,15 @@ def answer_key(
         tuple(species), cells_digest(cells),
         (fp.count, fp.last_date, fp.digest),
     )
+
+
+def slot_key(species: Sequence[SpeciesRecord], today: date, signature: tuple) -> str:
+    """The key hash of the answer of a date that is not final. Those answers depend on the day
+    (the forecast that counts starts at `today`) and on the whole state of the data, which the
+    layers already summarise in `SqlCellStore.data_signature`; both change every night, so a
+    slot is never served after the refresh."""
+    return _digest(
+        "slot", ANSWER_VERSION, MODEL_VERSION,
+        (V2_WINDOW_DAYS, HISTORY_MARGIN_DAYS, BAND_STEP_M, BAND_SPREAD_M),
+        tuple(species), today, signature,
+    )

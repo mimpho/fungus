@@ -106,6 +106,13 @@ class Settings(BaseSettings):
     # so the first visit of the day does not pay for them. False = off.
     observatory_layer_warmup: bool = True
 
+    # Keep the answers of the map's scoring layers for final dates in the table `layer_answers`
+    # (migration 029), so a restart or a deploy does not lose them. False = in memory only.
+    layer_answers_enabled: bool = True
+    # Size limit, in MB, of the stored answers of the species' layer (the excellent set is outside
+    # it): over it the least recently used go. ~6 KB per species and date.
+    layer_answers_cap_mb: int = 60
+
     # New corners per user and UTC day (abuse guard, not a product limit). Over it: 429 until
     # midnight UTC. 0 = no limit.
     observatory_max_new_corners_per_user_per_day: int = 50

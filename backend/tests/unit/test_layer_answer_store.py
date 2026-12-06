@@ -147,3 +147,82 @@ class TestSql:
         assert sql.startswith("DELETE FROM layer_answers")
         assert "ORDER BY layer_answers.last_used_at DESC" in sql and "layer =" in sql
         assert "sum(layer_answers.size_bytes) OVER" in sql
+
+
+class _Db:
+    """Records the statements and answers the sum of the layer's bytes."""
+
+    def __init__(self, total=0):
+        self.sql, self.total, self.commits = [], total, 0
+
+    async def execute(self, statement):
+        self.sql.append(_sql(statement))
+        return type("R", (), {"rowcount": 3})()
+
+    async def scalar(self, statement):
+        self.sql.append(_sql(statement))
+        return self.total
+
+    async def commit(self):
+        self.commits += 1
+
+
+class TestSlots:
+    """The answers of the dates that are not final: one per layer, species and date, replaced
+    when the data changes, and dropped when nobody asks for them any more."""
+
+    def test_a_new_slot_replaces_the_other_keys_of_the_same_date(self):
+        sql = _sql(store.replace_slot_statement("species", "esp-1", DAY, "new"))
+        assert sql.startswith("DELETE FROM layer_answers")
+        assert "final IS false" in sql and "key_hash !=" in sql and "answer_date =" in sql
+        assert "species_id =" in sql
+
+    def test_the_excellent_slot_is_matched_without_a_species(self):
+        sql = _sql(store.replace_slot_statement("excellent", None, DAY, "new"))
+        assert "species_id IS NULL" in sql
+
+    def test_a_slot_nobody_used_for_two_days_is_dropped_final_answers_never(self):
+        sql = _sql(store.purge_slots_statement(NOW))
+        assert "final IS false" in sql and "last_used_at <" in sql
+
+    async def test_putting_a_final_answer_is_one_write(self):
+        db = _Db()
+        await store.SqlLayerAnswerStore(db).put(
+            "excellent", None, DAY, "k", "2.1", {"a": 1}, final=True, now=NOW)
+        assert len(db.sql) == 1 and db.commits == 1
+
+    async def test_putting_a_slot_also_replaces_the_old_one_and_purges(self):
+        db = _Db()
+        await store.SqlLayerAnswerStore(db).put(
+            "excellent", None, DAY, "k", "2.1", {"a": 1}, final=False, now=NOW)
+        assert len(db.sql) == 3 and db.commits == 1
+        assert db.sql[1].startswith("DELETE") and db.sql[2].startswith("DELETE")
+
+
+class TestCap:
+    async def test_under_the_cap_nothing_is_evicted(self):
+        db = _Db(total=900)
+        assert await store.SqlLayerAnswerStore(db).enforce_cap(1000) == 0
+        assert not any(q.startswith("DELETE") for q in db.sql)
+
+    async def test_over_the_cap_the_least_recently_used_go(self):
+        db = _Db(total=1500)
+        assert await store.SqlLayerAnswerStore(db).enforce_cap(1000) == 3
+        assert any(q.startswith("DELETE") for q in db.sql)
+
+    async def test_the_species_are_capped_after_writing_and_the_excellent_set_is_not(self):
+        db = _Db(total=10**9)
+
+        class _Session:
+            async def __aenter__(self):
+                return db
+
+            async def __aexit__(self, *exc):
+                return False
+
+        answers = store.LayerAnswers(lambda: _Session(), cap_bytes=1000)
+        await answers.put("species", "esp-1", DAY, "k", "2.1", {"a": 1}, final=False)
+        assert any(q.startswith("DELETE") and "ORDER BY" in q for q in db.sql)
+        db.sql.clear()
+        await answers.put("excellent", None, DAY, "k", "2.1", {"a": 1}, final=False)
+        assert not any("ORDER BY" in q for q in db.sql)

@@ -22,6 +22,9 @@ LAYER_EXCELLENT = "excellent"
 LAYER_SPECIES = "species"
 GZIP_LEVEL = 6
 TOUCH_EVERY = timedelta(days=1)  # `last_used_at` is written at most once a day per row
+# A slot (the answer of a date that is not final) is only served while the data and the day are
+# the same, and the nightly refresh changes them: one nobody has read for this long is dead
+STALE_SLOT_AFTER = timedelta(days=2)
 
 
 def encode_answer(answer: dict) -> bytes:
@@ -88,6 +91,26 @@ def touch_statement(row_id: int, now: datetime):
     )
 
 
+def replace_slot_statement(
+    layer: str, species_id: str | None, answer_date: date, key_hash: str
+):
+    """A date that is not final keeps one answer per layer and species: the one just written
+    replaces those of other keys (older data, another day)."""
+    return delete(LayerAnswer).where(
+        LayerAnswer.final.is_(False),
+        LayerAnswer.layer == layer,
+        _species_clause(species_id),
+        LayerAnswer.answer_date == answer_date,
+        LayerAnswer.key_hash != key_hash,
+    )
+
+
+def purge_slots_statement(now: datetime):
+    """Slots nobody has read for STALE_SLOT_AFTER (final answers are never dropped here)."""
+    return delete(LayerAnswer).where(
+        LayerAnswer.final.is_(False), LayerAnswer.last_used_at < now - STALE_SLOT_AFTER)
+
+
 def total_bytes_statement(layer: str | None = None):
     stmt = select(func.coalesce(func.sum(LayerAnswer.size_bytes), 0))
     return stmt if layer is None else stmt.where(LayerAnswer.layer == layer)
@@ -133,9 +156,14 @@ class SqlLayerAnswerStore:
     ) -> int:
         """Stores (or replaces) an answer; returns its size in bytes."""
         payload = encode_answer(answer)
+        now = now or datetime.now(UTC)
         await self.db.execute(put_statement(
             layer, species_id, answer_date, key_hash, model_version, payload,
-            final=final, now=now or datetime.now(UTC)))
+            final=final, now=now))
+        if not final:
+            await self.db.execute(
+                replace_slot_statement(layer, species_id, answer_date, key_hash))
+            await self.db.execute(purge_slots_statement(now))
         await self.db.commit()
         return len(payload)
 
@@ -147,3 +175,40 @@ class SqlLayerAnswerStore:
         result = await self.db.execute(evict_statement(layer, limit_bytes))
         await self.db.commit()
         return result.rowcount
+
+
+    async def enforce_cap(self, limit_bytes: int, layer: str = LAYER_SPECIES) -> int:
+        """Evicts only when the layer is over the limit; returns how many rows went."""
+        if await self.total_bytes(layer) <= limit_bytes:
+            return 0
+        return await self.evict_to(limit_bytes, layer)
+
+
+class LayerAnswers:
+    """The table for the layers' read path: every call on a session of its own, because a write
+    runs after the response, when the request's session is already closed."""
+
+    def __init__(self, session_factory=None, cap_bytes: int | None = None) -> None:
+        self._cap = cap_bytes  # of the species' layer; the excellent set is outside it
+        if session_factory is None:
+            from app.database import AsyncSessionLocal
+            session_factory = AsyncSessionLocal
+        self._session = session_factory
+
+    async def get(
+        self, layer: str, species_id: str | None, answer_date: date, key_hash: str
+    ) -> dict | None:
+        async with self._session() as db:
+            return await SqlLayerAnswerStore(db).get(layer, species_id, answer_date, key_hash)
+
+    async def put(
+        self, layer: str, species_id: str | None, answer_date: date, key_hash: str,
+        model_version: str, answer: dict, *, final: bool = True,
+    ) -> int:
+        async with self._session() as db:
+            sql = SqlLayerAnswerStore(db)
+            size = await sql.put(
+                layer, species_id, answer_date, key_hash, model_version, answer, final=final)
+            if layer == LAYER_SPECIES and self._cap is not None:
+                await sql.enforce_cap(self._cap)
+            return size

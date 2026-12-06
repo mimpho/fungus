@@ -7,7 +7,16 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,10 +24,11 @@ from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.species import Species
-from app.services import layer_cache
+from app.services import layer_answer_path, layer_cache
 from app.services.cell_store import SqlCellStore
 from app.services.day_series import EXCELLENT_SERIES, served_daily, species_daily
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
+from app.services.layer_answer_store import LayerAnswers
 from app.services.layer_probability import (
     CellClimate,
     excellent_layer,
@@ -60,6 +70,13 @@ def get_series_store(db: AsyncSession = Depends(get_db)) -> SqlDaySeriesStore:
     return SqlDaySeriesStore(db)
 
 
+def get_layer_answers() -> LayerAnswers | None:
+    """The table of stored answers; None when it is switched off (LAYER_ANSWERS_ENABLED)."""
+    if not settings.layer_answers_enabled:
+        return None
+    return LayerAnswers(cap_bytes=settings.layer_answers_cap_mb * 1024 * 1024)
+
+
 # One species computed when asked at a time: each reads the whole history of every cell
 _species_series_lock = asyncio.Lock()
 
@@ -70,6 +87,20 @@ async def _scored_once(key, request: Request, compute) -> dict:
         return await layer_cache.compute_once(key, request, compute)
     except layer_cache.Abandoned:
         raise HTTPException(499, detail="The client closed the request") from None
+
+
+async def _stored_or_scored(
+    key, request: Request, compute, *, answers, background, store, **final
+) -> dict:
+    """A scoring layer from memory, the table or the computation (the table keeps what it
+    computes); as always, in memory for the day, when the table is off."""
+    try:
+        hit = await layer_answer_path.serve(
+            answers=answers, background=background, store=store, request=request,
+            compute=compute, **final)
+    except layer_cache.Abandoned:
+        raise HTTPException(499, detail="The client closed the request") from None
+    return hit if hit is not None else await _scored_once(key, request, compute)
 
 
 def get_forest_dir() -> Path:
@@ -104,6 +135,8 @@ async def probability_layer(
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     db: AsyncSession = Depends(get_db),
     store: SqlCellStore = Depends(get_layer_store),
+    answers: LayerAnswers | None = Depends(get_layer_answers),
+    background: BackgroundTasks = None,
 ) -> dict:
     """Probability (0-100) of one species in every stored cell on a date: the v2 index with the
     species' thermal range, times the altitude factor at the cell's mean elevation. The date can
@@ -136,7 +169,9 @@ async def probability_layer(
         stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored))
         return answer
 
-    return await _scored_once(key, request, compute)
+    return await _stored_or_scored(
+        key, request, compute, answers=answers, background=background, store=store,
+        layer="species", species_id=record.id, species=[record], on=on, today=today)
 
 
 @router.get("/probability-excellent")
@@ -145,6 +180,8 @@ async def probability_excellent_layer(
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     db: AsyncSession = Depends(get_db),
     store: SqlCellStore = Depends(get_layer_store),
+    answers: LayerAnswers | None = Depends(get_layer_answers),
+    background: BackgroundTasks = None,
 ) -> dict:
     """What the map shows before a species is chosen: the score of every excellent edible in
     every stored cell on a date, per species (see `excellent_layer`). The client averages, at
@@ -171,7 +208,9 @@ async def probability_excellent_layer(
         stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species))
         return answer
 
-    return await _scored_once(key, request, compute)
+    return await _stored_or_scored(
+        key, request, compute, answers=answers, background=background, store=store,
+        layer="excellent", species_id=None, species=species, on=on, today=today)
 
 
 @router.get("/rain")
