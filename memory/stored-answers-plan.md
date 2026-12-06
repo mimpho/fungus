@@ -1,7 +1,7 @@
 # Plan — Stored layer answers (`feat/stored-answers`)
 
 > Technical plan of [`stored-answers-prd.md`](stored-answers-prd.md). Written 2026-12-06 from the code (`routers/observatory_layer.py`, `services/layer_cache.py`, `services/cell_store.py`, `services/layer_warmup.py`, `services/forecast_window.py`).
-> **Status: 🟡 draft, waiting for Marcos on the cap of the table (default 60 MB). Backfill depth decided 2026-12-06: all the data there is, for comparing 2025 with 2026.**
+> **Status: 🟡 draft, waiting for Marcos on the cap of the table (default 60 MB). Backfill depth decided 2026-12-06: from 2025-01-01, for comparing 2025 with 2026.**
 
 ---
 
@@ -73,7 +73,7 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 
 ### S6 · Backfill, measurement, docs
 
-- `scripts/perf/backfill-answers.mjs` (or `scripts/`): for each date the data has (default: the whole stored history, 2025 included once it is loaded; `--from`/`--to` to narrow), `GET /probability-excellent?date=` one at a time, printing time and status; stop on 5xx; never between 00:00 and 01:00 UTC. It writes nothing itself: the request stores.
+- `scripts/perf/backfill-answers.mjs` (or `scripts/`): for each date the data has (default `--from 2025-01-01` up to the last day with data; dates with no stored data are skipped and reported, so it can run before 2025 is loaded and again after; `--to` to narrow), `GET /probability-excellent?date=` one at a time, printing time and status; stop on 5xx; never between 00:00 and 01:00 UTC. It writes nothing itself: the request stores.
 - Measure with the harness (`map-default` cold after a restart, `map-old-date`, `map-scrub`) and write the figures in the roadmap and `pending.md`; read-only aggregates of the table size (Supabase connector).
 - Docs: `decisions.md` (the stored-answers rule), `gotchas.md` if something turns up, `backend_architecture.md`, `CHANGELOG.md`, `pending.md`, roadmap section 11.
 
