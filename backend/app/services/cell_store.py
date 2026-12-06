@@ -1,5 +1,6 @@
 """SQL implementation of the CellStore protocol used by app.services.cell_provider."""
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
 
 from sqlalchemy import and_, func, or_, select, update
@@ -38,6 +39,45 @@ def forecast_signature_statement():
     no cell is reloaded."""
     return select(func.max(ClimateCellHistory.fetched_at)).where(
         ClimateCellHistory.source == "forecast"
+    )
+
+
+# What the scoring model reads of a day (ClimateDay.from_row): the digest of a window covers these
+# and nothing else, so a download of the same values (the nightly refresh rewrites the last 10
+# days with a new fetched_at) does not change it
+_MODEL_COLUMNS = (
+    "temp_max_c", "temp_min_c", "temp_avg_c", "soil_temp_c",
+    "precipitation_mm", "humidity_pct", "wind_kmh",
+)
+
+
+@dataclass(frozen=True)
+class RowsFingerprint:
+    """What the stored rows of a window say, for the stored layer answers."""
+
+    count: int
+    last_date: date | None  # last day with a row in the window
+    has_forecast: bool  # some row of the window is still a forecast
+    digest: int  # order-free sum of a hash of every row's values (what the model reads)
+
+
+def rows_fingerprint_statement(since: date, until: date):
+    """One aggregate over the rows of the loaded cells in [since, until]: how many, the last day,
+    whether any is a forecast and a digest of the values the model reads."""
+    h = ClimateCellHistory
+    row_hash = func.hashtextextended(
+        func.concat_ws("|", h.cell_id, h.date, *(getattr(h, c) for c in _MODEL_COLUMNS)), 0
+    )
+    return (
+        select(
+            func.count(),
+            func.max(h.date),
+            func.coalesce(func.bool_or(h.source == "forecast"), False),
+            func.coalesce(func.sum(row_hash), 0),
+        )
+        .select_from(h)
+        .join(Cell, Cell.id == h.cell_id)
+        .where(Cell.loaded_to.is_not(None), h.date >= since, h.date <= until)
     )
 
 
@@ -219,6 +259,13 @@ class SqlCellStore:
         fetched = await self.db.scalar(select(func.max(ClimateCellHistory.fetched_at)))
         forecast_fetched = await self.db.scalar(forecast_signature_statement())
         return (*cells, fetched, forecast_fetched)
+
+    async def rows_fingerprint(self, since: date, until: date) -> RowsFingerprint:
+        """See `rows_fingerprint_statement`."""
+        count, last, forecast, digest = (
+            await self.db.execute(rows_fingerprint_statement(since, until))
+        ).one()
+        return RowsFingerprint(count, last, bool(forecast), int(digest))
 
     async def loaded_cells_climate(
         self,
