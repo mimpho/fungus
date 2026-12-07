@@ -139,7 +139,8 @@ async def _scheduled_ingest() -> None:
 
 
 # One cell refresh at a time: the 01:10 job, its retries and the start-up recovery must not
-# both spend the budget (the lock is per process, which is the whole deployment: one Render instance).
+# both spend the budget (the lock is per process, which is the whole deployment: one Render
+# instance).
 _cell_refresh_lock = asyncio.Lock()
 
 
