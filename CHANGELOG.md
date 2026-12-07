@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Cell refresh heals days stuck as provisional, `fix/cell-stale-forecast-rows` (2026-12-07)
+
+- **`refresh_recent` goes back to the cell's oldest `forecast` row older than its window** (`SqlCellStore.oldest_forecast_date`, up to `MAX_HEAL_DAYS` = 60 days), instead of only the last 10 days. A cell that missed the refreshes after a day kept it as `forecast` for ever, and then no later date could be a final stored answer (86 rows from 29 Oct, 2 Nov and 7 Nov did exactly that). They heal at the next refresh, with no SQL.
+- Cost: one archive request of a few weeks for the cells that have such rows, once.
+- Tests: `TestStaleForecastRows` and `TestOldestForecastDateSql` in `test_cell_provider.py`.
+
 ### Cell refresh: own hour and retry after Open-Meteo's limit, `fix/cell-refresh-retry` (2026-12-07)
 
 - **The night of 2026-12-07 the cell refresh did nothing:** at 00:40 UTC Open-Meteo answered «Hourly API request limit exceeded» to the first call (`pending=424 stopped=rate-limit`) and nothing tried again until the next night. Our own calls that hour were ~250 (~500 weighted) against a limit of 5,000, so the hour was spent by others on the shared egress IP.

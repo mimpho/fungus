@@ -28,6 +28,9 @@ log = logging.getLogger(__name__)
 HISTORY_DAYS = 280  # 180 of timeline + 100 of calculation warm-up
 FORECAST_DAYS = 16
 REFRESH_WINDOW_DAYS = 10  # recent days re-fetched by the daily refresh
+# How far back the refresh goes to confirm a day stuck as `forecast` (a cell that missed the
+# refreshes of the days after it); one archive request of this many days costs ~4 weighted calls
+MAX_HEAL_DAYS = 60
 BACKFILL_CHUNK_DAYS = HISTORY_DAYS  # an archive request of the size a first load already makes
 LOOKUP_CACHE_SIZE = 5000
 # After a failed resolve or load, the same point / cell is not asked again for this long (a 429
@@ -80,6 +83,7 @@ class CellStore(Protocol):
     async def count_cells_created_since(self, since: datetime) -> int: ...
     async def count_cells_created_by_since(self, user_id: int, since: datetime) -> int: ...
     async def upsert_rows(self, rows: list[dict]) -> None: ...
+    async def oldest_forecast_date(self, cell_id: str, before: date) -> date | None: ...
     async def history(self, cell_id: str) -> list: ...
     async def mark_loaded(
         self, cell_id: str, loaded_from: date, loaded_to: date, at: datetime | None
@@ -211,10 +215,15 @@ class CellProvider:
 
     async def refresh_recent(self, store: CellStore, cell_id: str) -> None:
         """Daily job: re-fetch the last days and the forecast. Archive days replace provisional
-        ones; provisional days never replace archive ones."""
+        ones; provisional days never replace archive ones. A day older than the window that is
+        still provisional (the cell missed the refreshes after it) is fetched again too, up to
+        MAX_HEAL_DAYS back: while it stays `forecast` no later date can be a final answer."""
         cell = await store.get_cell(cell_id)
         today = self._today()
         start, end = today - timedelta(days=REFRESH_WINDOW_DAYS), today - timedelta(days=1)
+        stuck = await store.oldest_forecast_date(cell_id, start)
+        if stuck is not None:
+            start = max(stuck, today - timedelta(days=MAX_HEAL_DAYS))
         history, forecast = await self._fetch(cell, start, end)
         await store.upsert_rows(build_rows(cell_id, history, forecast, today))
         await store.mark_loaded(

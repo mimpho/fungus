@@ -653,3 +653,12 @@ One byte per 16 m: land under about 8 m reads 0. A painter that skips `elev === 
 ### ⚠️ A slow first map load is not a cold start: the layer-answer cache is empty
 Render does not sleep here (UptimeRobot pings `/health`, `docs/deploy.md` §6). The 25–37 s of the first map load of a day or after a deploy is the scoring over every cell with the in-memory answer cache (`layer_cache`, 64 answers, key with `today` and the data signature) empty: it is emptied by a new UTC day, any refresh of the data and every restart. Before reading a slow load as a cold start, look at `started_at` / `uptime_s` in `/health` (a recent start = restart) and at the «Layer warm-up finished» line of the log after the 00:40 UTC refresh.
 
+### ⚠️ A day stuck as `forecast` stops every later date from being final (found 2026-12-07)
+**Symptom:** in the stored layer answers, the dates from 2026-10-29 on were stored as slots (discarded after two days), not as final answers. 86 rows older than 10 days were `forecast`: 11 on 29 Oct, 4 on 2 Nov, 71 on 7 Nov (cells created 5–6 Nov, rows downloaded on 5, 8–9 and 14 Nov).
+
+**Cause:** a day downloaded while it is within `ARCHIVE_CUTOFF_DAYS` (8) is stored as `forecast`, and the daily refresh re-fetches only the last `REFRESH_WINDOW_DAYS` (10). A cell that missed the refreshes of the days after it (the nights without one, e.g. the start of Nov) keeps the provisional row for ever, and the rule «a date is final when no row of the window it reads is `forecast`» then fails for every later date inside that window (107 days).
+
+**Fix (`fix/cell-stale-forecast-rows`):** `refresh_recent` also goes back to the cell's oldest `forecast` row older than its window (`oldest_forecast_date`), up to `MAX_HEAL_DAYS` (60). The stuck rows heal at the next refresh, with no SQL.
+
+**To check after the deploy:** after the next refresh, `SELECT count(*) FROM climate_cell_history WHERE source = 'forecast' AND date < current_date - 10;` is 0. Then the dates from 29 Oct are final and the backfill can fill them.
+
