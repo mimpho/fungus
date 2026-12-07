@@ -26,8 +26,11 @@ Fills the table of stored layer answers (`feat/stored-answers`) for the past dat
 
 ```
 node scripts/perf/backfill-answers.mjs --dry-run                 # how many dates, nothing asked
+node scripts/perf/backfill-answers.mjs --popular --only esp-001 --from 2025-08-01   # one listed species, its months only
 node scripts/perf/backfill-answers.mjs                           # 2025-01-01 → last day with data, newest first
 node scripts/perf/backfill-answers.mjs --from 2026-09-01 --order oldest
 ```
 
 Prints the status, time and scored cells of each date. Newest first it ends by itself after `--stop-after-empty` (7) dates in a row with no scored cell, i.e. before the data starts (2025 must be loaded first: `python -m scripts.ingest_cells backfill --from 2025-01-01`). Stops at the first 5xx and refuses to run between 00:00 and 01:00 UTC (nightly refresh). Safe to repeat: a date already stored is a read. Species other than the excellent set are not backfilled: they fill lazily, capped at 60 MB.
+
+`--popular` asks, instead of the excellent set, each species of `backend/app/data/precomputed_species.json` (the sep, the two rovellons, the rossinyol, two cantharelles and the fredolic de pi) only on the dates of its months (at most four), which is what the backend warm-up also keeps up to date. About 9 s of the server's CPU per species and date (≈ 1,500 requests, ~4 h, for 2025 and 2026 in one go): run it in chunks with `--only`, `--from` and `--to`. Those species are outside the table's 60 MB cap.

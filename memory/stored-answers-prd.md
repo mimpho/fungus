@@ -89,7 +89,7 @@ A map layer costs seconds of CPU to compute (the excellent edibles ~18 s, one sp
 - The table arrives by Alembic and applies on production's start-up (`ENVIRONMENT=production`). Any manual SQL is Marcos's.
 - On the first deploy the table is empty: everything computes as today and fills as it is asked. The backfill (item 7) is run by Marcos or Claude on his go-ahead, one request at a time, outside the 00:00–01:00 UTC window.
 - Measure on Render with the harness: `map-default` cold after a forced restart, `map-old-date` and `map-scrub`, before and after (baseline: first load 24.8 s before cut 2; 6.8 s after cut 2 with a warm API; scrub 31–43 s per date).
-- Watch the table size after the backfill (expected ~5 MB for 26 weeks, ~18 MB with 2025 and 2026) and write it in `pending.md`. Read-only aggregates through the Supabase connector are allowed for this (`CLAUDE.md`).
+- Watch the table size after the backfill (**corrected 2026-12-07:** measured in production, a final answer of the excellent set is ~76 KB and one species ~11 KB, so the set alone is ~53 MB for 2025-01-01 to today and grows ~28 MB a year; the first estimate of ~5 MB was about ten times short) and write it in `pending.md`. Read-only aggregates through the Supabase connector are allowed for this (`CLAUDE.md`).
 
 ---
 

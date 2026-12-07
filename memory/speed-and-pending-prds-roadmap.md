@@ -189,4 +189,14 @@ Built: item 8 (warm start). `app/services/layer_warmup.py` (`warm_default_layers
 
 Items 6 and 13: the map's layer answers live in the table `layer_answers` (gzip `bytea`), read memory → table → compute. S1 table and store, S2 final-date rule and key, S3 read path (written after the response), S4 slots for the dates that are not final, S5 warm start through the table, S6 backfill script and docs. Details in `stored-answers-plan.md` and `decisions.md`.
 
-**Not measured yet (needs Render after the deploy):** `map-default` cold right after a restart (target ≤ 2 s), `map-old-date` and `map-scrub` once the backfill ran, the fingerprint's cost on Supabase, the table's size. Local figures on a throwaway Postgres only show the shape (0.1 s read against 0.6 s computed at that size).
+**Baseline in production, 2026-12-06 ~21:20 UTC (desktop, harness, instance up 5 min, table holding one slot):** server time of `/probability-excellent` (the «Wait» column).
+
+| Case | First ask | Asked again (same process) |
+|---|---|---|
+| Default date (`map-default`) | 3.3 s | 2.3 s |
+| A date 40 days back (`2026-10-27`) | 32.0 s (computed, then stored) | 1.25 s |
+| Day bar moved back 5 dates (`map-scrub`) | 16.8–27.1 s each | 0.7–0.9 s each |
+
+Page settle: `map-default` 6.2 s cold / 4.1 s warm; `map-old-date` 35.9 s / 6.8 s; `map-scrub` steps 18–29 s cold / 2.2–2.7 s warm. First start-up after the deploy: excellent layer computed in 19.3 s (against ~29 s measured before), written at once; warm-up total 19.6 s excellent, <2 s each of rain, temperature, wind. The repeats cannot tell memory from table (same process): that shows after a restart. Species other than the excellent ones are stored lazily on first ask (cap 60 MB), so their first ask per date still costs the full computation.
+
+**Still to measure:** `map-default` cold right after a restart (target ≤ 2 s; probably the one at 00:45 UTC), `map-old-date` and `map-scrub` after the backfill, the fingerprint's cost on Supabase, the table's size. Local figures on a throwaway Postgres only show the shape (0.1 s read against 0.6 s computed at that size).

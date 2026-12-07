@@ -4,11 +4,15 @@
 //
 //   FUNGUS_PERF_EMAIL=... FUNGUS_PERF_PASSWORD=... node scripts/perf/backfill-answers.mjs \
 //     [--from 2025-01-01] [--to YYYY-MM-DD] [--order newest|oldest] [--stop-after-empty 7] [--dry-run]
+//     [--popular [--only esp-001,esp-035]]   # instead: the species of backend/app/data/precomputed_species.json,
+//                            # only the dates of each one's months (its strong season)
 //
 // Newest first by default: those are the dates people open. Going back, it stops after
 // `--stop-after-empty` dates in a row with no scored cell (before the data starts); with
 // `--order oldest` it skips them instead. Stops at the first 5xx. Refuses to run between 00:00
 // and 01:00 UTC, while the nightly refresh changes the data under the keys.
+import { readFileSync } from 'node:fs'
+
 const API = process.env.FUNGUS_PERF_API ?? 'https://fungus-api.onrender.com/api/v1'
 const { FUNGUS_PERF_EMAIL: EMAIL, FUNGUS_PERF_PASSWORD: PASSWORD } = process.env
 
@@ -24,6 +28,8 @@ const from = opt('from', '2025-01-01')
 const order = opt('order', 'newest')
 const stopAfterEmpty = Number(opt('stop-after-empty', 7))
 const dryRun = args.includes('--dry-run')
+const popular = args.includes('--popular')
+const only = opt('only', '')?.split(',').filter(Boolean) ?? []
 
 if (!EMAIL || !PASSWORD) {
   console.error('Set FUNGUS_PERF_EMAIL and FUNGUS_PERF_PASSWORD (never in the repo or the chat).')
@@ -56,29 +62,48 @@ const to = opt('to', lastDate)
 const dates = []
 for (let d = from; d <= to; d = addDays(d, 1)) dates.push(d)
 if (order === 'newest') dates.reverse()
-console.log(`${dates.length} dates, ${dates[0]} → ${dates.at(-1)} (${order})${dryRun ? ' [dry run]' : ''}`)
+
+// What to ask: the excellent set on every date, or each listed species on the dates of its months
+const jobs = []
+if (popular) {
+  const list = JSON.parse(readFileSync(
+    new URL('../../backend/app/data/precomputed_species.json', import.meta.url), 'utf8'))
+  for (const [id, { name, months }] of Object.entries(list)) {
+    if (only.length && !only.includes(id)) continue
+    for (const date of dates) {
+      if (months.includes(Number(date.slice(5, 7)))) {
+        jobs.push({ date, label: `${id} ${name}`, path: `/observatory/layer/probability?species=${id}&date=${date}` })
+      }
+    }
+  }
+} else {
+  for (const date of dates) {
+    jobs.push({ date, label: 'excellent', path: `/observatory/layer/probability-excellent?date=${date}` })
+  }
+}
+console.log(`${jobs.length} requests, ${dates[0]} → ${dates.at(-1)} (${order})${popular ? ' [popular species]' : ''}${dryRun ? ' [dry run]' : ''}`)
 if (dryRun) process.exit(0)
 
 let empty = 0
 let done = 0
-for (const date of dates) {
+for (const { date, label, path } of jobs) {
   const t0 = performance.now()
-  const res = await get(`/observatory/layer/probability-excellent?date=${date}`)
+  const res = await get(path)
   const ms = Math.round(performance.now() - t0)
   if (res.status >= 500) {
-    console.error(`${date}  ${res.status}  ${ms} ms  → stopping, the server is struggling`)
+    console.error(`${date}  ${label}  ${res.status}  ${ms} ms  → stopping, the server is struggling`)
     process.exit(2)
   }
   if (!res.ok) {
-    console.log(`${date}  ${res.status}  ${ms} ms  skipped`)
+    console.log(`${date}  ${label}  ${res.status}  ${ms} ms  skipped`)
     continue
   }
   const body = await res.json()
   const scored = body.cells.filter((c) => c.status === 'scored').length
-  console.log(`${date}  ${res.status}  ${ms} ms  ${scored} scored cells`)
+  console.log(`${date}  ${label}  ${res.status}  ${ms} ms  ${scored} scored cells`)
   if (scored === 0) {
     empty += 1
-    if (order === 'newest' && empty >= stopAfterEmpty) {
+    if (!popular && order === 'newest' && empty >= stopAfterEmpty) {
       console.log(`${empty} dates in a row without data: the data starts after ${date}. Done.`)
       break
     }
@@ -87,4 +112,4 @@ for (const date of dates) {
     done += 1
   }
 }
-console.log(`${done} dates with data asked (the API stored the final ones).`)
+console.log(`${done} requests with data (the API stored the final ones).`)

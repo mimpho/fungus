@@ -96,7 +96,7 @@ Order: S1 → S2 → S3 → S4 → S5 → S6. S3 is the first one visible in pro
 | Risk | Answer |
 |---|---|
 | A stored answer goes stale and is served wrong | The key carries the fingerprint of the rows read, the species digest and `MODEL_VERSION`; tests for each; a latest-slot is served only when its signature matches. |
-| The table fills Supabase's free quota | Cap with eviction; excellent ≈ 5 MB; size checked after the backfill. |
+| The table fills Supabase's free quota | Cap with eviction; excellent ≈ 53 MB for 2025–today (76 KB a date, measured 2026-12-07; the first estimate of 5 MB was wrong); size checked after the backfill. |
 | Writing the answer slows the response on 0.1 CPU | Write after the response; compression is cheap against the seconds of scoring. |
 | The backfill holds the 0.1 CPU for an hour | One request at a time, outside the nightly refresh, stoppable; Marcos starts it. |
 | The 00:45 restarts still happen | Out of scope here (own branch); this makes them harmless. |
