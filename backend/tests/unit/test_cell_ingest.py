@@ -433,3 +433,34 @@ class TestStartupRefresh:
             FakeStore(cells), loader, 10**6, AFTER_SLOT, 0, 40, sleep=no_sleep
         )
         assert stats.stopped == "rate-limit" and stats.refreshed == 0
+
+
+class TestRefreshSince:
+    async def test_only_the_cells_not_refreshed_since_are_refreshed(self):
+        cells = loaded_cells(TODAY_RUN, n=4)
+        cells[0].refreshed_at = YESTERDAY
+        cells[1].refreshed_at = None
+        loader = FakeLoader()
+        midnight = datetime(2026, 11, 17, 0, 0, tzinfo=UTC)
+        stats = await refresh_all(FakeStore(cells), loader, 10**6, sleep=no_sleep, since=midnight)
+        assert stats.refreshed == 2 and len(loader.refreshed) == 2
+
+    async def test_without_since_every_cell_is_refreshed_as_before(self):
+        cells = loaded_cells(TODAY_RUN, n=4)
+        stats = await refresh_all(FakeStore(cells), FakeLoader(), 10**6, sleep=no_sleep)
+        assert stats.refreshed == 4
+
+
+class TestNextRetry:
+    def test_it_is_five_minutes_into_the_next_hour(self):
+        from app.services.cell_ingest import next_retry_at
+
+        assert next_retry_at(datetime(2026, 12, 7, 1, 10, tzinfo=UTC), 1199) == datetime(
+            2026, 12, 7, 2, 5, tzinfo=UTC)
+
+    def test_a_pause_longer_than_that_wins(self):
+        from app.services.cell_ingest import next_retry_at
+
+        # 01:50 + 4000 s is 02:56:40, later than 02:05
+        assert next_retry_at(datetime(2026, 12, 7, 1, 50, tzinfo=UTC), 4000) == datetime(
+            2026, 12, 7, 2, 56, 40, tzinfo=UTC)

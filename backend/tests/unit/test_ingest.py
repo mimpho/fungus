@@ -225,8 +225,11 @@ class TestSchedule:
 
         s = Settings(_env_file=None)
         assert (s.ingest_cron_hour, s.ingest_cron_minute) == (0, 5)
-        # the cell refresh waits for the ingest and the 00:30 weather refresh
-        assert s.cell_refresh_cron_minute == 40
+        # the cell refresh has an hour of its own: the ingest and the 00:30 weather refresh spend
+        # the first one, and Open-Meteo's limit is per hour (it stopped the refresh on 2026-12-07)
+        assert (s.cell_refresh_cron_hour, s.cell_refresh_cron_minute) == (1, 10)
+        assert s.cell_refresh_cron_hour != s.ingest_cron_hour
+        assert s.cell_refresh_max_attempts == 3
 
     def test_scores_hold_until_an_hour_after_the_next_ingest(self, monkeypatch):
         from datetime import UTC, datetime

@@ -272,17 +272,32 @@ async def refresh_all(
     *,
     sleep: Sleep = asyncio.sleep,
     pace: bool = False,
+    since: datetime | None = None,
 ) -> IngestStats:
     """Last days and forecast of every loaded cell, least recently refreshed first, so a
-    budget that falls short rotates through the cells instead of starving the same ones."""
+    budget that falls short rotates through the cells instead of starving the same ones.
+    With `since`, only the cells not refreshed since then: a retry after Open-Meteo's limit
+    stopped the run must not spend the budget again on the cells that already got through."""
     stats = IngestStats()
     loaded = [c for c in await store.list_cells() if c.loaded_to is not None]
+    if since is not None:
+        loaded = [c for c in loaded if c.refreshed_at is None or c.refreshed_at < since]
     loaded.sort(key=lambda c: (c.refreshed_at is not None, c.refreshed_at or 0, c.id))
     await _work(
         store, loader, loaded, REFRESH_COST, max_calls,
         lambda cid: loader.refresh_recent(store, cid), stats, "refreshed", sleep, pace,
     )
     return stats
+
+
+RETRY_MARGIN = timedelta(minutes=5)
+
+
+def next_retry_at(now: datetime, paused_for: int) -> datetime:
+    """When to try again after the provider's limit stopped a run: Open-Meteo's hourly limit is
+    reset at the hour, so five minutes into the next one, or later if the pause lasts longer."""
+    next_hour = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    return max(next_hour + RETRY_MARGIN, now + timedelta(seconds=paused_for))
 
 
 # ── start-up recovery ─────────────────────────────────────────────────────────

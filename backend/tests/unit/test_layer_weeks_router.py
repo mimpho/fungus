@@ -157,13 +157,20 @@ class _Session:
         return False
 
 
+refresh_kw: list = []
+warmups: list = []
+
+
 @pytest.fixture
 def jobs(monkeypatch):
     calls = []
+    refresh_kw.clear()
+    warmups.clear()
 
     async def refresh(*_a, **_kw):
         calls.append("refresh")
-        return SimpleNamespace(summary=lambda: "ok")
+        refresh_kw.append(_kw)
+        return SimpleNamespace(summary=lambda: "ok", stopped=None, refreshed=424)
 
     async def not_due(*_a, **_kw):
         calls.append("not due")
@@ -175,7 +182,11 @@ def jobs(monkeypatch):
     monkeypatch.setattr(main, "AsyncSessionLocal", _Session)
     monkeypatch.setattr(main, "refresh_all", refresh)
     monkeypatch.setattr(main, "startup_refresh", not_due)
+    async def warm():
+        warmups.append("warm")
+
     monkeypatch.setattr(main, "update_day_series", series)
+    monkeypatch.setattr(main, "_warm_layers", warm)
     monkeypatch.setattr(main.settings, "observatory_cell_refresh_budget", 100)
     return calls
 
@@ -211,3 +222,84 @@ class TestJobHook:
         monkeypatch.setattr(main, "update_day_series", broken)
         await main._scheduled_cell_refresh()
         assert jobs == ["refresh"] and "Day series failed" in caplog.text
+
+
+def _stats(stopped, refreshed):
+    return SimpleNamespace(summary=lambda: "x", stopped=stopped, refreshed=refreshed)
+
+
+class TestRetryAfterTheLimit:
+    """Open-Meteo's hourly limit (2026-12-07, 00:40 UTC): nothing was refreshed and nothing tried
+    again until the next night."""
+
+    @pytest.fixture(autouse=True)
+    def _clean_scheduler(self):
+        if main.scheduler.get_job("cell_refresh_retry"):
+            main.scheduler.remove_job("cell_refresh_retry")
+        yield
+        if main.scheduler.get_job("cell_refresh_retry"):
+            main.scheduler.remove_job("cell_refresh_retry")
+
+    def _limited(self, monkeypatch, refreshed=0):
+        async def refresh(*_a, **kw):
+            refresh_kw.append(kw)
+            return _stats("rate-limit", refreshed)
+
+        monkeypatch.setattr(main, "refresh_all", refresh)
+
+    async def test_a_run_stopped_by_the_limit_is_tried_again_in_the_next_hour(
+        self, jobs, monkeypatch
+    ):
+        self._limited(monkeypatch)
+        await main._scheduled_cell_refresh()
+        job = main.scheduler.get_job("cell_refresh_retry")
+        assert job is not None and job.kwargs == {"attempt": 2}
+        assert job.trigger.run_date.minute == 5  # the hour's limit has been reset by then
+
+    async def test_with_nothing_refreshed_the_series_and_the_warm_up_are_left_alone(
+        self, jobs, monkeypatch
+    ):
+        self._limited(monkeypatch, refreshed=0)
+        await main._scheduled_cell_refresh()
+        assert jobs == [] and warmups == []
+
+    async def test_with_part_of_the_cells_refreshed_the_series_still_follows(
+        self, jobs, monkeypatch
+    ):
+        self._limited(monkeypatch, refreshed=120)
+        await main._scheduled_cell_refresh()
+        assert jobs == [("series", ["esp-1"])] and warmups == ["warm"]
+        assert main.scheduler.get_job("cell_refresh_retry") is not None
+
+    async def test_the_retry_only_refreshes_the_cells_not_refreshed_today(self, jobs):
+        await main._scheduled_cell_refresh()
+        assert refresh_kw[-1].get("since") is None  # the night's own run: every cell
+        await main._scheduled_cell_refresh(attempt=2)
+        since = refresh_kw[-1]["since"]
+        assert (since.hour, since.minute) == (0, 0)  # midnight UTC of today
+
+    async def test_it_gives_up_after_the_last_attempt(self, jobs, monkeypatch):
+        self._limited(monkeypatch)
+        await main._scheduled_cell_refresh(attempt=main.settings.cell_refresh_max_attempts)
+        assert main.scheduler.get_job("cell_refresh_retry") is None
+
+    async def test_a_run_that_finished_or_ran_out_of_budget_does_not_retry(
+        self, jobs, monkeypatch
+    ):
+        async def refresh(*_a, **_kw):
+            return _stats("budget", 300)
+
+        monkeypatch.setattr(main, "refresh_all", refresh)
+        await main._scheduled_cell_refresh()
+        assert main.scheduler.get_job("cell_refresh_retry") is None
+
+    async def test_the_start_up_recovery_uses_the_cell_refresh_slot(self, jobs, monkeypatch):
+        seen = {}
+
+        async def startup(store, loader, budget, now, hour, minute, paused):
+            seen["slot"] = (hour, minute)
+
+        monkeypatch.setattr(main, "startup_refresh", startup)
+        await main._startup_cell_refresh()
+        assert seen["slot"] == (main.settings.cell_refresh_cron_hour,
+                                main.settings.cell_refresh_cron_minute)

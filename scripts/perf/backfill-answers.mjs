@@ -10,7 +10,8 @@
 // Newest first by default: those are the dates people open. Going back, it stops after
 // `--stop-after-empty` dates in a row with no scored cell (before the data starts); with
 // `--order oldest` it skips them instead. Stops at the first 5xx. Refuses to run between 00:00
-// and 01:00 UTC, while the nightly refresh changes the data under the keys.
+// and 02:00 UTC, while the nightly jobs (ingest 00:05, weather 00:30, cells 01:10, retries up to
+// ~03:05 when Open-Meteo's limit stops them) change the data under the keys.
 import { readFileSync } from 'node:fs'
 
 const API = process.env.FUNGUS_PERF_API ?? 'https://fungus-api.onrender.com/api/v1'
@@ -35,8 +36,8 @@ if (!EMAIL || !PASSWORD) {
   console.error('Set FUNGUS_PERF_EMAIL and FUNGUS_PERF_PASSWORD (never in the repo or the chat).')
   process.exit(1)
 }
-if (new Date().getUTCHours() === 0 && !dryRun) {
-  console.error('Not between 00:00 and 01:00 UTC: the nightly refresh is running. Try later.')
+if (new Date().getUTCHours() < 2 && !dryRun) {
+  console.error('Not between 00:00 and 02:00 UTC: the nightly refresh is running. Try later.')
   process.exit(1)
 }
 
