@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Stored layer answers, species of the season, `feat/stored-answers-species` (2026-12-07)
+
+- **Precomputed species** (`services/layer_precompute.py`, list in `app/data/precomputed_species.json`): sep, the two rovellons, rossinyol, two cantharelles and the fredolic de pi, each only in its strong months (at most four). The start-up and post-refresh warm-up asks their default date through the table when its month is in the window (not with the table off); `backfill-answers.mjs --popular [--only ids]` fills the past. About 11 KB a date, ~1.3 MB a species and year.
+- **These species are outside the cap** (`LayerAnswers(protected=...)`: the 60 MB neither counts nor evicts them).
+- Why: filtering by species in production took ~49 s (35 s queued behind other computations, ~9 s scoring); only the excellent set was precomputed.
+- Tests: `test_layer_precompute.py`, `test_layer_warmup.py`.
+
 ### Stored layer answers, S1 — the table and its store, `feat/stored-answers` (2026-12-06)
 
 - **Migration 029, table `layer_answers`:** one row per layer (`excellent` or `species`), species id (null for the excellent set), date scored and key hash, with the answer's JSON gzip-compressed in a `bytea` column, its size, `final`, `created_at` and `last_used_at`. Unique on the four key columns with `NULLS NOT DISTINCT` (the excellent set has no species id), a check that only the excellent set has a null species, an index on `last_used_at`, row level security on. A cache: it starts empty and can be emptied. Applied by the deploy at start-up, no manual SQL.
