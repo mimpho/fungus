@@ -48,7 +48,7 @@ from app.routers import (
     weather,
     zones,
 )
-from app.services.cell_ingest import refresh_all, startup_refresh
+from app.services.cell_ingest import next_retry_at, refresh_all, startup_refresh
 from app.services.cell_store import SqlCellStore
 from app.services.day_series import update_day_series
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
@@ -138,7 +138,7 @@ async def _scheduled_ingest() -> None:
             log.exception("Scheduled ingest failed: %s", exc)
 
 
-# One cell refresh at a time: the 00:40 job and the start-up recovery must not both spend the
+# One cell refresh at a time: the 01:10 job, its retries and the start-up recovery must not both spend the
 # budget (the lock is per process, which is the whole deployment: one Render instance).
 _cell_refresh_lock = asyncio.Lock()
 
@@ -175,27 +175,57 @@ async def _warm_layers() -> None:
         log.exception("Layer warm-up failed: %s", exc)
 
 
-async def _scheduled_cell_refresh() -> None:
+async def _scheduled_cell_refresh(attempt: int = 1) -> None:
     """Refresh the last days and the forecast of every stored Observatory cell, within the
     daily call budget (the cells load at first click or with scripts/ingest_cells.py). The day
-    series follows it, whether it ran, failed or is switched off."""
+    series follows it, whether it ran, failed or is switched off.
+
+    When Open-Meteo's limit stops the run, it is tried again in the next hour (up to
+    `cell_refresh_max_attempts`), only on the cells not refreshed today. The series and the
+    warm-up are skipped when that run refreshed nothing: the data did not change."""
     budget = settings.observatory_cell_refresh_budget
+    changed = True
     if budget > 0:
         async with _cell_refresh_lock, AsyncSessionLocal() as db:
             try:
+                now = datetime.now(UTC)
+                midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+                since = midnight if attempt > 1 else None
                 stats = await refresh_all(
-                    SqlCellStore(db), observatory.get_cell_provider(), budget
+                    SqlCellStore(db), observatory.get_cell_provider(), budget, since=since
                 )
                 log.info("Cell refresh finished: %s", stats.summary())
+                if stats.stopped == "rate-limit":
+                    changed = stats.refreshed > 0
+                    _retry_cell_refresh(attempt, now)
             except Exception as exc:
                 log.exception("Cell refresh failed: %s", exc)
-    await _update_day_series()
-    await _warm_layers()
+    if changed:
+        await _update_day_series()
+        await _warm_layers()
+
+
+def _retry_cell_refresh(attempt: int, now: datetime) -> None:
+    """Schedules the next try of the cell refresh after a rate limit, if there are any left."""
+    if attempt >= settings.cell_refresh_max_attempts:
+        log.warning("Cell refresh: rate limit again, attempt %d was the last", attempt)
+        return
+    when = next_retry_at(now, rate_limit_pause())
+    scheduler.add_job(
+        _scheduled_cell_refresh,
+        trigger="date",
+        run_date=when,
+        kwargs={"attempt": attempt + 1},
+        id="cell_refresh_retry",
+        replace_existing=True,
+        max_instances=1,
+    )
+    log.info("Cell refresh: rate limit; attempt %d at %s UTC", attempt + 1, when.strftime("%H:%M"))
 
 
 async def _startup_cell_refresh() -> None:
     """
-    On startup, run the cell refresh if its slot (00:40 UTC) has passed and some cell was not
+    On startup, run the cell refresh if its slot (01:10 UTC) has passed and some cell was not
     refreshed today: a restart after the slot (Render, 2026-11-17 at 00:45) would otherwise
     leave the map without its forecast until the next night. Same budget as the job, skipped
     while Open-Meteo is paused after a quota 429. Background: does not block app startup.
@@ -205,7 +235,7 @@ async def _startup_cell_refresh() -> None:
             stats = await startup_refresh(
                 SqlCellStore(db), observatory.get_cell_provider(),
                 settings.observatory_cell_refresh_budget, datetime.now(UTC),
-                settings.ingest_cron_hour, settings.cell_refresh_cron_minute,
+                settings.cell_refresh_cron_hour, settings.cell_refresh_cron_minute,
                 rate_limit_pause(),
             )
             if stats is None:
@@ -304,7 +334,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     scheduler.add_job(
         _scheduled_cell_refresh,
         trigger="cron",
-        hour=settings.ingest_cron_hour,
+        hour=settings.cell_refresh_cron_hour,
         minute=settings.cell_refresh_cron_minute,
         id="cell_refresh",
         replace_existing=True,
@@ -334,7 +364,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
         "Scheduler started — daily ingest at %02d:%02d UTC, cell refresh at %02d:%02d UTC, "
         "weather refresh at hour(s) %s, minute 30",
         settings.ingest_cron_hour, settings.ingest_cron_minute,
-        settings.ingest_cron_hour, settings.cell_refresh_cron_minute,
+        settings.cell_refresh_cron_hour, settings.cell_refresh_cron_minute,
         settings.weather_refresh_cron_hour,
     )
 
