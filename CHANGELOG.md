@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Cell refresh: own hour and retry after Open-Meteo's limit, `fix/cell-refresh-retry` (2026-12-07)
+
+- **The night of 2026-12-07 the cell refresh did nothing:** at 00:40 UTC Open-Meteo answered «Hourly API request limit exceeded» to the first call (`pending=424 stopped=rate-limit`) and nothing tried again until the next night. Our own calls that hour were ~250 (~500 weighted) against a limit of 5,000, so the hour was spent by others on the shared egress IP.
+- **The cell refresh moves to 01:10 UTC** (`CELL_REFRESH_CRON_HOUR` 1, `CELL_REFRESH_CRON_MINUTE` 10): ingest (00:05) and weather refresh (00:30) keep the first hour, the cells get their own. The start-up recovery uses the same slot.
+- **Retry:** a run stopped by the limit is tried again five minutes into the next hour (`next_retry_at`), up to `CELL_REFRESH_MAX_ATTEMPTS` (3), and only on the cells not refreshed today (`refresh_all(since=...)`). The day series and the warm-up are skipped when a limited run refreshed nothing.
+- **Backfill rule:** `backfill-answers.mjs` now refuses to run between 00:00 and 02:00 UTC (was 00:00–01:00).
+- Tests: `test_layer_weeks_router.py` (retry), `test_cell_ingest.py` (`since`, `next_retry_at`), `test_ingest.py` (schedule).
+
 ### Stored layer answers, species of the season, `feat/stored-answers-species` (2026-12-07)
 
 - **Precomputed species** (`services/layer_precompute.py`, list in `app/data/precomputed_species.json`): sep, the two rovellons, rossinyol, two cantharelles and the fredolic de pi, each only in its strong months (at most four). The start-up and post-refresh warm-up asks their default date through the table when its month is in the window (not with the table off); `backfill-answers.mjs --popular [--only ids]` fills the past. About 11 KB a date, ~1.3 MB a species and year.

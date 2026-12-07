@@ -283,8 +283,10 @@ Each degradation is logged in `historial_clima.fuente` and `dist_estacion_km`, a
 ### 7.1 Frequency and Schedule
 
 ```
-5 0 * * *   →  00:05 UTC (01:05 Spanish time), cell refresh at 00:40 UTC
+5 0 * * *   →  00:05 UTC (01:05 Spanish time), weather refresh 00:30, cell refresh at 01:10 UTC
 ```
+
+The cell refresh has an hour of its own because Open-Meteo's limit is per hour and the egress IP is shared (on 2026-12-07 an hourly 429 stopped the 00:40 run before its first cell). If a run is stopped by the limit it is tried again five minutes into the next hour, only on the cells not refreshed today, up to `CELL_REFRESH_MAX_ATTEMPTS` (3); the day series and the warm-up are skipped when a limited run refreshed nothing. Slot: `CELL_REFRESH_CRON_HOUR`/`CELL_REFRESH_CRON_MINUTE` (1, 10).
 
 Since 2026-11-11: right after Open-Meteo's free daily quota resets; Render's shared egress IP spends it by ~05:45 UTC (see `memory/decisions.md`). Until then it ran at 05:00 UTC, after the nightly publication of most regional networks; at 00:05 the last hours of yesterday may still be a forecast, and the next run's 7-day lookback replaces them.
 
@@ -464,7 +466,7 @@ GET  /api/v1/observatory/layer/weeks?layer=rain|conditions|temperature|wind&spec
 
 **Cell chance of rain (migration 025):** `climate_cell_history.precip_prob_pct` (nullable integer) keeps Open-Meteo's `precipitation_probability_max` for forecast days. Archive days and days stored before the migration are null, and the nightly refresh fills it for the forecast days. Only `/point/forecast` returns it (`point_forecast.build_forecast`); the layers' queries and the scoring do not read it, and it adds no Open-Meteo request or variable.
 
-**Day series job** (`services/day_series.py`, table `meteo_day_series`, migration 023): runs after the 00:40 cell refresh and after the start-up recovery, whether or not the refresh ran. It computes only the pending days (missing, other species or model, still as forecast, or rewritten by a refresh), each as the map computes it, newest first, saving day by day; the first run computes them all. The log line is `Day series finished: N days computed in S s`. The table is a cache and can be emptied. `/layer/weeks` answers `Cache-Control: private, no-cache` (the other GETs keep the default), so a chart received while the job runs is not reused for an hour.
+**Day series job** (`services/day_series.py`, table `meteo_day_series`, migration 023): runs after the cell refresh (01:10) and after the start-up recovery, whether or not the refresh ran. It computes only the pending days (missing, other species or model, still as forecast, or rewritten by a refresh), each as the map computes it, newest first, saving day by day; the first run computes them all. The log line is `Day series finished: N days computed in S s`. The table is a cache and can be emptied. `/layer/weeks` answers `Cache-Control: private, no-cache` (the other GETs keep the default), so a chart received while the job runs is not reused for an hour.
 
 For a date older than 30 days the five layer endpoints read the history only up to it, plus the last 30 days.
 
