@@ -8,9 +8,10 @@ must never break a layer: callers catch it and compute, as before.
 import gzip
 import json
 import logging
+from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -49,6 +50,11 @@ def decode_or_none(payload: bytes) -> dict | None:
 
 def needs_touch(last_used_at: datetime, now: datetime) -> bool:
     return now - last_used_at >= TOUCH_EVERY
+
+
+def _not_protected(species_ids: list[str]):
+    # a null species id is the excellent set: it is not protected here, it has no cap at all
+    return or_(LayerAnswer.species_id.is_(None), LayerAnswer.species_id.not_in(species_ids))
 
 
 def _species_clause(species_id: str | None):
@@ -111,19 +117,27 @@ def purge_slots_statement(now: datetime):
         LayerAnswer.final.is_(False), LayerAnswer.last_used_at < now - STALE_SLOT_AFTER)
 
 
-def total_bytes_statement(layer: str | None = None):
+def total_bytes_statement(layer: str | None = None, exclude: Iterable[str] = ()):
+    """Bytes stored, of one layer if given, leaving out the species in `exclude` (the ones the
+    cap does not touch)."""
     stmt = select(func.coalesce(func.sum(LayerAnswer.size_bytes), 0))
-    return stmt if layer is None else stmt.where(LayerAnswer.layer == layer)
+    if layer is not None:
+        stmt = stmt.where(LayerAnswer.layer == layer)
+    if exclude := list(exclude):
+        stmt = stmt.where(_not_protected(exclude))
+    return stmt
 
 
-def evict_statement(layer: str, limit_bytes: int):
+def evict_statement(layer: str, limit_bytes: int, keep: Iterable[str] = ()):
     """Deletes the least recently used rows of a layer once the most recently used ones fill the
-    limit: each row's running total is the size of itself and of every row used after it."""
+    limit: each row's running total is the size of itself and of every row used after it. The
+    species in `keep` neither count nor go."""
+    keep = list(keep)
     running = func.sum(LayerAnswer.size_bytes).over(
         order_by=(LayerAnswer.last_used_at.desc(), LayerAnswer.id.desc()))
     ranked = (
         select(LayerAnswer.id, running.label("running"))
-        .where(LayerAnswer.layer == layer)
+        .where(LayerAnswer.layer == layer, *([_not_protected(keep)] if keep else []))
         .subquery()
     )
     return delete(LayerAnswer).where(
@@ -167,29 +181,40 @@ class SqlLayerAnswerStore:
         await self.db.commit()
         return len(payload)
 
-    async def total_bytes(self, layer: str | None = None) -> int:
-        return int(await self.db.scalar(total_bytes_statement(layer)))
+    async def total_bytes(
+        self, layer: str | None = None, exclude: Iterable[str] = ()
+    ) -> int:
+        return int(await self.db.scalar(total_bytes_statement(layer, exclude)))
 
-    async def evict_to(self, limit_bytes: int, layer: str = LAYER_SPECIES) -> int:
+    async def evict_to(
+        self, limit_bytes: int, layer: str = LAYER_SPECIES, keep: Iterable[str] = ()
+    ) -> int:
         """Deletes the least recently used rows of a layer until it fits; returns how many."""
-        result = await self.db.execute(evict_statement(layer, limit_bytes))
+        result = await self.db.execute(evict_statement(layer, limit_bytes, keep))
         await self.db.commit()
         return result.rowcount
 
 
-    async def enforce_cap(self, limit_bytes: int, layer: str = LAYER_SPECIES) -> int:
-        """Evicts only when the layer is over the limit; returns how many rows went."""
-        if await self.total_bytes(layer) <= limit_bytes:
+    async def enforce_cap(
+        self, limit_bytes: int, layer: str = LAYER_SPECIES, keep: Iterable[str] = ()
+    ) -> int:
+        """Evicts only when the layer is over the limit; returns how many rows went. The species
+        in `keep` are outside the cap."""
+        keep = list(keep)
+        if await self.total_bytes(layer, keep) <= limit_bytes:
             return 0
-        return await self.evict_to(limit_bytes, layer)
+        return await self.evict_to(limit_bytes, layer, keep)
 
 
 class LayerAnswers:
     """The table for the layers' read path: every call on a session of its own, because a write
     runs after the response, when the request's session is already closed."""
 
-    def __init__(self, session_factory=None, cap_bytes: int | None = None) -> None:
+    def __init__(
+        self, session_factory=None, cap_bytes: int | None = None, protected: Iterable[str] = ()
+    ) -> None:
         self._cap = cap_bytes  # of the species' layer; the excellent set is outside it
+        self._protected = list(protected)  # species the cap neither counts nor evicts
         if session_factory is None:
             from app.database import AsyncSessionLocal
             session_factory = AsyncSessionLocal
@@ -210,5 +235,5 @@ class LayerAnswers:
             size = await sql.put(
                 layer, species_id, answer_date, key_hash, model_version, answer, final=final)
             if layer == LAYER_SPECIES and self._cap is not None:
-                await sql.enforce_cap(self._cap)
+                await sql.enforce_cap(self._cap, keep=self._protected)
             return size

@@ -29,6 +29,7 @@ from app.services.cell_store import SqlCellStore
 from app.services.day_series import EXCELLENT_SERIES, served_daily, species_daily
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
 from app.services.layer_answer_store import LayerAnswers
+from app.services.layer_precompute import PRECOMPUTED
 from app.services.layer_probability import (
     CellClimate,
     excellent_layer,
@@ -74,7 +75,8 @@ def get_layer_answers() -> LayerAnswers | None:
     """The table of stored answers; None when it is switched off (LAYER_ANSWERS_ENABLED)."""
     if not settings.layer_answers_enabled:
         return None
-    return LayerAnswers(cap_bytes=settings.layer_answers_cap_mb * 1024 * 1024)
+    return LayerAnswers(
+        cap_bytes=settings.layer_answers_cap_mb * 1024 * 1024, protected=PRECOMPUTED)
 
 
 # One species computed when asked at a time: each reads the whole history of every cell

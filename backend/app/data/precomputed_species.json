@@ -1,0 +1,9 @@
+{
+  "esp-001": {"name": "Boletus edulis", "months": [8, 9, 10, 11]},
+  "esp-035": {"name": "Lactarius deliciosus", "months": [9, 10, 11, 12]},
+  "esp-036": {"name": "Lactarius sanguifluus", "months": [9, 10, 11]},
+  "esp-045": {"name": "Cantharellus cibarius", "months": [7, 8, 9, 10]},
+  "esp-049": {"name": "Craterellus lutescens", "months": [9, 10, 11, 12]},
+  "esp-050": {"name": "Craterellus tubaeformis", "months": [9, 10, 11, 12]},
+  "esp-091": {"name": "Tricholoma portentosum", "months": [10, 11, 12]}
+}
