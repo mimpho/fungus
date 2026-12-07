@@ -237,6 +237,16 @@ class SqlCellStore:
         for i in range(0, len(rows), _BATCH):
             await self.db.execute(upsert_rows_statement(rows[i : i + _BATCH]))
 
+    async def oldest_forecast_date(self, cell_id: str, before: date) -> date | None:
+        """The oldest day of the cell before `before` still stored as provisional (`forecast`)."""
+        return await self.db.scalar(
+            select(func.min(ClimateCellHistory.date)).where(
+                ClimateCellHistory.cell_id == cell_id,
+                ClimateCellHistory.source == "forecast",
+                ClimateCellHistory.date < before,
+            )
+        )
+
     async def history(self, cell_id: str) -> list[ClimateCellHistory]:
         """Every stored day of the cell, oldest first."""
         rows = await self.db.scalars(

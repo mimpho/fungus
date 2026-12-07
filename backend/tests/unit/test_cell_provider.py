@@ -15,6 +15,8 @@ from app.models.climate_cell import lookup_key
 from app.services.cell_provider import (
     FORECAST_DAYS,
     HISTORY_DAYS,
+    MAX_HEAL_DAYS,
+    REFRESH_WINDOW_DAYS,
     CellBudgetExceeded,
     CellInfo,
     CellProvider,
@@ -101,6 +103,11 @@ class FakeStore:
             old = self.rows.get(key)
             if should_overwrite(old["source"] if old else None, r["source"]):
                 self.rows[key] = r
+
+    async def oldest_forecast_date(self, cell_id, before):
+        days = [d for (cid, d), r in self.rows.items()
+                if cid == cell_id and r["source"] == "forecast" and d < before]
+        return min(days) if days else None
 
     async def mark_loaded(self, cell_id, loaded_from, loaded_to, at):
         c = self.cells[cell_id]
@@ -382,6 +389,50 @@ class TestDailyRefresh:
         assert store.cells[cid].loaded_to == TODAY - timedelta(days=1)
 
 
+class TestStaleForecastRows:
+    """A day downloaded while still provisional stays `forecast` when the cell is not refreshed
+    in the days after it (found 2026-12-07: 86 rows from 29 Oct, 2 Nov and 7 Nov). The refresh
+    goes back to the oldest one, so every date after it can be final again."""
+
+    async def _loaded(self):
+        provider, log = _provider()
+        store = FakeStore()
+        await provider.get(store, *SANTA_FE)
+        cid = next(iter(store.cells))
+        return provider, log, store, cid
+
+    async def test_the_refresh_goes_back_to_the_oldest_forecast_row_outside_its_window(self):
+        provider, log, store, cid = await self._loaded()
+        stale = TODAY - timedelta(days=39)
+        store.rows[(cid, stale)] = {**store.rows[(cid, stale)], "source": "forecast"}
+        log["fetch"].clear()
+        await provider.refresh_recent(store, cid)
+        assert log["fetch"][-1][4] == stale  # the start of the archive request
+        assert store.rows[(cid, stale)]["source"] == "archive"
+
+    async def test_without_stale_rows_the_window_is_the_usual_one(self):
+        provider, log, store, cid = await self._loaded()
+        log["fetch"].clear()
+        await provider.refresh_recent(store, cid)
+        assert log["fetch"][-1][4] == TODAY - timedelta(days=REFRESH_WINDOW_DAYS)
+
+    async def test_recent_provisional_rows_do_not_widen_the_window(self):
+        # the last days are forecast on purpose: they are inside the usual window already
+        provider, log, store, cid = await self._loaded()
+        assert store.rows[(cid, TODAY - timedelta(days=3))]["source"] == "forecast"
+        log["fetch"].clear()
+        await provider.refresh_recent(store, cid)
+        assert log["fetch"][-1][4] == TODAY - timedelta(days=REFRESH_WINDOW_DAYS)
+
+    async def test_it_never_goes_back_further_than_the_limit(self):
+        provider, log, store, cid = await self._loaded()
+        stale = TODAY - timedelta(days=200)
+        store.rows[(cid, stale)] = {**store.rows[(cid, stale)], "source": "forecast"}
+        log["fetch"].clear()
+        await provider.refresh_recent(store, cid)
+        assert log["fetch"][-1][4] == TODAY - timedelta(days=MAX_HEAL_DAYS)
+
+
 # ── Connector: elevation parameter and grid resolution ────────────────────────
 
 class TestConnector:
@@ -595,3 +646,23 @@ class TestBackfill:
         provider, _, store, _ = self._loaded_cell()
         await provider.backfill(store, "c1", date(2026, 2, 10), date(2026, 3, 1))
         assert store.cells["c1"].loaded_from == date(2026, 1, 29)
+
+
+class TestOldestForecastDateSql:
+    async def test_it_looks_for_the_cells_provisional_rows_before_a_day(self):
+        from sqlalchemy.dialects import postgresql
+
+        from app.services.cell_store import SqlCellStore
+
+        seen = []
+
+        class _Db:
+            async def scalar(self, statement):
+                seen.append(str(statement.compile(dialect=postgresql.dialect())))
+                return date(2026, 10, 29)
+
+        got = await SqlCellStore(_Db()).oldest_forecast_date("c1", date(2026, 11, 27))
+        assert got == date(2026, 10, 29)
+        sql = seen[0]
+        assert "min(climate_cell_history.date)" in sql
+        assert "cell_id =" in sql and "source =" in sql and "date <" in sql
