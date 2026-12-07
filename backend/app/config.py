@@ -61,7 +61,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     # Ingesta
-    # Daily ingest at 00:05 UTC and cell refresh at 00:40 UTC (2026-11-11; moved to 01:10 on 2026-12-07, see below): Render's egress IP is
+    # Daily ingest at 00:05 UTC and cell refresh at 00:40 UTC (2026-11-11; the cells moved to 01:10 on
+    # 2026-12-07, see below): Render's egress IP is
     # shared and other tenants spend Open-Meteo's free daily quota by ~05:45 UTC, so the heavy
     # jobs run right after the quota resets at midnight UTC. Yesterday (UTC and Madrid) is over.
     ingest_cron_hour: int = 0
