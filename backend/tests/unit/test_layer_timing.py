@@ -22,6 +22,22 @@ class TestStages:
         assert " cells=3 rows=30" in text
         assert re.search(r" peak_mb=\d+$", text)
 
+    def test_an_answer_not_computed_writes_a_served_line(self, caplog):
+        caplog.set_level(logging.INFO, logger=LOGGER)
+        stages = Stages("demo")
+        stages.mark("key")
+        stages.served()
+        (record,) = caplog.records
+        assert record.getMessage().startswith("layer demo served: key=")
+
+    def test_a_computed_answer_writes_only_its_computed_line(self, caplog):
+        caplog.set_level(logging.INFO, logger=LOGGER)
+        stages = Stages("demo")
+        stages.done(cells=3)
+        stages.served()
+        (record,) = caplog.records
+        assert "computed" in record.getMessage()
+
     def test_without_marks_it_still_writes_the_total(self, caplog):
         caplog.set_level(logging.INFO, logger=LOGGER)
         Stages("demo").done()

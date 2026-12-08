@@ -206,6 +206,7 @@ class TestReadPath:
         await _get(url, OLD, store, answers, monkeypatch)
         row = next(r for r in store.cells[0].rows if r.date == OLD - timedelta(days=3))
         row.precipitation_mm += 20
+        store.version = "v2"  # the rewrite stamps `fetched_at`, which is in the data signature
         await _get(url, OLD, store, answers, monkeypatch)
         assert scored["n"] == 2 and len(answers.puts) == 2
 
@@ -328,3 +329,30 @@ async def test_the_excellent_set_and_a_species_are_stored_apart(monkeypatch, sco
     await _get(EXCELLENT, OLD, store, answers, monkeypatch)
     await _get(SPECIES, OLD, store, answers, monkeypatch)
     assert sorted((p[0], p[1]) for p in answers.puts) == [("excellent", None), ("species", "esp-1")]
+
+
+class _CountingStore(_Store):
+    def __init__(self):
+        super().__init__()
+        self.listed = self.fingerprinted = 0
+
+    async def list_cells(self):
+        self.listed += 1
+        return await super().list_cells()
+
+    async def rows_fingerprint(self, since, until):
+        self.fingerprinted += 1
+        return await super().rows_fingerprint(since, until)
+
+
+async def test_a_hit_reads_the_cells_and_the_fingerprint_once_per_state_of_the_data(
+    monkeypatch, scored
+):
+    answers, store = FakeAnswers(), _CountingStore()
+    await _get(EXCELLENT, OLD, store, answers, monkeypatch)
+    layer_cache.answers.clear()  # the answer itself gone: it comes from the table
+    await _get(EXCELLENT, OLD, store, answers, monkeypatch)
+    assert (store.listed, store.fingerprinted) == (1, 1) and scored["n"] == 1
+    store.version = "v2"  # new data: the key is worked out again
+    await _get(EXCELLENT, OLD, store, answers, monkeypatch)
+    assert (store.listed, store.fingerprinted) == (2, 2)

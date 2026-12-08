@@ -78,12 +78,14 @@ async def serve(
     request,
     background,
     compute: Callable[[], Awaitable[dict]],
+    stages=None,
 ) -> dict | None:
     """The answer from memory, the table or `compute` (which returns the whole answer), or None
     when nothing here applies (no table, or its pieces failed): the caller then goes on as
     before. Raises layer_cache.Abandoned when the client left while waiting for its turn.
 
-    No date asked is the last day with data, the one `/probability*` answers by default."""
+    No date asked is the last day with data, the one `/probability*` answers by default.
+    `stages` (layer_timing.Stages), when given, gets a mark once the key is known."""
     if answers is None:
         return None
     try:
@@ -92,12 +94,18 @@ async def serve(
             asked, _ = await _recent_reference(store, today)
             if asked is None:
                 return None
+        # The cells and the rows only change when the data signature does (it holds the latest
+        # write of either), so both are remembered under it: a hit costs no scan of the table.
+        signature = await store.data_signature()
         fp = cells = None
         if asked < today:
-            cells = [c for c in await store.list_cells() if c.loaded_to is not None]
-            fp = await store.rows_fingerprint(*fingerprint_window(today, asked))
+            cells = await _remembered(("cells", signature), lambda: _loaded_cells(store))
+            window = fingerprint_window(today, asked)
+            fp = await _remembered(
+                ("fingerprint", window, signature), lambda: store.rows_fingerprint(*window))
         final = fp is not None and is_final(fp, today, asked)
-        signature = None if final else await store.data_signature()
+        if stages is not None:
+            stages.mark("key")
     except Exception as exc:  # the stored answers are an optimisation, never a dependency
         log.warning("Stored answers: no key for %s on %s: %s", layer, on, exc)
         return None
@@ -108,6 +116,19 @@ async def serve(
     return await _serve_slot(
         layer, species_id, asked, answers, request, background, compute,
         slot_key(species, today, signature))
+
+
+async def _remembered(key, read: Callable[[], Awaitable]):
+    """`read()` once per key, kept in `layer_cache.keys` (the key carries the data signature, so
+    a change of the data makes a new key and the old value ages out)."""
+    value = layer_cache.keys.get(key)
+    if value is None:
+        value = layer_cache.keys.put(key, {"value": await read()})
+    return value["value"]
+
+
+async def _loaded_cells(store) -> list:
+    return [c for c in await store.list_cells() if c.loaded_to is not None]
 
 
 async def _from_table(answers, layer, species_id, asked, key_hash, memory_key) -> dict | None:

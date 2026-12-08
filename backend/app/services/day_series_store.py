@@ -1,4 +1,5 @@
 """SQL side of app.services.day_series: the table of daily figures."""
+import time
 from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import date, datetime
@@ -31,14 +32,29 @@ def save_day_statement(
     )
 
 
+# Asked by every request of the excellent layer, cached answers included (~0.5 s on Render's
+# 0.1 CPU, 2026-12-05); the catalogue only changes by an admin edit, which shows within the TTL.
+SPECIES_TTL_S = 60.0
+_excellent: dict = {"value": None, "at": 0.0}
+
+
+def forget_excellent_species() -> None:
+    _excellent["value"] = None
+
+
 async def excellent_species(db: AsyncSession) -> list[SpeciesRecord]:
     """The excellent edibles that make the mean (those the forest can judge), by id: the same
-    ones for the map and for the stored series."""
+    ones for the map and for the stored series. Remembered for SPECIES_TTL_S."""
+    remembered = _excellent["value"]
+    if remembered is not None and time.monotonic() - _excellent["at"] < SPECIES_TTL_S:
+        return list(remembered)
     rows = (await db.scalars(
         select(Species).where(Species.edibility.in_(sorted(EXCELLENT))).order_by(Species.id)
     )).all()
     records = (SpeciesRecord.from_row(r) for r in rows)
-    return [sp for sp in records if counts_in_ensemble(sp.forest_types, sp.forest_affinity)]
+    value = [sp for sp in records if counts_in_ensemble(sp.forest_types, sp.forest_affinity)]
+    _excellent.update(value=tuple(value), at=time.monotonic())
+    return value
 
 
 class SqlDaySeriesStore:

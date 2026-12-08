@@ -415,7 +415,8 @@ class TestExcellentEndpoint:
 
 
 class TestLayersLogOncePerComputation:
-    """One log line with the stages of a real computation, none when the cache answers."""
+    """One log line per request: "computed" with the stages of a real computation, "served"
+    when the answer was already there."""
 
     LOGGER = "app.services.layer_timing"
 
@@ -423,7 +424,7 @@ class TestLayersLogOncePerComputation:
         async with _client(env.app) as c:
             return await c.get(f"/observatory/layer/{path}", params=params)
 
-    async def test_the_excellent_layer_logs_its_stages_then_is_silent_from_the_cache(
+    async def test_the_excellent_layer_logs_its_stages_then_a_served_line_from_the_cache(
         self, env, caplog
     ):
         import logging
@@ -436,7 +437,9 @@ class TestLayersLogOncePerComputation:
         for part in ("signature=", "load=", "score=", "total=", f"cells={len(CELLS)}", "rows="):
             assert part in lines[0]
         await self._get(env, "probability-excellent")
-        assert len(caplog.records) == 1  # the second answer came from the cache
+        served = caplog.records[1].getMessage()  # the second answer came from the cache
+        assert len(caplog.records) == 2 and served.startswith("layer excellent served: species=")
+        assert "load=" not in served and "score=" not in served and "total=" in served
 
     async def test_the_species_layer_logs_its_stages_too(self, env, caplog):
         import logging
