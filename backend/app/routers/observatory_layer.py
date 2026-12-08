@@ -144,6 +144,20 @@ def _until(today: date, on: date | None) -> dict:
     return {"until": on, "recent_from": recent_from}
 
 
+async def _scored_cells(store, today: date, on: date | None) -> tuple[list[CellClimate], int]:
+    """The cells the probability layers score, with their climate, and how many days were read.
+    For the numpy engine the days come as one row of arrays per cell (`layer_arrays`), which
+    spares building ~40,000 row objects for each answer."""
+    since, until = history_start(today, on), _until(today, on)
+    if settings.scoring_engine == "numpy":
+        arrays = await store.loaded_cells_climate_arrays(since, **until)
+        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, a) for c, a in arrays]
+        return cells, sum(len(a.dates) for _, a in arrays)
+    stored = await store.loaded_cells_climate(since, **until)
+    cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+    return cells, sum(len(rows) for _, rows in stored)
+
+
 @router.get("/probability")
 async def probability_layer(
     request: Request,
@@ -174,8 +188,7 @@ async def probability_layer(
 
     async def compute() -> dict:
         stages.mark("queue")  # waiting for its turn: one scoring layer at a time
-        stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
-        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
+        cells, read = await _scored_cells(store, today, on)
         stages.mark("load")
         # ~420 cells of pure arithmetic: off the event loop so other requests keep answering
         answer = await asyncio.to_thread(
@@ -183,8 +196,7 @@ async def probability_layer(
             engine=settings.scoring_engine,
         )
         stages.mark("score")
-        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored),
-                    engine=settings.scoring_engine)
+        stages.done(cells=len(cells), rows=read, engine=settings.scoring_engine)
         return answer
 
     return await _stored_or_scored(
@@ -217,15 +229,14 @@ async def probability_excellent_layer(
 
     async def compute() -> dict:
         stages.mark("queue")  # waiting for its turn: one scoring layer at a time
-        stored = await store.loaded_cells_climate(history_start(today, on), **_until(today, on))
-        cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
+        cells, read = await _scored_cells(store, today, on)
         stages.mark("load")
         answer = await asyncio.to_thread(
             excellent_layer, cells, today, species, on, forecast_fresh_since(today),
             engine=settings.scoring_engine,
         )
         stages.mark("score")
-        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species),
+        stages.done(cells=len(cells), rows=read, species_n=len(species),
                     engine=settings.scoring_engine)
         return answer
 

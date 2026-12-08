@@ -22,6 +22,7 @@ import numpy as np
 
 from app.services import scoring_v2 as v2
 from app.services.elevation_correction import HUMIDITY_PTS_PER_100M, TEMP_LAPSE_C_PER_100M
+from app.services.layer_arrays import FIELDS, CellDays
 from app.services.scoring_v2 import ClimateDay, SpeciesParams
 
 NO_SCORE = -1  # no model answer for the place (no day, or the window does not reach the date)
@@ -32,10 +33,11 @@ _TEMPS = ("temp_max_c", "temp_min_c", "temp_avg_c", "soil_temp_c")
 @dataclass(frozen=True)
 class Place:
     """One place to score: the cell's days (at the cell's own elevation, up to the date asked,
-    gaps allowed), how many metres above the cell's mean it is seen from, and the elevation its
-    season is judged at. Places of one cell share the same `days` list."""
+    gaps allowed; a list of ClimateDay or a layer_arrays.CellDays), how many metres above the
+    cell's mean it is seen from, and the elevation its season is judged at. Places of one cell
+    share the same `days`."""
 
-    days: Sequence[ClimateDay]
+    days: Sequence[ClimateDay] | CellDays
     delta_m: float
     elevation_m: float | None
 
@@ -81,20 +83,27 @@ class _Calendar:
     next: np.ndarray  # (n,) real day after the gap (filled days)
 
     @classmethod
-    def of(cls, days: Sequence[ClimateDay], ref: date) -> _Calendar | None:
-        by_date: dict[date, ClimateDay] = {}
-        for d in days:
-            by_date[d.date] = d
-        ordered = [by_date[k] for k in sorted(by_date)]
-        if not ordered or ordered[-1].date != ref:
+    def of(cls, days: Sequence[ClimateDay] | CellDays, ref: date) -> _Calendar | None:
+        if isinstance(days, CellDays):  # already one per date, in order
+            dates, values = days.dates, days.values
+        else:
+            by_date: dict[date, ClimateDay] = {}
+            for d in days:
+                by_date[d.date] = d
+            dates = sorted(by_date)
+            ordered = [by_date[k] for k in dates]
+            values = {
+                f: np.array([getattr(d, f) for d in ordered], dtype=float) for f in FIELDS
+            }
+        if not dates or dates[-1] != ref:
             return None  # compute_v2_series gives nothing for `ref`
-        first = ordered[0].date
+        first = dates[0]
         n = (ref - first).days + 1
-        positions = [(d.date - first).days for d in ordered]
+        positions = [(d - first).days for d in dates]
         real = np.zeros(n, dtype=bool)
         real[positions] = True
         at = np.zeros(n, dtype=np.int64)
-        at[positions] = np.arange(len(ordered))
+        at[positions] = np.arange(len(dates))
         # the real day before / after each day: a running max / a running min from the right
         last_real = np.where(real, np.arange(n), -1)
         prev_pos = np.maximum.accumulate(last_real)
@@ -102,11 +111,7 @@ class _Calendar:
         next_pos = np.minimum.accumulate(next_real[::-1])[::-1]
         rank = np.cumsum(real) - 1  # index of the real day at or before each position
         prev = rank[prev_pos]
-        next_ = np.minimum(rank[np.minimum(next_pos, n - 1)], len(ordered) - 1)
-        values = {
-            f: np.array([getattr(d, f) for d in ordered], dtype=float)
-            for f in (*_TEMPS, "precipitation_mm", "humidity_pct", "wind_kmh")
-        }
+        next_ = np.minimum(rank[np.minimum(next_pos, n - 1)], len(dates) - 1)
         return cls(n, values, real, at, prev, next_)
 
 

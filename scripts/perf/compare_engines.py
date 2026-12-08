@@ -7,9 +7,11 @@ Run from backend/:
     .venv/bin/python ../scripts/perf/compare_engines.py
     .venv/bin/python ../scripts/perf/compare_engines.py --species esp-001,esp-035 --days 40,75
 
-Prints, for the excellent layer and each species asked, at the default date and at each
-`--days` back from the last loaded day (plus three days ahead): whether both answers are equal,
-the seconds of each engine and how many cells are scored. Exit code 1 if any answer differs.
+Each engine reads the cells as the router does for it: rows for Python, one row of arrays per
+cell for numpy (F4b); the seconds of each read are printed first. Then, for the excellent layer
+and each species asked, at the default date and at each `--days` back from the last loaded day
+(plus three days ahead): whether both answers are equal, the seconds of each engine and how many
+cells are scored. Exit code 1 if any answer differs.
 """
 import argparse
 import asyncio
@@ -52,15 +54,24 @@ async def main(species_ids: list[str], days_back: list[int]) -> int:
         others = [SpeciesRecord.from_row(r) for r in rows]
         dates = [None, *(today - timedelta(days=d) for d in days_back), today + timedelta(days=3)]
         oldest = min(d for d in dates if d is not None)
-        stored = await store.loaded_cells_climate(history_start(today, oldest))
+        since = history_start(today, oldest)
+        start = time.perf_counter()
+        stored = await store.loaded_cells_climate(since)
+        t_rows = time.perf_counter() - start
+        start = time.perf_counter()
+        arrays = await store.loaded_cells_climate_arrays(since)
+        t_arrays = time.perf_counter() - start
         cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
+        as_arrays = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, a) for c, a in arrays]
     print(f"{len(cells)} cells, {len(excellent)} excellent species, today {today}")
+    print(f"read: rows={t_rows:.2f}s arrays={t_arrays:.2f}s")
     differ = 0
-    jobs = [("excellent", excellent_layer, excellent)] + [(sp.id, species_layer, sp) for sp in others]
+    jobs = [("excellent", excellent_layer, excellent)]
+    jobs += [(sp.id, species_layer, sp) for sp in others]
     for name, layer, species in jobs:
         for on in dates:
             python, t_python = _timed(layer, cells, today, species, on, None)
-            numpy, t_numpy = _timed(layer, cells, today, species, on, None, engine="numpy")
+            numpy, t_numpy = _timed(layer, as_arrays, today, species, on, None, engine="numpy")
             scored = sum(1 for c in python["cells"] if c["status"] == "scored")
             same = python == numpy
             differ += not same
