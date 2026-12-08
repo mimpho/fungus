@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Cost: one archive request of a few weeks for the cells that have such rows, once.
 - Tests: `TestStaleForecastRows` and `TestOldestForecastDateSql` in `test_cell_provider.py`.
 
+### Memory in the layer log, `fix/layer-memory` (2026-12-08)
+
+- **The line `layer ... computed` carries `rss_mb` and `peak_mb`** (`layer_timing.memory_mb`: `VmRSS` of `/proc/self/status` and `ru_maxrss`). On 2026-12-08, after 26 excellent layers in a row, Render killed the instance for memory (`oomKilled`, 512 MiB). An excellent answer is ~454 KB of JSON and ~1.4 MB as Python objects (measured with `tracemalloc`), so the cache of 64 entries alone is at most ~90 MB: the log tells how much each computation leaves behind before the cache or the allocator is changed.
+
 ### Cell refresh: own hour and retry after Open-Meteo's limit, `fix/cell-refresh-retry` (2026-12-07)
 
 - **The night of 2026-12-07 the cell refresh did nothing:** at 00:40 UTC Open-Meteo answered «Hourly API request limit exceeded» to the first call (`pending=424 stopped=rate-limit`) and nothing tried again until the next night. Our own calls that hour were ~250 (~500 weighted) against a limit of 5,000, so the hour was spent by others on the shared egress IP.
