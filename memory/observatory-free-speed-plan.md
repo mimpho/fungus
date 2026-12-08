@@ -24,8 +24,7 @@ Columns: **Impact** on performance as the user feels it (★ small … ★★★
 
 | # | Task | Impact on performance | Fixes | Effort | Marcos | Risk |
 |---|---|---|---|---|---|---|
-| F1 | Liveness endpoint for Render's health check | ★★★ indirect: no speed-up per request, but no more restarts mid-scoring that lose the memory cache and answer 502 (3 seen in 2 days) | Restarts during a scoring | XS | change the Health Check Path in Render (5 min) | none |
-| F2 | Lighter hit path: stage log of a hit, signature and species in memory, answers kept as JSON bytes | ★★★★ every visit: default map from memory **6 s measured → < 1 s** (estimate; the stage log confirms where the 6 s go). Also rain, temperature, wind and stored dates, which pay the same signature | The 6 s of the default map; part of the memory | S–M | deploy | low |
+| F2 | Lighter hit path: a log line for hits; signature, species, loaded cells and rows' fingerprint in memory; the answer written without FastAPI's encoder — **built on `feat/layer-light-hits`, not merged** (keeping JSON bytes in memory split off as F2b, with F3) | ★★★★ every visit: default map from memory **6 s measured → < 1 s** (estimate; the `served` log line confirms). Also rain, temperature, wind and stored dates, which pay the same signature | The 6 s of the default map | S–M | deploy | low |
 | F3 | Memory that does not come back (`MALLOC_ARENA_MAX`, `malloc_trim`) — **only if** the 2026-12-09 `rss_mb` reading shows growth | ★★ indirect: no OOM restart after a day or so up | The OOM after ~30 h | XS | set an environment variable in Render | low |
 | F4 | numpy engine for the scoring layers, behind `SCORING_ENGINE` | ★★★★★ every date or species not stored: **~30 s measured → ~3–5 s** (estimate: 21× on a laptop; Render unproven). Also ends the queue behind dates and makes the restarts of F1 unlikely | The 26 s scoring; health check starvation; memory peak; the species filter queued behind dates | M–L | deploy; flip the setting back if Render misbehaves | low (byte-equal tests) |
 | F5 | Backfill as a server job with a time budget | ★★★ more dates answer from the table (~1 s measured) instead of computing: 2025, the species' Oct–Dec, popular species kept up to date | The Node script run from a cloud session; 2025 and the third species pass | S–M | deploy | low |
@@ -37,16 +36,7 @@ Columns: **Impact** on performance as the user feels it (★ small … ★★★
 
 **By impact alone** the order would be F4 → F2 → F1 → F7 → F8. The order below puts F1 and F2 first because they are hours of work and F4 is the long one; F4 is still the biggest single gain.
 
-Order proposed: **F1 → F2 → (F3) → F4 → F5 → F6 → F7 → F8**, F9 and F10 only if the figures ask for them. F1–F2 are a day; F4 is the big one (1–2 days with tests).
-
-### F1 — Liveness endpoint for Render's health check
-
-- **Why:** Render's health check calls `GET /api/v1/health`, which runs `SELECT 1` plus the zone count, `max(calculated_at)`, the stale zones and the outdated-weather query. While a scoring thread holds the single throttled core, those five round trips miss the 5 s.
-- **Build:** `GET /api/v1/live` (and `HEAD`): no dependencies, no database, returns `{"status": "ok"}`. `/health` stays as it is for UptimeRobot and the status indicator. Unit test: answers without a database session.
-- **Marcos:** Render → Settings → Health Check Path: `/api/v1/live`. `docs/deploy.md` says so.
-- **Done when:** a scoring of ~30 s (a date not stored) runs to the end without a `server_failed` / `unhealthy` event (Render's API, `GET /v1/services/<id>/events`).
-- **Not solved:** if the event loop itself gets no turn for 5 s, even a trivial endpoint misses; F4 removes that.
-- **As built (2026-12-08):** `live()` in `routers/health.py`, `GET` and `HEAD`, `async` (it runs on the event loop, not in the thread pool that `asyncio.to_thread` shares with the scorings), `Cache-Control: no-store`. Tests in `tests/unit/test_health_live.py` (no database session is opened: `get_db` is overridden to fail). Unit suite 1683 passed; `ruff check app/` clean. `docs/deploy.md` step 4 says the new path. **After the deploy:** Marcos changes Render's Health Check Path; Claude then watches Render's events for `unhealthy` during the next uncomputed dates or the species backfill.
+Order proposed: **~~F1~~ → F2 → (F3) → F4 → F5 → F6 → F7 → F8**, F9 and F10 only if the figures ask for them. F1–F2 are a day; F4 is the big one (1–2 days with tests).
 
 ### F2 — Lighter hit path
 
@@ -55,6 +45,15 @@ Order proposed: **F1 → F2 → (F3) → F4 → F5 → F6 → F7 → F8**, F9 an
 3. **Keep the JSON bytes, not the dict**, in `layer_cache` for the scoring layers, and answer with a raw `Response` (`application/json`; Render's proxy compresses). For final answers the window fields are joined to the bytes (the stored part is a JSON object: close it with the six fields), so the stored-answers' JSON stays the same for the client (key order aside). Tests: the body is the same JSON as before for slot, final and computed answers.
 - **Expected:** a hit from memory well under 1 s (estimate; the stage log says where the 6 s are); an excellent answer in memory ~0.45 MB instead of ~1.4 MB.
 - **Risk:** a stale signature for up to the TTL if something writes from outside this process (the backfill scripts only read through the API; Marcos's `ingest_cells backfill` writes from his Mac: the TTL covers it).
+- **As built (2026-12-08, `feat/layer-light-hits`):** items 1 and 2, and item 3 without the bytes.
+  - **Log:** `Stages.served()` writes `layer <x> served: species=… signature=… key=… total=… rss_mb=… peak_mb=…` for an answer from memory or from the table; a computed one still writes only its `computed` line. Not split into `table` / `encode`: with the queries gone the total should be small; if it is not, that line says so and the split comes then.
+  - **Signature:** `SqlCellStore.data_signature` is remembered per process for `SIGNATURE_TTL_S` = 60 s, and forgotten by `upsert_rows` and after the commit of `mark_loaded` (every write path of the refresh, a cell load and the backfill ends there). A write from outside (a script from the Mac) shows within a minute.
+  - **Species:** `excellent_species` remembered for `SPECIES_TTL_S` = 60 s. No endpoint edits the scoring fields of a species (only images and the visual prompt), so there is nothing to forget it on: a seed or script edit shows within a minute.
+  - **Key of a stored answer:** the loaded cells (`list_cells`) and the rows' fingerprint of the date's window are remembered under the data signature in `layer_cache.keys` (256 entries, apart from the 64 answers so that a scrub does not push the answers out). A hit from memory now does no query of the climate tables.
+  - **Answer:** the two scoring layers and rain, temperature and wind return `JSONResponse(answer)` (`_json` in the router), which skips FastAPI's `jsonable_encoder` walk: 13 ms → 2 ms on a laptop for a 256 KB excellent-like answer (×6–7; Render's 0.1 CPU is slower in proportion). A value `json` cannot write falls back to the encoder. `/weeks` untouched (it sets its own `Cache-Control` on the injected response).
+  - **F2b, not built:** keeping the answers as JSON bytes in memory (~0.45 MB instead of ~1.4 MB for the excellent one). It is a memory gain, not a speed one, so it goes with F3's reading of `rss_mb`.
+  - **Tests:** `test_layer_light_hits.py` (signature remembered, across stores, after the TTL, forgotten by `upsert_rows` and `mark_loaded`; species remembered and after the TTL; the body is the answer's JSON, and a `date` goes through the encoder); `test_layer_answer_path.py` (cells and fingerprint read once per state of the data); `test_layer_timing.py` and `test_layer_probability.py` (`served` line). `conftest.py` forgets the three between tests. Unit suite 1696 passed; `ruff check app/` clean.
+  - **After the deploy:** the harness's `map-default` warm and cold (`scripts/perf/run.mjs`) and the `served` lines in Render's log; the figure goes into this row and `pending.md`.
 
 ### F3 — Memory that does not come back (conditional)
 
@@ -140,4 +139,6 @@ Every task deployed is followed by the harness (`scripts/perf/run.mjs`) on the s
 
 ## Done
 
-Tasks of this plan that are merged and measured leave the table above and get one line here (detail in `CHANGELOG.md`). None yet.
+Tasks of this plan that are merged leave the table above and get one line here (detail in `CHANGELOG.md`); what is still to see after the deploy stays in `pending.md`.
+
+- **F1 — liveness endpoint** (#242, `cbd9f21`, 2026-12-08): `GET`/`HEAD /api/v1/live`, no database, `async` (on the event loop, not in the thread pool the scorings use). Waiting: Marcos sets Render's Health Check Path to `/api/v1/live`; Claude then watches Render's events for `unhealthy` during an uncomputed date. Not solved by it: an event loop with no turn for 5 s (F4).

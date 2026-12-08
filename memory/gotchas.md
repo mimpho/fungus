@@ -235,6 +235,9 @@ If adding a new production domain (e.g., custom domain), add it to the `CORS_ORI
 ### ⚠️ Many layers computed in a row can run the instance out of memory (512 MiB)
 2026-12-08 15:32 UTC: after 26 excellent layers of 419 cells in a row (the backfill), Render reported `server_failed` with `oomKilled` (`memoryLimit` 512Mi) and restarted the instance; the request in flight got a 502. An excellent answer is ~1.4 MB as Python objects, so the answer cache (64 entries) is at most ~90 MB: the rest is the scoring peak plus whatever stays allocated. The `layer ... computed` log line now has `rss_mb` / `peak_mb`; read it on Render's log to see what each computation leaves behind. Check the cause of a restart with `GET /v1/services/<id>/events` of Render's API (`oomKilled` or `unhealthy`).
 
+### ⚠️ A write from outside the server reaches the map up to a minute later
+Since F2 (`feat/layer-light-hits`, 2026-12-08) the data signature that keys the layers' answers is remembered per process for 60 s (`SIGNATURE_TTL_S` in `cell_store.py`), and the excellent species list too (`SPECIES_TTL_S`). The server's own writes (refresh, a cell loaded, backfill through `SqlCellStore`) forget it at once; a script run from the Mac against production, or a species seed, shows on the map only after the minute. A new write path that does not end in `upsert_rows` / `mark_loaded` must call `forget_data_signature()`. In unit tests, a fake store whose rows change must also change its `data_signature`, as the real one does through `fetched_at`: the cells and fingerprint are remembered under it.
+
 ### ⚠️ No shell access in Render free tier → migrations via code
 Render free tier doesn't expose Shell. Running `alembic upgrade head` manually is impossible without deploying.
 
