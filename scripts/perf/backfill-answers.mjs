@@ -3,7 +3,7 @@
 // them: the API stores every final answer it computes, this script writes nothing itself.
 //
 //   FUNGUS_PERF_EMAIL=... FUNGUS_PERF_PASSWORD=... node scripts/perf/backfill-answers.mjs \
-//     [--from 2025-01-01] [--to YYYY-MM-DD] [--order newest|oldest] [--stop-after-empty 7] [--dry-run]
+//     [--from 2025-01-01] [--to YYYY-MM-DD] [--order newest|oldest] [--stop-after-empty 7] [--pause 5] [--dry-run]
 //     [--popular [--only esp-001,esp-035]]   # instead: the species of backend/app/data/precomputed_species.json,
 //                            # only the dates of each one's months (its strong season)
 //
@@ -11,7 +11,9 @@
 // `--stop-after-empty` dates in a row with no scored cell (before the data starts); with
 // `--order oldest` it skips them instead. Stops at the first 5xx. Refuses to run between 00:00
 // and 02:00 UTC, while the nightly jobs (ingest 00:05, weather 00:30, cells 01:10, retries up to
-// ~03:05 when Open-Meteo's limit stops them) change the data under the keys.
+// ~03:05 when Open-Meteo's limit stops them) change the data under the keys. `--pause S` waits
+// S seconds after every date the server had to compute (> 2 s), so the 0.1 CPU instance can
+// answer its health check between two scorings (the 2026-12-07 502 restarted it).
 import { readFileSync } from 'node:fs'
 
 const API = process.env.FUNGUS_PERF_API ?? 'https://fungus-api.onrender.com/api/v1'
@@ -28,6 +30,7 @@ const addDays = (iso, n) => isoDay(new Date(Date.parse(`${iso}T00:00:00Z`) + n *
 const from = opt('from', '2025-01-01')
 const order = opt('order', 'newest')
 const stopAfterEmpty = Number(opt('stop-after-empty', 7))
+const pauseMs = Number(opt('pause', 0)) * 1000
 const dryRun = args.includes('--dry-run')
 const popular = args.includes('--popular')
 const only = opt('only', '')?.split(',').filter(Boolean) ?? []
@@ -102,6 +105,7 @@ for (const { date, label, path } of jobs) {
   const body = await res.json()
   const scored = body.cells.filter((c) => c.status === 'scored').length
   console.log(`${date}  ${label}  ${res.status}  ${ms} ms  ${scored} scored cells`)
+  if (pauseMs > 0 && ms > 2000) await new Promise((r) => setTimeout(r, pauseMs))
   if (scored === 0) {
     empty += 1
     if (!popular && order === 'newest' && empty >= stopAfterEmpty) {
