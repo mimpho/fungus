@@ -46,16 +46,18 @@ def join_answer(stored: dict, fields: dict) -> dict:
 
 async def _recent_reference(store, today: date) -> tuple[date | None, date | None]:
     """(last observed day, last day that can be asked) from the recent days only. Worked out
-    once per day and state of the data, whatever the date or species asked."""
+    once per day and state of the data, whatever the date or species asked, and kept in
+    `layer_cache.keys`: in the answers' cache a run of dates (a backfill, a scrub) pushed it out,
+    and the default map paid the 30 days' read again (1-2.5 s on Render, 2026-12-08)."""
     key = ("window", today, await store.data_signature())
-    ref = layer_cache.answers.get(key)
+    ref = layer_cache.keys.get(key)
     if ref is None:
         recent_from = today - timedelta(days=RECENT_DAYS)
         stored = await store.loaded_cells_climate(recent_from)
         cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
         last, reach = await asyncio.to_thread(
             reference_dates, cells, today, forecast_fresh_since(today))
-        ref = layer_cache.answers.put(key, {"last": last, "reach": reach})
+        ref = layer_cache.keys.put(key, {"last": last, "reach": reach})
     return ref["last"], ref["reach"]
 
 
