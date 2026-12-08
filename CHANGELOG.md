@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Backfill script logs in again after a 401, `fix/backfill-relogin` (2026-12-08)
+
+- **`scripts/perf/backfill-answers.mjs` logs in again, once, when a request answers 401.** The token lasts about an hour and a species run takes longer: on 2026-12-08 74 requests were answered 401 and not stored until the run was repeated. Documented in `scripts/perf/README.md`; `memory/pending.md` records the final state of the species backfill (469 final species rows, 4.2 MB, and 168 excellent rows, 5.6 MB, against the 60 MB cap).
+
 ### Lighter hits of the map layers, `feat/layer-light-hits` (2026-12-08)
 
 - **Changed:** an answer of the map already in memory no longer queries the climate tables. `data_signature` (two full scans of the history table, ~2 s on Render) and the excellent species list are remembered per process for 60 s; the signature is forgotten when this process writes rows or marks a cell loaded. The loaded cells and the rows' fingerprint that make the key of a stored answer are remembered under the signature (`layer_cache.keys`, apart from the answers).
