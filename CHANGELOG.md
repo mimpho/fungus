@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The numpy engine reads the cells as arrays, `feat/scoring-arrays` (2026-12-09)
+
+- **Changed:** with `SCORING_ENGINE=numpy` the probability layers read each cell's days as one row of arrays (`SqlCellStore.loaded_cells_climate_arrays`, `array_agg` ordered by date, numbers cast to float8) and pick the usable days over them (`services/layer_arrays.py`, `prepare_arrays`: the rules of `prepare_climate`, forecast chain included). No ORM row or `ClimateDay` is built. With `python` nothing changes.
+- **Why:** after F4a most of what was left was building ~66,000 objects from the rows. On a laptop (426 cells): the excellent layer 0.36 s → 0.11–0.17 s, a species 0.34 s → 0.10 s, every answer equal to the Python engine's.
+- **Tests:** `test_layer_arrays.py` (random cells with holes, incomplete and stale forecast days against `prepare_climate`; both layers from arrays against Python from rows; the statement's SQL). `scripts/perf/compare_engines.py` reads as each engine does and prints both reads' time.
+
 ### numpy engine for the map's scoring layers, `feat/scoring-numpy-engine` (2026-12-09)
 
 - **Added:** `services/scoring_v2_np.py`, the v2 index over arrays: every (cell, elevation) of a layer and every species scored in one pass, the same integers as `scoring_v2` (same order of every float operation; the exponentials through `math.exp`). `excellent_layer` and `species_layer` take `engine=`; the setting `SCORING_ENGINE` (`python` by default, or `numpy`) picks it and the `layer … computed` line says which. `numpy>=2.0` is now a dependency.

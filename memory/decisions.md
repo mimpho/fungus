@@ -1686,3 +1686,11 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Why:** the score stage is 23–26 s on Render's 0.1 CPU and it starves the health check and the queue. Same integers mean `MODEL_VERSION` and the stored answers' keys do not change, so the stored answers stay valid and the switch is reversible with a setting, no deploy of code.
 
 **Discarded:** `numpy.exp` for the bells (faster, but its last bit may differ between a laptop and Render: a score at a .5 boundary could change and the byte-equal guarantee would hold only where tested); a new model version with numpy's own rounding (would invalidate every stored answer and the backfill); scoring in a separate process (~100 MB more on a 512 MiB instance, spike); the engine as the only code (kept `scoring_v2` as the reference: the point endpoints, the day series and the tests still use it).
+
+## The numpy engine reads one row of arrays per cell (2026-12-09, `feat/scoring-arrays`, F4b)
+
+**Decision:** with `SCORING_ENGINE=numpy` the layers' cells are read with `array_agg(column ORDER BY date)` grouped by cell (`climate_arrays_statement`), the numeric columns cast to float8, and the usable days are picked over the arrays (`layer_arrays.prepare_arrays`) with the rules of `prepare_climate`. The Python engine keeps its row read, unchanged.
+
+**Why:** after F4a building ~66,000 `ClimateDay` (and the ORM rows under them) was most of what was left; ~420 rows of arrays cost a third of the CPU. The float8 cast gives the same floats as `float(Decimal)`, so the answers stay equal and the engine stays a reversible setting.
+
+**Discarded:** a Core `select` of the rows into arrays in Python (still one tuple per day: half the gain); `prepare_climate` kept and its output converted (keeps the cost it was meant to remove); the arrays read for both engines (the Python engine is the reference and the fallback: it keeps the path it was measured with).
