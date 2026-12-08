@@ -4,11 +4,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import Float, and_, cast, func, or_, select, update
+from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.climate_cell import Cell, CellLookup, ClimateCellHistory
+from app.services import layer_arrays
 from app.services.cell_provider import CellInfo
 
 _METRICS = (
@@ -123,6 +125,26 @@ def climate_statement(
     if cell_ids is not None:
         stmt = stmt.where(ClimateCellHistory.cell_id.in_(cell_ids))
     return stmt.order_by(ClimateCellHistory.cell_id, ClimateCellHistory.date)
+
+
+def climate_arrays_statement(
+    since: date, until: date | None = None, recent_from: date | None = None
+):
+    """The rows of `climate_statement`, one per cell: every column an array in date order, the
+    numeric ones cast to float8 (the same float as Python's `float(Decimal)`). Postgres does the
+    grouping, so the API builds ~430 rows instead of ~65,000 (layer_arrays)."""
+    h = ClimateCellHistory
+
+    def agg(column, name: str):
+        return func.array_agg(aggregate_order_by(column, h.date)).label(name)
+
+    stmt = select(
+        h.cell_id,
+        agg(h.date, "date"),
+        *(agg(cast(getattr(h, f), Float), f) for f in layer_arrays.FIELDS),
+        agg(h.fetched_at, "fetched_at"),
+    ).where(h.date >= since)
+    return _up_to(stmt, until, recent_from).group_by(h.cell_id)
 
 
 def rain_statement(since: date, before: date):
@@ -320,6 +342,19 @@ class SqlCellStore:
             return []
         rows = await self.db.execute(climate_statement(since, until, recent_from, cell_ids))
         return self._by_cell(cells, rows)
+
+    async def loaded_cells_climate_arrays(
+        self, since: date, *, until: date | None = None, recent_from: date | None = None
+    ) -> list[tuple[CellInfo, layer_arrays.CellArrays]]:
+        """`loaded_cells_climate` for the numpy engine: each loaded cell with its rows as arrays
+        (`layer_arrays.CellArrays`; empty arrays for a cell without rows)."""
+        cells = [c for c in await self.list_cells() if c.loaded_to is not None]
+        if not cells:
+            return []
+        rows = await self.db.execute(climate_arrays_statement(since, until, recent_from))
+        by_cell = {r.cell_id: layer_arrays.CellArrays.from_row(r) for r in rows}
+        empty = layer_arrays.CellArrays.from_rows([])
+        return [(c, by_cell.get(c.id, empty)) for c in cells]
 
     async def loaded_cells_rain(self, since: date, today: date) -> list[tuple[CellInfo, list]]:
         """Like `loaded_cells_climate`, for the weekly rain: the past days carry only the rain

@@ -12,6 +12,7 @@ today and recent (FORECAST_MAX_AGE_DAYS). Where it is not, the cell has no score
 The backend returns numbers and codes; the front paints and writes the sentences.
 """
 import math
+from bisect import bisect_left
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -25,6 +26,7 @@ from app.services.forecast_window import FORECAST_MAX_AGE_DAYS as FORECAST_MAX_A
 from app.services.forecast_window import forecast_fresh_since as forecast_fresh_since
 from app.services.forecast_window import forecast_limit, window_fields
 from app.services.forest_classes import class_weights_for
+from app.services.layer_arrays import CellArrays, CellDays, prepare_arrays
 from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
 from app.services.scoring_v2 import compute_v2_multi, compute_v2_series, round_half_up
@@ -70,9 +72,15 @@ def history_start(today: date, on: date | None) -> date:
     return min(on or today, today) - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS)
 
 
-def _real_last(days: Sequence[Any], today: date) -> date:
+def _real_last(days: Sequence[Any] | CellDays, today: date) -> date:
     """Last observed day of a prepared climate (the forecast, if any, comes after it)."""
+    if isinstance(days, CellDays):
+        return days.dates[bisect_left(days.dates, today) - 1]
     return max(d.date for d in days if d.date < today)
+
+
+def _last_date(days: Sequence[Any] | CellDays) -> date:
+    return days.dates[-1] if isinstance(days, CellDays) else days[-1].date
 
 
 def _reference(
@@ -85,7 +93,7 @@ def _reference(
     if not ready:
         return None, None, None
     last = max(_real_last(days, today) for days in ready)
-    reach = max(days[-1].date for days in ready)
+    reach = max(_last_date(days) for days in ready)
     return (min(on, reach) if on else last), last, reach
 
 
@@ -131,7 +139,29 @@ def _cell_window(prepared, ref: date) -> list | None:
     if prepared is None:
         return None
     start = ref - timedelta(days=V2_WINDOW_DAYS)
+    if isinstance(prepared[0], CellDays):
+        return prepared[0].window(start, ref)
     return [d for d in prepared[0] if start <= d.date <= ref]
+
+
+def _prepared(
+    cells: Sequence[CellClimate], today: date, fresh_since: datetime | None, engine: str
+) -> dict:
+    """Each cell's usable climate at its own elevation, with the forecast (None without observed
+    days): ClimateDay lists for the Python engine; `layer_arrays.CellDays` for the numpy one,
+    from the cell's `CellArrays` (or from its rows, converted)."""
+    limit = forecast_limit(today)
+    if engine != "numpy":
+        return {
+            c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
+            for c in cells
+        }
+    out = {}
+    for c in cells:
+        arrays = c.rows if isinstance(c.rows, CellArrays) else CellArrays.from_rows(c.rows)
+        days = prepare_arrays(arrays, today, limit, fresh_since)
+        out[c.id] = None if days is None else (days, c.elevation_m)
+    return out
 
 
 def _at_elevation(c: CellClimate, window: list, elevation_m: float) -> list:
@@ -239,11 +269,7 @@ def species_layer(
     Out of the species' fruiting months nothing is scored (`in_season` false): the model would
     only shrink the score, and a map of near-zeros says less than saying so. `engine` is one of
     ENGINES: the same answer from either."""
-    limit = forecast_limit(today)
-    prepared = {
-        c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
-        for c in cells
-    }
+    prepared = _prepared(cells, today, fresh_since, engine)
     ref, last_data, reach = _reference(prepared, today, on)
 
     in_season = ref is not None and (not sp.fruiting_months or ref.month in sp.fruiting_months)
@@ -348,11 +374,7 @@ def excellent_layer(
     and null where a species does not reach, is out of season or has no answer. Each species
     carries what the client needs to judge a pixel's forest and soil, as in `species_layer`.
     `engine` is one of ENGINES: the same answer from either."""
-    limit = forecast_limit(today)
-    prepared = {
-        c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
-        for c in cells
-    }
+    prepared = _prepared(cells, today, fresh_since, engine)
     ref, last_data, reach = _reference(prepared, today, on)
     in_season = [
         ref is not None and (not sp.fruiting_months or ref.month in sp.fruiting_months)
