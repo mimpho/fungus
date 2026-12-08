@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### numpy engine for the map's scoring layers, `feat/scoring-numpy-engine` (2026-12-09)
+
+- **Added:** `services/scoring_v2_np.py`, the v2 index over arrays: every (cell, elevation) of a layer and every species scored in one pass, the same integers as `scoring_v2` (same order of every float operation; the exponentials through `math.exp`). `excellent_layer` and `species_layer` take `engine=`; the setting `SCORING_ENGINE` (`python` by default, or `numpy`) picks it and the `layer … computed` line says which. `numpy>=2.0` is now a dependency.
+- **Why:** the score stage of a date not stored takes 23–26 s on Render's 0.1 CPU. On a laptop, with the local database's 426 cells: the excellent layer 1.0–1.8 s → 0.36 s, a species 0.7 s → 0.34 s, every answer equal. What remains is mostly building the climate objects from the rows (F4b).
+- **Tests:** `test_scoring_v2_np.py` (random places with gaps, short history and shifted elevations, the four golden zones over a season, frost/heat/shock, humidity out of range, the generic model, both layers' whole answers over stored days and the forecast). `scripts/perf/compare_engines.py` compares both engines on a real database.
+- **To flip:** `SCORING_ENGINE=numpy` in Render after the deploy (saving redeploys); back to `python` the same way.
+
 ### The default map keeps its last day with data, `fix/layer-window-key` (2026-12-08)
 
 - **Fixed:** the last day with data and the last day that can be asked (`_recent_reference`, a read of the last 30 days of every cell) now live in `layer_cache.keys` instead of the 64-answer cache. A run of other dates (the species backfill) pushed it out, and the default excellent map paid that read again: `key=1.1–2.6 s` of 1.6–3.1 s in Render's `layer excellent served` lines after F2's deploy. Test: `test_a_run_of_other_answers_does_not_push_out_the_last_day_with_data`.

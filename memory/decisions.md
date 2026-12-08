@@ -1678,3 +1678,11 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Still only Marcos's:** tags, checking out or pushing to `epic/*` and `main` (other than a PR), force pushes, the epic → `main` PR with a merge commit, SQL that changes production. In this repository it replaces the global rule of a separate question before `git push`; no attribution to Claude in commits or PRs still holds.
 
 **Discarded:** keeping push and merge with Marcos (the previous rule): every small speed fix (#229–#241) cost him a round of push, PR and merge for code he could not judge.
+
+## numpy engine of the layers: same integers, behind a setting (2026-12-09, `feat/scoring-numpy-engine`, F4a)
+
+**Decision:** the map's scoring layers can be scored by `scoring_v2_np` (numpy, every place of a layer at once) instead of `scoring_v2`, chosen by `SCORING_ENGINE` (`python` by default). The scores are not "close": they are the same integers, because every float is worked out in `scoring_v2`'s order (sums from the left, the elevation shift before the gaps are filled, no humidity clamp at a 0 shift) and the two exponentials go through `math.exp` element by element.
+
+**Why:** the score stage is 23–26 s on Render's 0.1 CPU and it starves the health check and the queue. Same integers mean `MODEL_VERSION` and the stored answers' keys do not change, so the stored answers stay valid and the switch is reversible with a setting, no deploy of code.
+
+**Discarded:** `numpy.exp` for the bells (faster, but its last bit may differ between a laptop and Render: a score at a .5 boundary could change and the byte-equal guarantee would hold only where tested); a new model version with numpy's own rounding (would invalidate every stored answer and the backfill); scoring in a separate process (~100 MB more on a 512 MiB instance, spike); the engine as the only code (kept `scoring_v2` as the reference: the point endpoints, the day series and the tests still use it).

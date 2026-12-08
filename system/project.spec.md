@@ -180,6 +180,7 @@ backend/
 | APScheduler | 3.x | Daily cron at 00:05 UTC |
 | httpx | ≥0.27 | Async client for external APIs |
 | tenacity | ≥9 | Retries with backoff in connectors |
+| numpy | ≥2.0 | Scoring engine of the map's layers (`SCORING_ENGINE=numpy`, `scoring_v2_np.py`) |
 
 ---
 
