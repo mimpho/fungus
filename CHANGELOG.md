@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The default map keeps its last day with data, `fix/layer-window-key` (2026-12-08)
+
+- **Fixed:** the last day with data and the last day that can be asked (`_recent_reference`, a read of the last 30 days of every cell) now live in `layer_cache.keys` instead of the 64-answer cache. A run of other dates (the species backfill) pushed it out, and the default excellent map paid that read again: `key=1.1–2.6 s` of 1.6–3.1 s in Render's `layer excellent served` lines after F2's deploy. Test: `test_a_run_of_other_answers_does_not_push_out_the_last_day_with_data`.
+- **Docs:** F1 and F2 move to «Done» in [`observatory-free-speed-plan.md`](memory/observatory-free-speed-plan.md) with F2's figures from Render's log (a species from memory 0.13–0.14 s); local sessions read Render's events and logs with a read-only key (`pending.md`).
+
 ### Backfill script logs in again after a 401, `fix/backfill-relogin` (2026-12-08)
 
 - **`scripts/perf/backfill-answers.mjs` logs in again, once, when a request answers 401.** The token lasts about an hour and a species run takes longer: on 2026-12-08 74 requests were answered 401 and not stored until the run was repeated. Documented in `scripts/perf/README.md`; `memory/pending.md` records the final state of the species backfill (469 final species rows, 4.2 MB, and 168 excellent rows, 5.6 MB, against the 60 MB cap).

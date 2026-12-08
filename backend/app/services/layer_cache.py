@@ -39,8 +39,8 @@ class LayerCache:
 
 answers = LayerCache()
 # Small values worked out to build the keys of the stored answers (the loaded cells, the rows'
-# fingerprint of a date's window), under the data signature: apart from `answers`, so a scrub of
-# the day bar does not push the answers themselves out
+# fingerprint of a date's window, the last day with data), under the data signature: apart from
+# `answers`, so a scrub of the day bar neither pushes the answers out nor is pushed out by them
 keys = LayerCache(max_entries=256)
 
 

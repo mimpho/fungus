@@ -356,3 +356,27 @@ async def test_a_hit_reads_the_cells_and_the_fingerprint_once_per_state_of_the_d
     store.version = "v2"  # new data: the key is worked out again
     await _get(EXCELLENT, OLD, store, answers, monkeypatch)
     assert (store.listed, store.fingerprinted) == (2, 2)
+
+
+class _ClimateCountingStore(_Store):
+    def __init__(self):
+        super().__init__()
+        self.climate_reads = 0
+
+    async def loaded_cells_climate(self, since, **kw):
+        self.climate_reads += 1
+        return await super().loaded_cells_climate(since, **kw)
+
+
+async def test_a_run_of_other_answers_does_not_push_out_the_last_day_with_data(
+    monkeypatch, scored
+):
+    # a backfill or a scrub fills the 64 answers; the default map must not read the 30 days again
+    answers, store = FakeAnswers(), _ClimateCountingStore()
+    _recent_days_as_forecast(store)
+    await _get(EXCELLENT, None, store, answers, monkeypatch)
+    for i in range(layer_cache.MAX_ENTRIES):
+        layer_cache.answers.put(("other", i), {})
+    store.climate_reads = 0
+    await _get(EXCELLENT, None, store, answers, monkeypatch)
+    assert store.climate_reads == 0 and scored["n"] == 1  # from the table, key from memory
