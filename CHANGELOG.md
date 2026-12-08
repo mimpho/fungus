@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The default map keeps its last day with data, `fix/layer-window-key` (2026-12-08)
+
+- **Fixed:** the last day with data and the last day that can be asked (`_recent_reference`, a read of the last 30 days of every cell) now live in `layer_cache.keys` instead of the 64-answer cache. A run of other dates (the species backfill) pushed it out, and the default excellent map paid that read again: `key=1.1–2.6 s` of 1.6–3.1 s in Render's `layer excellent served` lines after F2's deploy. Test: `test_a_run_of_other_answers_does_not_push_out_the_last_day_with_data`.
+- **Docs:** F1 and F2 move to «Done» in [`observatory-free-speed-plan.md`](memory/observatory-free-speed-plan.md) with F2's figures from Render's log (a species from memory 0.13–0.14 s); local sessions read Render's events and logs with a read-only key (`pending.md`).
+
 ### Lighter hits of the map layers, `feat/layer-light-hits` (2026-12-08)
 
 - **Changed:** an answer of the map already in memory no longer queries the climate tables. `data_signature` (two full scans of the history table, ~2 s on Render) and the excellent species list are remembered per process for 60 s; the signature is forgotten when this process writes rows or marks a cell loaded. The loaded cells and the rows' fingerprint that make the key of a stored answer are remembered under the signature (`layer_cache.keys`, apart from the answers).

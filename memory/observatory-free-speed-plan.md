@@ -24,7 +24,6 @@ Columns: **Impact** on performance as the user feels it (★ small … ★★★
 
 | # | Task | Impact on performance | Fixes | Effort | Marcos | Risk |
 |---|---|---|---|---|---|---|
-| F2 | Lighter hit path: a log line for hits; signature, species, loaded cells and rows' fingerprint in memory; the answer written without FastAPI's encoder — **built on `feat/layer-light-hits`, not merged** (keeping JSON bytes in memory split off as F2b, with F3) | ★★★★ every visit: default map from memory **6 s measured → < 1 s** (estimate; the `served` log line confirms). Also rain, temperature, wind and stored dates, which pay the same signature | The 6 s of the default map | S–M | deploy | low |
 | F3 | Memory that does not come back (`MALLOC_ARENA_MAX`, `malloc_trim`) — **only if** the 2026-12-09 `rss_mb` reading shows growth | ★★ indirect: no OOM restart after a day or so up | The OOM after ~30 h | XS | set an environment variable in Render | low |
 | F4 | numpy engine for the scoring layers, behind `SCORING_ENGINE` | ★★★★★ every date or species not stored: **~30 s measured → ~3–5 s** (estimate: 21× on a laptop; Render unproven). Also ends the queue behind dates and makes the restarts of F1 unlikely | The 26 s scoring; health check starvation; memory peak; the species filter queued behind dates | M–L | deploy; flip the setting back if Render misbehaves | low (byte-equal tests) |
 | F5 | Backfill as a server job with a time budget | ★★★ more dates answer from the table (~1 s measured) instead of computing: 2025, the species' Oct–Dec, popular species kept up to date | The Node script run from a cloud session; 2025 and the third species pass | S–M | deploy | low |
@@ -36,24 +35,7 @@ Columns: **Impact** on performance as the user feels it (★ small … ★★★
 
 **By impact alone** the order would be F4 → F2 → F1 → F7 → F8. The order below puts F1 and F2 first because they are hours of work and F4 is the long one; F4 is still the biggest single gain.
 
-Order proposed: **~~F1~~ → F2 → (F3) → F4 → F5 → F6 → F7 → F8**, F9 and F10 only if the figures ask for them. F1–F2 are a day; F4 is the big one (1–2 days with tests).
-
-### F2 — Lighter hit path
-
-1. **Stage log of a hit** (like `layer ... computed`): `signature`, `fingerprint`, `cells`, `species`, `table`, `encode`, total. First commit, deployed alone if the cause of the 6 s is not obvious from the code.
-2. **`data_signature` in memory**, forgotten when this process writes (cell refresh, a cell loaded, a species edited) and after a short TTL (~60 s) as a safety net. Same for the excellent species list and `list_cells`.
-3. **Keep the JSON bytes, not the dict**, in `layer_cache` for the scoring layers, and answer with a raw `Response` (`application/json`; Render's proxy compresses). For final answers the window fields are joined to the bytes (the stored part is a JSON object: close it with the six fields), so the stored-answers' JSON stays the same for the client (key order aside). Tests: the body is the same JSON as before for slot, final and computed answers.
-- **Expected:** a hit from memory well under 1 s (estimate; the stage log says where the 6 s are); an excellent answer in memory ~0.45 MB instead of ~1.4 MB.
-- **Risk:** a stale signature for up to the TTL if something writes from outside this process (the backfill scripts only read through the API; Marcos's `ingest_cells backfill` writes from his Mac: the TTL covers it).
-- **As built (2026-12-08, `feat/layer-light-hits`):** items 1 and 2, and item 3 without the bytes.
-  - **Log:** `Stages.served()` writes `layer <x> served: species=… signature=… key=… total=… rss_mb=… peak_mb=…` for an answer from memory or from the table; a computed one still writes only its `computed` line. Not split into `table` / `encode`: with the queries gone the total should be small; if it is not, that line says so and the split comes then.
-  - **Signature:** `SqlCellStore.data_signature` is remembered per process for `SIGNATURE_TTL_S` = 60 s, and forgotten by `upsert_rows` and after the commit of `mark_loaded` (every write path of the refresh, a cell load and the backfill ends there). A write from outside (a script from the Mac) shows within a minute.
-  - **Species:** `excellent_species` remembered for `SPECIES_TTL_S` = 60 s. No endpoint edits the scoring fields of a species (only images and the visual prompt), so there is nothing to forget it on: a seed or script edit shows within a minute.
-  - **Key of a stored answer:** the loaded cells (`list_cells`) and the rows' fingerprint of the date's window are remembered under the data signature in `layer_cache.keys` (256 entries, apart from the 64 answers so that a scrub does not push the answers out). A hit from memory now does no query of the climate tables.
-  - **Answer:** the two scoring layers and rain, temperature and wind return `JSONResponse(answer)` (`_json` in the router), which skips FastAPI's `jsonable_encoder` walk: 13 ms → 2 ms on a laptop for a 256 KB excellent-like answer (×6–7; Render's 0.1 CPU is slower in proportion). A value `json` cannot write falls back to the encoder. `/weeks` untouched (it sets its own `Cache-Control` on the injected response).
-  - **F2b, not built:** keeping the answers as JSON bytes in memory (~0.45 MB instead of ~1.4 MB for the excellent one). It is a memory gain, not a speed one, so it goes with F3's reading of `rss_mb`.
-  - **Tests:** `test_layer_light_hits.py` (signature remembered, across stores, after the TTL, forgotten by `upsert_rows` and `mark_loaded`; species remembered and after the TTL; the body is the answer's JSON, and a `date` goes through the encoder); `test_layer_answer_path.py` (cells and fingerprint read once per state of the data); `test_layer_timing.py` and `test_layer_probability.py` (`served` line). `conftest.py` forgets the three between tests. Unit suite 1696 passed; `ruff check app/` clean.
-  - **After the deploy:** the harness's `map-default` warm and cold (`scripts/perf/run.mjs`) and the `served` lines in Render's log; the figure goes into this row and `pending.md`.
+Order proposed: **~~F1~~ → ~~F2~~ → (F3) → F4 → F5 → F6 → F7 → F8**, F9 and F10 only if the figures ask for them. F1–F2 are a day; F4 is the big one (1–2 days with tests).
 
 ### F3 — Memory that does not come back (conditional)
 
@@ -141,4 +123,5 @@ Every task deployed is followed by the harness (`scripts/perf/run.mjs`) on the s
 
 Tasks of this plan that are merged leave the table above and get one line here (detail in `CHANGELOG.md`); what is still to see after the deploy stays in `pending.md`.
 
-- **F1 — liveness endpoint** (#242, `cbd9f21`, 2026-12-08): `GET`/`HEAD /api/v1/live`, no database, `async` (on the event loop, not in the thread pool the scorings use). Waiting: Marcos sets Render's Health Check Path to `/api/v1/live`; Claude then watches Render's events for `unhealthy` during an uncomputed date. Not solved by it: an event loop with no turn for 5 s (F4).
+- **F1 — liveness endpoint** (#242, `cbd9f21`, 2026-12-08): `GET`/`HEAD /api/v1/live`, no database, `async` (on the event loop, not in the thread pool the scorings use). Render's Health Check Path set to `/api/v1/live` (Marcos, 2026-12-08). Still to see: no `unhealthy` event during an uncomputed date (`pending.md`). Not solved by it: an event loop with no turn for 5 s (F4).
+- **F2 — lighter hit path** (#243, `5266911`, live 2026-12-08 18:47 UTC): `data_signature` and the excellent species remembered 60 s (the signature forgotten by this process's writes); loaded cells, rows' fingerprint and (`fix/layer-window-key`) the last day with data remembered under the signature in `layer_cache.keys`; the layers answer `JSONResponse` without `jsonable_encoder`; hits log `layer … served`. **Measured on Render's log:** a species from memory 0.13–0.14 s; the excellent default cold 1.6–3.1 s, almost all `key=` (the 30 days' read for the last day with data, pushed out of the 64-answer cache by the backfill: what the fix keeps apart). **F2b, not built:** answers kept as JSON bytes (~0.45 MB instead of ~1.4 MB for the excellent one), a memory gain that goes with F3. Still to measure: the harness `map-default` end to end.
