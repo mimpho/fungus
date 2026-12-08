@@ -1,8 +1,9 @@
 """Stage timing of the map's scoring layers (`Stages`). The endpoints' log lines are tested with
 the layer endpoints, in test_layer_probability.py. Pure, no DB."""
 import logging
+import re
 
-from app.services.layer_timing import Stages
+from app.services.layer_timing import Stages, memory_mb
 
 LOGGER = "app.services.layer_timing"
 
@@ -18,9 +19,23 @@ class TestStages:
         text = record.getMessage()
         assert text.startswith("layer demo computed: load=")
         assert text.index("load=") < text.index("score=") < text.index("total=")
-        assert text.endswith("cells=3 rows=30")
+        assert " cells=3 rows=30" in text
+        assert re.search(r" peak_mb=\d+$", text)
 
     def test_without_marks_it_still_writes_the_total(self, caplog):
         caplog.set_level(logging.INFO, logger=LOGGER)
         Stages("demo").done()
         assert "total=" in caplog.records[0].getMessage()
+
+
+class TestMemory:
+    def test_it_reads_the_resident_and_the_peak_memory(self):
+        rss, peak = memory_mb()
+        assert peak > 0
+        assert rss is None or rss > 0
+
+    def test_the_log_line_carries_the_memory_of_the_process(self, caplog):
+        caplog.set_level(logging.INFO, logger=LOGGER)
+        Stages("demo").done(cells=1)
+        text = caplog.records[0].getMessage()
+        assert re.search(r" (rss_mb=\d+ )?peak_mb=\d+$", text)
