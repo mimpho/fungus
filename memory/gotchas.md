@@ -222,6 +222,9 @@ import { resolveUrl } from '../../lib/helpers'
 
 ## Backend — Deployment on Render (free tier)
 
+### ⚠️ Several uncomputed layers in a row can fail the health check and restart the instance
+On the 0.1 CPU instance a scoring of 13–30 s leaves no room for `/health`; the check times out after 5 s and Render restarts the instance (`server_failed`, 2026-12-07 09:28 UTC, during the species backfill; the in-flight request got a 502). The memory cache is lost, but the stored answers survive. Backfills: run them with `--pause 5`. For users, the same can happen when several dates not yet stored are opened in a row; the free fix is still to be studied (see `memory/pending.md`). Check with `GET /v1/services/<id>/events` of Render's API.
+
 ### ⚠️ CORS: Vercel preview URLs are not whitelisted by default
 Vercel preview deployments generate dynamic URLs like `fungus-xxxx.vercel.app`. If accessing the backend from one of these URLs without it in `CORS_ORIGINS`, the browser blocks the request.
 
