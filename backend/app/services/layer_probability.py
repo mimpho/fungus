@@ -28,6 +28,7 @@ from app.services.forest_classes import class_weights_for
 from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
 from app.services.scoring_v2 import compute_v2_multi, compute_v2_series, round_half_up
+from app.services.scoring_v2_np import NO_SCORE, Place, score_matrix
 from app.services.substrate_classes import SUBSTRATE_CLASSES, ph_fit
 from app.services.zone_scores import V2_WINDOW_DAYS
 
@@ -41,6 +42,10 @@ BAND_STEP_M = 300
 # How far from the cell's mean elevation a pixel may lie. A stand-in until the DEM gives each
 # cell's real range; it keeps the bands that are scored to a handful per cell.
 BAND_SPREAD_M = 900
+
+# Which code scores the layers (settings.scoring_engine): "python" is scoring_v2, the reference;
+# "numpy" is scoring_v2_np, the same scores worked out over arrays (F4 of the free speed plan).
+ENGINES = ("python", "numpy")
 
 
 @dataclass(frozen=True)
@@ -167,6 +172,44 @@ def _score_at(
     return min(100, round_half_up(series[-1].score * fit.score_factor)), True
 
 
+def _raw_scores(
+    cells: Sequence[CellClimate], prepared: dict, ref: date, params: Sequence
+) -> dict:
+    """The numpy engine's v2 scores (before the altitude factor) of `params` at every cell's mean
+    elevation ("mean", id) and at each of its bands ("band", id, elevation), on `ref`: one
+    pass over every place of the layer instead of one model run per place."""
+    places, keys = [], []
+    for c in cells:
+        window = _cell_window(prepared[c.id], ref)
+        if window is None:
+            continue
+        places.append(Place(window, elevation_delta_m(c.elevation_m, c.elevation_m),
+                            c.elevation_m))
+        keys.append(("mean", c.id))
+        for e in band_elevations(c.elevation_m):
+            places.append(Place(window, elevation_delta_m(e, c.elevation_m), e))
+            keys.append(("band", c.id, e))
+    return dict(zip(keys, score_matrix(places, params, ref), strict=True))
+
+
+def _fitted(
+    raw: int, sp: SpeciesRecord, elevation_m: float, fits: dict
+) -> tuple[int | None, bool]:
+    """A raw score of the numpy engine as `_score_at` returns it: times the altitude factor, or
+    (None, False) where the species does not reach the elevation. `fits` remembers the altitude
+    fit per (species, rounded elevation) over one layer."""
+    key = (sp.id, round(elevation_m))
+    if key not in fits:
+        fits[key] = altitude_fit(zone_band(key[1], None, None),
+                                 sp.elevation_min_m, sp.elevation_max_m)
+    fit = fits[key]
+    if not fit.compatible:
+        return None, False
+    if raw == NO_SCORE:
+        return None, True
+    return min(100, round_half_up(int(raw) * fit.score_factor)), True
+
+
 def cell_dict(cell: CellClimate, grid: Grid | None, **fields) -> dict:
     return {
         "id": cell.id,
@@ -185,6 +228,7 @@ def species_layer(
     sp: SpeciesRecord,
     on: date | None = None,
     fresh_since: datetime | None = None,
+    engine: str = "python",
 ) -> dict:
     """Score of `sp` in every cell on a date (default: the last day with data; up to
     FORECAST_LAYER_DAYS after `today`, from the stored forecast).
@@ -193,7 +237,8 @@ def species_layer(
     species does not reach that elevation, no score) or "no_data", and `bands`: [[elevation_m,
     score], ...] at the elevations the species does reach inside the cell (see BAND_STEP_M).
     Out of the species' fruiting months nothing is scored (`in_season` false): the model would
-    only shrink the score, and a map of near-zeros says less than saying so."""
+    only shrink the score, and a map of near-zeros says less than saying so. `engine` is one of
+    ENGINES: the same answer from either."""
     limit = forecast_limit(today)
     prepared = {
         c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
@@ -202,18 +247,27 @@ def species_layer(
     ref, last_data, reach = _reference(prepared, today, on)
 
     in_season = ref is not None and (not sp.fruiting_months or ref.month in sp.fruiting_months)
+    raw = _raw_scores(cells, prepared, ref, [sp.params]) if engine == "numpy" and in_season \
+        else None
+    fits: dict = {}
     grid = build_grid((c.lat, c.lon) for c in cells)
     out = []
     for c in cells:
         if prepared[c.id] is None or not in_season:
             out.append(cell_dict(c, grid, status="no_data", score=None, bands=[]))
             continue
-        window = _cell_window(prepared[c.id], ref)
-        score, reaches = _score_at(c, today, sp, ref, c.elevation_m, fresh_since, window)
+        if raw is not None:
+            score, reaches = _fitted(raw[("mean", c.id)][0], sp, c.elevation_m, fits)
+        else:
+            window = _cell_window(prepared[c.id], ref)
+            score, reaches = _score_at(c, today, sp, ref, c.elevation_m, fresh_since, window)
         status = "scored" if score is not None else ("altitude" if not reaches else "no_data")
         bands = []
         for e in band_elevations(c.elevation_m):
-            band_score, _ = _score_at(c, today, sp, ref, e, fresh_since, window)
+            if raw is not None:
+                band_score, _ = _fitted(raw[("band", c.id, e)][0], sp, e, fits)
+            else:
+                band_score, _ = _score_at(c, today, sp, ref, e, fresh_since, window)
             if band_score is not None:
                 bands.append([e, band_score])
         out.append(cell_dict(c, grid, status=status, score=score, bands=bands))
@@ -286,12 +340,14 @@ def excellent_layer(
     species: Sequence[SpeciesRecord],
     on: date | None = None,
     fresh_since: datetime | None = None,
+    engine: str = "python",
 ) -> dict:
     """The scores of every given species (the excellent edibles) in every cell on a date, for the
     map to average where more than one grows: per cell, `score` (at its mean elevation) and
     `bands` ([[elevation_m, [score per species]], ...]), each list in the order of `species`
     and null where a species does not reach, is out of season or has no answer. Each species
-    carries what the client needs to judge a pixel's forest and soil, as in `species_layer`."""
+    carries what the client needs to judge a pixel's forest and soil, as in `species_layer`.
+    `engine` is one of ENGINES: the same answer from either."""
     limit = forecast_limit(today)
     prepared = {
         c.id: prepare_climate(c.rows, today, c.elevation_m, None, limit, fresh_since)
@@ -304,16 +360,36 @@ def excellent_layer(
     ]
     grid = build_grid((c.lat, c.lon) for c in cells)
     none = [None] * len(species)
+    raw = None
+    if engine == "numpy" and any(in_season):
+        todo = [i for i, season in enumerate(in_season) if season]
+        raw = _raw_scores(cells, prepared, ref, [species[i].params for i in todo])
+        column = {i: col for col, i in enumerate(todo)}
+        fits: dict = {}
+
+        def many(key, elevation_m):
+            row = raw[key]
+            return [
+                _fitted(row[column[i]], sp, elevation_m, fits)[0] if in_season[i] else None
+                for i, sp in enumerate(species)
+            ]
     out = []
     for c in cells:
         if prepared[c.id] is None or not any(in_season):
             out.append(cell_dict(c, grid, status="no_data", score=none, bands=[]))
             continue
-        window = _cell_window(prepared[c.id], ref)
-        mean = scores_at_many(c, today, species, ref, c.elevation_m, in_season, fresh_since, window)
+        if raw is not None:
+            mean = many(("mean", c.id), c.elevation_m)
+        else:
+            window = _cell_window(prepared[c.id], ref)
+            mean = scores_at_many(
+                c, today, species, ref, c.elevation_m, in_season, fresh_since, window)
         bands = []
         for e in band_elevations(c.elevation_m):
-            scores = scores_at_many(c, today, species, ref, e, in_season, fresh_since, window)
+            if raw is not None:
+                scores = many(("band", c.id, e), e)
+            else:
+                scores = scores_at_many(c, today, species, ref, e, in_season, fresh_since, window)
             if any(v is not None for v in scores):
                 bands.append([e, scores])
         status = "scored" if any(v is not None for v in mean) else (

@@ -34,3 +34,13 @@ node scripts/perf/backfill-answers.mjs --from 2026-09-01 --order oldest
 Prints the status, time and scored cells of each date. Newest first it ends by itself after `--stop-after-empty` (7) dates in a row with no scored cell, i.e. before the data starts (2025 must be loaded first: `python -m scripts.ingest_cells backfill --from 2025-01-01`). `--pause 5` waits 5 s after each date the server had to compute (> 2 s) so the 0.1 CPU instance can answer its health check between two scorings (without it the 2026-12-07 run ended in a 502 and a restart). Logs in again on a 401 (the token lasts about an hour; the 2026-12-08 species run lost 74 requests to it). Stops at the first 5xx and refuses to run between 00:00 and 02:00 UTC (the nightly jobs: ingest 00:05, weather 00:30, cell refresh 01:10; if Open-Meteo's limit stops the cell refresh it is retried at about 02:05 and 03:05, so check the log before a long run). Safe to repeat: a date already stored is a read. Species other than the excellent set are not backfilled: they fill lazily, capped at 60 MB.
 
 `--popular` asks, instead of the excellent set, each species of `backend/app/data/precomputed_species.json` (the sep, the two rovellons, the rossinyol, two cantharelles and the fredolic de pi) only on the dates of its months (at most four), which is what the backend warm-up also keeps up to date. About 9 s of the server's CPU per species and date (≈ 1,500 requests, ~4 h, for 2025 and 2026 in one go): run it in chunks with `--only`, `--from` and `--to`. Those species are outside the table's 60 MB cap.
+
+## Both scoring engines on a real database (`compare_engines.py`)
+
+Scores the excellent layer and a few species with `scoring_v2` (`python`) and `scoring_v2_np` (`numpy`, F4) over the cells of the database in `backend/.env` (the local one) and says whether both answers are equal and how long each took. Read-only. Run it after any change to either engine:
+
+```bash
+cd backend && .venv/bin/python ../scripts/perf/compare_engines.py --species esp-001,esp-035 --days 40,75
+```
+
+Exit code 1 if any answer differs. Timings are a laptop's: Render's 0.1 CPU is roughly 10–15 times slower.

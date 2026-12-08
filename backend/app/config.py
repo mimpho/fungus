@@ -3,6 +3,7 @@ Configuración centralizada via pydantic-settings.
 Todas las variables de entorno se leen aquí — nunca os.environ directamente.
 """
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -118,6 +119,10 @@ class Settings(BaseSettings):
     # Size limit, in MB, of the stored answers of the species' layer (the excellent set is outside
     # it): over it the least recently used go. ~6 KB per species and date.
     layer_answers_cap_mb: int = 60
+    # Which code scores the map's layers: "python" (scoring_v2, the reference) or "numpy"
+    # (scoring_v2_np, the same scores over arrays, several times faster). Flip it back to
+    # "python" in Render if the numpy engine misbehaves: no deploy needed.
+    scoring_engine: Literal["python", "numpy"] = "python"
 
     # New corners per user and UTC day (abuse guard, not a product limit). Over it: 429 until
     # midnight UTC. 0 = no limit.

@@ -179,10 +179,12 @@ async def probability_layer(
         stages.mark("load")
         # ~420 cells of pure arithmetic: off the event loop so other requests keep answering
         answer = await asyncio.to_thread(
-            species_layer, cells, today, record, on, forecast_fresh_since(today)
+            species_layer, cells, today, record, on, forecast_fresh_since(today),
+            engine=settings.scoring_engine,
         )
         stages.mark("score")
-        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored))
+        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored),
+                    engine=settings.scoring_engine)
         return answer
 
     return await _stored_or_scored(
@@ -219,10 +221,12 @@ async def probability_excellent_layer(
         cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, r) for c, r in stored]
         stages.mark("load")
         answer = await asyncio.to_thread(
-            excellent_layer, cells, today, species, on, forecast_fresh_since(today)
+            excellent_layer, cells, today, species, on, forecast_fresh_since(today),
+            engine=settings.scoring_engine,
         )
         stages.mark("score")
-        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species))
+        stages.done(cells=len(cells), rows=sum(len(r) for _, r in stored), species_n=len(species),
+                    engine=settings.scoring_engine)
         return answer
 
     return await _stored_or_scored(
