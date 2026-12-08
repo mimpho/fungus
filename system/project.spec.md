@@ -403,6 +403,7 @@ timezone:   Europe/Madrid
 ## Backend — API endpoints
 
 ```
+GET  /api/v1/live          (liveness for Render's health check; no database)
 GET  /api/v1/health
 GET  /api/v1/zones
 GET  /api/v1/zones/map-scores

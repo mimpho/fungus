@@ -1,6 +1,8 @@
 # Roadmap — speed (map and observed zone) and the PRDs not yet done
 
 > Written 2026-12-05 by Claude from a read of every PRD in `memory/`, `pending.md`, `product-ideas.md`, `gotchas.md` and the code of the point endpoints. **Nothing here is decided or scheduled**: it is the input for choosing a small epic. Figures marked *PRD* come from `observatory-layer-speed-prd.md` (local measurements on Claude's machine, not Render). Production was never measured.
+>
+> **2026-12-08:** for speed, superseded by [`observatory-free-speed-plan.md`](../observatory-free-speed-plan.md) (from [`observatory-speed-spike.md`](observatory-speed-spike.md)). Section 3's items 6, 8 and 13 are built (stored answers, warm start); the rest of section 3 is mapped to tasks F1–F10 there. Section 4 (the other PRDs) still holds.
 
 ## 1. How the list is ordered
 

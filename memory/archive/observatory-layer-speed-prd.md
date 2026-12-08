@@ -3,6 +3,8 @@
 > Product Requirements Document. Written before the first feature branch.
 > Once all Open questions are resolved and DoD is written, development can start.
 > Last updated: 2026-11-30 (Claude in a cloud session from the phone with Marcos; measurements below)
+>
+> **Status 2026-12-08: closed as a PRD, kept as history.** Items 0–4 are built (items 0–2 through [`stored-answers-prd.md`](stored-answers-prd.md), 3 in #231, 4 by UptimeRobot); the scoring rewrite became level 1 (#229) and, as numpy, task F4 of [`observatory-free-speed-plan.md`](../observatory-free-speed-plan.md). The DoD box «default map ≤ 2 s» is not met (6 s) and moves to F2 there; items 5 and 6 are set aside there (section 4). Speed work continues in that plan.
 
 ---
 

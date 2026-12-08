@@ -3,6 +3,7 @@
 > Product Requirements Document. Written before the first task of the branch.
 > Last updated: 2026-12-06 (Claude with Marcos). Continues [`observatory-layer-speed-prd.md`](observatory-layer-speed-prd.md): it **replaces its items 0, 1 and 2** (the rule «final = older than 8 days» becomes «final = no `forecast` row», and the nightly store and the backfill are redefined below). Items 3 (debounce, single-flight) and 4 (keep awake) were done in cut 1 and 2 (#231, #232).
 > Roadmap items 6 and 13 ([`speed-and-pending-prds-roadmap.md`](speed-and-pending-prds-roadmap.md)) are this branch.
+> **Status 2026-12-08:** built and deployed. The two DoD boxes left open continue in [`observatory-free-speed-plan.md`](../observatory-free-speed-plan.md): «default date ≤ 2 s after a restart» (6 s measured from memory) is F2; the backfill (species and 2025) is F5.
 
 ---
 

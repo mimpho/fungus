@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Liveness probe for Render's health check, `fix/render-liveness-check` (2026-12-08)
+
+- **Added:** `GET`/`HEAD /api/v1/live`, which answers `{"status": "ok"}` with no database and no dependencies (`no-store`). Render's health check moves to it; `/api/v1/health` keeps its checks for UptimeRobot and the status indicator.
+- **Why:** Render restarted the instance when `/health`'s five-plus queries missed its 5 s check during a map-layer scoring on the 0.1 CPU instance (2026-12-06 00:45 and 00:53 UTC, 2026-12-07 09:28 UTC), losing the in-memory answers and the request in flight (502).
+- **Docs:** spike [`observatory-speed-spike.md`](memory/archive/observatory-speed-spike.md) (a numpy port of the scoring, same scores, 21× faster on a laptop) and plan [`observatory-free-speed-plan.md`](memory/observatory-free-speed-plan.md) (tasks F1–F10, free only; this is F1). The closed speed documents (layer-speed PRD, stored-answers PRD and plan, speed roadmap, the spike) move to `memory/archive/`, so `memory/` holds only what is to do or in progress.
+- **Workflow:** «Integra y sube» — after one yes to «¿Integro y subo?», Claude commits, pushes, opens the PR into `main` and squash-merges it once its checks are green; it stops on a failed check, a conflict or a review asking for changes (`CLAUDE.md`, `system/workflows.spec.md`, `system/agents.spec.md`, `fungus-branch-close`).
+
 ### Backfill script pause, `chore/backfill-pause` (2026-12-08)
 
 - **`scripts/perf/backfill-answers.mjs --pause S`** waits S seconds after every date the server had to compute (> 2 s), so the 0.1 CPU Render instance can answer its health check between two scorings: the species run of 2026-12-07 ended in a 502 when the health check timed out (5 s) and Render restarted the instance. Documented in `scripts/perf/README.md`; `memory/pending.md` records the state of the backfills (excellent set done to 2026-10-28, species partial) and what is open.

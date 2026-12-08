@@ -15,6 +15,7 @@
 - No direct push to `main` (branch protection). Always via PR.
 - Does not run SQL directly on Supabase (data loads, fixes): prepares it; the admin applies it. Alembic migrations are not that: the deploy applies them at start-up (rule 21), so they are never a manual step.
 - Does not commit without the user explicitly requesting it. The exact git scope is defined in `CLAUDE.md` (Git section).
+- «Integra y sube» (2026-12-08): after a yes to «¿Integro y subo?», commits, pushes the branch, opens its PR into `main` and squash-merges it once the checks are green; it stops and reports instead when a check fails, there are conflicts or a review asks for changes. Tags, `epic/*`, `main` and the epic → `main` PR stay with the admin.
 - Does not make product/business decisions without consulting first.
 
 ### Claude / Chat (quick consultation)
@@ -25,7 +26,7 @@
 ### Human admin (Marcos)
 
 **Exclusive responsibilities**:
-- Approving and merging PRs on GitHub.
+- Deciding whether a branch is integrated (his yes to «¿Integro y subo?»; Claude then opens and squash-merges the PR into `main`). Merging the epic → `main` PRs on GitHub.
 - Applying SQL migrations on Supabase (Dashboard or `psql`).
 - Pushing release tags (`git tag -a vX.Y.0 && git push origin --tags`).
 - Managing environment variables on Vercel and Render.
@@ -126,7 +127,8 @@ At the end of each work block, Claude proactively suggests next steps in three d
 
 **Git** — repo state and pending actions:
 - Uncommitted changes → suggest commit with Conventional Commits message
-- Finished feature branch → suggest squash merge to epic and branch deletion
+- Finished `feat/*`, `fix/*`, `chore/*` or `docs/*` branch going into `main` → ask «¿Integro y subo?» (one question; a yes runs the whole integration, `workflows.spec.md`)
+- Finished feature branch of an epic → suggest squash merge to epic and branch deletion
 - Completed phase → suggest the epic's PR into `main` (*Create a merge commit*), then the tag on the merge hash
 - PR ready → provide title and description ready to paste into GitHub
 

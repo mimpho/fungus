@@ -366,6 +366,10 @@ GET  /api/v1/especies/{especie_id}
 GET  /api/v1/prediccion/mejores-zonas
      → Top 10 zones by IB right now + main species for each
 
+GET  /api/v1/live   (also HEAD)
+     → Liveness only: {"status": "ok"}, no database, no dependencies. Render's health check
+       path (since 2026-12-08): `/health`'s queries missed its 5 s during a map-layer scoring
+
 GET  /api/v1/health
      → System status: last ingestion, active sources, national average score,
        `started_at` / `uptime_s` (when the process started: a change between two probes is

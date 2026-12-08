@@ -3,7 +3,7 @@
 > Defines the lifecycle of changes: from idea to production.
 > Covers git, documentation and session close protocol.
 
-> **Claude trigger**: whenever the user says "integra", "squash", "merge a epic", "prepara la PR", or similar — Claude's first action is to run the doc checklist in the Integration section. Code comes second. The same goes when the user says a branch is finished or its QA passed: the checklist runs without waiting for the keyword. Commits are only made when the human asks explicitly.
+> **Claude trigger**: whenever the user says "integra", "squash", "merge a epic", "prepara la PR", or similar — Claude's first action is to run the doc checklist in the Integration section. Code comes second. The same goes when the user says a branch is finished or its QA passed: the checklist runs without waiting for the keyword. Commits are only made when the human asks explicitly. **«Integra y sube»** (since 2026-12-08) is the whole integration in one step: when a branch is ready Claude asks «¿Integro y subo?», and a yes covers the checklist, the commits, the push, the PR into `main` and its squash merge once the checks are green (see «Integra y sube» in the Integration section and `CLAUDE.md`, Git).
 
 ---
 
@@ -80,12 +80,22 @@ chore/* (project-wide)  ──squash──▶  main (directly)
 4. `memory/decisions.md` — record any new architectural decision
 5. Commit doc changes on the feature branch: `docs: update changelog and pending for feat/…`
 
-Only after those file edits are in place, Claude's job is done. Git follows the scope in `CLAUDE.md` (Git section): when the human asks explicitly, or says «integra», Claude stages explicit paths and makes the commits (code and docs in separate commits). It never pushes, merges or tags. Claude provides:
-1. The edited doc files, committed on request (or ready to `git add`)
-2. The exact commit message: `docs: update changelog and pending for feat/…`
-3. The PR title and body as copy-pasteable blocks (see PR preparation section)
+Only after those file edits are in place does git start. Git follows the scope in `CLAUDE.md` (Git section): when the human asks explicitly, or says «integra», Claude stages explicit paths and makes the commits (code and docs in separate commits).
 
-The human pushes and merges.
+**«Integra y sube» (Marcos, 2026-12-08) — for `feat/*`, `fix/*`, `chore/*` and `docs/*` branches whose PR goes into `main`.** Claude asks «¿Integro y subo?» when the branch is ready; Marcos's yes (the word or the button) is the permission for the whole sequence, with no separate question for each step:
+
+1. The doc checklist above.
+2. Two commits, code then docs, explicit paths only.
+3. `git push -u origin <branch>`.
+4. The PR into `main`, with the title and body of the `fungus-branch-close` skill (PR preparation section below).
+5. The merge with *Squash and merge*, once all checks are green and GitHub says it is mergeable: GitHub's auto-merge with squash where the repository allows it, otherwise Claude merges when the checks end. The remote branch is deleted with the merge.
+6. Locally: the merged branch may be deleted (`git branch -D <that branch>`, only after GitHub reports the PR merged) and the next work branch is cut from `origin/main` after a `git fetch`.
+
+**Claude stops and tells Marcos, without merging,** when a check fails, the PR has conflicts, or a review comment asks for changes. It reports the PR's link and its state at the end.
+
+**Why:** Marcos cannot judge back-end code line by line, so reading the PR adds his time and no safety. The decision he keeps is whether the branch goes in, and Claude always asks it before step 2.
+
+**Still only the human's:** tags; checking out `epic/*` or `main`; pushing to them other than through a PR; force pushes; the epic → `main` PR with *Create a merge commit* (below); SQL that changes production. Without the yes, Claude prepares the commits, the title and the body and stops, as before.
 
 **Epic → main**: a PR from `epic/<name>` into `main`, integrated on GitHub with *Create a merge commit* (never *Squash*, never *Rebase*: they would flatten the epic's history, and the merge commit is the visible boundary in the graph). It cannot be a local `git merge` + `git push origin main`: the `main` ruleset requires a PR and its checks (Unit tests, Lint (ruff), Integration tests), so the push is rejected (GH013; seen closing `epic/observatory-species-filter`, whose local merge had to be thrown away and redone as PR #186). The PR title is the merge commit's title, so it is the Conventional Commit `chore: merge epic/<name> — release vX.Y.0`.
 
@@ -131,7 +141,7 @@ git checkout epic/observatory && git merge main
 
 ### Cheatsheet
 
-> Commands below are for the **human** to run in their terminal, except what `CLAUDE.md` (Git section) lets Claude do: read-only commands, `fetch`, `pull --ff-only`, and `add <explicit paths>` + `commit` on feature, fix, chore and docs branches when asked. `push`, `merge`, `checkout`, `rebase`, `tag` and `branch -D` always stay with the human.
+> Commands below are for the **human** to run in their terminal, except what `CLAUDE.md` (Git section) lets Claude do: read-only commands, `fetch`, `pull --ff-only`, and `add <explicit paths>` + `commit` on feature, fix, chore and docs branches when asked; `checkout`/`switch` between those branches; and, after a yes to «¿Integro y subo?», the push of that branch, its PR into `main`, the squash merge and the deletion of that merged branch. `rebase`, `tag`, force pushes and anything on `epic/*` or `main` stay with the human.
 
 ```bash
 # New feature
@@ -326,6 +336,7 @@ Everything above, plus:
 |---|---|---|
 | `CHANGELOG.md` | Complete history | Never deleted. Everything that happened lives here. |
 | `memory/pending.md` | Active task queue | Completed items are **removed** — not archived. |
+| `memory/archive/` | Closed PRDs, plans, roadmaps and spikes | A document moves here when all its tasks are built or moved to a live document; its row in `memory/archive/README.md` says where what is left lives, and links to it are fixed. `memory/` keeps only what is to do or in progress (since 2026-12-08). |
 | `system/project.spec.md` → Roadmap | Quick-reference table | Status only (✅/🚧/🗂), no task detail. |
 | `README.md` | Public project view | Summary roadmap, stack, deploy URLs. |
 | `docs/diagrams/` | Visual documentation | All Mermaid diagrams (`.mermaid`). Naming: `<subject>_<type>.mermaid` — e.g. `auth_sequence.mermaid`, `zones-flow.mermaid`. Never place diagrams directly in `docs/`. |
@@ -428,7 +439,7 @@ This is the expanded reference for the doc checklist summarised in the Integrati
 
 ## PR preparation
 
-When preparing a PR, always provide title and body **inline in the chat as separate fenced code blocks** so the human can copy/paste each one directly into GitHub. Never write them as files on disk. Claude never merges to main.
+When preparing a PR, always provide title and body **inline in the chat as separate fenced code blocks** so the human can copy/paste each one directly into GitHub. Never write them as files on disk. With «Integra y sube» (Integration section) Claude opens the PR itself with that title and body (`gh pr create`, the body passed from a temporary file outside the repo) and squash-merges it into `main` once its checks are green; outside it, and always for an epic → `main` PR, Claude never merges to `main`.
 
 **Rules — all mandatory:**
 
