@@ -1,4 +1,5 @@
 """SQL implementation of the CellStore protocol used by app.services.cell_provider."""
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -32,6 +33,20 @@ def upsert_rows_statement(rows: list[dict]):
         | {"fetched_at": func.now()},
         where=~((table.c.source == "archive") & (stmt.excluded.source == "forecast")),
     )
+
+
+# `data_signature` is asked by every request of the map's layers, cached answers included, and
+# two of its three queries scan the whole history table: ~2 s on Render's 0.1 CPU (2026-12-05).
+# The data only changes when this process writes it (the nightly refresh, a cell loaded by a
+# click), which forgets the remembered value; the TTL covers writes from elsewhere (the scripts
+# run from a Mac against production).
+SIGNATURE_TTL_S = 60.0
+_signature: dict = {"value": None, "at": 0.0}
+
+
+def forget_data_signature() -> None:
+    """The next `data_signature` asks the database again."""
+    _signature["value"] = None
 
 
 def forecast_signature_statement():
@@ -236,6 +251,7 @@ class SqlCellStore:
     async def upsert_rows(self, rows: list[dict]) -> None:
         for i in range(0, len(rows), _BATCH):
             await self.db.execute(upsert_rows_statement(rows[i : i + _BATCH]))
+        forget_data_signature()
 
     async def oldest_forecast_date(self, cell_id: str, before: date) -> date | None:
         """The oldest day of the cell before `before` still stored as provisional (`forecast`)."""
@@ -259,7 +275,12 @@ class SqlCellStore:
     async def data_signature(self) -> tuple:
         """Cheap fingerprint of what the layers read: it changes when a cell is loaded or
         refreshed or climate rows are written (the last download of the forecast included, which
-        the layers show up to a week ahead), so cached layer answers can be told apart."""
+        the layers show up to a week ahead), so cached layer answers can be told apart.
+
+        Remembered for SIGNATURE_TTL_S, and forgotten when this store writes rows or cells."""
+        remembered = _signature["value"]
+        if remembered is not None and time.monotonic() - _signature["at"] < SIGNATURE_TTL_S:
+            return remembered
         cells = (
             await self.db.execute(
                 select(func.count(), func.max(Cell.refreshed_at), func.max(Cell.loaded_to))
@@ -268,7 +289,9 @@ class SqlCellStore:
         ).one()
         fetched = await self.db.scalar(select(func.max(ClimateCellHistory.fetched_at)))
         forecast_fetched = await self.db.scalar(forecast_signature_statement())
-        return (*cells, fetched, forecast_fetched)
+        value = (*cells, fetched, forecast_fetched)
+        _signature.update(value=value, at=time.monotonic())
+        return value
 
     async def rows_fingerprint(self, since: date, until: date) -> RowsFingerprint:
         """See `rows_fingerprint_statement`."""
@@ -361,3 +384,4 @@ class SqlCellStore:
             .values(loaded_from=loaded_from, loaded_to=loaded_to, refreshed_at=at)
         )
         await self.db.commit()
+        forget_data_signature()  # again after the commit: a request may have read it in between

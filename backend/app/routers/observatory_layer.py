@@ -17,7 +17,8 @@ from fastapi import (
     Response,
     status,
 )
-from fastapi.responses import FileResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -92,17 +93,30 @@ async def _scored_once(key, request: Request, compute) -> dict:
 
 
 async def _stored_or_scored(
-    key, request: Request, compute, *, answers, background, store, **final
-) -> dict:
+    key, request: Request, compute, *, answers, background, store, stages, **final
+) -> JSONResponse:
     """A scoring layer from memory, the table or the computation (the table keeps what it
-    computes); as always, in memory for the day, when the table is off."""
+    computes); as always, in memory for the day, when the table is off. An answer that was not
+    computed here gets its own log line (`stages.served`)."""
     try:
         hit = await layer_answer_path.serve(
             answers=answers, background=background, store=store, request=request,
-            compute=compute, **final)
+            compute=compute, stages=stages, **final)
     except layer_cache.Abandoned:
         raise HTTPException(499, detail="The client closed the request") from None
-    return hit if hit is not None else await _scored_once(key, request, compute)
+    answer = hit if hit is not None else await _scored_once(key, request, compute)
+    stages.served()
+    return _json(answer)
+
+
+def _json(answer: dict) -> JSONResponse:
+    """The answer written as it is. Returned as a dict, FastAPI first walks every value of it
+    with its encoder, which for the excellent edibles' ~450 KB cost 6-7 times the writing itself
+    (2026-12-08): the layers' answers are already plain JSON values."""
+    try:
+        return JSONResponse(answer)
+    except TypeError:  # a value json cannot write (a date): the encoder's way, as before
+        return JSONResponse(jsonable_encoder(answer))
 
 
 def get_forest_dir() -> Path:
@@ -139,7 +153,7 @@ async def probability_layer(
     store: SqlCellStore = Depends(get_layer_store),
     answers: LayerAnswers | None = Depends(get_layer_answers),
     background: BackgroundTasks = None,
-) -> dict:
+) -> JSONResponse:
     """Probability (0-100) of one species in every stored cell on a date: the v2 index with the
     species' thermal range, times the altitude factor at the cell's mean elevation. The date can
     be up to a week after today: from today on the days come from the stored forecast (`basis`
@@ -173,7 +187,8 @@ async def probability_layer(
 
     return await _stored_or_scored(
         key, request, compute, answers=answers, background=background, store=store,
-        layer="species", species_id=record.id, species=[record], on=on, today=today)
+        stages=stages, layer="species", species_id=record.id, species=[record], on=on,
+        today=today)
 
 
 @router.get("/probability-excellent")
@@ -184,7 +199,7 @@ async def probability_excellent_layer(
     store: SqlCellStore = Depends(get_layer_store),
     answers: LayerAnswers | None = Depends(get_layer_answers),
     background: BackgroundTasks = None,
-) -> dict:
+) -> JSONResponse:
     """What the map shows before a species is chosen: the score of every excellent edible in
     every stored cell on a date, per species (see `excellent_layer`). The client averages, at
     each pixel, the species that grow there (altitude, forest and soil judged per pixel). One
@@ -212,7 +227,7 @@ async def probability_excellent_layer(
 
     return await _stored_or_scored(
         key, request, compute, answers=answers, background=background, store=store,
-        layer="excellent", species_id=None, species=species, on=on, today=today)
+        stages=stages, layer="excellent", species_id=None, species=species, on=on, today=today)
 
 
 @router.get("/rain")
@@ -222,7 +237,7 @@ async def rain(
     ),
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     store: SqlCellStore = Depends(get_layer_store),
-) -> dict:
+) -> JSONResponse:
     """Accumulated rain (mm) of every stored cell over the window that ends on a date, up to a
     week after today: from today on the days come from the stored forecast (`basis` says
     "forecast"; `clamped` that the date asked was beyond `max_date`). `includes_forecast` says
@@ -233,22 +248,22 @@ async def rain(
     today = _today()
     key = ("rain", today, on, window, await store.data_signature())
     if (cached := layer_cache.answers.get(key)) is not None:
-        return cached
+        return _json(cached)
     stored = await store.loaded_cells_climate(history_since(today, on), **_until(today, on))
     cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
-    return layer_cache.answers.put(
+    return _json(layer_cache.answers.put(
         key,
         await asyncio.to_thread(
             rain_layer, cells, today, window, on, forecast_fresh_since(today)
         ),
-    )
+    ))
 
 
 @router.get("/temperature")
 async def temperature(
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     store: SqlCellStore = Depends(get_layer_store),
-) -> dict:
+) -> JSONResponse:
     """Air temperature (°C) of every stored cell on a date, up to a week after today: from today
     on it comes from the stored forecast (`basis` says "forecast"; `clamped` that the date asked
     was beyond `max_date`). Each cell has `tmin`, `tavg` and `tmax` at its mean elevation
@@ -258,22 +273,22 @@ async def temperature(
     today = _today()
     key = ("temperature", today, on, await store.data_signature())
     if (cached := layer_cache.answers.get(key)) is not None:
-        return cached
+        return _json(cached)
     stored = await store.loaded_cells_climate(temperature_since(today, on), **_until(today, on))
     cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
-    return layer_cache.answers.put(
+    return _json(layer_cache.answers.put(
         key,
         await asyncio.to_thread(
             temperature_layer, cells, today, on, forecast_fresh_since(today)
         ),
-    )
+    ))
 
 
 @router.get("/wind")
 async def wind(
     on: date | None = Query(None, alias="date", description="Default: last day with data"),
     store: SqlCellStore = Depends(get_layer_store),
-) -> dict:
+) -> JSONResponse:
     """Wind of every stored cell on a date, up to a week after today: from today on it comes from
     the stored forecast (`basis` says "forecast"; `clamped` that the date asked was beyond
     `max_date`). Each cell has the day's `mean` wind and maximum `gust` (km/h) and `dir`, the
@@ -285,14 +300,14 @@ async def wind(
     today = _today()
     key = ("wind", today, on, await store.data_signature())
     if (cached := layer_cache.answers.get(key)) is not None:
-        return cached
+        return _json(cached)
     stored = await store.loaded_cells_wind(wind_since(today, on), today, **_until(today, on))
     cells = [CellClimate(c.id, c.lat, c.lon, c.elevation_m, rows) for c, rows in stored]
     data_from = await store.wind_data_from()
     answer = await asyncio.to_thread(wind_layer, cells, today, on, forecast_fresh_since(today))
-    return layer_cache.answers.put(
+    return _json(layer_cache.answers.put(
         key, {**answer, "data_from": data_from.isoformat() if data_from else None}
-    )
+    ))
 
 
 # The stored series fills up after a deploy and changes with every cell refresh: the browser must

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Lighter hits of the map layers, `feat/layer-light-hits` (2026-12-08)
+
+- **Changed:** an answer of the map already in memory no longer queries the climate tables. `data_signature` (two full scans of the history table, ~2 s on Render) and the excellent species list are remembered per process for 60 s; the signature is forgotten when this process writes rows or marks a cell loaded. The loaded cells and the rows' fingerprint that make the key of a stored answer are remembered under the signature (`layer_cache.keys`, apart from the answers).
+- **Changed:** the probability, excellent, rain, temperature and wind layers return their JSON directly, skipping FastAPI's `jsonable_encoder` walk (6–7× less time writing a large answer on a laptop). Same body.
+- **Added:** a `layer <x> served: …` log line with the stages and the total of an answer that was not computed, next to the `computed` one.
+- **Why:** the default map took ~6 s from memory in production (F2 of [`observatory-free-speed-plan.md`](memory/observatory-free-speed-plan.md)). A write from outside the server (a script from the Mac) now shows on the map within a minute.
+
 ### Liveness probe for Render's health check, `fix/render-liveness-check` (2026-12-08)
 
 - **Added:** `GET`/`HEAD /api/v1/live`, which answers `{"status": "ok"}` with no database and no dependencies (`no-store`). Render's health check moves to it; `/api/v1/health` keeps its checks for UptimeRobot and the status indicator.
