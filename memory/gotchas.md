@@ -229,6 +229,9 @@ Vercel preview deployments generate dynamic URLs like `fungus-xxxx.vercel.app`. 
 
 If adding a new production domain (e.g., custom domain), add it to the `CORS_ORIGINS` env var in Render (comma-separated).
 
+### ⚠️ Many layers computed in a row can run the instance out of memory (512 MiB)
+2026-12-08 15:32 UTC: after 26 excellent layers of 419 cells in a row (the backfill), Render reported `server_failed` with `oomKilled` (`memoryLimit` 512Mi) and restarted the instance; the request in flight got a 502. An excellent answer is ~1.4 MB as Python objects, so the answer cache (64 entries) is at most ~90 MB: the rest is the scoring peak plus whatever stays allocated. The `layer ... computed` log line now has `rss_mb` / `peak_mb`; read it on Render's log to see what each computation leaves behind. Check the cause of a restart with `GET /v1/services/<id>/events` of Render's API (`oomKilled` or `unhealthy`).
+
 ### ⚠️ No shell access in Render free tier → migrations via code
 Render free tier doesn't expose Shell. Running `alembic upgrade head` manually is impossible without deploying.
 
