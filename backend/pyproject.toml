@@ -34,6 +34,8 @@ dependencies = [
     # Corner photos: resize/convert to WebP, HEIC input
     "pillow>=11.0.0",
     "pillow-heif>=0.20.0",
+    # Map layers: the numpy engine of the v2 index (scoring_v2_np, SCORING_ENGINE=numpy)
+    "numpy>=2.0",
 ]
 
 [project.optional-dependencies]
