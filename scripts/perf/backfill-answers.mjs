@@ -9,7 +9,7 @@
 //
 // Newest first by default: those are the dates people open. Going back, it stops after
 // `--stop-after-empty` dates in a row with no scored cell (before the data starts); with
-// `--order oldest` it skips them instead. Stops at the first 5xx. Refuses to run between 00:00
+// `--order oldest` it skips them instead. Logs in again on a 401 (the token lasts about an hour). Stops at the first 5xx. Refuses to run between 00:00
 // and 02:00 UTC, while the nightly jobs (ingest 00:05, weather 00:30, cells 01:10, retries up to
 // ~03:05 when Open-Meteo's limit stops them) change the data under the keys. `--pause S` waits
 // S seconds after every date the server had to compute (> 2 s), so the 0.1 CPU instance can
@@ -54,8 +54,15 @@ async function login() {
   return (await res.json()).access_token
 }
 
-const token = await login()
-const get = (path) => fetch(`${API}${path}`, { headers: { authorization: `Bearer ${token}` } })
+let token = await login()
+const request = (path) => fetch(`${API}${path}`, { headers: { authorization: `Bearer ${token}` } })
+// The token lasts about an hour and a species run takes longer: on a 401 log in again, once.
+const get = async (path) => {
+  const res = await request(path)
+  if (res.status !== 401) return res
+  token = await login()
+  return request(path)
+}
 
 // Without a date the layer answers for the last day with data: that is where to end.
 const first = await get('/observatory/layer/probability-excellent')
