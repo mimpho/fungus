@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from importlib.metadata import version as pkg_version
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,6 +37,20 @@ async def health_head() -> None:
     Returns 200 with no body and no DB query.
     """
     return
+
+
+@router.api_route("/live", methods=["GET", "HEAD"], tags=["System"])
+async def live() -> JSONResponse:
+    """
+    Liveness probe for Render's health check: the process answers, nothing else is checked.
+
+    No database and no dependencies, and `async` so it runs on the event loop rather than in the
+    thread pool the scorings use. Render restarts the instance when its check misses 5 s, and
+    `/health`'s five queries missed it while a map layer was being scored on the 0.1 CPU
+    instance (2026-12-06 and 2026-12-07, `memory/gotchas.md`). `/health` stays for UptimeRobot
+    and the status indicator.
+    """
+    return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/health", response_model=HealthResponse, tags=["System"])

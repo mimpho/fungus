@@ -1622,7 +1622,7 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Measured first (read-only aggregates, 2026-12-06):** 202 species; database 101 MB of the 500 MB; ~424 cells. All species for all days would be ~220 MB, so lazy with a cap.
 
-**Where:** [`stored-answers-prd.md`](stored-answers-prd.md) and [`stored-answers-plan.md`](stored-answers-plan.md).
+**Where:** [`archive/stored-answers-prd.md`](archive/stored-answers-prd.md) and [`archive/stored-answers-plan.md`](archive/stored-answers-plan.md) (archived 2026-12-08, built).
 
 ---
 
@@ -1666,3 +1666,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Not covered:** from 00:00 UTC to the end of the refresh the day has changed and the data has not, so every slot misses (the key holds `today`), as before the table; the warm start fills the default date when the refresh ends.
 
+
+---
+
+## «Integra y sube»: Claude pushes, opens and squash-merges the PR after one yes (2026-12-08)
+
+**Decision (Marcos):** for `feat/*`, `fix/*`, `chore/*` and `docs/*` branches going into `main`, Claude asks once «¿Integro y subo?»; the yes covers the doc checklist, the two commits, the push, the PR with the `fungus-branch-close` title and body, the squash merge once the checks are green and mergeable, and deleting the merged local branch. Claude stops and reports instead of merging when a check fails, there are conflicts or a review asks for changes. Written in `CLAUDE.md` (Git), `system/workflows.spec.md` (Integration, PR preparation), `system/agents.spec.md` and the `fungus-branch-close` skill (Phase B2).
+
+**Why:** Marcos cannot validate back-end code line by line, so reviewing the PR costs his time and adds no safety; the decision he keeps is whether a branch goes in, and one click is enough for it. The CI checks (unit tests, ruff, integration) and the `main` ruleset still gate the merge.
+
+**Still only Marcos's:** tags, checking out or pushing to `epic/*` and `main` (other than a PR), force pushes, the epic → `main` PR with a merge commit, SQL that changes production. In this repository it replaces the global rule of a separate question before `git push`; no attribution to Claude in commits or PRs still holds.
+
+**Discarded:** keeping push and merge with Marcos (the previous rule): every small speed fix (#229–#241) cost him a round of push, PR and merge for code he could not judge.

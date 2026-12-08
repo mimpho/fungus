@@ -59,7 +59,7 @@ Verify in Supabase → Table Editor that the tables exist: `zones`, `species`,
 | **Instance type** | Free |
 
 4. In **Advanced**:
-   - **Health Check Path**: `/api/v1/health`
+   - **Health Check Path**: `/api/v1/live` (liveness only, no database; since 2026-12-08). Not `/api/v1/health`: its five-plus queries missed Render's 5 s while a map layer was being scored and Render restarted the instance (`memory/gotchas.md`). `/api/v1/health` stays for UptimeRobot (§6) and the status indicator
    - **Pre-Deploy Command**: leave empty (paid instances only — run migrations manually from local, see step 2)
    - **Auto-Deploy**: On Commit (default)
 

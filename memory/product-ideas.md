@@ -107,7 +107,7 @@
 
 ## 10. What to store and what to compute: Open-Meteo data and derived answers (Marcos, 2026-11-30; ideas only, not tasks)
 
-- **Rule agreed while measuring the layers' speed** (`memory/observatory-layer-speed-prd.md`): store all raw weather data, because every Open-Meteo call saved is future money. Store a computed answer only when it is expensive, asked often and final. Compute the rest on the fly. Reading our own database is cheap (39 ms for ~65,000 rows); what costs is CPU on Render.
+- **Rule agreed while measuring the layers' speed** (`memory/archive/observatory-layer-speed-prd.md`): store all raw weather data, because every Open-Meteo call saved is future money. Store a computed answer only when it is expensive, asked often and final. Compute the rest on the fly. Reading our own database is cheap (39 ms for ~65,000 rows); what costs is CPU on Render.
 - **Past data costs nothing once stored.** The nightly ingest (~3 weighted calls per cell, ~1,200 a day for 423 cells, against 10,000 per IP) is the price of the record growing. Past days only need asking again in three cases:
   - days before the stored history (it starts on 2026-01-29; see section 9);
   - the last 8 provisional days, which the refresh already re-fetches until they are archive;

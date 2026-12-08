@@ -1,6 +1,6 @@
 # Performance harness (`scripts/perf/`)
 
-Loads the real app against the real API with Playwright and writes a table of what each request cost. First task (T0) of the speed epic (`memory/speed-and-pending-prds-roadmap.md`).
+Loads the real app against the real API with Playwright and writes a table of what each request cost. First task (T0) of the speed epic (`memory/archive/speed-and-pending-prds-roadmap.md`); the speed work now goes by `memory/observatory-free-speed-plan.md`.
 
 ```
 node scripts/perf/run.mjs --list
