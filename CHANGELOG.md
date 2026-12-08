@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Backfill script pause, `chore/backfill-pause` (2026-12-08)
+
+- **`scripts/perf/backfill-answers.mjs --pause S`** waits S seconds after every date the server had to compute (> 2 s), so the 0.1 CPU Render instance can answer its health check between two scorings: the species run of 2026-12-07 ended in a 502 when the health check timed out (5 s) and Render restarted the instance. Documented in `scripts/perf/README.md`; `memory/pending.md` records the state of the backfills (excellent set done to 2026-10-28, species partial) and what is open.
+
 ### Cell refresh heals days stuck as provisional, `fix/cell-stale-forecast-rows` (2026-12-07)
 
 - **`refresh_recent` goes back to the cell's oldest `forecast` row older than its window** (`SqlCellStore.oldest_forecast_date`, up to `MAX_HEAL_DAYS` = 60 days), instead of only the last 10 days. A cell that missed the refreshes after a day kept it as `forecast` for ever, and then no later date could be a final stored answer (86 rows from 29 Oct, 2 Nov and 7 Nov did exactly that). They heal at the next refresh, with no SQL.
