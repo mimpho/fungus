@@ -39,6 +39,7 @@ Order proposed: **~~F1~~ → ~~F2~~ → (F3) → ~~F4~~ → F5 → F6 → F7 →
 ### F3 — Memory that does not come back (conditional)
 
 - **Gate:** Marcos's 2026-12-09 morning check (`rss_mb` after the 01:10 warm-up against 233 MB of a clean start). If it does not grow, F3 is dropped.
+- **Gate read (2026-12-09, Render's log): it grows.** 233 MB after the 23:42 deploy, 463 MB at 01:04 after an hour and a half of use; at 01:13 the instance was restarted (health check over 5 s) during the 01:10 cell refresh. F3 goes ahead, (a) first.
 - **Build, in this order:** (a) Marcos sets `MALLOC_ARENA_MAX=2` in Render (no code); (b) if still growing, `malloc_trim(0)` through `ctypes` after each scoring (Linux only, guarded).
 - **Done when:** `rss_mb` after 24 h of normal use stays within ~30 MB of a clean start.
 

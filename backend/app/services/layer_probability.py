@@ -301,20 +301,21 @@ def species_layer(
     Each cell has `status`: "scored" (score 0-100 at the cell's mean elevation), "altitude" (the
     species does not reach that elevation, no score) or "no_data", and `bands`: [[elevation_m,
     score], ...] at the elevations the species does reach inside the cell (see BAND_STEP_M).
-    Out of the species' fruiting months nothing is scored (`in_season` false): the model would
-    only shrink the score, and a map of near-zeros says less than saying so. `engine` is one of
+    Out of the species' fruiting months the cells are still scored, as the observed zone scores
+    them (the model's season factor ×0.3), and `in_season` is false so the map shows them dimmed
+    (decided 2026-12-09: an empty map read as the species vanishing). `engine` is one of
     ENGINES: the same answer from either."""
     prepared = _prepared(cells, today, fresh_since, engine)
     ref, last_data, reach = _reference(prepared, today, on)
 
     in_season = ref is not None and (not sp.fruiting_months or ref.month in sp.fruiting_months)
-    raw = _raw_scores(cells, prepared, ref, [sp.params]) if engine == "numpy" and in_season \
+    raw = _raw_scores(cells, prepared, ref, [sp.params]) if engine == "numpy" and ref is not None \
         else None
     fits: dict = {}
     grid = build_grid((c.lat, c.lon) for c in cells)
     out = []
     for c in cells:
-        if prepared[c.id] is None or not in_season:
+        if prepared[c.id] is None or ref is None:
             out.append(cell_dict(c, grid, status="no_data", score=None, bands=[]))
             continue
         if raw is not None:

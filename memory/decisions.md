@@ -1721,10 +1721,12 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 ---
 
-## Out of its fruiting months a species is still scored on the map, dimmed (2026-12-09, Marcos; option A; not built yet)
+## Out of its fruiting months a species is still scored on the map, dimmed (2026-12-09, Marcos; option A; `feat/out-of-season-map`)
 
 **Decision:** the species layer and the curve of the day bar stop leaving a species' out-of-season dates empty. They are scored as the observed zone already scores them (the model's season factor times `OUT_OF_MONTHS_SEASON`, 0.3) and shown dimmed: the curve greyed or dashed past the last fruiting month, the map at lower opacity, with the «does not fruit at this time» text kept. The excellent mean keeps only the species in season. The backfill stays on in-season dates: stored answers are a cache, and a date not stored is computed when asked (~3 s on Render since F4) and stored then; out-of-season answers become worth storing, under the table's 60 MB cap.
 
 **Why:** the curve stopped at its highest (Amanita phalloides, end of October) and the map went grey from one day to the next, which read as the species vanishing, not as its season ending; the observed zone went on with a lower score, so the two views disagreed. With F4 scoring those dates is cheap.
 
 **Discarded:** scoring them without dimming (a coloured map out of season reads as an invitation to go out); keeping the gap and only explaining it on the curve (still no value, and the map and the zone still disagree); a smoother season ramp at the month boundary (a model change: a new `MODEL_VERSION` invalidates every stored answer; left for later).
+
+**Built (same day; Marcos chose curve 3 and map a of four each, shown side by side):** the map draws the out-of-season picture at half its opacity (`OUT_OF_SEASON_ALPHA` 0.5 on the basemap's alpha scale; the cells' fallback too); the curve keeps the score's colours, stripes the months the species does not fruit and draws them at a third through a mask (`outOfSeasonSpans`). The dashed line was not used for it: on the curve it already means forecast. The per-species day series is computed again (`SERIES_VERSION` 2); the excellent mean is unchanged.

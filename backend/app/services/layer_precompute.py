@@ -4,8 +4,9 @@ The excellent edibles are stored together for every date (layer_answer_path). On
 is stored when someone asks for it, up to a cap, except these: the ones people look at most, in
 the (at most four) months they fruit. Their answers are worked out ahead (the start-up warm-up
 for the newest day, scripts/perf/backfill-answers.mjs for the past) and the cap leaves them alone:
-about 11 KB a date, 1.3 MB a species and year. Outside its window a species is scored nowhere
-(`in_season` false), so there is nothing worth keeping.
+about 11 KB a date, 1.3 MB a species and year. Outside its months a species is still scored
+(dimmed on the map, `in_season` false; since 2026-12-09), but those dates are not worked out
+ahead: the first visit computes and stores them, under the cap.
 
 The list lives in app/data/precomputed_species.json, which the backfill script reads too.
 """

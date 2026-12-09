@@ -25,6 +25,9 @@ const BAND_OPACITY = { high: 0.62, good: 0.58, ok: 0.52, mid: 0.44, low: 0.34 }
 // lets the colour be strong (the factor was 0.8 with plain alpha and the heat map barely showed) while
 // the ground still reads through it. Raise a factor for stronger colour, lower it to see more map.
 export const ALPHA_SCALE_BY_BASEMAP = { satellite: 1.7, streets: 1.5, relief: 2 }
+// A species out of its fruiting months is still scored (lower), and its picture is drawn at half the
+// opacity: the map says where it would be best, and that it is not its season (decided 2026-12-09)
+export const OUT_OF_SEASON_ALPHA = 0.5
 
 /** Fill of one cell of the probability layer. */
 export function cellFill(score) {

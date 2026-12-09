@@ -173,9 +173,9 @@ async def probability_layer(
     be up to a week after today: from today on the days come from the stored forecast (`basis`
     says "forecast"; `max_date` is the last day that can be asked, `clamped` that the one asked
     was beyond it). Cells the species does not reach by altitude come without score; out of its
-    fruiting months nothing is scored (`in_season` false). `species.forest_classes` says which
-    forest classes the species fits (null = no forest filter); the forest itself is the raster
-    of `/forest-raster`."""
+    fruiting months they are scored all the same and `in_season` is false (the map dims them).
+    `species.forest_classes` says which forest classes the species fits (null = no forest
+    filter); the forest itself is the raster of `/forest-raster`."""
     row = await db.get(Species, species)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Unknown species {species!r}")

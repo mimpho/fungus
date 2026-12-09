@@ -60,11 +60,14 @@ class TestDayFigures:
         figure = day_series._figure([float(v) for v in range(21)])
         assert (figure.mean, figure.p90, figure.cells) == (10.0, 18.0, 21)
 
-    def test_out_of_season_there_is_no_value_and_not_a_zero(self):
+    def test_out_of_season_a_species_has_its_lower_value_and_the_mean_leaves_it_out(self):
         spring = _sp(id="s", fruiting_months=(4, 5))
-        got = day_figures(CELLS, TODAY, [spring], REF, FROM)
-        for key in ("s", EXCELLENT_SERIES):
-            assert (got[key].mean, got[key].p90, got[key].cells) == (None, None, 0)
+        got = day_figures(CELLS, TODAY, [spring, A], REF, FROM)
+        alone = day_figures(CELLS, TODAY, [A], REF, FROM)
+        assert got["s"].cells == alone["a"].cells and got["s"].mean < alone["a"].mean
+        assert got[EXCELLENT_SERIES] == alone[EXCELLENT_SERIES]
+        only = day_figures(CELLS, TODAY, [spring], REF, FROM)[EXCELLENT_SERIES]
+        assert (only.mean, only.p90, only.cells) == (None, None, 0)
 
     def test_a_species_no_cell_reaches_has_no_value(self):
         alpine = _sp(id="z", elevation_min_m=2900, elevation_max_m=3100)
@@ -233,8 +236,13 @@ class TestSpeciesComputedWhenAsked:
         await self._daily(A, climate)
         assert [n for _, _, n in climate.reads] == [2, 1]
 
-    async def test_out_of_its_months_there_is_no_day(self):
-        assert await self._daily(_sp(fruiting_months=(4,))) == {}
+    async def test_out_of_its_months_the_days_are_there_lower(self):
+        out, inside = await self._daily(_sp(fruiting_months=(4,))), await self._daily(A)
+        assert out.keys() == inside.keys()
+        # on A's months the same species out of its own is lowered by the model's season factor
+        days = [d for d in inside if d.month in A.fruiting_months]
+        assert days and all(out[d] <= inside[d] for d in days)
+        assert sum(out[d] for d in days) < sum(inside[d] for d in days)
 
     async def test_it_goes_on_with_the_stored_forecast(self):
         rows = _rows()

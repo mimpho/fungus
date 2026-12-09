@@ -51,7 +51,9 @@ REFRESHED_DAYS_BACK = REFRESH_WINDOW_DAYS + 1
 # How many days are computed from one read of the history: what keeps the memory bounded
 CHUNK_DAYS = 14
 CELL_BATCH = 50  # cells read at a time for a species computed when asked
-SERIES_VERSION = 1  # raise it when the figures of a day are computed differently
+# Raise it when the figures of a day are computed differently. 2: a species alone is scored out
+# of its months too (2026-12-09); the excellent mean still counts only the species in season
+SERIES_VERSION = 2
 P90 = 0.9
 
 
@@ -86,22 +88,25 @@ def day_figures(
     fresh_since: datetime | None = None,
     prepared: dict | None = None,
 ) -> dict[str, DayFigure]:
-    """{series: figure} of one day: every species by its id, and EXCELLENT_SERIES for the mean of
-    them at each cell. `prepared` (from `prepared_climate(..., "numpy")`, shared by the days of
-    a chunk) picks the numpy engine; without it each cell is scored with `scoring_v2`."""
+    """{series: figure} of one day: every species by its id (out of its months too, as the map
+    scores it then), and EXCELLENT_SERIES for the mean at each cell of those in season.
+    `prepared` (from `prepared_climate(..., "numpy")`, shared by the days of a chunk) picks the
+    numpy engine; without it each cell is scored with `scoring_v2`."""
     in_season = [not sp.fruiting_months or day.month in sp.fruiting_months for sp in species]
+    every = [True] * len(species)  # each species is scored; the mean takes those in season
     per_species: list[list[float]] = [[] for _ in species]
     together: list[float] = []
     if prepared is not None:
-        many = mean_scores_np(cells, prepared, day, species, in_season)
+        many = mean_scores_np(cells, prepared, day, species, every)
         rows = [many[c.id] for c in cells if c.id in many]
     else:
         rows = (
-            scores_at_many(c, today, species, day, c.elevation_m, in_season, fresh_since)
+            scores_at_many(c, today, species, day, c.elevation_m, every, fresh_since)
             for c in cells
         )
     for scores in rows:
-        found = [v for v in scores if v is not None]
+        found = [v for v, season in zip(scores, in_season, strict=True)
+                 if v is not None and season]
         if found:
             together.append(sum(found) / len(found))
         for i, v in enumerate(scores):
@@ -241,8 +246,6 @@ def _add_species_days(
         if prepared is None:
             continue
         for r in compute_v2_series(prepared[0], prepared[1], sp.params, output_from=first):
-            if sp.fruiting_months and r.date.month not in sp.fruiting_months:
-                continue
             entry = totals.setdefault(r.date, [0.0, 0])
             entry[0] += min(100, round_half_up(r.score * fit.score_factor))
             entry[1] += 1
@@ -273,8 +276,6 @@ def _add_species_days_np(
         # min(100, round_half_up(score * factor)), the same floats
         fitted = np.minimum(100, np.floor(scores * factor + 0.5)).astype(np.int64).tolist()
         for day, value in zip(dates, fitted, strict=True):
-            if sp.fruiting_months and day.month not in sp.fruiting_months:
-                continue
             entry = totals.setdefault(day, [0.0, 0])
             entry[0] += value
             entry[1] += 1
@@ -289,7 +290,8 @@ async def species_daily(
     engine: str = "python",
 ) -> dict[date, float]:
     """{day: mean over the cells} of one species over the whole bar, computed now: one pass per
-    cell, the cells read `batch` at a time. A day out of its months is absent. With the numpy
+    cell, the cells read `batch` at a time. A day out of its months is scored too (the model
+    lowers it), as the map does since 2026-12-09. With the numpy
     engine every cell is read at once as arrays (light) and scored in one pass."""
     since = first_bar_day(today) - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS)
     totals: dict[date, list[float]] = {}
