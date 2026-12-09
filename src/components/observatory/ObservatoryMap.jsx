@@ -7,7 +7,7 @@ import {
 } from '../../lib/basemap'
 import { CATALONIA_BOUNDS } from '../../lib/catalonia'
 import { ZOOM_STEP } from '../../lib/mapZoom'
-import { cellFill, ALPHA_SCALE_BY_BASEMAP } from '../../lib/layerColors'
+import { cellFill, ALPHA_SCALE_BY_BASEMAP, OUT_OF_SEASON_ALPHA } from '../../lib/layerColors'
 import { reliefOverlay } from '../../lib/reliefLayer'
 import { rainOverlay, RAIN_ALPHA_BY_BASEMAP } from '../../lib/rainLayer'
 import { temperatureOverlay, TEMPERATURE_ALPHA_BY_BASEMAP } from '../../lib/temperatureLayer'
@@ -352,8 +352,10 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
     const cancel = afterPaint(() => {
       const options = { pane: LAYER_PANE, interactive: false }
       let next = null
+      // out of season the conditions are dimmed (Hábitat has no season)
+      const season = !habitatMap && layer?.in_season === false ? OUT_OF_SEASON_ALPHA : 1
       try {
-        const alphaScale = ALPHA_SCALE_BY_BASEMAP[basemap] ?? 1
+        const alphaScale = (ALPHA_SCALE_BY_BASEMAP[basemap] ?? 1) * season
         const overlay = habitatMap
           ? habitatOverlay(habitatMap.elevation, habitatMap.species, habitatMap.rasters, { alphaScale })
           : reliefOverlay(elevation, layer, habitat ?? {}, { alphaScale }) // elevation null: blended by cell, without relief
@@ -366,9 +368,10 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
         if (cells.length) {
           next = L.layerGroup()
           for (const c of cells) {
+            const fill = cellFill(meanScore(c.score))
             L.rectangle(
               [[c.lat - c.half_lat, c.lon - c.half_lon], [c.lat + c.half_lat, c.lon + c.half_lon]],
-              { ...options, stroke: false, ...cellFill(meanScore(c.score)) },
+              { ...options, stroke: false, ...fill, fillOpacity: fill.fillOpacity * season },
             ).addTo(next)
           }
         }

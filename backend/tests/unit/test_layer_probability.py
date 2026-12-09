@@ -86,10 +86,14 @@ class TestLayer:
         assert limit["status"] == "scored"
         assert limit["score"] == round_half_up(inside["score"] * 0.85)
 
-    def test_out_of_the_fruiting_months_nothing_is_scored(self):
-        r = species_layer(CELLS, TODAY, _sp(fruiting_months=(4, 5)))
-        assert r["in_season"] is False
-        assert all(c["status"] == "no_data" and c["score"] is None for c in r["cells"])
+    def test_out_of_the_fruiting_months_it_is_scored_lower_and_says_so(self):
+        out = species_layer(CELLS, TODAY, _sp(fruiting_months=(4, 5)))
+        inside = species_layer(CELLS, TODAY, _sp())
+        assert out["in_season"] is False
+        assert all(c["status"] == "scored" for c in out["cells"])
+        # the model's season factor ×0.3, as the observed zone scores it: lower, not empty
+        assert all(o["score"] < i["score"] for o, i in zip(out["cells"], inside["cells"],
+                                                           strict=True) if i["score"])
 
     def test_a_species_without_months_is_always_in_season(self):
         assert species_layer(CELLS, TODAY, _sp(fruiting_months=()))["in_season"] is True
@@ -170,9 +174,9 @@ class TestBands:
         c = species_layer([_cell("a", 41.6, 2.0, elevation=900.0)], TODAY, sp)["cells"][0]
         assert len({score for _, score in c["bands"]}) > 1
 
-    def test_out_of_season_there_are_no_bands(self):
+    def test_out_of_season_the_bands_are_scored_too(self):
         c = species_layer(CELLS, TODAY, _sp(fruiting_months=(4, 5)))["cells"][0]
-        assert c["bands"] == []
+        assert c["bands"] and all(score is not None for _, score in c["bands"])
 
     def test_the_answer_says_the_band_step(self):
         assert species_layer(CELLS, TODAY, _sp())["band_step_m"] == BAND_STEP_M

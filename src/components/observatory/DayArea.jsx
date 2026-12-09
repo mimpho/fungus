@@ -2,11 +2,13 @@
 // rain in blue, conditions coloured by height with the five score bands. The temperature is a band
 // instead, from the coldest day's minimum to the warmest day's maximum with the mean line on it,
 // coloured by height with the layer's scale. The wind is a band too, in one colour: from the mean wind,
-// its line, up to the highest gust. The forecast has a fainter fill and a dashed line.
+// its line, up to the highest gust. The forecast has a fainter fill and a dashed line. For one species,
+// the months it does not fruit are striped and its conditions there drawn at a third (they are scored
+// lower, out of season, and the map dims them too).
 import { useId } from 'react'
 import { addDays, daysBetween } from '../../lib/layerDays'
 import { smoothArea, smoothPath, smoothPoints } from '../../lib/chartData'
-import { BARS_PX, RAIN_FULL_MM, WIND_FULL_KMH, bandY } from '../../lib/dayBar'
+import { BARS_PX, RAIN_FULL_MM, WIND_FULL_KMH, bandY, outOfSeasonSpans } from '../../lib/dayBar'
 import { TEMPERATURE_SCALE } from '../../lib/meteoLayers'
 
 const BLUE = 'var(--chart-acc-blue)' // ACC_BLUE of the observed zone's chart
@@ -25,6 +27,8 @@ const LAYERS = {
   wind: { point: value => value },
 }
 const W = 1000 // width of the drawing's own coordinates; it is stretched to the bar's
+// What is left of the conditions out of season: the mask's grey (#555 ≈ a third of the opacity)
+const OUT_OF_SEASON_MASK = '#555'
 
 /**
  * The line's points, one per part of a week with a figure (the current week has two: real and forecast):
@@ -108,8 +112,11 @@ function Band({ pts, id, layer, forecastStart, total, at, min, max, stops = null
   )
 }
 
-/** `height`: of the conditions' and rain's drawing (the bands of temperature and wind keep the bar's). */
-export function DayArea({ weeks, layer, first, total, today, forecastStart, at, height = BARS_PX }) {
+/**
+ * `height`: of the conditions' and rain's drawing (the bands of temperature and wind keep the bar's).
+ * `months`: the fruiting months of the species the conditions are for (none = the whole year).
+ */
+export function DayArea({ weeks, layer, first, total, today, forecastStart, at, height = BARS_PX, months = null }) {
   const id = useId().replace(/:/g, '')
   const pts = points(weeks, layer, first, total, today, at)
   if (!pts.length) return null
@@ -136,6 +143,10 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at, 
     .map((v, i) => (v != null && values[i - 1] == null && values[i + 1] == null ? `M${x(i).toFixed(1)},${y(v).toFixed(1)}h0.01` : ''))
     .join('')
   const paint = `url(#${id}colour)`
+  // the stretches out of the species' months, in the drawing's coordinates
+  const off = layer === 'conditions'
+    ? outOfSeasonSpans(first, total, months).map(([a, b]) => [(at(a) / 100) * W, (at(b) / 100) * W])
+    : []
   const stroke = { stroke: rain ? BLUE : paint, strokeWidth: 2, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }
   // Rain fades out towards 0 mm; conditions keep their colour all the way down, only fainter than the line
   const fill = rain ? { fill: `url(#${id}fill)`, opacity: 1 } : { fill: paint, opacity: 0.4 }
@@ -159,7 +170,20 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at, 
         )}
         <clipPath id={`${id}past`}><rect x="0" y="-4" width={split} height={height + 8} /></clipPath>
         <clipPath id={`${id}ahead`}><rect x={split} y="-4" width={W - split} height={height + 8} /></clipPath>
+        {off.length > 0 && (
+          <>
+            <pattern id={`${id}stripes`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--color-cream)" strokeOpacity="0.12" strokeWidth="4" />
+            </pattern>
+            <mask id={`${id}season`} maskUnits="userSpaceOnUse" x="0" y="-4" width={W} height={height + 8}>
+              <rect x="0" y="-4" width={W} height={height + 8} fill="white" />
+              {off.map(([a, b]) => <rect key={a} x={a} y="-4" width={b - a} height={height + 8} fill={OUT_OF_SEASON_MASK} />)}
+            </mask>
+          </>
+        )}
       </defs>
+      {off.map(([a, b]) => <rect key={a} data-testid="day-bar-off-season" x={a} y="0" width={b - a} height={height} fill={`url(#${id}stripes)`} />)}
+      <g mask={off.length ? `url(#${id}season)` : undefined}>
       <g clipPath={`url(#${id}past)`}>
         <path d={area} fill={fill.fill} fillOpacity={fill.opacity} />
         <path d={line} style={stroke} />
@@ -170,6 +194,7 @@ export function DayArea({ weeks, layer, first, total, today, forecastStart, at, 
         <path d={area} fill={fill.fill} fillOpacity={fill.opacity * 0.4} />
         <path d={line} style={{ ...stroke, strokeDasharray: '4 3' }} />
         {dots && <path d={dots} style={{ ...stroke, strokeWidth: 4 }} />}
+      </g>
       </g>
     </svg>
   )

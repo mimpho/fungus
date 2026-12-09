@@ -50,9 +50,10 @@ export function layerDays(data) {
  * `nowDay` (today) is the position that means «now» (`onChange(null)`, labelled «Hoy» with `nowNote`), so that
  * yesterday is a day of its own. The days between `lastDate` and `nowDay` (a cell not refreshed) cannot be
  * chosen. It has no weekly figures: the track alone, dashed over the forecast after today, with `curve`
- * ({ height, draw(axis) }) above it if given.
+ * ({ height, draw(axis) }) above it if given. `seasonMonths`: the fruiting months of the species of the
+ * conditions' figures, whose other months are striped and dimmed on them.
  */
-export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks = null, windowDays = null, forecastNote = null, label = null, firstDay = null, nowDay = null, nowNote = null, curve = null }) {
+export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks = null, windowDays = null, forecastNote = null, label = null, firstDay = null, nowDay = null, nowNote = null, curve = null, seasonMonths = null }) {
   const { t, lang } = useApp()
   const timer = useRef(null)
   const pending = useRef(null) // the day chosen and not yet sent
@@ -210,7 +211,7 @@ export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks 
           {(weeks || windowDays) && (
             <span data-testid={windowDays ? 'day-bar-window' : 'day-bar-week'} className={`absolute top-0 rounded-t-[3px] ${windowDays ? 'bg-cream/[0.18]' : 'bg-cream/10'}`} style={{ ...markStyle, height: BARS_PX }} />
           )}
-          {weeks && <DayArea weeks={figures} layer={weeks.layer} first={first} total={total} today={today} forecastStart={forecastStart} at={left} />}
+          {weeks && <DayArea weeks={figures} layer={weeks.layer} first={first} total={total} today={today} forecastStart={forecastStart} at={left} months={seasonMonths} />}
           {curve?.draw({ first, total, today, forecastStart, at: left, height: barsPx })}
           {!zoneBar && <span className="absolute inset-x-0 h-px bg-cream/30" style={{ top: BARS_PX }} />}
           {zoneBar ? (

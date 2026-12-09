@@ -34,6 +34,23 @@ export function dayScale(total, forecastStart) {
   }
 }
 
+/**
+ * The stretches of the axis whose days fall outside a species' fruiting `months` (1-12), as [from, to)
+ * day indexes: where the curve is dimmed and striped. None for no months (the whole year) or all twelve.
+ */
+export function outOfSeasonSpans(first, total, months) {
+  if (!months?.length || months.length >= 12) return []
+  const spans = []
+  let start = null
+  for (let i = 0; i < total; i++) {
+    const out = !months.includes(Number(addDays(first, i).slice(5, 7)))
+    if (out && start === null) start = i
+    if (!out && start !== null) { spans.push([start, i]); start = null }
+  }
+  if (start !== null) spans.push([start, total])
+  return spans
+}
+
 /** The first days of the months inside the axis: [{ day: ISO, from }]. */
 export function monthStarts(first, total) {
   const out = []

@@ -46,6 +46,9 @@ export function SpeciesLayerPicker({ speciesId, speciesName = null, onClearSpeci
     : forestApplied ? t.obsLayTipFactorsForest
       : soilApplied ? t.obsLayTipFactorsSoil : t.obsLayTipFactors
   const season = data?.date && status !== 'error' ? seasonNote(data, speciesId, t, lang) : null
+  // The species' fruiting months, for the bar to stripe the others: only from its own answer
+  const months = speciesId && layer.data?.species?.id === speciesId ? layer.data.species.fruiting_months : null
+  const seasonal = months?.length > 0 && months.length < 12
 
   return (
     <div className={className} role="group" aria-label={t.obsLayLabel}>
@@ -86,6 +89,7 @@ export function SpeciesLayerPicker({ speciesId, speciesName = null, onClearSpeci
                   forecastFrom={days.forecastFrom}
                   date={date}
                   onChange={onDateChange}
+                  seasonMonths={months}
                 />
               )}
               <LayerLegend
@@ -105,6 +109,7 @@ export function SpeciesLayerPicker({ speciesId, speciesName = null, onClearSpeci
                       )}
                       <span className="block">
                         {speciesId && speciesName ? t.obsDayChartSpecies.replace('{name}', speciesName) : t.obsDayChartExcellent}
+                        {seasonal && ` ${t.obsDayChartOutOfSeason}`}
                       </span>
                     </span>
                   </InfoTip>
@@ -113,7 +118,7 @@ export function SpeciesLayerPicker({ speciesId, speciesName = null, onClearSpeci
               {layerOn && status === 'loading' && !data && <p className="text-xs text-cream/80" role="status">{t.obsLayLoading}</p>}
               {season && <p className="text-xs text-cream/80" data-testid="legend-season">{season}</p>}
               {status === 'ready' && data && !data.date && <p className="text-xs text-cream/80">{t.obsLayNoData}</p>}
-              {status === 'ready' && data?.in_season && !hasScores && speciesId && <p className="text-xs text-cream/80">{t.obsLayNoCells}</p>}
+              {status === 'ready' && data?.date && !hasScores && speciesId && <p className="text-xs text-cream/80">{t.obsLayNoCells}</p>}
               {data?.species?.generic_model && <p className="text-[11px] text-cream/80">{t.obsLayGeneric}</p>}
             </>
           )}
