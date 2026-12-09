@@ -2,7 +2,8 @@
 
 > Product Requirements Document. Written before the first feature branch.
 > Once all Open questions are resolved and DoD is written, development can start.
-> Last updated: 2026-12-09
+> Technical plan: [`android-twa-plan.md`](android-twa-plan.md).
+> Last updated: 2026-12-10
 
 ---
 
@@ -26,7 +27,7 @@ The native app (`epic/v8-android`, React Native + Expo in `mobile/`) was paused 
 | Code and deploys | Vercel | Vercel — the same; no store update for web changes |
 | How it is installed | From the site, with Chrome's menu | From Google Play |
 | Who builds the APK | Chrome (WebAPK, automatically) | Us, with Bubblewrap, signed with our key |
-| Status bar colour | The page's `theme-color` meta (set per theme in `AppContext.jsx`) | The app's `themeColor` / `themeColorDark` (Android's day/night); whether the page's meta also applies inside the TWA is to be checked (T1) |
+| Status bar colour | The page's `theme-color` meta (set per theme in `AppContext.jsx`) | The app's `themeColor` / `themeColorDark` (Android's day/night); whether the page's meta also applies inside the TWA is to be checked (T1; reported on 2026-12-10 that it does for the status bar, see the plan's risks) |
 | Ownership check | None | `/.well-known/assetlinks.json` on the site; without it Chrome shows a URL bar |
 
 Both can be installed on the same phone (two icons). Google login (GIS), geolocation and photo uploads work as in Chrome, because the TWA *is* Chrome; a plain WebView (Capacitor, Expo `WebView`) would need native plugins for Google login, which Google blocks in embedded WebViews.
@@ -39,14 +40,15 @@ Both can be installed on the same phone (two icons). Google login (GIS), geoloca
 
 | Feature | Notes |
 |---|---|
-| **T1 — Spike on a phone** | A debug TWA built with Bubblewrap against production, before anything is decided for good: status bar colour in light and dark (app theme vs phone theme, see Q2), the bottom navigation bar, Google login, geolocation, photo upload, the map's height in `standalone`. Its findings go in the plan. |
+| **T0 — Own domain** | `fungus.cat` working, with [`docs/domain-setup.md`](../docs/domain-setup.md): the app is tied to its address for good, so it comes before T4 and T5 (added 2026-12-10). |
+| **T1 — Test app** | A debug TWA built with Bubblewrap against production, as an experiment (on Marcos's phone or an emulator, his choice; not a condition of the other tasks): status bar colour in light and dark (app theme vs phone theme, see Q2), the bottom navigation bar, Google login, geolocation, photo upload, the map's height in `standalone`. Its findings go in the plan. |
 | **T2 — Installed app without fullscreen** | `public/manifest.webmanifest` `display: standalone` (and `display_override`), the status bar visible. Review what keys on `(display-mode: fullscreen)` (`useAppFullscreen`, `useFullscreen` in `src/hooks/useImmersive.js`; the map's fullscreen button on the phone) and the safe-area margins (`--safe-top`, `viewport-fit=cover` in `index.html`). The header stays hidden in the installed app (`useImmersive` already includes `standalone`). Applies to the PWA installed from Chrome too, not only the TWA. |
 | **T3 — Status and navigation bar colours** | One colour per theme for the status bar and one for the navigation bar, in the TWA config and in the page's `theme-color` meta, from the tokens (Q2, Q3). Shown as options side by side with the map's top and bottom bars. |
 | **T4 — Digital Asset Links** | `public/.well-known/assetlinks.json` with the package name and the SHA-256 fingerprints of the Play app-signing key and the upload key. Check that Vercel serves it as JSON and that the SPA rewrite in `vercel.json` does not catch it. |
 | **T5 — Android project** | Bubblewrap project (`twa-manifest.json` and the generated Gradle project) in the repo (Q8 says where), package name, icons (adaptive icon from the existing favicons), splash colour, `display: standalone`, orientation portrait. The upload keystore and its passwords **never** in the repo or the chat. |
 | **T6 — Offline page** | A minimal service worker that only serves an offline page («Sin conexión») when the network fails, instead of Chrome's own error page. No caching of the app (Q9). |
 | **T7 — Privacy policy and account deletion** | A public `/privacidad` page (es/ca/en): what is stored (account, corners with their coordinates, photos; whether the phone's position from «centrar en mi posición» leaves the browser — written from what the code and the back end really do, not assumed), Google login, Supabase, Render, Vercel, Open-Meteo; and how to delete the account (Profile already has «Eliminar cuenta»). Play requires the policy URL and a web link to request account deletion (Q7). |
-| **T8 — Archive `mobile/`** | Remove the paused Expo app from the working tree as decided in Q10, with what only it uses: `shared/colors.ts` (imported only by `mobile/`), `docs/mobile-architecture.md`, `docs/diagrams/mobile_*.mermaid`; `memory/v8-android-plan.md` moves to `memory/archive/`; the «⏸ Pausado — v8.0 Android app» and «Shared package» sections of `pending.md`, the row of `system/project.spec.md` and the README are updated. The history keeps everything. |
+| **T8 — Archive `mobile/`** | Remove the paused Expo app from the working tree as decided in Q10, with what only it uses: `shared/colors.ts` (used only by `mobile/` and by `scripts/generate-css-vars.ts`, a generator that is already stale and goes too), `docs/mobile-architecture.md`, `docs/diagrams/mobile_*.mermaid`; `memory/v8-android-plan.md` moves to `memory/archive/`; the «⏸ Pausado — v8.0 Android app» and «Shared package» sections of `pending.md`, the row of `system/project.spec.md` and the README are updated. The history keeps everything. |
 | **T9 — Play Console listing** | Texts (short and full description, es first; ca/en per Q11), screenshots of the phone, the 512 px icon, the 1024 × 500 feature graphic, category, content rating questionnaire, Data safety form, privacy policy URL. Claude drafts the texts and the Data safety answers from the code; Marcos fills the console. |
 | **T10 — Closed test and production** | Closed testing track with ≥ 12 testers opted in for 14 days in a row (Q6), then the production application and review. |
 
@@ -90,18 +92,18 @@ Both can be installed on the same phone (two icons). Google login (GIS), geoloca
 | # | Question | Owner | Answer |
 |---|---|---|---|
 | 1 | **Domain.** The site is `fungus-ashen.vercel.app`. The TWA is tied to that origin (Asset Links), and a later domain change means an app update, a new `assetlinks.json` and losing what each phone keeps for the old origin (session, `localStorage`). Buy a custom domain (~10–15 €/year) before publishing, or publish on the Vercel one? | Marcos | ✅ **`fungus.cat`** (Marcos, 2026-12-09). Free on 2026-12-09 (`whois.nic.cat`: no matching objects). ~6 € the first year, ~18–20 €/year on renewal (INWX or a Spanish registrar; Cloudflare does not sell `.cat`). The `.cat` rules ask for content in Catalan, not only Catalan: the site has es/ca/en, so it qualifies; the registrar asks how, answer that the site has a Catalan version. **If Fungus opens to all of Spain** and the `.cat` reads as «for Catalonia only» outside it: add a cheap `.es` (e.g. `fungusmap.es`, no DNS on 2026-12-09, ~6–9 €/year) pointing at the same site, and list both origins in the TWA (Bubblewrap's `additionalTrustedOrigins`); the app itself shows no URL. The same domain serves Resend's sender (🔴 «Email to users needs a domain of our own» in `pending.md`). The names weighed before choosing are in «Domain research» below |
-| 2 | **Status bar colour vs the app's theme.** The TWA's `themeColor` / `themeColorDark` follow the **phone's** day/night mode; Fungus has its own theme choice (`themeMode`: system/light/dark). If T1 shows that Chrome also applies the page's `theme-color` meta inside the TWA (as it does in the WebAPK), the app's choice wins and nothing else is needed. If not, a user with the app in light and the phone in dark gets a dark status bar over a light app. Then: accept it, or limit the theme choice in the TWA to «system»? | Marcos, after T1 | ⬜ Pending (T1) |
-| 3 | **The colours.** Today the meta uses `#ffffff` (light) and `#42403a` (dark, `--map-surface`, the Observatory's bars); the manifest's `theme_color` is `#4c5240`. Keep those two for the status bar, and which for the bottom navigation bar (same as the tab bar)? | Marcos | ⬜ Pending — options side by side in T3 |
+| 2 | **Status bar colour vs the app's theme.** The TWA's `themeColor` / `themeColorDark` follow the **phone's** day/night mode; Fungus has its own theme choice (`themeMode`: system/light/dark). If T1 shows that Chrome also applies the page's `theme-color` meta inside the TWA (as it does in the WebAPK), the app's choice wins and nothing else is needed. If not, a user with the app in light and the phone in dark gets a dark status bar over a light app. Then: accept it, or limit the theme choice in the TWA to «system»? | Marcos, after T1 | ⬜ Pending (T1) — likely settled: developers report that a verified TWA's status bar follows the page's `theme-color`, so the app's choice wins. The **bottom** bar does not (plan, «Risks») |
+| 3 | **The colours.** Today the meta uses `#ffffff` (light) and `#2b2a26` (dark, `--map-surface`, the Observatory's bars; `#42403a` until the darker theme of 2026-12-09); the manifest's `theme_color` is `#4c5240`. Keep those two for the status bar, and which for the bottom navigation bar (same as the tab bar)? | Marcos | ⬜ Pending — options side by side in T3 |
 | 4 | **Package name** (permanent on Play). With Q1, Claude proposes `cat.fungus.app` (the reverse of the domain plus `app`); nobody sees it, but it cannot change. | Marcos | ⬜ Pending |
 | 5 | **Play account type.** Personal (25 $, identity check, the closed test of Q6 applies; the developer name shown is Marcos's) or organization (needs a D-U-N-S number; reported to be exempt from the closed test). | Marcos | ⬜ Pending — personal is the simple path |
 | 6 | **Testers.** Who are the ≥ 12 testers (a Google group or a list of emails) who keep the app installed and opted in for 14 days in a row? A few more than 12 in case someone leaves. | Marcos | ⬜ Pending |
 | 7 | **Privacy policy.** Who signs it (Marcos as a person) and the contact email shown; the deletion link: the Profile page (needs login) or a page with instructions/email. | Marcos | ⬜ Pending |
-| 8 | **Where the Android project lives.** `android/` at the root of this repo (one place, the keystore outside it), or a separate small repository. | Marcos | ⬜ Pending — Claude proposes `android/` here |
-| 9 | **Offline page:** in this epic (T6, small) or later? | Marcos | ⬜ Pending — Claude proposes in |
-| 10 | **How to archive `mobile/`.** (a) delete it from `main` and keep a tag on the last commit that has it (`archive/v8-android-expo`, created by Marcos); (b) move it to a branch `archive/mobile` and delete it from `main`; (c) move it to an `archive/` folder in the tree. | Marcos | ⬜ Pending — Claude recommends (a) |
+| 8 | **Where the Android project lives.** `android/` at the root of this repo (one place, the keystore outside it), or a separate small repository. | Marcos | ✅ `android/` in this repo (Marcos, 2026-12-10) |
+| 9 | **Offline page:** in this epic (T6, small) or later? | Marcos | ✅ In this epic (Marcos, 2026-12-10) |
+| 10 | **How to archive `mobile/`.** (a) delete it from `main` and keep a tag on the last commit that has it (`archive/v8-android-expo`, created by Marcos); (b) move it to a branch `archive/mobile` and delete it from `main`; (c) move it to an `archive/` folder in the tree. | Marcos | ✅ (a) deleted from `main`, with a tag created by Marcos (2026-12-10) |
 | 11 | **Store languages:** es only, or es + ca + en (the app already has the three). | Marcos | ⬜ Pending |
 | 12 | **Version:** v8.0.0 (v8.x was reserved for the Android app, `decisions.md`), released when the app is on Play production, or when the web part (T2–T8) is merged? | Marcos | ⬜ Pending |
-| 13 | **One-branch epic?** The web part is small (manifest, colours, `assetlinks.json`, service worker, privacy page, archive); Claude proposes `feat/android-twa` as a one-branch epic (`system/workflows.spec.md`), with T8 on its own `chore/archive-mobile` branch first. | Marcos | ⬜ Pending |
+| 13 | **One-branch epic?** The web part is small (manifest, colours, `assetlinks.json`, service worker, privacy page, archive); Claude proposes `feat/android-twa` as a one-branch epic (`system/workflows.spec.md`), with T8 on its own `chore/archive-mobile` branch first. | Marcos | ✅ One-branch epic, with `chore/archive-mobile` first (Marcos, 2026-12-10). It goes into `main` before the Play listing and the closed test, which need it in production (plan, «Order») |
 
 ---
 
@@ -144,7 +146,7 @@ There is no equivalent of a TWA on iOS: Apple does not let a store app open Safa
 ## Definition of Done
 
 - [ ] The installed app (TWA and the PWA from Chrome) shows the status bar with the colour of each theme, and no URL bar inside the TWA.
-- [ ] Google login, geolocation and photo upload work in the TWA (checked in T1 and again with the release build).
+- [ ] Google login, geolocation and photo upload work in the TWA.
 - [ ] `https://<domain>/.well-known/assetlinks.json` is served as JSON and verified (no URL bar in the Play build).
 - [ ] `/privacidad` is public, in the three languages, and linked from the app and from Play.
 - [ ] `mobile/` and what only it used are archived; no doc points to them as live.

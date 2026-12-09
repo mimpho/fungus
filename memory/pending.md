@@ -365,11 +365,11 @@ Currently `VITE_GEMINI_API_KEY` is exposed in the frontend bundle. Acceptable wh
 
 ## 🔍 Under study — Fungus on Google Play as a TWA (PRD written 2026-12-09)
 
-PRD: [`android-twa-prd.md`](android-twa-prd.md). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). Not before the other open questions are answered (package name, colours, testers, privacy policy, how to archive `mobile/`). Target: on Play production before the autumn season of 2027. **Marcos, can start now:** the Play developer account (25 $, identity check) and buying `fungus.cat` (free on 2026-12-09; the same domain the 🔴 email item asks for). iOS stays a PWA from Safari (PRD, «iOS»).
+PRD: [`android-twa-prd.md`](android-twa-prd.md); technical plan: [`android-twa-plan.md`](android-twa-plan.md) (2026-12-10, tasks T0–T10 in four stages). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). **Next:** T8, `chore/archive-mobile` (Claude; Marcos's tag before its merge), and T0, the domain (Marcos). `feat/android-twa` does not open before the questions left are answered (plan, «Questions left»: package name, colours, account, testers, privacy policy, listing languages, version). Target: on Play production before the autumn season of 2027. **Marcos, can start now:** the Play developer account (25 $, identity check) and buying `fungus.cat` (free on 2026-12-09; the same domain the 🔴 email item asks for). iOS stays a PWA from Safari (PRD, «iOS»).
 
 ## ⏸ Pausado — v8.0 Android app (`epic/v8-android`)
 
-**To be replaced** by the TWA above if its PRD goes ahead (its Q10 decides how `mobile/` is archived).
+**To be replaced** by the TWA above if its PRD goes ahead (`mobile/` is deleted with a tag: T8 of its plan).
 
 **Paused on 2026-10-10** to prioritise the web Observatory. The epic is merged into `main` (without release tag, see `memory/decisions.md`); `mobile/` ships with the repo but is not built or distributed. Resume with `feat/v8-2-species` after the Observatory phase 1.
 
