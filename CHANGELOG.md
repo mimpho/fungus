@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The ground surface a step down, `feat/ground-surface-step` (2026-12-09)
+
+- **Changed (dark):** the point's sheet and the saved-corner card (`--surface-ground`, and `--surface-featured` through it) go from ground-500 `#796a4b` to ground-600, itself lifted a little (`#645639` → `#695a3c`, L 47.5) so the ground stands apart from the olive species' sheet beside it; the button on the saved corner (`--surface-featured-action`) from ground-600 to ground-700 `#4a4029`, so it stays a step below its card. Light is unchanged (its sheet mixes ground-500 into the cream; its button stays ground-600).
+- **Why:** after the darker page (`feat/dark-bg-ramp`) the khaki read too light beside it. Cream on it goes from 4.8:1 to 6.0:1, the muted text from 3.3:1 to 4.2:1, cream at 60 % from 2.8:1 to 3.3:1 (the last two still under 4.5:1). White on the light theme's saved-corner button (ground-600) is 6.7:1.
+
 ### A darker dark theme, `feat/dark-bg-ramp` (2026-12-09)
 
 - **Changed:** the dark theme goes a step down, by changing existing tokens only (no new one). `--stone-800` `#383731` → `#2b2a26` the ramp's even step below 700 (≈8.5 of OKLCH L, as from 50 to 700), and `--stone-900` `#1b1b18` → `#201f1b` (L 24, half a step: a full one, `#171613`, made the dialog too dark against the observed zone). The page's gradient (`--gradient-a/b/c`) drops from L ≈ 36 to 26.5 with the same hues; the map's navigation and cards (`--surface-stone`), the body and `bg-modal` (`--color-modal`, `--color-modal-rgb`) and the header's glass (`--glass-olive*`) sit on stone-800; the dialog (`--modal-surface`) on stone-900, still darker than its backdrop. The installed app's status bar (`theme-color` in `index.html` and `AppContext`) follows: `#2b2a26`. Light keeps stone-700 for its BigCta (`--surface-stone` overridden there) and changes no pixel.

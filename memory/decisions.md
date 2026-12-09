@@ -1706,3 +1706,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Adjusted (Marcos, same day):** stone-900 was first a full step (`#171613`, L 20.1); the jump from 800 looked too big and the dialog too dark against the observed zone, so it went to half a step.
 
 **Discarded:** A (only pointers and the gradient, ramp untouched: 4.2:1, not AA); C (the page near stone-900 with cards and dialogs lifted above it: 4.8:1, but it changes the theme's character to a near-black ground). The coloured sheets (olive, ground) were left out: the point's sheet (`ground-500`) is still the weakest surface for secondary text (cream at 60 % 2.8:1).
+
+---
+
+## The ground surface a step down in dark (2026-12-09, `feat/ground-surface-step`)
+
+**Decision (Marcos):** in dark, `--surface-ground` (the point's sheet, the saved-corner card) moves from ground-500 to ground-600, and the button on the saved corner (`--surface-featured-action`) from ground-600 to ground-700, keeping the step between card and button. Light is untouched.
+
+**Why:** with the page at L 26.5 since `feat/dark-bg-ramp`, the khaki at L 53 looked too light, the brightest panel on the map.
+
+**Adjusted (Marcos, same day):** at the even step (`#645639`, L 45.9) the point's sheet and the olive species' sheet under it (olive-600, L 43.6) looked too alike, so ground-600 was lifted a little to `#695a3c` (L 47.5, same hue). Cream reads 6.0:1 on it; the muted text (4.2:1) and cream at 60 % (3.3:1) stay exceptions on this surface. The ramp is a little uneven there (500 → 600 is 5.5 of L, 600 → 700 is 10).
+
+**Discarded for now:** two steps (ground-700, L 37.5: cream at 60 % 4.5:1) would bring it close to the stone panels and lose the khaki as «what is yours»; to look at if 600 still reads too light.
