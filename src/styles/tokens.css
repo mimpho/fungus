@@ -272,8 +272,8 @@
   --label-tag-ground-bg:  rgb(0 0 0 / 30%);   /* the same label over the ground colour (the corner's brief on the map and in the observed zone): a dark veil instead of the olive */
   --label-tag-ground-bg-hover: rgb(0 0 0 / 44%);
   --label-tag-ink:        var(--color-white);   /* white on the olive in both themes (the olive is dark in both) */
-  --btn-secondary:        rgb(0 0 0 / 18%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
-  --btn-secondary-hover:  rgb(0 0 0 / 28%);
+  --btn-secondary:        rgb(0 0 0 / 25%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
+  --btn-secondary-hover:  rgb(0 0 0 / 35%);
   --btn-on-card:          rgb(0 0 0 / 28%);   /* the button on a zone's card («Ver datos en tabla», «Mis rincones»): a lighter dark veil than the secondary button */
   --btn-on-card-hover:    rgb(0 0 0 / 38%);
   --btn-card:             rgb(255 255 255 / 15%);   /* the primary button on a coloured card (point sheet, species sheet): translucent white */
@@ -281,8 +281,8 @@
   --btn-card-ink:         #ffffff;
   --btn-card-outline:     rgb(255 255 255 / 15%);   /* the border of the secondary button, the same white */
   --btn-card-outline-hover: rgb(255 255 255 / 8%);
-  --btn-round:            rgb(0 0 0 / 8%);    /* the round ‹ › arrows: a lighter veil than the secondary button; the same in both themes */
-  --btn-round-hover:      rgb(0 0 0 / 14%);
+  --btn-round:            var(--btn-secondary);         /* the round ‹ › arrows (day bar, forecast, calendar): the secondary button's veil in dark; light keeps its own lighter one */
+  --btn-round-hover:      var(--btn-secondary-hover);
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the ground (khaki) surface, opaque */
   --surface-featured-action: var(--ground-700);   /* the button on it: a step below its card (was ground-600, with the card on 500) */
   --shadow-float:         0 4px 16px rgba(0, 0, 0, 0.45);   /* floating controls: search, buttons, rail, zoom, panels */
@@ -465,6 +465,8 @@
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
   --btn-secondary:        rgb(0 0 0 / 7%);
   --btn-secondary-hover:  rgb(0 0 0 / 12%);
+  --btn-round:            rgb(0 0 0 / 8%);
+  --btn-round-hover:      rgb(0 0 0 / 14%);
   --btn-on-card:          rgb(0 0 0 / 30%);
   --btn-on-card-hover:    rgb(0 0 0 / 40%);
   --ui-pill-bg:           var(--btn-secondary);   /* a dark veil: the glass is white 60 % over a white dialog */
