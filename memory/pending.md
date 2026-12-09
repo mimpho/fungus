@@ -365,7 +365,7 @@ Currently `VITE_GEMINI_API_KEY` is exposed in the frontend bundle. Acceptable wh
 
 ## 🔍 Under study — Fungus on Google Play as a TWA (PRD written 2026-12-09)
 
-PRD: [`android-twa-prd.md`](android-twa-prd.md). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Not before the open questions are answered (domain, package name, colours, testers, privacy policy, how to archive `mobile/`). Target: on Play production before the autumn season of 2027. **Marcos, can start now:** the Play developer account (25 $, identity check) and the domain (the same one the 🔴 email item asks for). iOS stays a PWA from Safari (PRD, «iOS»).
+PRD: [`android-twa-prd.md`](android-twa-prd.md). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). Not before the other open questions are answered (package name, colours, testers, privacy policy, how to archive `mobile/`). Target: on Play production before the autumn season of 2027. **Marcos, can start now:** the Play developer account (25 $, identity check) and buying `fungus.cat` (free on 2026-12-09; the same domain the 🔴 email item asks for). iOS stays a PWA from Safari (PRD, «iOS»).
 
 ## ⏸ Pausado — v8.0 Android app (`epic/v8-android`)
 

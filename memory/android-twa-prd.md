@@ -89,10 +89,10 @@ Both can be installed on the same phone (two icons). Google login (GIS), geoloca
 
 | # | Question | Owner | Answer |
 |---|---|---|---|
-| 1 | **Domain.** The site is `fungus-ashen.vercel.app`. The TWA is tied to that origin (Asset Links), and a later domain change means an app update, a new `assetlinks.json` and losing what each phone keeps for the old origin (session, `localStorage`). Buy a custom domain (~10–15 €/year) before publishing, or publish on the Vercel one? | Marcos | ⬜ Pending — Claude recommends a custom domain before T4. It is the same domain `pending.md` already asks for (🔴 «Email to users needs a domain of our own»: Resend can only send verification emails from a verified domain), so one purchase settles both |
+| 1 | **Domain.** The site is `fungus-ashen.vercel.app`. The TWA is tied to that origin (Asset Links), and a later domain change means an app update, a new `assetlinks.json` and losing what each phone keeps for the old origin (session, `localStorage`). Buy a custom domain (~10–15 €/year) before publishing, or publish on the Vercel one? | Marcos | ✅ **`fungus.cat`** (Marcos, 2026-12-09). Free on 2026-12-09 (`whois.nic.cat`: no matching objects). ~6 € the first year, ~18–20 €/year on renewal (INWX or a Spanish registrar; Cloudflare does not sell `.cat`). The `.cat` rules ask for content in Catalan, not only Catalan: the site has es/ca/en, so it qualifies; the registrar asks how, answer that the site has a Catalan version. **If Fungus opens to all of Spain** and the `.cat` reads as «for Catalonia only» outside it: add a cheap `.es` (e.g. `fungusmap.es`, no DNS on 2026-12-09, ~6–9 €/year) pointing at the same site, and list both origins in the TWA (Bubblewrap's `additionalTrustedOrigins`); the app itself shows no URL. The same domain serves Resend's sender (🔴 «Email to users needs a domain of our own» in `pending.md`). The names weighed before choosing are in «Domain research» below |
 | 2 | **Status bar colour vs the app's theme.** The TWA's `themeColor` / `themeColorDark` follow the **phone's** day/night mode; Fungus has its own theme choice (`themeMode`: system/light/dark). If T1 shows that Chrome also applies the page's `theme-color` meta inside the TWA (as it does in the WebAPK), the app's choice wins and nothing else is needed. If not, a user with the app in light and the phone in dark gets a dark status bar over a light app. Then: accept it, or limit the theme choice in the TWA to «system»? | Marcos, after T1 | ⬜ Pending (T1) |
 | 3 | **The colours.** Today the meta uses `#ffffff` (light) and `#42403a` (dark, `--map-surface`, the Observatory's bars); the manifest's `theme_color` is `#4c5240`. Keep those two for the status bar, and which for the bottom navigation bar (same as the tab bar)? | Marcos | ⬜ Pending — options side by side in T3 |
-| 4 | **Package name** (permanent on Play). E.g. `app.fungus.twa` or the reverse of the custom domain (`es.fungus.app`…). | Marcos | ⬜ Pending (after Q1) |
+| 4 | **Package name** (permanent on Play). With Q1, Claude proposes `cat.fungus.app` (the reverse of the domain plus `app`); nobody sees it, but it cannot change. | Marcos | ⬜ Pending |
 | 5 | **Play account type.** Personal (25 $, identity check, the closed test of Q6 applies; the developer name shown is Marcos's) or organization (needs a D-U-N-S number; reported to be exempt from the closed test). | Marcos | ⬜ Pending — personal is the simple path |
 | 6 | **Testers.** Who are the ≥ 12 testers (a Google group or a list of emails) who keep the app installed and opted in for 14 days in a row? A few more than 12 in case someone leaves. | Marcos | ⬜ Pending |
 | 7 | **Privacy policy.** Who signs it (Marcos as a person) and the contact email shown; the deletion link: the Profile page (needs login) or a page with instructions/email. | Marcos | ⬜ Pending |
@@ -102,6 +102,29 @@ Both can be installed on the same phone (two icons). Google login (GIS), geoloca
 | 11 | **Store languages:** es only, or es + ca + en (the app already has the three). | Marcos | ⬜ Pending |
 | 12 | **Version:** v8.0.0 (v8.x was reserved for the Android app, `decisions.md`), released when the app is on Play production, or when the web part (T2–T8) is merged? | Marcos | ⬜ Pending |
 | 13 | **One-branch epic?** The web part is small (manifest, colours, `assetlinks.json`, service worker, privacy page, archive); Claude proposes `feat/android-twa` as a one-branch epic (`system/workflows.spec.md`), with T8 on its own `chore/archive-mobile` branch first. | Marcos | ⬜ Pending |
+
+---
+
+## Domain research (2026-12-09, before choosing `fungus.cat`)
+
+Constraint: cheap, judged by the **renewal** price, not the first-year offer. Availability as checked that day: `.com` with Verisign's RDAP, `.app` with Google Registry's RDAP, `.cat` with `whois.nic.cat` (a «free» there is certain); `.es` only by DNS, because Red.es does not open its whois (no DNS means almost certainly free, to be confirmed at the registrar). Prices are approximate, from registrar comparison sites whose figures differ (sources below); check the registrar's live renewal price before paying.
+
+| Domain | Availability | ~Price per year (renewal) | Notes |
+|---|---|---|---|
+| **`fungus.cat`** ✅ chosen | Free | ~6 € the first year, ~18–20 € after | The exact name. The `.cat` rules ask for content in Catalan (the site has es/ca/en). Outside Catalonia it may read as «for Catalonia only»: hence the `.es` fallback in Q1. Not sold by Cloudflare. |
+| `fungusmap.es` | No DNS (almost certainly free) | ~6–9 € | The cheapest; «map» says what the Observatory is. The proposed second domain if Fungus opens to all of Spain. |
+| `fungusapp.es` | No DNS | ~6–9 € | As cheap, more generic. |
+| `fungussetas.es` | No DNS | ~6–9 € | Good for search in Spanish, a bit long. |
+| `mifungus.es`, `observatoriofungus.es`, `fungus-setas.es` | No DNS | ~6–9 € | Weaker names. |
+| `fungussetas.com` | Free | ~10–11 € (Cloudflare at cost) | |
+| `fungus-app.com` | Free | ~10–11 € | The hyphen is hard to dictate. |
+| `usefungus.com`, `mifungus.com`, `fungusmaps.com`, `fungusbolets.com` | Free | ~10–11 € | |
+| `getfungus.app`, `fungusapp.app`, `fungusmap.app` | Free | ~13–14 € | `.app` forces HTTPS (Vercel already serves it). |
+| `fungusapp.cat`, `fungusbolets.cat` | Free | as `fungus.cat` | No reason to prefer them over `fungus.cat`. |
+| `fungus.club`, `fungus.fun` | Free | Cheap first year, expensive renewal | Discarded for the renewal. |
+| `fungus.es` (Cloudflare), `fungus.app` (for sale on Afternic, expensive), `fungus.eu`, `fungus.dev`, `fungusapp.com`, `getfungus.com`, `fungusmap.com` | Taken | — | |
+
+**Where to buy:** Cloudflare sells at cost but has neither `.es` nor `.cat`; for those, INWX or a Spanish registrar (Dondominio, not compared). Price sources: tldprice.org «Domain Renewal Price Comparison 2026», tldspy.com (`.es`), dot.bs, tldes.com and domnest.com (`.cat`).
 
 ---
 
@@ -139,7 +162,7 @@ There is no equivalent of a TWA on iOS: Apple does not let a store app open Safa
 | Item | Who | Notes |
 |---|---|---|
 | Google Play developer account (25 $ once, identity verification) | Marcos | Can be created now; verification can take days. |
-| Custom domain (Q1) | Marcos | In Vercel, before T4. If the domain changes, Google login's authorised JavaScript origins in Google Cloud and the API's CORS (`backend/.env` on Render) get the new origin. |
+| Custom domain `fungus.cat` (Q1) | Marcos | Buy it, add it in Vercel, before T4. Google login's authorised JavaScript origins in Google Cloud and the API's `CORS_ORIGINS` on Render get `https://fungus.cat`; keep `fungus-ashen.vercel.app` working until the move is done. |
 | Upload keystore | Marcos | Generated by Bubblewrap on Marcos's Mac; password in his password manager; a backup outside the Mac. Losing it with Play App Signing on can be recovered through Google support; without Play App Signing it cannot. |
 | `assetlinks.json` fingerprints | Claude, with the values Marcos copies from Play Console (Setup → App integrity) | Fingerprints are public; they can go in the repo. |
 | Environment variables | — | None new expected (T1 confirms). |
