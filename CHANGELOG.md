@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The plan of the Google Play app, `docs/android-twa-plan` (2026-12-10)
+
+- **Added:** `memory/android-twa-plan.md`, the technical plan of the Trusted Web Activity (tasks T0–T10 in four stages, risks, questions left), with the own domain as T0. The PRD records Q8, Q9, Q10 and Q13.
+
 ### A guide to put Fungus on its own domain, `docs/domain-guide` (2026-12-10)
 
 - **Added:** `docs/domain-setup.md`, step by step and reusable: buy a domain, move its DNS to Cloudflare, connect Vercel, Google login, the CARTO key, Resend and Render, with a check per step; also how to change the main domain or add one that only redirects. Linked from `docs/environments.md`, the Google Play PRD and `pending.md`.
