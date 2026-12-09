@@ -64,7 +64,7 @@ Set these in the Render dashboard → Service → Environment:
 | `DATABASE_URL` | Supabase connection string (Transaction mode, port 5432) |
 | `JWT_SECRET_KEY` | `openssl rand -hex 32` — generate once, store securely. Without it the API does not start |
 | `ENVIRONMENT` | `production` |
-| `CORS_ORIGINS` | `https://fungus-ashen.vercel.app` (plus the own domain, if there is one; Vercel previews are covered by `allow_origin_regex`) |
+| `CORS_ORIGINS` | `https://fungus-ashen.vercel.app` (plus the own domain, if there is one: [`domain-setup.md`](domain-setup.md); Vercel previews are covered by `allow_origin_regex`) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | The production Supabase project's URL and secret key (Storage) |
 | `RASTERS_BUCKET` | `geo-rasters` — the private bucket with the forest and soil rasters |
 | `CORNER_PHOTOS_BUCKET` | `corner-photos` — private bucket of the production project for the corner photos (it must exist before the first upload) |

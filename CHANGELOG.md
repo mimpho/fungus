@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### A guide to put Fungus on its own domain, `docs/domain-guide` (2026-12-10)
+
+- **Added:** `docs/domain-setup.md`, step by step and reusable: buy a domain, move its DNS to Cloudflare, connect Vercel, Google login, the CARTO key, Resend and Render, with a check per step; also how to change the main domain or add one that only redirects. Linked from `docs/environments.md`, the Google Play PRD and `pending.md`.
+
 ### A saved corner sits above «Observar zona», `feat/point-corner-above-observe` (2026-12-09)
 
 - **Changed:** in the map point's card a saved corner's brief takes the place of «Guardar rincón», right above «Observar zona», instead of under the title and subtitle; the score, forest and soil now stay in the same place under the title whether the point is a corner or not.

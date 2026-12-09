@@ -255,7 +255,7 @@ The fix (no retry on a quota 429, process-wide pause, failures remembered per po
 
 Resend has no verified domain, so `EMAIL_FROM` is `onboarding@resend.dev`, which only delivers to the Resend account's own email: the ops alerts work, the sign-up verification email to any other user does not (see `gotchas.md`). To do, Marcos:
 
-1. Buy a domain (~10–15 €/year), add it in Resend → Domains and put the DNS records it gives (SPF, DKIM) at the registrar; when it says «Verified», set `EMAIL_FROM=Fungus <no-reply@<domain>>` in Render. No code change. The same domain can serve the app on Vercel (then add it to `CORS_ORIGINS`).
+1. Step by step in [`docs/domain-setup.md`](../docs/domain-setup.md) (`fungus.cat`). Buy a domain (~10–15 €/year), add it in Resend → Domains and put the DNS records it gives (SPF, DKIM) at the registrar; when it says «Verified», set `EMAIL_FROM=Fungus <no-reply@<domain>>` in Render. No code change. The same domain can serve the app on Vercel (then add it to `CORS_ORIGINS`).
 2. Check Render's logs for `Resend API error` to know whether sign-ups since ~2026-11-04 were left without their verification email.
 3. Small `fix/*`: `send_ops_alert` should log Resend's status and body, as the verification email already does (today it logs only `403 Forbidden`).
 
