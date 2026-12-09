@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The day bar's curve on the numpy engine, `feat/day-series-numpy` (2026-12-09)
+
+- **Changed:** with `SCORING_ENGINE=numpy`, the curve of the day bar of a species computed when asked (`species_daily`) and the nightly day series job (`update_day_series`) read the cells as arrays and score them with the numpy engine: `scoring_v2_np.score_series` (`compute_v2_series` for many places at once, every day of the bar) and `layer_probability.mean_scores_np` (each cell at its mean elevation on a day). The same figures; with `python` nothing changes.
+- **Why:** on Render the curve of a species not precomputed took ~26 s with `scoring_v2`, and a species layer computed at the same time went from ~3 s to 19 s. On a laptop: the curve 1.9–2.0 s → 0.37–0.43 s, the job 7 days × 36 species 2.2 s → 0.21 s.
+- **Tests:** `test_day_series.py` (a species' curve and the job's figures through both engines); `scripts/perf/compare_engines.py` also compares the curve.
+
 ### The numpy engine reads the cells as arrays, `feat/scoring-arrays` (2026-12-09)
 
 - **Changed:** with `SCORING_ENGINE=numpy` the probability layers read each cell's days as one row of arrays (`SqlCellStore.loaded_cells_climate_arrays`, `array_agg` ordered by date, numbers cast to float8) and pick the usable days over them (`services/layer_arrays.py`, `prepare_arrays`: the rules of `prepare_climate`, forecast chain included). No ORM row or `ClimateDay` is built. With `python` nothing changes.

@@ -37,7 +37,7 @@ Prints the status, time and scored cells of each date. Newest first it ends by i
 
 ## Both scoring engines on a real database (`compare_engines.py`)
 
-Scores the excellent layer and a few species with `scoring_v2` (`python`) and `scoring_v2_np` (`numpy`, F4) over the cells of the database in `backend/.env` (the local one) and says whether both answers are equal and how long each took. Each engine reads the cells as the router does for it (rows for `python`, arrays for `numpy`, F4b); the first lines give both reads' time. Read-only. Run it after any change to either engine:
+Scores the excellent layer and a few species with `scoring_v2` (`python`) and `scoring_v2_np` (`numpy`, F4) over the cells of the database in `backend/.env` (the local one) and says whether both answers are equal and how long each took. Each engine reads the cells as the router does for it (rows for `python`, arrays for `numpy`, F4b); the first lines give both reads' time. Last, the curve of the day bar of each species asked, from both engines. Read-only. Run it after any change to either engine:
 
 ```bash
 cd backend && .venv/bin/python ../scripts/perf/compare_engines.py --species esp-001,esp-035 --days 40,75

@@ -1694,3 +1694,11 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Why:** after F4a building ~66,000 `ClimateDay` (and the ORM rows under them) was most of what was left; ~420 rows of arrays cost a third of the CPU. The float8 cast gives the same floats as `float(Decimal)`, so the answers stay equal and the engine stays a reversible setting.
 
 **Discarded:** a Core `select` of the rows into arrays in Python (still one tuple per day: half the gain); `prepare_climate` kept and its output converted (keeps the cost it was meant to remove); the arrays read for both engines (the Python engine is the reference and the fallback: it keeps the path it was measured with).
+
+## Out of its fruiting months a species is still scored on the map, dimmed (2026-12-09, Marcos; option A; not built yet)
+
+**Decision:** the species layer and the curve of the day bar stop leaving a species' out-of-season dates empty. They are scored as the observed zone already scores them (the model's season factor times `OUT_OF_MONTHS_SEASON`, 0.3) and shown dimmed: the curve greyed or dashed past the last fruiting month, the map at lower opacity, with the «does not fruit at this time» text kept. The excellent mean keeps only the species in season. The backfill stays on in-season dates: stored answers are a cache, and a date not stored is computed when asked (~3 s on Render since F4) and stored then; out-of-season answers become worth storing, under the table's 60 MB cap.
+
+**Why:** the curve stopped at its highest (Amanita phalloides, end of October) and the map went grey from one day to the next, which read as the species vanishing, not as its season ending; the observed zone went on with a lower score, so the two views disagreed. With F4 scoring those dates is cheap.
+
+**Discarded:** scoring them without dimming (a coloured map out of season reads as an invitation to go out); keeping the gap and only explaining it on the curve (still no value, and the map and the zone still disagree); a smoother season ramp at the month boundary (a model change: a new `MODEL_VERSION` invalidates every stored answer; left for later).
