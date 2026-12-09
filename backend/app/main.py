@@ -156,7 +156,7 @@ async def _update_day_series() -> None:
             started = datetime.now(UTC)
             stats = await update_day_series(
                 SqlCellStore(db), SqlDaySeriesStore(db), await excellent_species(db),
-                started.date(),
+                started.date(), engine=settings.scoring_engine,
             )
             log.info(
                 "Day series finished: %d days computed in %.0f s",

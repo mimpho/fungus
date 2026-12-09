@@ -406,7 +406,7 @@ async def weeks(
         # looked up inside the lock: whoever waited finds what the other one computed
         if (cached := layer_cache.answers.get(key)) is not None:
             return cached
-        daily = await species_daily(store, today, record)
+        daily = await species_daily(store, today, record, engine=settings.scoring_engine)
         return layer_cache.answers.put(
             key, {"layer": layer, "series": record.id, **weeks_answer(daily, today, mean)}
         )

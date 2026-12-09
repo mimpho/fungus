@@ -175,7 +175,7 @@ def jobs(monkeypatch):
     async def not_due(*_a, **_kw):
         calls.append("not due")
 
-    async def series(climate_store, series_store, species, today):
+    async def series(climate_store, series_store, species, today, engine="python"):
         calls.append(("series", [s.id for s in species]))
         return JobStats(3)
 

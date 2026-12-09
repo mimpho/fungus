@@ -240,6 +240,41 @@ def _fitted(
     return min(100, round_half_up(int(raw) * fit.score_factor)), True
 
 
+def prepared_climate(
+    cells: Sequence[CellClimate], today: date, fresh_since: datetime | None, engine: str
+) -> dict:
+    """Each cell's usable climate, prepared once for several dates (see `_prepared`)."""
+    return _prepared(cells, today, fresh_since, engine)
+
+
+def mean_scores_np(
+    cells: Sequence[CellClimate],
+    prepared: dict,
+    ref: date,
+    species: Sequence[SpeciesRecord],
+    in_season: Sequence[bool],
+) -> dict[str, list[int | None]]:
+    """`scores_at_many` at each cell's mean elevation on `ref`, with the numpy engine, for every
+    cell whose climate reaches `ref` (`prepared` from `prepared_climate(..., "numpy")`): one pass
+    over all the cells. Cells without climate are left out."""
+    todo = [i for i, season in enumerate(in_season) if season]
+    kept, places = [], []
+    for c in cells:
+        window = _cell_window(prepared[c.id], ref)
+        if window is None:
+            continue
+        kept.append(c)
+        places.append(Place(window, 0.0, c.elevation_m))
+    raw = score_matrix(places, [species[i].params for i in todo], ref)
+    fits: dict = {}
+    out = {}
+    for row, c in zip(raw, kept, strict=True):
+        scores: list[int | None] = [None] * len(species)
+        for col, i in enumerate(todo):
+            scores[i] = _fitted(row[col], species[i], c.elevation_m, fits)[0]
+        out[c.id] = scores
+    return out
+
 def cell_dict(cell: CellClimate, grid: Grid | None, **fields) -> dict:
     return {
         "id": cell.id,
