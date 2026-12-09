@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Why:** on Render the curve of a species not precomputed took ~26 s with `scoring_v2`, and a species layer computed at the same time went from ~3 s to 19 s. On a laptop: the curve 1.9–2.0 s → 0.37–0.43 s, the job 7 days × 36 species 2.2 s → 0.21 s.
 - **Tests:** `test_day_series.py` (a species' curve and the job's figures through both engines); `scripts/perf/compare_engines.py` also compares the curve.
 
+### The ground surface a step down, `feat/ground-surface-step` (2026-12-09)
+
+- **Changed (dark):** the point's sheet and the saved-corner card (`--surface-ground`, and `--surface-featured` through it) go from ground-500 `#796a4b` to ground-600, itself lifted a little (`#645639` → `#695a3c`, L 47.5) so the ground stands apart from the olive species' sheet beside it; the button on the saved corner (`--surface-featured-action`) from ground-600 to ground-700 `#4a4029`, so it stays a step below its card. Light is unchanged (its sheet mixes ground-500 into the cream; its button stays ground-600).
+- **Why:** after the darker page (`feat/dark-bg-ramp`) the khaki read too light beside it. Cream on it goes from 4.8:1 to 6.0:1, the muted text from 3.3:1 to 4.2:1, cream at 60 % from 2.8:1 to 3.3:1 (the last two still under 4.5:1). White on the light theme's saved-corner button (ground-600) is 6.7:1.
+
+### A darker dark theme, `feat/dark-bg-ramp` (2026-12-09)
+
+- **Changed:** the dark theme goes a step down, by changing existing tokens only (no new one). `--stone-800` `#383731` → `#2b2a26` the ramp's even step below 700 (≈8.5 of OKLCH L, as from 50 to 700), and `--stone-900` `#1b1b18` → `#201f1b` (L 24, half a step: a full one, `#171613`, made the dialog too dark against the observed zone). The page's gradient (`--gradient-a/b/c`) drops from L ≈ 36 to 26.5 with the same hues; the map's navigation and cards (`--surface-stone`), the body and `bg-modal` (`--color-modal`, `--color-modal-rgb`) and the header's glass (`--glass-olive*`) sit on stone-800; the dialog (`--modal-surface`) on stone-900, still darker than its backdrop. The installed app's status bar (`theme-color` in `index.html` and `AppContext`) follows: `#2b2a26`. Light keeps stone-700 for its BigCta (`--surface-stone` overridden there) and changes no pixel.
+- **Why:** page, cards and dialogs all sat between L 34 and 37, and the secondary text (cream at 50 %, ~300 uses of `text-cream/40…60`) read 3.7:1, too little on a phone in poor light. Now cream at 50 % reads 4.6:1 on the page and 4.4:1 on a card; cream 13.7:1. The comparison of today against three proposals (A, a step; B, this one; C, a near-black page with lifted cards) was a private artifact with a slider of ambient light.
+
 ### The numpy engine reads the cells as arrays, `feat/scoring-arrays` (2026-12-09)
 
 - **Changed:** with `SCORING_ENGINE=numpy` the probability layers read each cell's days as one row of arrays (`SqlCellStore.loaded_cells_climate_arrays`, `array_agg` ordered by date, numbers cast to float8) and pick the usable days over them (`services/layer_arrays.py`, `prepare_arrays`: the rules of `prepare_climate`, forecast chain included). No ORM row or `ClimateDay` is built. With `python` nothing changes.

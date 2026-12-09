@@ -1695,6 +1695,32 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 **Discarded:** a Core `select` of the rows into arrays in Python (still one tuple per day: half the gain); `prepare_climate` kept and its output converted (keeps the cost it was meant to remove); the arrays read for both engines (the Python engine is the reference and the fallback: it keeps the path it was measured with).
 
+---
+
+## A darker dark theme: the stone ramp evened out, the page a step below its cards (2026-12-09, `feat/dark-bg-ramp`)
+
+**Decision (Marcos, option B of three):** `--stone-800` moves to the ramp's even step (`#2b2a26`, L 28.6) and `--stone-900` to half a step below it (`#201f1b`, L 24); the page's gradient goes to L 26.5 with its hues; cards, the map's navigation, the body and the header's glass sit on stone-800, the dialog on stone-900. Existing tokens only, no new one. Light is untouched (it keeps stone-700 for its BigCta).
+
+**Why:** on a phone in poor light the secondary text (cream at 50 %, 3.7:1) was hard to read; page, cards and dialogs all sat at L 34–37. B gets cream at 50 % to 4.6:1 on the page, keeps today's flat look and the rule that the dialog is a little darker than its backdrop (~2.5 of L, as before), and evens out the ramp down to 800 (stone-800 only sat 3.5 below 700 because it kept the old modal's exact colour).
+
+**Adjusted (Marcos, same day):** stone-900 was first a full step (`#171613`, L 20.1); the jump from 800 looked too big and the dialog too dark against the observed zone, so it went to half a step.
+
+**Discarded:** A (only pointers and the gradient, ramp untouched: 4.2:1, not AA); C (the page near stone-900 with cards and dialogs lifted above it: 4.8:1, but it changes the theme's character to a near-black ground). The coloured sheets (olive, ground) were left out: the point's sheet (`ground-500`) is still the weakest surface for secondary text (cream at 60 % 2.8:1).
+
+---
+
+## The ground surface a step down in dark (2026-12-09, `feat/ground-surface-step`)
+
+**Decision (Marcos):** in dark, `--surface-ground` (the point's sheet, the saved-corner card) moves from ground-500 to ground-600, and the button on the saved corner (`--surface-featured-action`) from ground-600 to ground-700, keeping the step between card and button. Light is untouched.
+
+**Why:** with the page at L 26.5 since `feat/dark-bg-ramp`, the khaki at L 53 looked too light, the brightest panel on the map.
+
+**Adjusted (Marcos, same day):** at the even step (`#645639`, L 45.9) the point's sheet and the olive species' sheet under it (olive-600, L 43.6) looked too alike, so ground-600 was lifted a little to `#695a3c` (L 47.5, same hue). Cream reads 6.0:1 on it; the muted text (4.2:1) and cream at 60 % (3.3:1) stay exceptions on this surface. The ramp is a little uneven there (500 → 600 is 5.5 of L, 600 → 700 is 10).
+
+**Discarded for now:** two steps (ground-700, L 37.5: cream at 60 % 4.5:1) would bring it close to the stone panels and lose the khaki as «what is yours»; to look at if 600 still reads too light.
+
+---
+
 ## Out of its fruiting months a species is still scored on the map, dimmed (2026-12-09, Marcos; option A; not built yet)
 
 **Decision:** the species layer and the curve of the day bar stop leaving a species' out-of-season dates empty. They are scored as the observed zone already scores them (the model's season factor times `OUT_OF_MONTHS_SEASON`, 0.3) and shown dimmed: the curve greyed or dashed past the last fruiting month, the map at lower opacity, with the «does not fruit at this time» text kept. The excellent mean keeps only the species in season. The backfill stays on in-season dates: stored answers are a cache, and a date not stored is computed when asked (~3 s on Render since F4) and stored then; out-of-season answers become worth storing, under the table's 60 MB cap.

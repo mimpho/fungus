@@ -94,7 +94,7 @@ PRD: `memory/design-system-prd.md`; plan: `memory/design-system-plan.md`; decisi
 **Loose ends (published as they are):**
 - **Not yet seen by eye:** the screens of T5 that use the changed literals (Verify email, Reset password, Dashboard legend, Profile notice, species and zone modals, filter dropdown, admin gallery), in dark and light; the lighter gold on the switch, the count badge and the season strip; the olive buttons in light.
 - **Visual pending of the branch:** the active species' gold outline, light's orange and red, the heat layer on the satellite (saturated red, light yellow; `BAND_OPACITY` and `ALPHA_SCALE_BY_BASEMAP` may need raising on days with good scores), the 42 % tint of the edibility labels in light.
-- **Contrast exceptions listed on the page:** gold on the ground (best 3.3:1), muted text on the ground cards (3.3:1), the edibility texts and the score texts under 4.5:1 in light, white on the hover of `bg-bar`.
+- **Contrast exceptions listed on the page:** on the ground since it went to ground-600 on 2026-12-09: gold 3.4:1, muted text 4.2:1, cream at 60 % 3.3:1; the edibility texts and the score texts under 4.5:1 in light, white on the hover of `bg-bar`.
 - **Status colours** (positive, warning, rain, star) are tokens but not a ramp; `--count-badge-text` (`#22281d`) and `--ink-dark` (`#2b2a1f`) are two close dark inks; the chart colours are old hex turned into tokens, not a palette.
 - **Not migrated:** `src/articles/Micorrizas.jsx` (hardcoded cream, 69 literals), `src/components/admin/ImageGenerator.jsx` and the other admin components, the mobile app (`shared/colors.ts`), the stale generator (see «Colour tokens: the generator is stale» above).
 - The forms of the saved corner (`SavedPointParts.jsx`) and the other rounded cards keep their own look.
@@ -363,7 +363,13 @@ Currently `VITE_GEMINI_API_KEY` is exposed in the frontend bundle. Acceptable wh
 
 ---
 
+## 🔍 Under study — Fungus on Google Play as a TWA (PRD written 2026-12-09)
+
+PRD: [`android-twa-prd.md`](android-twa-prd.md). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Not before the open questions are answered (domain, package name, colours, testers, privacy policy, how to archive `mobile/`). Target: on Play production before the autumn season of 2027. **Marcos, can start now:** the Play developer account (25 $, identity check) and the domain (the same one the 🔴 email item asks for). iOS stays a PWA from Safari (PRD, «iOS»).
+
 ## ⏸ Pausado — v8.0 Android app (`epic/v8-android`)
+
+**To be replaced** by the TWA above if its PRD goes ahead (its Q10 decides how `mobile/` is archived).
 
 **Paused on 2026-10-10** to prioritise the web Observatory. The epic is merged into `main` (without release tag, see `memory/decisions.md`); `mobile/` ships with the repo but is not built or distributed. Resume with `feat/v8-2-species` after the Observatory phase 1.
 
