@@ -1694,3 +1694,15 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Why:** after F4a building ~66,000 `ClimateDay` (and the ORM rows under them) was most of what was left; ~420 rows of arrays cost a third of the CPU. The float8 cast gives the same floats as `float(Decimal)`, so the answers stay equal and the engine stays a reversible setting.
 
 **Discarded:** a Core `select` of the rows into arrays in Python (still one tuple per day: half the gain); `prepare_climate` kept and its output converted (keeps the cost it was meant to remove); the arrays read for both engines (the Python engine is the reference and the fallback: it keeps the path it was measured with).
+
+---
+
+## A darker dark theme: the stone ramp evened out, the page a step below its cards (2026-12-09, `feat/dark-bg-ramp`)
+
+**Decision (Marcos, option B of three):** `--stone-800` moves to the ramp's even step (`#2b2a26`, L 28.6) and `--stone-900` to half a step below it (`#201f1b`, L 24); the page's gradient goes to L 26.5 with its hues; cards, the map's navigation, the body and the header's glass sit on stone-800, the dialog on stone-900. Existing tokens only, no new one. Light is untouched (it keeps stone-700 for its BigCta).
+
+**Why:** on a phone in poor light the secondary text (cream at 50 %, 3.7:1) was hard to read; page, cards and dialogs all sat at L 34–37. B gets cream at 50 % to 4.6:1 on the page, keeps today's flat look and the rule that the dialog is a little darker than its backdrop (~2.5 of L, as before), and evens out the ramp down to 800 (stone-800 only sat 3.5 below 700 because it kept the old modal's exact colour).
+
+**Adjusted (Marcos, same day):** stone-900 was first a full step (`#171613`, L 20.1); the jump from 800 looked too big and the dialog too dark against the observed zone, so it went to half a step.
+
+**Discarded:** A (only pointers and the gradient, ramp untouched: 4.2:1, not AA); C (the page near stone-900 with cards and dialogs lifted above it: 4.8:1, but it changes the theme's character to a near-black ground). The coloured sheets (olive, ground) were left out: the point's sheet (`ground-500`) is still the weakest surface for secondary text (cream at 60 % 2.8:1).
