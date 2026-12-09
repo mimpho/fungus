@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### A species out of season stays on the map, dimmed, `feat/out-of-season-map` (2026-12-09)
+
+- **Changed:** out of a species' fruiting months the species layer scores every cell as before its months ended, lowered by the model's season factor (×0.3, as the observed zone already did), instead of leaving them empty; `in_season` stays false. The map draws that picture at half its opacity, and the day bar's curve keeps going: the months it does not fruit are striped and drawn at a third. The legend says «Fuera de temporada… El mapa se ve atenuado y las condiciones, rebajadas»; the curve's help explains the stripes (ES/CA/EN).
+- **Day series:** a species' curve, computed when asked or stored for the excellent ones one by one, has its out-of-season days (`SERIES_VERSION` 2: every stored day is computed again by the next run). The excellent mean still counts only the species in season.
+- **Why:** the curve stopped at its highest (Amanita phalloides, end of October) and the map went grey from one day to the next, which read as the species vanishing; the observed zone went on with a lower score (decided by Marcos 2026-12-09, option A; curve 3 and map a).
+- **Tests:** `test_layer_probability.py` and `test_day_series.py` (out of season: scored lower, bands too, the excellent mean unchanged); `src/lib/dayBar.test.js` (`outOfSeasonSpans`).
+
 ### The day bar's curve on the numpy engine, `feat/day-series-numpy` (2026-12-09)
 
 - **Changed:** with `SCORING_ENGINE=numpy`, the curve of the day bar of a species computed when asked (`species_daily`) and the nightly day series job (`update_day_series`) read the cells as arrays and score them with the numpy engine: `scoring_v2_np.score_series` (`compute_v2_series` for many places at once, every day of the bar) and `layer_probability.mean_scores_np` (each cell at its mean elevation on a day). The same figures; with `python` nothing changes.
