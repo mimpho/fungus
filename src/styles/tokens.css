@@ -22,29 +22,31 @@
   /* Dark theme (default) */
   --color-bg-deep: var(--stone-800);   /* the map's ground while its tiles load (was a bottle green, #0f1f18) */
   --color-bg: var(--stone-800);        /* no web component reads it today (was a green, #2b3529) */
-  --color-modal: #3b3c38;
+  --color-modal: #2b2a26;   /* = stone-800: body, tooltips, menus (`bg-modal`); was #3b3c38 until the darker background of 2026-12-09 */
   --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
-  --color-coffee-light: #d4b57c;   /* the gold of accents: 5.3:1 on stone (was #c4a06b, 4.2:1); on the ground no gold reaches 4.5:1, so text there is cream */
+  --color-coffee-light: #d4b57c;   /* the gold of accents: 7.3:1 on stone-800 (was #c4a06b, 4.2:1 on the older stone-700); on the ground no gold reaches 4.5:1, so text there is cream */
   --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light has its own cream (#e8e2d4) */
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
   --glass-warm-border: rgba(139, 111, 71, 0.20);
-  --glass-olive: rgba(68, 69, 62, 0.50);
-  --glass-olive-80: rgba(68, 69, 62, 0.80);
-  --glass-olive-92: rgba(68, 69, 62, 0.92);
+  --glass-olive: rgba(43, 42, 38, 0.50);   /* stone-800 at an alpha: the header, the sticky bars, the menus (was 68, 69, 62) */
+  --glass-olive-80: rgba(43, 42, 38, 0.80);
+  --glass-olive-92: rgba(43, 42, 38, 0.92);
   /* Modals take the cards' idea: the backdrop is the page's gradient at 90 %, the dialog is glass with the cards' shadow */
   --modal-overlay: linear-gradient(135deg,
     color-mix(in srgb, var(--gradient-a) 90%, transparent) 0%,
     color-mix(in srgb, var(--gradient-b) 90%, transparent) 50%,
     color-mix(in srgb, var(--gradient-c) 90%, transparent) 100%);
-  --modal-surface: var(--stone-800);   /* opaque stone, one step darker than the page's stone-700 so the dialog stands out from its backdrop */
+  --modal-surface: var(--stone-900);   /* opaque stone, a little darker than the page and its cards (stone-800) so the dialog stands out from its backdrop */
   --modal-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   --border-default: rgba(255, 255, 255, 0.08);
   --border-accent: rgba(196, 160, 107, 0.15);
-  --gradient-a: rgb(62, 58, 53);
-  --gradient-b: rgb(63, 64, 58);
-  --gradient-c: rgb(61, 62, 48);
+  /* The page's gradient: OKLCH L 26.5, a step below its cards (stone-800, L 28.6), for contrast on a phone in poor light;
+     the same hues as before (was rgb(62, 58, 53), rgb(63, 64, 58), rgb(61, 62, 48), L ≈ 36, until 2026-12-09) */
+  --gradient-a: rgb(40, 37, 33);
+  --gradient-b: rgb(37, 38, 34);
+  --gradient-c: rgb(37, 38, 28);
 
   /* [generated:css-vars:end] */
 
@@ -64,9 +66,9 @@
   --stone-400: #8a8884;
   --stone-500: #716f6a;
   --stone-600: #595751;
-  --stone-700: #42403a;   /* anchor: the map's surface */
-  --stone-800: #383731;   /* today: the modal's surface */
-  --stone-900: #1b1b18;
+  --stone-700: #42403a;   /* anchor (L 37.1); the map's surface until 2026-12-09, the light theme's BigCta */
+  --stone-800: #2b2a26;   /* the even step below 700 (L 28.6): the map's surface, cards, body; was #383731 (L 33.6), the old modal's colour */
+  --stone-900: #201f1b;   /* L 24, half a step below 800: the modal's surface, ~2.5 of L under its backdrop (the page, L 26.5) as before; was #1b1b18. A full step (#171613, L 20) was too dark a dialog */
   /* Olive (olivo): yellowish green — active states, primary buttons, the filters' sheet */
   --olive-50:  #f4f7ec;
   --olive-100: #d7dbc9;
@@ -95,7 +97,7 @@
   /* RGB channels for Tailwind opacity modifiers (text-cream/60 etc.) */
   --color-cream-rgb: 248, 242, 236;   /* #f8f2ec (a bit lighter than before, #f4ebe1, for legibility) */
   --color-muted-rgb: 217, 205, 161;   /* #d9cda1 */
-  --color-modal-rgb: 59, 60, 56;      /* #3b3c38 */
+  --color-modal-rgb: 43, 42, 38;      /* #2b2a26 */
   --color-bar-rgb:   106, 116, 67;    /* #6a7443 */
   --color-coffee-rgb: 139, 111, 71;   /* #8b6f47 */
 
@@ -251,7 +253,7 @@
      one surface; the active tab, the open Vista button and the panel switch use the tokens below. */
   /* Three surfaces (stone, olive, ground), as in the observed zone: stone for the map's navigation and its cards (rail, tabs, panels, Vista,
      zoom, search), olive for the active species' sheet and the zone's filters, ground for the point's sheet and the saved corner */
-  --surface-stone:        var(--stone-700);
+  --surface-stone:        var(--stone-800);   /* was stone-700 until 2026-12-09: the whole dark theme went a step down */
   --surface-olive:        var(--olive-600);
   --surface-ground:       var(--ground-500);
   --map-surface:          var(--surface-stone);
@@ -442,6 +444,7 @@
   --ui-score-low-fill-sm:   var(--ui-score-low-fill);
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
+  --surface-stone:        var(--stone-700);   /* light keeps the lighter stone for the one dark card it has (BigCta): dark went a step down on 2026-12-09, light did not */
   --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */
   --nav-active:           var(--olive-500);   /* olive darker than --color-bar (#758847, 3.9:1): 5.0:1 with white text (was #667739, 4.9:1) */
   --switch-on:            var(--color-bar);

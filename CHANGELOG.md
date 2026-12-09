@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### A darker dark theme, `feat/dark-bg-ramp` (2026-12-09)
+
+- **Changed:** the dark theme goes a step down, by changing existing tokens only (no new one). `--stone-800` `#383731` → `#2b2a26` the ramp's even step below 700 (≈8.5 of OKLCH L, as from 50 to 700), and `--stone-900` `#1b1b18` → `#201f1b` (L 24, half a step: a full one, `#171613`, made the dialog too dark against the observed zone). The page's gradient (`--gradient-a/b/c`) drops from L ≈ 36 to 26.5 with the same hues; the map's navigation and cards (`--surface-stone`), the body and `bg-modal` (`--color-modal`, `--color-modal-rgb`) and the header's glass (`--glass-olive*`) sit on stone-800; the dialog (`--modal-surface`) on stone-900, still darker than its backdrop. The installed app's status bar (`theme-color` in `index.html` and `AppContext`) follows: `#2b2a26`. Light keeps stone-700 for its BigCta (`--surface-stone` overridden there) and changes no pixel.
+- **Why:** page, cards and dialogs all sat between L 34 and 37, and the secondary text (cream at 50 %, ~300 uses of `text-cream/40…60`) read 3.7:1, too little on a phone in poor light. Now cream at 50 % reads 4.6:1 on the page and 4.4:1 on a card; cream 13.7:1. The comparison of today against three proposals (A, a step; B, this one; C, a near-black page with lifted cards) was a private artifact with a slider of ambient light.
+
 ### The numpy engine reads the cells as arrays, `feat/scoring-arrays` (2026-12-09)
 
 - **Changed:** with `SCORING_ENGINE=numpy` the probability layers read each cell's days as one row of arrays (`SqlCellStore.loaded_cells_climate_arrays`, `array_agg` ordered by date, numbers cast to float8) and pick the usable days over them (`services/layer_arrays.py`, `prepare_arrays`: the rules of `prepare_climate`, forecast chain included). No ORM row or `ClimateDay` is built. With `python` nothing changes.
