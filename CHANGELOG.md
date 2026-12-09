@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### A saved corner sits above «Observar zona», `feat/point-corner-above-observe` (2026-12-09)
+
+- **Changed:** in the map point's card a saved corner's brief takes the place of «Guardar rincón», right above «Observar zona», instead of under the title and subtitle; the score, forest and soil now stay in the same place under the title whether the point is a corner or not.
+- **Changed:** the secondary button's dark veil goes from 18 % to 25 % (hover 28 % → 35 %) in the dark theme, and the round ‹ › arrows (day bar, forecast, calendar) take that same veil instead of their own 8 % (hover 14 %); the light theme keeps its values (7 % and 8 %). What shares the token goes darker with it: fields, the filter pills and selects, and the nested surface of a corner's brief.
+- **Why:** the secondary button and the arrows were too faint on the dark surfaces (Marcos, 2026-12-09).
+
 ### A species out of season stays on the map, dimmed, `feat/out-of-season-map` (2026-12-09)
 
 - **Changed:** out of a species' fruiting months the species layer scores every cell as before its months ended, lowered by the model's season factor (×0.3, as the observed zone already did), instead of leaving them empty; `in_season` stays false. The map draws that picture at half its opacity, and the day bar's curve keeps going: the months it does not fruit are striped and drawn at a third. The legend says «Fuera de temporada… El mapa se ve atenuado y las condiciones, rebajadas»; the curve's help explains the stripes (ES/CA/EN).
