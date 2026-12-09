@@ -19,12 +19,12 @@ export const COLORS = {
   bar:          'var(--color-bar)',          // #6a7443
   // Fondos
   bgDeep:       'var(--color-bg-deep)',      // #0f1f18
-  modal:        'var(--color-modal)',        // #3b3c38
+  modal:        'var(--color-modal)',        // #2b2a26 (dark)
 };
 
 // Paleta modal — compartida por ZoneModal, SpeciesModal, ArticleModal, FamilyModal
 export const MODAL = {
-  bg:      'var(--color-modal)',    // #3b3c38
+  bg:      'var(--color-modal)',    // #2b2a26 (dark)
   overlay: 'var(--modal-overlay)', // dark: the page's gradient at 90 %
   // The dialog itself: opaque stone and the cards' shadow in dark, the white panel in light (tokens.css)
   surface: { background: 'var(--modal-surface)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: 'var(--modal-shadow)' },
