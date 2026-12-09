@@ -1718,3 +1718,13 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Adjusted (Marcos, same day):** at the even step (`#645639`, L 45.9) the point's sheet and the olive species' sheet under it (olive-600, L 43.6) looked too alike, so ground-600 was lifted a little to `#695a3c` (L 47.5, same hue). Cream reads 6.0:1 on it; the muted text (4.2:1) and cream at 60 % (3.3:1) stay exceptions on this surface. The ramp is a little uneven there (500 → 600 is 5.5 of L, 600 → 700 is 10).
 
 **Discarded for now:** two steps (ground-700, L 37.5: cream at 60 % 4.5:1) would bring it close to the stone panels and lose the khaki as «what is yours»; to look at if 600 still reads too light.
+
+---
+
+## Out of its fruiting months a species is still scored on the map, dimmed (2026-12-09, Marcos; option A; not built yet)
+
+**Decision:** the species layer and the curve of the day bar stop leaving a species' out-of-season dates empty. They are scored as the observed zone already scores them (the model's season factor times `OUT_OF_MONTHS_SEASON`, 0.3) and shown dimmed: the curve greyed or dashed past the last fruiting month, the map at lower opacity, with the «does not fruit at this time» text kept. The excellent mean keeps only the species in season. The backfill stays on in-season dates: stored answers are a cache, and a date not stored is computed when asked (~3 s on Render since F4) and stored then; out-of-season answers become worth storing, under the table's 60 MB cap.
+
+**Why:** the curve stopped at its highest (Amanita phalloides, end of October) and the map went grey from one day to the next, which read as the species vanishing, not as its season ending; the observed zone went on with a lower score, so the two views disagreed. With F4 scoring those dates is cheap.
+
+**Discarded:** scoring them without dimming (a coloured map out of season reads as an invitation to go out); keeping the gap and only explaining it on the curve (still no value, and the map and the zone still disagree); a smoother season ramp at the month boundary (a model change: a new `MODEL_VERSION` invalidates every stored answer; left for later).

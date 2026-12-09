@@ -23,20 +23,26 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+import numpy as np
+
 from app.services.altitude_fit import altitude_fit, zone_band
 from app.services.cell_provider import REFRESH_WINDOW_DAYS
+from app.services.layer_arrays import CellArrays, prepare_arrays
 from app.services.layer_probability import (
     FORECAST_MAX_AGE_DAYS,
     HISTORY_MARGIN_DAYS,
     CellClimate,
     forecast_fresh_since,
     forecast_limit,
+    mean_scores_np,
+    prepared_climate,
     scores_at_many,
 )
 from app.services.meteo_weeks import first_bar_day
 from app.services.point_series import prepare_climate
 from app.services.point_species import SpeciesRecord
 from app.services.scoring_v2 import MODEL_VERSION, compute_v2_series, round_half_up
+from app.services.scoring_v2_np import Place, score_series
 from app.services.zone_scores import V2_WINDOW_DAYS
 
 EXCELLENT_SERIES = "excellent"
@@ -78,14 +84,23 @@ def day_figures(
     species: Sequence[SpeciesRecord],
     day: date,
     fresh_since: datetime | None = None,
+    prepared: dict | None = None,
 ) -> dict[str, DayFigure]:
     """{series: figure} of one day: every species by its id, and EXCELLENT_SERIES for the mean of
-    them at each cell."""
+    them at each cell. `prepared` (from `prepared_climate(..., "numpy")`, shared by the days of
+    a chunk) picks the numpy engine; without it each cell is scored with `scoring_v2`."""
     in_season = [not sp.fruiting_months or day.month in sp.fruiting_months for sp in species]
     per_species: list[list[float]] = [[] for _ in species]
     together: list[float] = []
-    for c in cells:
-        scores = scores_at_many(c, today, species, day, c.elevation_m, in_season, fresh_since)
+    if prepared is not None:
+        many = mean_scores_np(cells, prepared, day, species, in_season)
+        rows = [many[c.id] for c in cells if c.id in many]
+    else:
+        rows = (
+            scores_at_many(c, today, species, day, c.elevation_m, in_season, fresh_since)
+            for c in cells
+        )
+    for scores in rows:
         found = [v for v in scores if v is not None]
         if found:
             together.append(sum(found) / len(found))
@@ -154,9 +169,11 @@ async def update_day_series(
     today: date,
     *,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    engine: str = "python",
 ) -> JobStats:
     """Computes the pending days and saves them one by one, newest first, so a run cut half way
-    keeps what it did. `species` are the excellent edibles of the mean."""
+    keeps what it did. `species` are the excellent edibles of the mean. With the numpy engine
+    the cells are read as arrays and their climate is prepared once per chunk."""
     if not species:
         return JobStats(0)
     inputs = inputs_hash(species)
@@ -167,15 +184,22 @@ async def update_day_series(
     for chunk in _chunks(pending):
         # taken before reading: climate written from now on makes these days pending again
         read_at = clock()
-        stored = await climate_store.loaded_cells_climate(
-            chunk[-1] - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS - 1), until=chunk[0]
-        )
+        since = chunk[-1] - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS - 1)
+        if engine == "numpy":
+            stored = await climate_store.loaded_cells_climate_arrays(since, until=chunk[0])
+        else:
+            stored = await climate_store.loaded_cells_climate(since, until=chunk[0])
         cells = _climate_cells(stored)
         if not cells:
             break
+        fresh_since = forecast_fresh_since(today)
+        prepared = (
+            await asyncio.to_thread(prepared_climate, cells, today, fresh_since, engine)
+            if engine == "numpy" else None
+        )
         for day in chunk:
             figures = await asyncio.to_thread(
-                day_figures, cells, today, species, day, forecast_fresh_since(today)
+                day_figures, cells, today, species, day, fresh_since, prepared
             )
             await series_store.save_day(day, figures, inputs, read_at)
             computed += 1
@@ -224,14 +248,56 @@ def _add_species_days(
             entry[1] += 1
 
 
+def _add_species_days_np(
+    totals: dict[date, list[float]], cells: Sequence[CellClimate], today: date, sp: SpeciesRecord
+) -> None:
+    """`_add_species_days` with the numpy engine: every cell's series in one pass
+    (`scoring_v2_np.score_series`), the same figures. The cells' rows may be `CellArrays`."""
+    first, limit = first_bar_day(today), forecast_limit(today)
+    fresh_since = forecast_fresh_since(today)
+    places, factors = [], []
+    for c in cells:
+        fit = altitude_fit(
+            zone_band(round(c.elevation_m), None, None), sp.elevation_min_m, sp.elevation_max_m
+        )
+        if not fit.compatible:
+            continue
+        arrays = c.rows if isinstance(c.rows, CellArrays) else CellArrays.from_rows(c.rows)
+        days = prepare_arrays(arrays, today, limit, fresh_since)
+        if days is None:
+            continue
+        places.append(Place(days, 0.0, c.elevation_m))  # at the cell's own elevation
+        factors.append(fit.score_factor)
+    for (dates, scores), factor in zip(score_series(places, sp.params, first), factors,
+                                       strict=True):
+        # min(100, round_half_up(score * factor)), the same floats
+        fitted = np.minimum(100, np.floor(scores * factor + 0.5)).astype(np.int64).tolist()
+        for day, value in zip(dates, fitted, strict=True):
+            if sp.fruiting_months and day.month not in sp.fruiting_months:
+                continue
+            entry = totals.setdefault(day, [0.0, 0])
+            entry[0] += value
+            entry[1] += 1
+
+
 async def species_daily(
-    climate_store: Any, today: date, sp: SpeciesRecord, *, batch: int = CELL_BATCH
+    climate_store: Any,
+    today: date,
+    sp: SpeciesRecord,
+    *,
+    batch: int = CELL_BATCH,
+    engine: str = "python",
 ) -> dict[date, float]:
     """{day: mean over the cells} of one species over the whole bar, computed now: one pass per
-    cell, the cells read `batch` at a time. A day out of its months is absent."""
-    ids = [c.id for c in await climate_store.list_cells() if c.loaded_to is not None]
+    cell, the cells read `batch` at a time. A day out of its months is absent. With the numpy
+    engine every cell is read at once as arrays (light) and scored in one pass."""
     since = first_bar_day(today) - timedelta(days=V2_WINDOW_DAYS + HISTORY_MARGIN_DAYS)
     totals: dict[date, list[float]] = {}
+    if engine == "numpy":
+        stored = await climate_store.loaded_cells_climate_arrays(since)
+        await asyncio.to_thread(_add_species_days_np, totals, _climate_cells(stored), today, sp)
+        return {day: total / count for day, (total, count) in totals.items()}
+    ids = [c.id for c in await climate_store.list_cells() if c.loaded_to is not None]
     for i in range(0, len(ids), batch):
         stored = await climate_store.loaded_cells_climate(since, cell_ids=ids[i : i + batch])
         await asyncio.to_thread(_add_species_days, totals, _climate_cells(stored), today, sp)

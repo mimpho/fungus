@@ -251,3 +251,47 @@ def test_nothing_in_the_series_can_call_open_meteo(module):
     source = (Path(day_series.__file__).parent / f"{module}.py").read_text()
     calls = ("connectors", "httpx", "open_meteo", "get_cell_provider")
     assert not any(word in source for word in calls)
+
+
+class _ClimateArrays(_Climate):
+    """_Climate that also reads as the numpy engine does: each cell's rows as arrays."""
+
+    async def loaded_cells_climate_arrays(self, since, *, until=None, recent_from=None):
+        from app.services.layer_arrays import CellArrays
+
+        stored = await self.loaded_cells_climate(since, until=until, recent_from=recent_from)
+        return [(info, CellArrays.from_rows(rows)) for info, rows in stored]
+
+
+def _season_cells():
+    """Cells with a long history (the whole bar), a forecast and a species out of reach of one."""
+    rows = _rows(n=330)
+    ahead = [SimpleNamespace(**{**vars(rows[-1]), "date": TODAY + timedelta(days=i),
+                                "source": "forecast", "fetched_at": _now()})
+             for i in range(10)]
+    past = [r for r in rows if r.date < TODAY]
+    return [
+        _cell("low", 41.60, 2.00, 600.0, rows=past + ahead),
+        _cell("high", 41.67, 2.00, 1700.0, rows=past),
+        _cell("mid", 41.74, 2.00, 1350.0, rows=past[:-3]),  # stops before yesterday
+        _cell("short", 41.81, 2.00, 900.0, rows=past[-40:]),
+    ]
+
+
+class TestTheNumpyEngineGivesTheSameSeries:
+    async def test_a_species_computed_when_asked(self):
+        cells = _season_cells()
+        for sp in (A, B, _sp(id="late", fruiting_months=(1, 2, 3)),
+                   _sp(id="generic", temp_min_c=None, temp_opt_c=None, temp_max_c=None)):
+            python = await species_daily(_Climate(cells), TODAY, sp)
+            numpy = await species_daily(_ClimateArrays(cells), TODAY, sp, engine="numpy")
+            assert python == numpy, sp.id
+        assert python  # the bar has days
+
+    async def test_the_job(self, short_bar):
+        cells = _season_cells()
+        python, numpy = _Series(), _Series()
+        await update_day_series(_Climate(cells), python, SPECIES, TODAY, clock=lambda: _now())
+        await update_day_series(_ClimateArrays(cells), numpy, SPECIES, TODAY,
+                                clock=lambda: _now(), engine="numpy")
+        assert numpy.saved == python.saved and len(python.saved) == short_bar

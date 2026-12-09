@@ -11,7 +11,8 @@ Each engine reads the cells as the router does for it: rows for Python, one row 
 cell for numpy (F4b); the seconds of each read are printed first. Then, for the excellent layer
 and each species asked, at the default date and at each `--days` back from the last loaded day
 (plus three days ahead): whether both answers are equal, the seconds of each engine and how many
-cells are scored. Exit code 1 if any answer differs.
+cells are scored. Last, the curve of the day bar of each species asked (`species_daily`), as
+both engines compute it when asked (the read included). Exit code 1 if any answer differs.
 """
 import argparse
 import asyncio
@@ -28,6 +29,7 @@ from sqlalchemy import select  # noqa: E402
 from app.database import AsyncSessionLocal  # noqa: E402
 from app.models.species import Species  # noqa: E402
 from app.services.cell_store import SqlCellStore  # noqa: E402
+from app.services.day_series import species_daily  # noqa: E402
 from app.services.day_series_store import excellent_species  # noqa: E402
 from app.services.layer_probability import (  # noqa: E402
     CellClimate,
@@ -77,6 +79,19 @@ async def main(species_ids: list[str], days_back: list[int]) -> int:
             differ += not same
             print(f"{name:>10} {str(on):>10}: equal={same} python={t_python:.2f}s "
                   f"numpy={t_numpy:.2f}s scored={scored}")
+    async with AsyncSessionLocal() as db:
+        store = SqlCellStore(db)
+        for sp in others:
+            start = time.perf_counter()
+            python = await species_daily(store, today, sp)
+            t_python = time.perf_counter() - start
+            start = time.perf_counter()
+            numpy = await species_daily(store, today, sp, engine="numpy")
+            t_numpy = time.perf_counter() - start
+            same = python == numpy
+            differ += not same
+            print(f"{sp.id:>10}      curve: equal={same} python={t_python:.2f}s "
+                  f"numpy={t_numpy:.2f}s days={len(python)}")
     return 1 if differ else 0
 
 
