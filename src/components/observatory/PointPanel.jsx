@@ -200,7 +200,7 @@ function PointCard({ label, folded, onUnfold, children }) {
  * (see PointRain) takes its place while Lluvia is drawn, `temperatureValue` (see PointTemperature) while Temp. is
  * and `windValue` (see PointWind) while Viento is. `folded`: the page folds it (another card or sheet is unfolded);
  * `slim` (short landscape): folded, one line, to fit with the species' folded bar.
- * `saved` is the user's corners: if this point is one, its pin, name, species and notes show under the title, with «Editar».
+ * `saved` is the user's corners: if this point is one, its pin, name, species and notes show where «Guardar rincón» would be, right above «Observar zona».
  */
 export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange, sample = null }) {
   const { t } = useApp()
@@ -298,13 +298,6 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         </div>
       </div>
 
-      {corner && (
-        <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
-          {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
-          <CornerBrief corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
-        </section>
-      )}
-
       {state.status === 'error' && <ObservatoryNotice error={state.error} onRetry={() => setAttempt(a => a + 1)} />}
 
       {forestLine && (
@@ -341,9 +334,15 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
 
       <PointHabitat habitat={d?.habitat} compact loading={state.status === 'loading'} />
 
-      {/* The two things to do with a point: look at it (the zone below the map) and keep it. Saved already: the corner above opens its dialog, where «Editar» is. */}
+      {/* The two things to do with a point: keep it and look at it (the zone below the map). Saved already: the corner takes
+          the place of «Guardar rincón», right above «Observar zona», and opens its dialog, where «Editar» is. */}
       <div className="grid gap-2">
-        {!corner && (
+        {corner ? (
+          <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
+            {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
+            <CornerBrief corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
+          </section>
+        ) : (
           <button
             type="button"
             onClick={() => setMode('create')}
