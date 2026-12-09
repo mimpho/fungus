@@ -1,0 +1,158 @@
+# PRD — Fungus on Google Play as a Trusted Web Activity (`feat/android-twa`)
+
+> Product Requirements Document. Written before the first feature branch.
+> Once all Open questions are resolved and DoD is written, development can start.
+> Last updated: 2026-12-09
+
+---
+
+## Problem / Why
+
+Fungus is installable today only from Chrome («Instalar app» / «Añadir a pantalla de inicio»): Chrome builds a WebAPK from `public/manifest.webmanifest`. Nobody finds it that way unless they already know the site, and there is no store page, no reviews and no «install from Google Play» to send to a friend.
+
+The native app (`epic/v8-android`, React Native + Expo in `mobile/`) was paused on 2026-10-10 because keeping two front ends was more than one person can carry. A **Trusted Web Activity** (TWA) gives the store presence without a second front end: a small Android app, signed by us and published on Play, that opens the same web in Chrome with no browser UI. Every deploy to Vercel reaches the app with no store update; the Android shell only changes for its own settings (colours, icon, version).
+
+**Why now:** the season is over (December), so there is time for the Play account, the 14-day closed test and the review before the next season. The app should be on Play **before the autumn season of 2027**; there is no earlier deadline.
+
+**Also in this epic:** the installed app stops hiding the status bar (clock, battery). Marcos chose `display: fullscreen` on 2026-11-25 for the height, accepting that it hides those icons; he now prefers the status bar visible, coloured per theme (`decisions.md`, «The installed PWA opens in fullscreen»).
+
+---
+
+## How a TWA relates to what is installed today
+
+| | Installed PWA (today) | TWA (this epic) |
+|---|---|---|
+| What runs | The web, in Chrome | The web, in Chrome — the same |
+| Code and deploys | Vercel | Vercel — the same; no store update for web changes |
+| How it is installed | From the site, with Chrome's menu | From Google Play |
+| Who builds the APK | Chrome (WebAPK, automatically) | Us, with Bubblewrap, signed with our key |
+| Status bar colour | The page's `theme-color` meta (set per theme in `AppContext.jsx`) | The app's `themeColor` / `themeColorDark` (Android's day/night); whether the page's meta also applies inside the TWA is to be checked (T1) |
+| Ownership check | None | `/.well-known/assetlinks.json` on the site; without it Chrome shows a URL bar |
+
+Both can be installed on the same phone (two icons). Google login (GIS), geolocation and photo uploads work as in Chrome, because the TWA *is* Chrome; a plain WebView (Capacitor, Expo `WebView`) would need native plugins for Google login, which Google blocks in embedded WebViews.
+
+---
+
+## Scope
+
+### In — must ship
+
+| Feature | Notes |
+|---|---|
+| **T1 — Spike on a phone** | A debug TWA built with Bubblewrap against production, before anything is decided for good: status bar colour in light and dark (app theme vs phone theme, see Q2), the bottom navigation bar, Google login, geolocation, photo upload, the map's height in `standalone`. Its findings go in the plan. |
+| **T2 — Installed app without fullscreen** | `public/manifest.webmanifest` `display: standalone` (and `display_override`), the status bar visible. Review what keys on `(display-mode: fullscreen)` (`useAppFullscreen`, `useFullscreen` in `src/hooks/useImmersive.js`; the map's fullscreen button on the phone) and the safe-area margins (`--safe-top`, `viewport-fit=cover` in `index.html`). The header stays hidden in the installed app (`useImmersive` already includes `standalone`). Applies to the PWA installed from Chrome too, not only the TWA. |
+| **T3 — Status and navigation bar colours** | One colour per theme for the status bar and one for the navigation bar, in the TWA config and in the page's `theme-color` meta, from the tokens (Q2, Q3). Shown as options side by side with the map's top and bottom bars. |
+| **T4 — Digital Asset Links** | `public/.well-known/assetlinks.json` with the package name and the SHA-256 fingerprints of the Play app-signing key and the upload key. Check that Vercel serves it as JSON and that the SPA rewrite in `vercel.json` does not catch it. |
+| **T5 — Android project** | Bubblewrap project (`twa-manifest.json` and the generated Gradle project) in the repo (Q8 says where), package name, icons (adaptive icon from the existing favicons), splash colour, `display: standalone`, orientation portrait. The upload keystore and its passwords **never** in the repo or the chat. |
+| **T6 — Offline page** | A minimal service worker that only serves an offline page («Sin conexión») when the network fails, instead of Chrome's own error page. No caching of the app (Q9). |
+| **T7 — Privacy policy and account deletion** | A public `/privacidad` page (es/ca/en): what is stored (account, corners with their coordinates, photos; whether the phone's position from «centrar en mi posición» leaves the browser — written from what the code and the back end really do, not assumed), Google login, Supabase, Render, Vercel, Open-Meteo; and how to delete the account (Profile already has «Eliminar cuenta»). Play requires the policy URL and a web link to request account deletion (Q7). |
+| **T8 — Archive `mobile/`** | Remove the paused Expo app from the working tree as decided in Q10, with what only it uses: `shared/colors.ts` (imported only by `mobile/`), `docs/mobile-architecture.md`, `docs/diagrams/mobile_*.mermaid`; `memory/v8-android-plan.md` moves to `memory/archive/`; the «⏸ Pausado — v8.0 Android app» and «Shared package» sections of `pending.md`, the row of `system/project.spec.md` and the README are updated. The history keeps everything. |
+| **T9 — Play Console listing** | Texts (short and full description, es first; ca/en per Q11), screenshots of the phone, the 512 px icon, the 1024 × 500 feature graphic, category, content rating questionnaire, Data safety form, privacy policy URL. Claude drafts the texts and the Data safety answers from the code; Marcos fills the console. |
+| **T10 — Closed test and production** | Closed testing track with ≥ 12 testers opted in for 14 days in a row (Q6), then the production application and review. |
+
+### Out — explicitly excluded
+
+| Feature | Reason / deferred to |
+|---|---|
+| iOS App Store | No TWA on iOS. Wrapping the site in a `WKWebView` (Capacitor, PWABuilder's experimental iOS package) costs $99/year, risks rejection under guideline 4.2 («minimum functionality») and, with Google login, guideline 4.8 asks for an equivalent private login (Sign in with Apple). iPhone users keep installing the PWA from Safari («Añadir a pantalla de inicio»), which `index.html` already supports. See «iOS» below. |
+| Native features (push, background GPS, widgets) | A TWA only has what Chrome offers. If one becomes necessary, the way is Capacitor around the same web, not the Expo app. |
+| Offline use of the map or data | T6 is only an offline page. |
+| Resuming the Expo app | Replaced by this epic (Q10). |
+| In-app purchases, ads | Not in the product. |
+| Edge-to-edge (page under a transparent status bar) | What Marcos asked for is the status bar visible with its own colour. Drawing the page under a transparent status bar on Android is left as an idea if T1 shows it is possible in a TWA. |
+
+---
+
+## User flows
+
+**Flow 1 — Install from Google Play**
+1. A user searches «Fungus setas» on Google Play or opens a link Marcos shared.
+2. They see the store page (icon, screenshots, description) and tap «Instalar».
+3. They open Fungus: a splash in the app's colour, then the map, with the phone's status bar visible on top in the theme's colour and no URL bar.
+
+**Flow 2 — Log in and use the app**
+1. The user taps «Entrar con Google»; the Google account chooser opens and returns to the app logged in.
+2. They centre the map on their position (the location permission is asked once), save a corner and attach a photo from the camera or gallery.
+3. When Marcos deploys a change, the user sees it the next time they open the app, with no update from the store.
+
+**Flow 3 — Theme and status bar**
+1. The user switches between light and dark (in the app or in the phone).
+2. The status bar and the navigation bar take the colours of that theme (the exact behaviour when the app's theme differs from the phone's is decided in Q2).
+
+**Flow 4 — No connection**
+1. The user opens the app without coverage in the forest.
+2. They see Fungus's own «Sin conexión» page with a retry button, not Chrome's.
+
+---
+
+## Open questions
+
+| # | Question | Owner | Answer |
+|---|---|---|---|
+| 1 | **Domain.** The site is `fungus-ashen.vercel.app`. The TWA is tied to that origin (Asset Links), and a later domain change means an app update, a new `assetlinks.json` and losing what each phone keeps for the old origin (session, `localStorage`). Buy a custom domain (~10–15 €/year) before publishing, or publish on the Vercel one? | Marcos | ⬜ Pending — Claude recommends a custom domain before T4. It is the same domain `pending.md` already asks for (🔴 «Email to users needs a domain of our own»: Resend can only send verification emails from a verified domain), so one purchase settles both |
+| 2 | **Status bar colour vs the app's theme.** The TWA's `themeColor` / `themeColorDark` follow the **phone's** day/night mode; Fungus has its own theme choice (`themeMode`: system/light/dark). If T1 shows that Chrome also applies the page's `theme-color` meta inside the TWA (as it does in the WebAPK), the app's choice wins and nothing else is needed. If not, a user with the app in light and the phone in dark gets a dark status bar over a light app. Then: accept it, or limit the theme choice in the TWA to «system»? | Marcos, after T1 | ⬜ Pending (T1) |
+| 3 | **The colours.** Today the meta uses `#ffffff` (light) and `#42403a` (dark, `--map-surface`, the Observatory's bars); the manifest's `theme_color` is `#4c5240`. Keep those two for the status bar, and which for the bottom navigation bar (same as the tab bar)? | Marcos | ⬜ Pending — options side by side in T3 |
+| 4 | **Package name** (permanent on Play). E.g. `app.fungus.twa` or the reverse of the custom domain (`es.fungus.app`…). | Marcos | ⬜ Pending (after Q1) |
+| 5 | **Play account type.** Personal (25 $, identity check, the closed test of Q6 applies; the developer name shown is Marcos's) or organization (needs a D-U-N-S number; reported to be exempt from the closed test). | Marcos | ⬜ Pending — personal is the simple path |
+| 6 | **Testers.** Who are the ≥ 12 testers (a Google group or a list of emails) who keep the app installed and opted in for 14 days in a row? A few more than 12 in case someone leaves. | Marcos | ⬜ Pending |
+| 7 | **Privacy policy.** Who signs it (Marcos as a person) and the contact email shown; the deletion link: the Profile page (needs login) or a page with instructions/email. | Marcos | ⬜ Pending |
+| 8 | **Where the Android project lives.** `android/` at the root of this repo (one place, the keystore outside it), or a separate small repository. | Marcos | ⬜ Pending — Claude proposes `android/` here |
+| 9 | **Offline page:** in this epic (T6, small) or later? | Marcos | ⬜ Pending — Claude proposes in |
+| 10 | **How to archive `mobile/`.** (a) delete it from `main` and keep a tag on the last commit that has it (`archive/v8-android-expo`, created by Marcos); (b) move it to a branch `archive/mobile` and delete it from `main`; (c) move it to an `archive/` folder in the tree. | Marcos | ⬜ Pending — Claude recommends (a) |
+| 11 | **Store languages:** es only, or es + ca + en (the app already has the three). | Marcos | ⬜ Pending |
+| 12 | **Version:** v8.0.0 (v8.x was reserved for the Android app, `decisions.md`), released when the app is on Play production, or when the web part (T2–T8) is merged? | Marcos | ⬜ Pending |
+| 13 | **One-branch epic?** The web part is small (manifest, colours, `assetlinks.json`, service worker, privacy page, archive); Claude proposes `feat/android-twa` as a one-branch epic (`system/workflows.spec.md`), with T8 on its own `chore/archive-mobile` branch first. | Marcos | ⬜ Pending |
+
+---
+
+## iOS
+
+There is no equivalent of a TWA on iOS: Apple does not let a store app open Safari as its own window. The options:
+
+| Option | Cost | Risk |
+|---|---|---|
+| **PWA from Safari** (today) | 0 | None; iPhone users must know «Compartir → Añadir a pantalla de inicio». `index.html` already has the Apple meta tags. |
+| Wrapper (`WKWebView` with Capacitor or PWABuilder) on the App Store | $99/year, a Mac with Xcode 26, native Google login, Sign in with Apple (guideline 4.8) | Rejection under 4.2 if it reads as «a website in an app». |
+
+**Decision for this epic:** iOS stays a PWA from Safari. Revisit only with demand from iPhone users.
+
+---
+
+## Definition of Done
+
+- [ ] The installed app (TWA and the PWA from Chrome) shows the status bar with the colour of each theme, and no URL bar inside the TWA.
+- [ ] Google login, geolocation and photo upload work in the TWA (checked in T1 and again with the release build).
+- [ ] `https://<domain>/.well-known/assetlinks.json` is served as JSON and verified (no URL bar in the Play build).
+- [ ] `/privacidad` is public, in the three languages, and linked from the app and from Play.
+- [ ] `mobile/` and what only it used are archived; no doc points to them as live.
+- [ ] The AAB is uploaded with Play App Signing; the upload keystore is kept outside the repo, with a backup Marcos controls.
+- [ ] Closed test passed (≥ 12 testers, 14 days) and production access granted.
+- [ ] Fungus is published on Google Play production.
+- [ ] `npm run build` passes; contrast of any new text ≥ 4.5:1 in both themes.
+- [ ] Retrospective completed and workflow improvements applied.
+- [ ] Merged into `main` and tagged `vX.Y.0` (Q12) by Marcos.
+
+---
+
+## Deployment readiness
+
+| Item | Who | Notes |
+|---|---|---|
+| Google Play developer account (25 $ once, identity verification) | Marcos | Can be created now; verification can take days. |
+| Custom domain (Q1) | Marcos | In Vercel, before T4. If the domain changes, Google login's authorised JavaScript origins in Google Cloud and the API's CORS (`backend/.env` on Render) get the new origin. |
+| Upload keystore | Marcos | Generated by Bubblewrap on Marcos's Mac; password in his password manager; a backup outside the Mac. Losing it with Play App Signing on can be recovered through Google support; without Play App Signing it cannot. |
+| `assetlinks.json` fingerprints | Claude, with the values Marcos copies from Play Console (Setup → App integrity) | Fingerprints are public; they can go in the repo. |
+| Environment variables | — | None new expected (T1 confirms). |
+| Migrations | — | None. |
+| External quota | — | None: the app calls the same API as the web. |
+| Licences | — | Bubblewrap and android-browser-helper are Apache-2.0. Icons and screenshots are Fungus's own; map screenshots must keep the base map's attribution visible. |
+| Closed test window | Marcos and testers | 14 days in a row, then Google's review (reported as usually up to 7 days). Start it by spring 2027 at the latest to be on production well before the season. |
+
+---
+
+## Sources (checked 2026-12-09)
+
+- Bubblewrap `TwaManifest.ts` and template `build.gradle` (GoogleChromeLabs/bubblewrap, `main`): display modes `standalone`, `minimal-ui`, `fullscreen`, `fullscreen-sticky`; `themeColor`, `themeColorDark`, `navigationColor`, `navigationColorDark`; `targetSdkVersion 36`.
+- Bubblewrap issues #51 (dark mode in a TWA) and #429 (dynamic `theme_color`): the page's `theme-color` in a TWA is not documented clearly, hence T1.
+- The 12 testers / 14 days rule for personal accounts created after 2023-11-13: Play Console Help and developer write-ups of 2026 (e.g. dev.to «Google Play's closed test rule: 12 testers, 14 days, no gaps»). Check the Play Console's own text when the account is created.
+- App Store guidelines 4.2 and 4.8 for web wrappers: Apple's App Review Guidelines; summaries in MobiLoud's «App Store Review Guidelines 2026: Will Apple Approve Your Webview App?».
