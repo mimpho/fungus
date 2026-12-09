@@ -86,8 +86,8 @@
   --ground-200: #c3bbaa;
   --ground-300: #aa9f89;
   --ground-400: #91846a;
-  --ground-500: #796a4b;   /* anchor: the point's sheet and the saved corner */
-  --ground-600: #645639;   /* today: the button on the saved corner */
+  --ground-500: #796a4b;   /* anchor: the point's sheet and the saved corner until 2026-12-09; light still mixes it into its sheet */
+  --ground-600: #695a3c;   /* L 47.5, a little lighter than the even step (#645639, L 45.9) so the ground stands apart from the olive sheet (olive-600, L 43.6) beside it. Dark: the point's sheet and the saved corner; light: the button on the saved corner */
   --ground-700: #4a4029;
   --ground-800: #352c1a;
   --ground-900: #201a0b;
@@ -255,7 +255,7 @@
      zoom, search), olive for the active species' sheet and the zone's filters, ground for the point's sheet and the saved corner */
   --surface-stone:        var(--stone-800);   /* was stone-700 until 2026-12-09: the whole dark theme went a step down */
   --surface-olive:        var(--olive-600);
-  --surface-ground:       var(--ground-500);
+  --surface-ground:       var(--ground-600);   /* was ground-500 until 2026-12-09: too light on the darker page (cream 4.8:1 → 6.0:1) */
   --map-surface:          var(--surface-stone);
   --nav-active:           var(--color-bar);   /* dark: the same olive as every active state; light has its own darker olive for 4.5:1 with white */
   --switch-on:            var(--color-coffee-light);
@@ -284,7 +284,7 @@
   --btn-round:            rgb(0 0 0 / 8%);    /* the round ‹ › arrows: a lighter veil than the secondary button; the same in both themes */
   --btn-round-hover:      rgb(0 0 0 / 14%);
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the ground (khaki) surface, opaque */
-  --surface-featured-action: var(--ground-600);   /* the button on it */
+  --surface-featured-action: var(--ground-700);   /* the button on it: a step below its card (was ground-600, with the card on 500) */
   --shadow-float:         0 4px 16px rgba(0, 0, 0, 0.45);   /* floating controls: search, buttons, rail, zoom, panels */
   --shadow-bottom:        0 -4px 16px rgba(0, 0, 0, 0.15);  /* bars and sheets attached to the bottom edge */
 
@@ -455,7 +455,7 @@
   --count-badge-bg:       var(--color-coffee-light);   /* #8b6030 */
   --count-badge-text:     #ffffff;                     /* 5.3:1 on #8b6030 */
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the earth, as in dark */
-  --surface-featured-action: var(--ground-600);   /* its button: the darker earth, as in dark */
+  --surface-featured-action: var(--ground-600);   /* its button: the darker earth (dark uses ground-700 since its card went to 600) */
   --surface-olive:        color-mix(in srgb, var(--color-bar) 38%, var(--map-surface));   /* the zone's filters and the species' sheet: the green at 38 % over the cream, opaque */
   --surface-ground:       color-mix(in srgb, var(--ground-500) 38%, var(--map-surface));   /* the point's sheet: the earth at 38 % over the cream, opaque; the species' sheet does the same with the green (TINT) */
   --btn-card:             var(--nav-active);   /* light keeps the olive button with white text */
