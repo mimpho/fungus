@@ -11,6 +11,8 @@ Decisions made during active development, with their reasoning. Complements CLAU
 **Claude's recommendation that was not taken:** the violet star (the violet matches no other kind and a star reads as «featured»); Marcos chose the heart. It can be mistaken for «favourite», which the map does not use for corners.
 Plan: `memory/observatory-zones-of-interest-plan.md` (T1–T8 cut 1, then cut 2).
 
+**Downgrade of migration 030 (Marcos, 2026-12-10):** public rows become the private rows of the first administrator (lowest id) with kind `unspecified`, `is_public` false, before the columns and checks go; with no administrator it refuses with a clear message instead of deleting rows or leaving them without an owner. **Detail added in T1 (Claude):** it refuses only when a public row exists (a database with none goes down without an administrator), and also when the first administrator already has a corner at the same coordinates (the unique place would fail). **Discarded:** deleting the public rows (loses data); owner left null (the old column is `NOT NULL`).
+
 ---
 
 ## Own labels on a corner: a comparison key, a tag shape and a veil by theme (2026-12-04, `feat/corner-field-data`, T8)
