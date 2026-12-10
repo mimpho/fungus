@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: migration 030 and the model, `feat/zones-of-interest-migration` (2026-12-10, T1 of `epic/observatory-zones-of-interest`)
+
+- **Added, migration 030:** `saved_points` can hold a public zone. The kind's check admits `point_of_interest`; `is_public` (default false: every existing corner stays private); `source_point_id` (the zone a private copy comes from, `ON DELETE SET NULL`); `user_id` is nullable and its foreign key goes to `ON DELETE SET NULL`; checks «public only if `point_of_interest`» and «private always has an owner»; a partial index on `(lat, lon) WHERE is_public`.
+- **Downgrade:** public rows become the first administrator's private corners (kind `unspecified`) and the new columns and checks go. It refuses, with a message and nothing changed, if a public row exists and there is no administrator, or if the first administrator already has a corner at the same place.
+- **Changed:** `KINDS` has the fifth kind; the model, the store and the API's corner answer carry `is_public` and `source_point_id`. Create and update do not accept them yet (permissions are T2).
+- **Known, until T2 (epic branch only):** deleting an account with private corners fails on the owner check; any user can set the new kind on a private corner.
+- **Tests:** `test_saved_points.py` updated; new `tests/integration/test_zones_of_interest_migration.py` (16 tests against a real Postgres, scratch databases, local server only).
+
 ### The nightly jobs no longer run Render out of memory, `fix/nightly-memory` (2026-12-10)
 
 - **Fixed:** the Open-Meteo connector opened an HTTP client per request, and on Render's Python 3.14.3 each one left its TLS certificates in memory for a long time; the cell refresh (850 requests) went over the 512 MB and Render killed the instance (2026-12-10, 01:14 UTC). It now shares one client. In a test of a whole refresh, 42 → 251 MB before and 41 → 71 MB now.

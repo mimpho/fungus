@@ -143,6 +143,10 @@ class SavedPointOut(BaseModel):
     notes: str | None
     kind: str
     elevation_m: float | None
+    is_public: bool = Field(False, description="A zone of interest, seen by every signed-in user")
+    source_point_id: int | None = Field(
+        None, description="The public zone this corner was copied from, if any"
+    )
     species_ids: list[str] = Field(description="Tagged on the corner itself (what a change writes)")
     labels: list[str] = Field([], description="The user's own labels, in the order given")
     all_species_ids: list[str] = Field(
@@ -159,7 +163,8 @@ class SavedPointOut(BaseModel):
 def to_out(r: SavedPointRecord) -> SavedPointOut:
     return SavedPointOut(
         id=r.id, lat=r.lat, lon=r.lon, name=r.name, notes=r.notes, kind=r.kind,
-        elevation_m=r.elevation_m, species_ids=list(r.species_ids), labels=list(r.labels),
+        elevation_m=r.elevation_m, is_public=r.is_public, source_point_id=r.source_point_id,
+        species_ids=list(r.species_ids), labels=list(r.labels),
         all_species_ids=all_species_ids(r), photo_count=r.photo_count,
         has_header=r.has_header, created_at=r.created_at, updated_at=r.updated_at,
     )

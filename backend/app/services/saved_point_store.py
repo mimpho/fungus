@@ -17,8 +17,8 @@ from app.models.species import Species
 from app.services.saved_points import DuplicatePoint, SavedPointRecord, label_key
 
 _FIELDS = (
-    "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "id", "created_at",
-    "updated_at",
+    "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "is_public",
+    "source_point_id", "id", "created_at", "updated_at",
 )
 
 

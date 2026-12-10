@@ -1,6 +1,6 @@
 # Plan — Zones of interest (`epic/observatory-zones-of-interest`)
 
-> Technical plan of `memory/observatory-zones-of-interest-prd.md`. Written 2026-12-10 after Marcos accepted the PRD's proposals and added the «point of interest» kind. Not started: no migration, no code.
+> Technical plan of `memory/observatory-zones-of-interest-prd.md`. Written 2026-12-10 after Marcos accepted the PRD's proposals and added the «point of interest» kind. T1 built (see «As built — T1»).
 > Two cuts, one small PR into the epic branch per task (as `observatory-meteo`), the epic into `main` with a merge commit. **Next free migration: 030.**
 
 ## What was decided (2026-12-10, Marcos)
@@ -23,7 +23,7 @@
 
 | # | Task | State |
 |---|---|---|
-| T1 | Migration 030, model, schemas, store (`is_public`, `source_point_id`, nullable owner), the kind admitted, tests of the constraints and of the downgrade | Pending |
+| T1 | Migration 030, model, schemas, store (`is_public`, `source_point_id`, nullable owner), the kind admitted, tests of the constraints and of the downgrade | Done (`feat/zones-of-interest-migration`; see «As built — T1») |
 | T2 | Permissions and privacy: only the administrator creates or edits public rows; public rows out of every personal query; the kind rule (leaving the kind makes it private); account deletion keeps public rows; public rows out of the per-user caps; tests with two accounts | Pending |
 | T3 | `GET /saved-points/interest?bbox`, `fetchPointsOfInterest`, tests | Pending |
 | T4 | Front: the kind `point_of_interest` (heart pin, label, selector only for the administrator), the Private / Public switch with its notice, the button «Guardar zona de interés», the confirmation when unpublishing, the draft look of a private one | Pending |
@@ -50,3 +50,11 @@ Order: T1 → T2 → T3; T4 after T2; T5 after T3 and T4; T6 after T5; T7 once T
 ## Checks after the deploy
 
 A normal user does not see other users' private corners nor a private point of interest, and cannot create, edit or delete a public one (two accounts); an administrator's private point of interest is invisible to everyone else until published; the pins on phone and desktop; the heart readable on the three base maps; ES / CA / EN, light and dark.
+
+## As built — T1 (migration 030 and the model)
+
+- **Migration** `backend/migrations/versions/030_zones_of_interest.py`, as in «Stack decisions»: the kind's check admits `point_of_interest`; `is_public` (default false, so every existing row stays private); `source_point_id` (`fk_saved_points_source_point_id`, `SET NULL`); `user_id` nullable with its foreign key on `SET NULL`; checks `ck_saved_points_public_kind` and `ck_saved_points_owner`; partial index `ix_saved_points_public_lat_lon`. `saved_points` already had row level security; no new policy.
+- **Downgrade:** public rows become the private rows of the first administrator (`users.role = 'admin'`, lowest id) with kind `unspecified`; private `point_of_interest` drafts keep their owner and go to `unspecified`; then index, checks and columns go and the old foreign key (`CASCADE`) and kind check come back. **It refuses, with a message and nothing changed,** when a public row exists and there is no administrator, or when the first administrator already has a corner at the same coordinates (one user cannot hold two at one place). With no public row it needs no administrator: refusing there would block going down on any database without one.
+- **Code:** `KINDS` has the fifth kind and `PUBLIC_KIND`; the model, `SavedPointRecord`, the store's fields and `SavedPointOut` carry `is_public` and `source_point_id`. The create and update schemas do **not** accept `is_public` or `source_point_id` yet (T2).
+- **Tests:** unit (`test_saved_points.py`: model, checks, index, migration shape) and, new, `backend/tests/integration/test_zones_of_interest_migration.py` (16 tests against a real Postgres: the rejected and valid combinations, the private default, existing rows staying private, `SET NULL` on owner and source, the downgrade and its two refusals, going up again). Each test clones a scratch database from a template at 029 and drops it; the module skips on a non-local `DATABASE_URL`. CI's integration job now runs it.
+- **For T2:** the unique `(user_id, lat, lon)` does not stop two ownerless public rows at the same coordinates (nulls differ), so duplicates among zones are checked in code; and account deletion must delete the user's private rows first (today it would hit `ck_saved_points_owner`).

@@ -50,13 +50,15 @@ class SavedPointLimitExceeded(Exception):
 
 @dataclass(frozen=True)
 class SavedPointRecord:
-    user_id: int
+    user_id: int | None  # None only on a public row whose owner deleted their account
     lat: float
     lon: float
     name: str
     notes: str | None = None
     kind: str = DEFAULT_KIND
     elevation_m: float | None = None
+    is_public: bool = False  # a zone of interest, seen by every signed-in user (migration 030)
+    source_point_id: int | None = None  # the public zone this private row was copied from
     # Species the user tagged on the corner itself (what a change writes) ...
     species_ids: tuple[str, ...] = ()
     # The user's own labels, as written (their comparison keys are the store's business)
