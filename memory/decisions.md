@@ -4,6 +4,12 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Express epics: tasks straight on the epic branch (2026-12-10, Marcos)
+
+**Decision:** for an epic where only Marcos writes code, each task is one commit pushed directly to `epic/<name>` (plan line `Mode: express`), with Claude running the whole local suite first and asking «¿Integro?» once per task. First one: `epic/observatory-zones-of-interest`, from T2 (T1 went by PR #259). **Why:** a task PR into an epic is reviewed by nobody and only costs the wait and the pipelines. **Cost accepted:** no gate before a task lands (the local run replaces it; the epic's PR into `main` is the real one) and a task is undone by `git revert`. **Discarded:** keeping task PRs with auto-merge (still waits for the pipelines); dropping `epic/**` from the push trigger of `ci.yml` (left open: each push still runs CI, blocking nothing). **Applies to** an epic only once its branch holds this rule (a merge of `main` into the epic, Marcos's).
+
+---
+
 ## Zones of interest: a «Punto de interés» kind (red heart) next to the Private / Public switch (2026-12-10, `epic/observatory-zones-of-interest`)
 
 **Decision (Marcos, with the PRD's proposals for Q2–Q5, Q7, Q8 and Q10 accepted):** a new corner kind, `point_of_interest`, joins sin tipo, sitio de setas, prospección and aparcamiento. Only the administrator sees it in the kind selector; a normal user never has it, and the private copy of a zone («Añadir como rincón») takes the kind «sin tipo». Its pin is a **red heart** (`#c24a63`, cream outline and heart), chosen among five (violet star, violet mountain, green with a gold border, red heart, violet compass). **The Private / Public switch stays**: saving a point and making it visible to everyone are different acts, so the administrator can keep a point of interest as a private draft (drawn dimmed, for them only) and publish it when ready. The two are tied by a rule: a row is public only with that kind, and changing the kind makes it private (the server enforces it; the form warns first). A public row has no owner and survives the deletion of any account.
