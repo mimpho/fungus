@@ -347,8 +347,10 @@ class TestLimit:
 # ── Kind ──────────────────────────────────────────────────────────────────────
 
 class TestKind:
-    def test_the_four_kinds_and_the_default(self):
-        assert KINDS == ("unspecified", "mushroom_site", "prospect", "parking")
+    def test_the_five_kinds_and_the_default(self):
+        assert KINDS == (
+            "unspecified", "mushroom_site", "prospect", "parking", "point_of_interest"
+        )
 
     async def test_a_corner_is_unspecified_unless_the_user_says_otherwise(self, env):
         assert (await _save(env)).json()["kind"] == "unspecified"
@@ -780,9 +782,36 @@ def _migration():
 
 
 class TestModel:
-    def test_it_belongs_to_a_user_and_follows_its_deletion(self):
+    def test_it_belongs_to_a_user_and_loses_the_owner_when_the_user_is_deleted(self):
         fk = next(iter(SavedPoint.__table__.c.user_id.foreign_keys))
-        assert fk.column.table.name == "users" and fk.ondelete == "CASCADE"
+        assert fk.column.table.name == "users" and fk.ondelete == "SET NULL"
+        assert SavedPoint.__table__.c.user_id.nullable
+
+    def test_a_row_is_private_by_default_and_remembers_the_zone_it_was_copied_from(self):
+        table = SavedPoint.__table__
+        assert not table.c.is_public.nullable
+        assert str(table.c.is_public.server_default.arg) == "false"
+        fk = next(iter(table.c.source_point_id.foreign_keys))
+        assert fk.column.table.name == "saved_points" and fk.ondelete == "SET NULL"
+        assert table.c.source_point_id.nullable
+
+    def test_the_checks_tie_public_to_the_kind_and_private_to_an_owner(self):
+        checks = {
+            k.name: str(k.sqltext)
+            for k in SavedPoint.__table__.constraints
+            if k.__class__.__name__ == "CheckConstraint"
+        }
+        assert checks["ck_saved_points_public_kind"] == (
+            "NOT is_public OR kind = 'point_of_interest'"
+        )
+        assert checks["ck_saved_points_owner"] == "is_public OR user_id IS NOT NULL"
+
+    def test_a_partial_index_serves_the_query_by_area(self):
+        index = next(
+            i for i in SavedPoint.__table__.indexes if i.name == "ix_saved_points_public_lat_lon"
+        )
+        assert [c.name for c in index.columns] == ["lat", "lon"]
+        assert str(index.dialect_options["postgresql"]["where"]) == "is_public"
 
     def test_one_point_per_user_and_place(self):
         uniques = [
@@ -795,12 +824,12 @@ class TestModel:
     def test_only_what_the_user_writes_the_coordinates_and_the_elevation_are_stored(self):
         names = {c.name for c in SavedPoint.__table__.columns}
         assert names == {
-            "id", "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "created_at",
-            "updated_at",
+            "id", "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "is_public",
+            "source_point_id", "created_at", "updated_at",
         }
         assert not names & DROPPED
 
-    def test_the_kind_is_closed_to_the_four_values_and_defaults_to_unspecified(self):
+    def test_the_kind_is_closed_to_the_five_values_and_defaults_to_unspecified(self):
         kind = SavedPoint.__table__.c.kind
         assert not kind.nullable and kind.server_default.arg == "unspecified"
         checks = [str(k.sqltext) for k in SavedPoint.__table__.constraints
@@ -842,7 +871,7 @@ class TestModel:
     def test_the_migration_follows_019_enables_rls_and_drops_the_provenance(self):
         module = _migration()
         assert (module.revision, module.down_revision) == ("020", "019")
-        assert tuple(module.KINDS) == KINDS
+        assert tuple(module.KINDS) == KINDS[:4]  # the fifth came with migration 030
         assert {name for name, _ in module.DROPPED} == DROPPED
         text = MIGRATION.read_text()
         assert "ENABLE ROW LEVEL SECURITY" in text
@@ -867,6 +896,16 @@ class TestModel:
         text = path.read_text()
         assert '"saved_point_labels"' in text and "ENABLE ROW LEVEL SECURITY" in text
         assert len(list(VERSIONS.glob("028_*.py"))) == 1
+
+    def test_migration_030_follows_029_adds_the_fifth_kind_and_keeps_rls(self):
+        path = VERSIONS / "030_zones_of_interest.py"
+        spec = importlib.util.spec_from_file_location("m_030", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert (module.revision, module.down_revision) == ("030", "029")
+        assert tuple(module.KINDS_AFTER) == KINDS and tuple(module.KINDS_BEFORE) == KINDS[:4]
+        assert "ENABLE ROW LEVEL SECURITY" in path.read_text()
+        assert len(list(VERSIONS.glob("030_*.py"))) == 1
 
     def test_the_migration_is_the_next_after_019_and_nothing_else_claims_020(self):
         revisions = {p.name[:3] for p in VERSIONS.glob("0*.py")}

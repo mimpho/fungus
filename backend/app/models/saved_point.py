@@ -30,8 +30,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
 # What the corner is, chosen by the user (never computed). The first one is the default.
-KINDS = ("unspecified", "mushroom_site", "prospect", "parking")
+KINDS = ("unspecified", "mushroom_site", "prospect", "parking", "point_of_interest")
 DEFAULT_KIND = KINDS[0]
+# The only kind a public row can have (a zone of interest, migration 030)
+PUBLIC_KIND = "point_of_interest"
 
 
 class SavedPoint(Base):
@@ -39,14 +41,29 @@ class SavedPoint(Base):
     __table_args__ = (
         UniqueConstraint("user_id", "lat", "lon", name="uq_saved_points_user_place"),
         Index("ix_saved_points_user_id_created_at", "user_id", "created_at"),
+        Index("ix_saved_points_public_lat_lon", "lat", "lon", postgresql_where=text("is_public")),
         CheckConstraint(
             "kind IN (" + ", ".join(f"'{k}'" for k in KINDS) + ")", name="ck_saved_points_kind"
         ),
+        # A row is public only if it is a zone of interest; a private row always has an owner
+        CheckConstraint(
+            f"NOT is_public OR kind = '{PUBLIC_KIND}'", name="ck_saved_points_public_kind"
+        ),
+        CheckConstraint("is_public OR user_id IS NOT NULL", name="ck_saved_points_owner"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    # Null only on a public row whose owner deleted their account
+    user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    # Seen by every signed-in user (a zone of interest); private by default
+    is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    # The public zone this private row was copied from
+    source_point_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("saved_points.id", ondelete="SET NULL", name="fk_saved_points_source_point_id"),
+        nullable=True,
     )
     # Rounded to 5 decimals (~1 m) before saving.
     lat: Mapped[float] = mapped_column(Float, nullable=False)
