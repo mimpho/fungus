@@ -42,6 +42,12 @@ Order proposed: **~~F1~~ → ~~F2~~ → (F3) → ~~F4~~ → F5 → F6 → F7 →
 - **Gate read (2026-12-09, Render's log): it grows.** 233 MB after the 23:42 deploy, 463 MB at 01:04 after an hour and a half of use; at 01:13 the instance was restarted (health check over 5 s) during the 01:10 cell refresh. F3 goes ahead, (a) first.
 - **Build, in this order:** (a) Marcos sets `MALLOC_ARENA_MAX=2` in Render (no code); (b) if still growing, `malloc_trim(0)` through `ctypes` after each scoring (Linux only, guarded).
 - **Done when:** `rss_mb` after 24 h of normal use stays within ~30 MB of a clean start.
+- **(a) was not enough (night of 2026-12-10):** out of memory at 01:14:40 UTC, during the cell refresh.
+- **As built (`fix/nightly-memory`, 2026-12-10).** The cause turned out to be the Open-Meteo connector, not the scoring: a new `httpx.AsyncClient` per request on Python 3.14.3 (`gotchas.md`). A whole refresh (424 cells, real connector, local HTTPS server, Linux, Python 3.14.3): 42 → 251 MB on `main`, 41 → 71 MB on the branch.
+  1. One shared HTTP client per timeout (`open_meteo._client`), closed on shutdown.
+  2. (b) `memory.release()` (`malloc_trim(0)`, Linux with glibc only, in a worker thread) after each nightly job, each scored layer (`layer_cache.compute_once`) and each species' curve computed when asked.
+  3. `memory.job(name)` logs one `Job memory: <job> before -> after MB, … once released` line for the ingest, the weather refresh, the cell refresh (also at start-up), the day series and the warm-up.
+  4. Safety net: in production, above `cell_refresh_restart_above_mb` (400) right before the night's cell refresh, the process stops itself (SIGTERM) and the start-up recovery runs the refresh. To be removed once a night shows it is not needed.
 
 ### F4 — numpy engine (the keystone)
 
