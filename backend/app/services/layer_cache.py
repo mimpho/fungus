@@ -12,6 +12,8 @@ import weakref
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Hashable
 
+from app.services import memory
+
 MAX_ENTRIES = 64  # a day slider of ~40 positions per species fills 24 at once
 
 
@@ -76,4 +78,6 @@ async def compute_once(key: Hashable, request, compute: Callable[[], Awaitable[d
             return hit
         if request is not None and await request.is_disconnected():
             raise Abandoned
-        return answers.put(key, await compute())
+        answer = answers.put(key, await compute())
+        await memory.release()  # what the computation used, before the next one takes its turn
+        return answer

@@ -25,7 +25,7 @@ from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.species import Species
-from app.services import layer_answer_path, layer_cache
+from app.services import layer_answer_path, layer_cache, memory
 from app.services.cell_store import SqlCellStore
 from app.services.day_series import EXCELLENT_SERIES, served_daily, species_daily
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
@@ -407,6 +407,7 @@ async def weeks(
         if (cached := layer_cache.answers.get(key)) is not None:
             return cached
         daily = await species_daily(store, today, record, engine=settings.scoring_engine)
+        await memory.release()
         return layer_cache.answers.put(
             key, {"layer": layer, "series": record.id, **weeks_answer(daily, today, mean)}
         )
