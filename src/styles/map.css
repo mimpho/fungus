@@ -137,6 +137,13 @@
 /* On the card the arrow is the theme's own ink, not white: translucent cream in dark, translucent dark ink in light */
 .cta-big--card .cta-big__arrow { background: rgba(var(--color-cream-rgb), 0.15); }
 .cta-big--card .cta-big__arrow svg { stroke: var(--color-cream); }
+/* With no illustration: the text starts where the padding does */
+.cta-big--plain { padding-left: 18px; }
+/* The main one of two buttons side by side: the primary olive (the active tab, chip and primary buttons) */
+.cta-big--olive { background: var(--color-bar); }
+/* A button that does not move: its only scene is there from the start, and the text and the arrow with it */
+.cta-big--still .cta-big__scene, .cta-big--still .cta-big__title, .cta-big--still .cta-big__sub, .cta-big--still .cta-big__arrow { animation: none; }
+.cta-big--still .cta-big__scene--0 { opacity: 1; }
 .cta-big:focus-visible { box-shadow: 0 0 0 2px rgba(var(--map-ink-rgb), 0.6); }
 .cta-big:disabled { opacity: 0.6; cursor: default; }
 .cta-big__ill { position: absolute; left: 13px; top: 50%; width: 80px; height: 80px; overflow: visible; transform: translateY(-52%) rotate(-7deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }

@@ -200,9 +200,9 @@ function PointCard({ label, folded, onUnfold, children }) {
  * (see PointRain) takes its place while Lluvia is drawn, `temperatureValue` (see PointTemperature) while Temp. is
  * and `windValue` (see PointWind) while Viento is. `folded`: the page folds it (another card or sheet is unfolded);
  * `slim` (short landscape): folded, one line, to fit with the species' folded bar.
- * `saved` is the user's corners: if this point is one, its pin, name, species and notes show where «Guardar rincón» would be, right above «Observar zona».
+ * `onOpenList(label)`: opens «Mis rincones» (from the corner's dialog, which closes first). `saved` is the user's corners: if this point is one, its pin, name, species and notes show where «Guardar rincón» would be, right above «Observar zona».
  */
-export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange, sample = null }) {
+export function PointPanel({ point, saved, onObserve, onClose, layerValue, elevationM, layerSpeciesName = null, layerLoading = false, rainValue = null, temperatureValue = null, windValue = null, sheet = false, folded = false, slim = false, mini = false, onExpand, onSheetHeight, onFoldedChange, onOpenList = null, sample = null }) {
   const { t } = useApp()
   // `sample`: an answer already in hand (the design-system page shows this panel with example data and asks the server nothing)
   const [state, setState] = useState(sample ? { status: 'ready', data: sample, error: null } : { status: 'loading', data: null, error: null })
@@ -340,7 +340,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         {corner ? (
           <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
             {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
-            <CornerBrief corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
+            <CornerBrief compact corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
           </section>
         ) : (
           <button
@@ -355,7 +355,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
-      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={() => setMode(m => (m === 'edit' ? 'view' : 'idle'))} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) } }} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />
+      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={() => setMode(m => (m === 'edit' ? 'view' : 'idle'))} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) }, onOpenList: onOpenList && (label => { setMode('idle'); onOpenList(label) }) }} point={point} saved={saved} suggestedName={d?.toponym?.name ?? d?.toponym?.label} />
     </>
   )
 

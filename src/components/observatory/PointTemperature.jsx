@@ -1,5 +1,6 @@
 import { useApp } from '../../contexts/AppContext'
 import { formatDay } from '../../lib/thermometer'
+import { InfoTip } from './InfoTip'
 
 // Whole degrees, with the minus sign and never «-0»
 const degrees = celsius => {
@@ -11,7 +12,7 @@ const degrees = celsius => {
 function End({ short, long, value }) {
   return (
     <span className="flex items-baseline gap-1.5">
-      <span aria-hidden="true" className="w-[32px] text-xs text-cream/80">{short}</span>
+      <span aria-hidden="true" className="text-xs text-cream/80">{short}</span>
       <span className="sr-only">{long}: </span>
       <span className="text-[15px] font-semibold text-cream tabular-nums">{degrees(value)}</span>
     </span>
@@ -40,26 +41,30 @@ export function PointTemperature({ value }) {
           ))}
         </p>
       ) : (
-        <div className="h-10 flex items-center gap-4">
+        <div className="h-10 flex items-center gap-3">
           {figures && (
             <>
-              <p className="h-10 flex flex-col justify-between leading-[19px] whitespace-nowrap">
-                <End short={t.obsPointTempMin} long={t.obsChMin} value={figures.tmin} />
-                <End short={t.obsPointTempMax} long={t.obsChMax} value={figures.tmax} />
-              </p>
-              <p className="font-display font-bold text-[40px] leading-10 text-cream whitespace-nowrap">
+              <p className="font-display font-bold text-[32px] leading-10 text-cream whitespace-nowrap">
                 <span className="sr-only">{t.obsChAvg}: </span>≈ {degrees(figures.tavg)}
               </p>
+              <div className="flex min-w-0 flex-col justify-center text-xs leading-[18px] text-cream/80">
+                <p className="flex items-baseline gap-2.5 whitespace-nowrap">
+                  <End short={t.obsPointTempMin} long={t.obsChMin} value={figures.tmin} />
+                  <End short={t.obsPointTempMax} long={t.obsChMax} value={figures.tmax} />
+                </p>
+                {ready && value.date && (
+                  <p>
+                    {formatDay(value.date, lang)}
+                    {value.forecast && <span className="ml-1.5 inline-block rounded-full bg-coffee-light/20 px-2 text-[11px] font-semibold leading-4 text-cream">{value.forecast === 'day' ? t.obsLayForecast : t.obsMeteoRainIncludesForecast}</span>}
+                  </p>
+                )}
+              </div>
+              {value.estimated && <InfoTip label={t.obsPointLayerInfo} block>{t.obsPointRainEstimated}</InfoTip>}
             </>
           )}
           {ready && !figures && <p className="text-sm text-cream/80">{t.obsPointTempNone}</p>}
         </div>
       )}
-      <p className="mt-1 min-h-[34px] text-xs leading-[17px] text-cream/80">
-        {ready && value.date && formatDay(value.date, lang)}
-        {ready && value.date && value.forecast && <span className="ml-1.5 inline-block rounded-full bg-coffee-light/20 px-2 text-[11px] font-semibold text-cream">{value.forecast === 'day' ? t.obsLayForecast : t.obsMeteoRainIncludesForecast}</span>}
-        {figures && value.estimated && <span className="block">{t.obsPointRainEstimated}</span>}
-      </p>
     </div>
   )
 }
