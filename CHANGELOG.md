@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### A template, typed notes and stickers for the corner's description, `feat/corner-template-callouts` (2026-12-10)
+
+- **Added, typed notes:** a quote whose first line is `[!CONSEJO]`, `[!AVISO]` or `[!PELIGRO]` (GitHub's `TIP`, `WARNING`, `DANGER` also work) is drawn as a note with its icon, title and colour (green, amber, red; `--positive-rgb` and `--danger-rgb` join `--warning-rgb` in `tokens.css`). Three buttons in the editor's bar write them (`callout` in `src/lib/markdownEdit.js`, `parseCallout` in `markdownSafe.js`). A plain quote looks as before.
+- **Added, template:** a «Insertar plantilla de rincón» button writes at the cursor the sections to fill in (how to get there, the route with its table, when to go, with children, which mushrooms, where to eat, precautions) with a summary tip, a warning and a danger note. Texts in ES/CA/EN (`obsMdTemplateBody`).
+- **Added, stickers:** 19 small static illustrations (4 are the existing icons: map, compass, mountain, caution; 15 are new SVG drawings in `Stickers.jsx`: route, elevation, the four seasons, children, mushroom with lens, bus, parking, water, backpack, where to eat, permits, traffic light). Written `![](sticker:<id>)`, with a closed list of ids in `src/lib/cornerStickers.js`; anything else is still dropped. A picker (`StickerPicker.jsx`) inserts one at the cursor (`insertInline`); the template uses them in its titles.
+- **Changed:** the description's spacing is wider (titles 36 px above and 12 below, lists, notes, photos and rules breathe), also in the map's small panel.
+- **Docs:** `memory/corner-model-pirineo-draft.md` (a model corner of Artiga de Lin, figures still to verify), and the plan of `epic/observatory-zones-of-interest` with its PRD answers (a «Punto de interés» kind with a red heart pin next to the Private / Public switch; `decisions.md`, 2026-12-10). Nothing of the epic is built.
+- **Tests:** `markdownEdit`, `markdownSafe` and `Markdown` (typed notes, stickers, hostile sources). Not seen by Claude: the light theme, the editor's bar on a phone and the whole editor in the browser (it needs a session).
+
 ### The plan of the Google Play app, `docs/android-twa-plan` (2026-12-10)
 
 - **Added:** `memory/android-twa-plan.md`, the technical plan of the Trusted Web Activity (tasks T0–T10 in four stages, risks, questions left), with the own domain as T0. The PRD records Q8, Q9, Q10 and Q13.

@@ -110,6 +110,8 @@
   --earth-rgb:          139, 111, 71;    /* #8b6f47, the dark theme's --color-coffee: popup button, species' icons, placeholders */
   --green-f-rgb:        74, 124, 89;     /* #4a7c59 = --color-green-f, for translucent fills and borders */
   --warning-rgb:        217, 119, 6;     /* #d97706 = --color-warning */
+  --positive-rgb:       5, 150, 105;     /* #059669 = --color-positive: the «Consejo» note */
+  --danger-rgb:         220, 38, 38;     /* #dc2626 = --color-danger: the «Peligro» note */
   --sand-rgb:           217, 205, 161;   /* #d9cda1, the dark theme's --color-muted, fixed */
   --ink-warm-rgb:       244, 235, 225;   /* #f4ebe1, the older warm cream: placeholder text */
   --select-option-bg:   #30372a;         /* the options of the admin gallery's selects */

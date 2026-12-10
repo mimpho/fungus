@@ -2,9 +2,11 @@
 
 > Product Requirements Document. Written before the first feature branch.
 > Once all Open questions are resolved and DoD is written, development can start.
-> Last updated: 2026-11-12
+> Last updated: 2026-12-10
 >
-> Status: **order and two decisions approved by Marcos on 2026-11-12 (pins; cut in two); the rest of the open questions are pending.** Item 3 of `memory/pending.md`. Its entry point is the **Zonas** tab of `epic/observatory-navigation` (merged, v7.4.0), whose row «Zonas de interés» is inert with «Pronto».
+> **2026-12-10 (Marcos):** the proposals of Q2–Q5, Q7, Q8 and Q10 are accepted (table below), and a **new kind, «Punto de interés»** (`point_of_interest`), is added to the corner kinds: only the administrator sees it, and its pin is a red heart. **The Private / Public switch stays**, so the administrator can keep a point of interest as a private draft and publish it later; a row is public only with that kind. Technical plan: [`observatory-zones-of-interest-plan.md`](observatory-zones-of-interest-plan.md). The text below keeps the 2026-11-12 wording where nothing changed.
+>
+> Status: **order and two decisions approved by Marcos on 2026-11-12 (pins; cut in two); the open questions are answered below except Q6 and Q9.** Item 3 of `memory/pending.md`. Its entry point is the **Zonas** tab of `epic/observatory-navigation` (merged, v7.4.0), whose row «Zonas de interés» is inert with «Pronto».
 > **Replaces** sections 6.2 (own table `points_of_interest`) and 6.3 (API) of the draft PRD «El Observatorio como página principal» kept in the Fungus Project (not in the repo). It keeps 6.1 (a short curated list, 10–15 places) and 6.4 (every place inside the cells already loaded).
 > Related: [`observatory-species-filter-prd.md`](observatory-species-filter-prd.md) (defines the species filter; this PRD applies it to the zones of interest).
 > Order in the roadmap (decided 2026-11-12): species filter → rain (`epic/observatory-meteo`) → zones of interest.
@@ -135,15 +137,17 @@ With no species, all of them are shown.
 | # | Question | Owner | Answer |
 |---|---|---|---|
 | 1 | **A single table with a visibility field, or an own table?** | Marcos | ✅ **One table with a visibility field** (2026-11-12): it avoids divergences with the corners. |
-| 2 | **Account deletion of the administrator.** The public zones should not disappear. | Marcos | ⬜ Pending. Proposal: deletion removes only private rows; public ones become owned by the system (owner null). There is only one administrator account, but it has to be defined. |
-| 3 | **Threshold and presentation of the species filter** (dim, sort, hide). | Marcos | ⬜ «Fine-tune when building». Proposal: dim and sort; hide only with a configurable threshold. |
-| 4 | **Can a normal user add a zone of interest as their own corner** (a private copy with name, coordinates and species)? | Marcos | ⬜ Pending. Proposal: yes, one gesture, and the copy remembers which zone it comes from so the pin is not drawn twice. |
-| 5 | **Duplicate pin** if that copy exists. | Marcos | ⬜ Pending. Proposal: the public pin is marked as saved and the corner is not drawn on top. |
-| 6 | **Photos of public zones.** Today the photos of a corner are seen only by its owner (signed URL). | Marcos | ⬜ Pending. Photos by the administrator: **decided**. How others see them is open (a signed URL for any signed-in user) and they must not count in the limits. |
-| 7 | **Name and description in ES / CA / EN?** The base-map PRD foresaw it; corners carry free text in one language. | Marcos | ⬜ Pending. Proposal: a single text field at first; translations, if asked for, as an improvement. |
-| 8 | **Clustering the pins** at low zoom. | Marcos | ⬜ Pending. The corners already use `leaflet.markercluster`; proposal: reuse it. |
-| 9 | **Which 10–15 places**, with their names, coordinates and species. Five are already mentioned: Sercases, La Molina, El Brull, Fageda del Montseny and Puigcerdà. | Marcos | ⬜ Pending (Marcos provides the data). |
-| 10 | **Administration:** is editing from the card and the list enough, or is a separate view needed? | Marcos | ⬜ Pending. Proposal: the list with edit and delete, no new view. |
+| 2 | **Account deletion of the administrator.** The public zones should not disappear. | Marcos | ✅ 2026-12-10: deletion removes only private rows; public ones keep no owner (owner null). |
+| 3 | **Threshold and presentation of the species filter** (dim, sort, hide). | Marcos | ✅ 2026-12-10 (proposal accepted): dim and sort; hide only with a configurable threshold. Cut 2. |
+| 4 | **Can a normal user add a zone of interest as their own corner** (a private copy with name, coordinates and species)? | Marcos | ✅ 2026-12-10: yes, one gesture; the copy takes the kind «sin tipo» (a normal user never has «Punto de interés») and remembers which zone it comes from (`source_point_id`). |
+| 5 | **Duplicate pin** if that copy exists. | Marcos | ✅ 2026-12-10: the public pin is marked as saved and the corner is not drawn on top. |
+| 6 | **Photos of public zones.** Today the photos of a corner are seen only by its owner (signed URL). | Marcos | ⬜ Pending. Photos by the administrator: **decided**. How others see them is open (a signed URL for any signed-in user) and they must not count in the limits. Cut 2. |
+| 7 | **Name and description in ES / CA / EN?** The base-map PRD foresaw it; corners carry free text in one language. | Marcos | ✅ 2026-12-10: a single text field; translations, if asked for, as an improvement. |
+| 8 | **Clustering the pins** at low zoom. | Marcos | ✅ 2026-12-10: reuse `leaflet.markercluster`. Cut 2. |
+| 9 | **Which 10–15 places**, with their names, coordinates and species. Five are already mentioned: Sercases, La Molina, El Brull, Fageda del Montseny and Puigcerdà. | Marcos | ⬜ Pending (Marcos provides the data). The model corner is Artiga de Lin (`memory/corner-model-pirineo-draft.md`, figures to verify). |
+| 10 | **Administration:** is editing from the card and the list enough, or is a separate view needed? | Marcos | ✅ 2026-12-10: the list with edit and delete, no new view. |
+| 11 | **A kind for the public zones.** | Marcos | ✅ 2026-12-10: a new kind «Punto de interés» (`point_of_interest`), visible in the selector only to the administrator, drawn as a **red heart** pin (option D of five; the violet star was Claude's recommendation). A row is public only with this kind; leaving the kind makes it private. |
+| 12 | **Keep the Private / Public switch** now that there is a kind. | Marcos | ✅ 2026-12-10: yes. Having a point saved and having it visible to everyone are different things; a private point of interest is the administrator's draft (drawn dimmed for them only). |
 
 ---
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Markdown } from './Markdown'
 
 vi.mock('../../contexts/AppContext', () => ({
-  useApp: () => ({ t: { obsPhotoOpen: 'Ver foto {n} de {total}' } }),
+  useApp: () => ({ t: { obsPhotoOpen: 'Ver foto {n} de {total}', obsMdCalloutTip: 'Consejo', obsMdCalloutWarning: 'Aviso', obsMdCalloutDanger: 'Peligro' } }),
 }))
 
 const html = (text, props = {}) => renderToStaticMarkup(<Markdown text={text} {...props} />)
@@ -230,5 +230,40 @@ describe('Markdown: the corner\'s own photos', () => {
     expect(out).toContain('<button')
     expect(out).toContain('aria-label="Ver foto 2 de 2"')
     expect(html('![](foto:12)', { photos: PHOTOS })).not.toContain('<button')
+  })
+})
+
+describe('Markdown: typed notes', () => {
+  it.each([['CONSEJO', 'consejo', 'Consejo'], ['AVISO', 'aviso', 'Aviso'], ['PELIGRO', 'peligro', 'Peligro']])('draws [!%s] with its title and no mark', (mark, kind, title) => {
+    const out = html(`> [!${mark}]\n> Lleva **agua**`)
+    expect(out).toContain(`data-callout="${kind}"`)
+    expect(out).toContain(title)
+    expect(out).toContain('<strong')
+    expect(out).not.toContain('[!')
+  })
+
+  it('leaves an ordinary quote as it was', () => {
+    const out = html('> solo una cita')
+    expect(out).toContain('data-testid="corner-note"')
+    expect(out).not.toContain('data-callout')
+  })
+
+  it('keeps a typed note\'s list and does not draw photos in it', () => {
+    const out = html('> [!AVISO]\n>\n> - uno\n> - dos\n>\n> ![](foto:11)', { photos: PHOTOS })
+    expect(out).toContain('<ul')
+    expect(out).not.toContain('data-photo-id="11"')
+  })
+})
+
+describe('Markdown: stickers', () => {
+  it('draws a sticker of the closed list, beside a title', () => {
+    const out = html('## ![](sticker:mapa) Cómo llegar')
+    expect(out).toContain('data-sticker="mapa"')
+    expect(out).toContain('Cómo llegar')
+  })
+  it.each(['![](sticker:nope)', '![](sticker:../x)', '![](https://evil.example/a.png)'])('draws nothing for %s', text => {
+    const out = html(`a ${text} b`)
+    expect(out).not.toContain('data-sticker')
+    expect(out).not.toContain('<img')
   })
 })

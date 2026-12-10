@@ -124,6 +124,19 @@ export function insertBlock({ text, start, end }, block, max = 0) {
   return { text: next, start: at, end: at }
 }
 
+/**
+ * Writes `token` in the line, replacing the selection, with a space after it when what follows is text (so `## ` +
+ * sticker + `Cómo llegar` reads as a title with its picture), and puts the cursor after it.
+ */
+export function insertInline({ text, start, end }, token, max = 0) {
+  const tail = text.slice(end)
+  const gap = tail === '' || /^\s/.test(tail) ? '' : ' '
+  const next = text.slice(0, start) + token + gap + tail
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  const at = start + token.length + gap.length
+  return { text: next, start: at, end: at }
+}
+
 /** `![](foto:12#izq)`; full width has no suffix. */
 export const photoToken = (id, align = 'ancho') => `![](foto:${id}${align === 'ancho' ? '' : `#${align}`})`
 
@@ -164,4 +177,22 @@ export function setImageAlign({ text, start, end }, align, max = 0, id = null) {
   const next = text.slice(0, img.from) + token + text.slice(img.to)
   if (!fits(next, max)) return unchanged({ text, start, end })
   return { text: next, start: img.from, end: img.from + token.length }
+}
+
+/**
+ * A typed note (`> [!AVISO]` and the text on the lines under it, each with its `> `) on lines of its own. The selected
+ * lines become the note's text; with no selection `placeholder` is written and selected so it can be typed over.
+ */
+export function callout({ text, start, end }, kind, placeholder = '', max = 0) {
+  const chosen = text.slice(start, end).trim() || placeholder
+  const body = chosen.split('\n').map(line => `> ${line}`.trimEnd()).join('\n')
+  const block = `> [!${kind.toUpperCase()}]\n${body}`
+  const head = text.slice(0, start)
+  const tail = text.slice(end)
+  const before = head === '' || head.endsWith('\n\n') ? '' : head.endsWith('\n') ? '\n' : '\n\n'
+  const after = tail === '' || tail.startsWith('\n\n') ? '' : tail.startsWith('\n') ? '\n' : '\n\n'
+  const next = head + before + block + after + tail
+  if (!fits(next, max)) return unchanged({ text, start, end })
+  const from = head.length + before.length + `> [!${kind.toUpperCase()}]\n> `.length
+  return { text: next, start: from, end: from + (chosen.includes('\n') ? chosen.length + (chosen.split('\n').length - 1) * 2 : chosen.length) }
 }
