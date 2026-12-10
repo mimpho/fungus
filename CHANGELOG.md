@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: permissions and privacy, on `epic/observatory-zones-of-interest` (2026-12-10, T2, express)
+
+- **Added:** `POST` and `PATCH /observatory/saved-points` accept `is_public`. Only an administrator can create or edit a corner of the kind `point_of_interest` or make one public (403 for anyone else); a public row needs that kind (422); a kind other than that one makes the corner private by itself. Two public zones cannot share a place, whoever wrote them (409; the database's unique key does not see rows without an owner, so it is checked in code).
+- **Added:** an administrator reaches the public zones of anyone through `GET`, `PATCH` and `DELETE /{id}`, to read, edit and delete them. For everyone else a zone is a 404, and the author's own list never holds it.
+- **Changed:** a public row is no one's corner: it is out of the user's list, count, label vocabulary, duplicate check, per-user limit and daily limit.
+- **Fixed (T1's known risk):** deleting an account removes the user's private rows first (and their photo objects) and keeps the public zones they wrote, with no owner; before, it failed on the owner check.
+- **Tests:** unit (`test_saved_points.py`: two administrators and two normal users) and `tests/integration/test_zones_of_interest_privacy.py` (10 tests against a real Postgres: the account deletion with its real foreign keys and checks, privacy between accounts).
 ### Zones of interest: migration 030 and the model, `feat/zones-of-interest-migration` (2026-12-10, T1 of `epic/observatory-zones-of-interest`)
 
 - **Added, migration 030:** `saved_points` can hold a public zone. The kind's check admits `point_of_interest`; `is_public` (default false: every existing corner stays private); `source_point_id` (the zone a private copy comes from, `ON DELETE SET NULL`); `user_id` is nullable and its foreign key goes to `ON DELETE SET NULL`; checks «public only if `point_of_interest`» and «private always has an owner»; a partial index on `(lat, lon) WHERE is_public`.

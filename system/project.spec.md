@@ -458,7 +458,7 @@ GET    /api/v1/observatory/layer/substrate-raster[/meta] ← private substrate c
 GET    /api/v1/observatory/saved-points        ← my saved points
 POST   /api/v1/observatory/saved-points
 GET    /api/v1/observatory/saved-points/{id}
-PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes (markdown, 10,000), kind, species_ids, labels (responses carry species_ids, all_species_ids, labels and has_header)
+PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes (markdown, 10,000), kind, species_ids, labels, is_public (administrator only, with the kind `point_of_interest`; responses carry species_ids, all_species_ids, labels, has_header, is_public and source_point_id; public zones are an administrator's to read, edit and delete, a 404 for anyone else)
 GET    /api/v1/observatory/saved-points/labels ← the user's label vocabulary [{label, count}], most used first
 DELETE /api/v1/observatory/saved-points/{id}
 GET    /api/v1/observatory/saved-points/{id}/species
