@@ -238,3 +238,27 @@ export const HeartScene = () => (
 )
 
 export const SAVE_SCENES = [PinScene, TagScene, NoteScene, PhotoScene, HeartScene]
+
+// ── «Ver mis rincones» ──────────────────────────────────────────────────────
+
+/** A map of folded paper (the one of «Guardar rincón», with no compass) and three pins spread over it: the corners one has saved. It is the only scene of its button, so it does not move. */
+export const CornersMapScene = () => (
+  <>
+    <g strokeLinejoin="round" stroke="#bccb94" strokeWidth="1.5">
+      <path d="M5 21L27 14V62L5 69z" fill="#dfe7c0" />
+      <path d="M27 14L51 21V69L27 62z" fill="#cfdba6" />
+      <path d="M51 21L74 14V62L51 69z" fill="#dfe7c0" />
+    </g>
+    <path d="M5 40c8-1 14 4 22 1 8-3 16 3 24 2 8-1 14-5 23-3" stroke="#a9cbd0" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+    <path d="M9 60c8-6 14-2 20-8" stroke="#b5703f" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 3" fill="none" />
+    {[[22, 50], [42, 36], [60, 60]].map(([x, y], i) => (
+      <g key={i} transform={`translate(${x} ${y}) scale(.5) translate(-46 -62)`}>
+        <ellipse cx="46" cy="62" rx="10" ry="3.4" fill="#000" opacity=".2" />
+        <path d={PIN} fill="#a0514b" stroke="#f1ead8" strokeWidth="3.5" strokeLinejoin="round" />
+        <circle cx="46" cy="30" r="7" fill="#f1ead8" />
+      </g>
+    ))}
+  </>
+)
+
+export const CORNERS_SCENES = [CornersMapScene]

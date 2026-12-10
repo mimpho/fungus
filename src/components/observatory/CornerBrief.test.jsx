@@ -4,7 +4,7 @@ import { CornerBrief } from './CornerBrief'
 
 let photosState = { status: 'ready', photos: [] }
 vi.mock('../../contexts/AppContext', () => ({
-  useApp: () => ({ t: { obsCornerOpen: 'Ver mi rincón', obsPhotoOpen: 'Ver foto {n} de {total}' } }),
+  useApp: () => ({ t: { obsCornerOpen: 'Ver mi rincón', obsCornerOpenShort: 'Ver rincón', obsPhotoOpen: 'Ver foto {n} de {total}' } }),
 }))
 vi.mock('../../hooks/useSpeciesRows', () => ({ useSpeciesRows: () => [{ id: 'esp-001', scientific: 'Boletus edulis' }] }))
 vi.mock('../../hooks/useCornerPhotos', () => ({ useCornerPhotos: () => photosState }))
@@ -71,5 +71,33 @@ describe('CornerBrief', () => {
     expect(out).toContain('data-testid="corner-header"')
     expect(out).toContain('animate-pulse')
     expect(out).not.toContain('<img')
+  })
+
+  describe('compact (the map\'s panel)', () => {
+    const compact = (corner, state) => html(corner, state, { compact: true })
+
+    it('shows no description and has one button, with the call to action in words', () => {
+      const out = compact()
+      expect(out).not.toContain('saved-notes')
+      expect(out.match(/<button/g)).toHaveLength(1)
+      expect(out).toContain('>Ver rincón<')
+      expect(out).toContain('aria-label="Pinar de la fuente. Ver mi rincón"')
+      expect(out).not.toContain('corner-brief-photos')
+    })
+
+    it('shows no thumbnails, whatever the photos', () => {
+      const photos = [1, 2, 3, 4].map(i => ph(i))
+      const out = compact({ photo_count: 4 }, { photos })
+      expect(out).not.toContain('<img')
+      expect(out).not.toContain('corner-brief-photos')
+    })
+
+    it('with a header photo draws the band and floats the button over it', () => {
+      const photos = [ph(1, { is_header: true }), ph(2), ph(3)]
+      const out = compact({ photo_count: 3, has_header: true }, { photos })
+      expect(out).toContain('data-testid="corner-header"')
+      expect(out.match(/<img/g)).toHaveLength(1)
+      expect(out).toContain('>Ver rincón<')
+    })
   })
 })

@@ -1,4 +1,5 @@
-import { ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { useApp } from '../../contexts/AppContext'
 import { useCornerPhotos } from '../../hooks/useCornerPhotos'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
@@ -8,12 +9,26 @@ import { notesAreSpeciesNames } from './CornerSummary'
 import { LabelTags } from './LabelTags'
 
 const SHOWN = 3
+const THUMB = 48 // px, a square
+const THUMB_GAP = 8 // px, between squares
+const ROW_GAP = 12 // px, between the squares and the pill
+const SAFETY = 4 // px left over, so a rounding never pushes the pill
 const EXTRACT_MAX = 200
 const LABELS_SHOWN = 2
 
+/** The call to action of a brief: one pill-shaped button, text and arrow on a single background (a visual only: the brief's own button is the control). */
+function OpenPill({ label }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/20 py-2 pl-4 pr-3 text-sm font-medium text-white backdrop-blur-md [text-shadow:none]">
+      {label}
+      <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
+    </span>
+  )
+}
+
 /**
  * A saved corner in brief, the same on the map's panel and in the observed zone's card: its title (the header photo's
- * band when it has one), two lines of its description and up to three of its photos. The whole of it is one button
+ * band when it has one), two lines of its description and up to three of its photos as squares of 48 px (as many of the three as fit beside the pill, measured; the last one shown carries «+N» over it for the rest), and the «Ver mi rincón» pill at the bottom, level with each other, the pill at the right, never moved to another line. The whole of it is one button
  * that opens the corner's dialog, where it is read in full and edited; nothing inside is a control of its own.
  * When its own box is 500 px wide or more (a container query, whatever the page's layout) and it has a header photo, the photo
  * is a column on the left (rounded on its right side) and the text goes beside it; narrower, the band is on top (rounded below).
@@ -21,7 +36,7 @@ const LABELS_SHOWN = 2
  * must not pad it.
  * `buttonRef` is for the focus to come back to when the dialog closes.
  */
-export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined }) {
+export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined, compact = false }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const api = useCornerPhotos(corner.id, corner.photo_count, undefined, corner.updated_at)
@@ -35,6 +50,63 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
   const expected = Math.max((corner.photo_count ?? 0) - (corner.has_header ? 1 : 0), 0)
   const total = waiting ? expected : others.length
   const place = placeName(corner, toponym)
+
+  // How many squares fit beside the pill: measured on the row and the pill themselves (ResizeObserver), so the pill never moves to another line
+  // and the squares never shrink. Before the first measure (and in a render with no layout) all of them are drawn; the squares' list clips what overflows.
+  const rowRef = useRef(null)
+  const pillRef = useRef(null)
+  const listRef = useRef(null)
+  const [fit, setFit] = useState(SHOWN)
+  useEffect(() => {
+    const row = rowRef.current
+    const pill = pillRef.current
+    if (!row || !pill || typeof ResizeObserver === 'undefined') return undefined
+    const measure = () => {
+      const room = row.clientWidth - pill.offsetWidth - ROW_GAP - SAFETY + THUMB_GAP
+      setFit(Math.max(0, Math.min(SHOWN, Math.floor(room / (THUMB + THUMB_GAP)))))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    observer.observe(pill)
+    return () => observer.disconnect()
+  }, [])
+  // The measure is an estimate (fonts, rounding, a card that is still moving): if the list is clipped all the same, one square less, again until
+  // it fits. A square is never shown cut.
+  useEffect(() => {
+    const list = listRef.current
+    if (list && list.scrollWidth > list.clientWidth + 0.5) setFit(f => Math.max(0, f - 1))
+  })
+
+  if (compact) {
+    // The map's panel, where height is scarce: no tags, no description and no thumbnails. The title and the place sit at the top of the
+    // header photo (or fill the row, with no photo) and the call to action («Ver rincón») is one pill-shaped glass button, white text and arrow on a
+    // single background, at the bottom right (at the right of the row, with no photo).
+    const open = <OpenPill label={t.obsCornerOpenShort} />
+    return (
+      <div data-testid="corner-brief" className="group relative min-w-0 overflow-hidden rounded-2xl">
+        <button
+          ref={buttonRef}
+          type="button"
+          data-testid="corner-action"
+          aria-haspopup="dialog"
+          onClick={onOpen}
+          aria-label={`${corner.name}. ${t.obsCornerOpen}`}
+          className="absolute inset-0 z-10 rounded-2xl outline-none transition-colors group-hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60"
+        />
+        <div className="pointer-events-none">
+          {band ? (
+            <CornerHeader flush square titleTop plain corner={corner} photos={photos} place={place} pending={!hasPhoto} overlay={open} />
+          ) : (
+            <div className="flex items-center justify-between gap-3 p-3">
+              <div className="min-w-0 flex-1"><CornerTitle plain corner={corner} place={place} /></div>
+              {open}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div data-testid="corner-brief" className="cb-root group relative min-w-0 overflow-hidden rounded-2xl">
@@ -56,22 +128,23 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
           {band && <div className="cb-title-side"><CornerTitle plain corner={corner} place={place} /></div>}
           <LabelTags labels={corner.labels} max={LABELS_SHOWN} size="sm" onGround />
           {extract && <p data-testid="saved-notes" className="line-clamp-2 break-words text-sm text-cream/85">{extract}</p>}
-          {total > 0 && (
-            <ul aria-hidden="true" className="flex gap-2" data-testid="corner-brief-photos">
-              {(waiting ? Array.from({ length: Math.min(total, SHOWN) }, (_, i) => ({ id: `w${i}` })) : others.slice(0, SHOWN)).map(p => (
-                <li key={p.id} className={`h-[56px] flex-1 max-w-[110px] overflow-hidden rounded-lg bg-cream/[0.08] ${waiting ? 'animate-pulse' : ''}`}>
-                  {p.thumb_url && <img src={p.thumb_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
-                </li>
-              ))}
-              {total > SHOWN && (
-                <li className="flex h-[56px] items-center px-1 text-sm font-medium text-cream/80">+{total - SHOWN}</li>
-              )}
-            </ul>
-          )}
-          <p className="mt-auto flex items-center justify-end gap-0.5 text-sm font-medium text-cream/85">
-            {t.obsCornerOpen}
-            <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
-          </p>
+          {/* The thumbnails and the pill share a row, level with each other; the pill never leaves it: the squares that do not fit are not drawn */}
+          <div ref={rowRef} className="mt-auto flex items-center justify-between gap-3">
+            {total > 0 && (
+              <ul ref={listRef} aria-hidden="true" className="flex min-w-0 gap-2 overflow-hidden" data-testid="corner-brief-photos">
+                {(waiting ? Array.from({ length: Math.min(total, SHOWN) }, (_, i) => ({ id: `w${i}` })) : others.slice(0, SHOWN)).slice(0, fit).map((p, i, shown) => (
+                  <li key={p.id} className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-cream/[0.08] ${waiting ? 'animate-pulse' : ''}`}>
+                    {p.thumb_url && <img src={p.thumb_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+                    {/* «+N»: the photos that are not shown, over the last one that is */}
+                    {i === shown.length - 1 && total > shown.length && (
+                      <span className="absolute inset-0 grid place-items-center bg-black/50 text-sm font-semibold text-white">+{total - shown.length}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <span ref={pillRef} className="ml-auto shrink-0"><OpenPill label={t.obsCornerOpen} /></span>
+          </div>
         </div>
       </div>
     </div>

@@ -849,7 +849,7 @@ export default function Observatory() {
               {/* `contents`: the two cards stay blocks of the column; hidden, a card keeps its state */}
               {pending && (
                 <div className={speciesUp ? 'hidden' : 'contents'}>
-                <PointPanel point={pending} saved={saved} layerValue={layerValue} elevationM={pendingElevation} layerSpeciesName={shownSpecies ? speciesLabel(shownSpecies) : null} layerLoading={layerValue === undefined && layer.status !== 'error'} rainValue={rainValue} temperatureValue={temperatureValue} windValue={windValue} onObserve={handleObserve} onClose={closePanel} sheet={compact} folded={(compact || low) && pointFolded} slim={slimCards} mini={miniSheets} onExpand={compact || low ? expandPoint : undefined} onSheetHeight={setSheetH} onFoldedChange={setPointShownFolded} />
+                <PointPanel point={pending} saved={saved} layerValue={layerValue} elevationM={pendingElevation} layerSpeciesName={shownSpecies ? speciesLabel(shownSpecies) : null} layerLoading={layerValue === undefined && layer.status !== 'error'} rainValue={rainValue} temperatureValue={temperatureValue} windValue={windValue} onObserve={handleObserve} onClose={closePanel} sheet={compact} folded={(compact || low) && pointFolded} slim={slimCards} mini={miniSheets} onExpand={compact || low ? expandPoint : undefined} onSheetHeight={setSheetH} onFoldedChange={setPointShownFolded} onOpenList={label => { setListLabel(label); setSavedOpen(true) }} />
                 </div>
               )}
               <div className={pointUp && !speciesUp ? 'hidden' : 'contents'}>
