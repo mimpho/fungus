@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The nightly jobs no longer run Render out of memory, `fix/nightly-memory` (2026-12-10)
+
+- **Fixed:** the Open-Meteo connector opened an HTTP client per request, and on Render's Python 3.14.3 each one left its TLS certificates in memory for a long time; the cell refresh (850 requests) went over the 512 MB and Render killed the instance (2026-12-10, 01:14 UTC). It now shares one client. In a test of a whole refresh, 42 → 251 MB before and 41 → 71 MB now.
+- **Added:** the memory that is free inside the process is given back to the system (`malloc_trim`) after each nightly job, each scored layer and each species' curve computed when asked.
+- **Added:** a `Job memory: …` log line per nightly job, with the memory before, after and once released.
+- **Added, safety net:** in production, if the process is above 400 MB (`CELL_REFRESH_RESTART_ABOVE_MB`, 0 = off) right before the night's cell refresh, it restarts first and the start-up recovery runs the refresh. Meant to be removed once a night shows it is not needed.
+- **Tests:** `test_memory.py`.
+
 ### A template, typed notes and stickers for the corner's description, `feat/corner-template-callouts` (2026-12-10)
 
 - **Added, typed notes:** a quote whose first line is `[!CONSEJO]`, `[!AVISO]` or `[!PELIGRO]` (GitHub's `TIP`, `WARNING`, `DANGER` also work) is drawn as a note with its icon, title and colour (green, amber, red; `--positive-rgb` and `--danger-rgb` join `--warning-rgb` in `tokens.css`). Three buttons in the editor's bar write them (`callout` in `src/lib/markdownEdit.js`, `parseCallout` in `markdownSafe.js`). A plain quote looks as before.

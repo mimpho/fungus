@@ -6,6 +6,7 @@ but runs server-side, aggregates hourly data to daily, and supports full date ra
 
 API docs: https://open-meteo.com/en/docs
 """
+import asyncio
 import logging
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
@@ -381,6 +382,33 @@ def _raise_for_status(resp: httpx.Response, what: str) -> None:
     raise ProviderUnavailable(f"Open-Meteo HTTP {status} for {what}: {reason}")
 
 
+# The HTTP clients, one per timeout, of the event loop they were opened in (a script or a test has
+# a loop of its own; the server has one).
+_clients: dict[float, httpx.AsyncClient] = {}
+_clients_loop: asyncio.AbstractEventLoop | None = None
+
+
+def _client(timeout: float) -> httpx.AsyncClient:
+    """The shared client. One per request loaded the TLS certificates every time, and Python
+    3.14.3 (Render's) was slow to free them: a night's cell refresh (850 requests) added 210 MB
+    in a test, 30 MB with this one."""
+    global _clients_loop
+    loop = asyncio.get_running_loop()
+    if loop is not _clients_loop:
+        _clients.clear()
+        _clients_loop = loop
+    if timeout not in _clients:
+        _clients[timeout] = httpx.AsyncClient(timeout=timeout)
+    return _clients[timeout]
+
+
+async def close_clients() -> None:
+    """On shutdown."""
+    for client in list(_clients.values()):
+        await client.aclose()
+    _clients.clear()
+
+
 @retry(
     retry=retry_if_exception_type(_Transient),
     stop=stop_after_attempt(3),
@@ -395,8 +423,7 @@ async def _send(url: str, params: dict, what: str, timeout: float) -> dict:
             retry_after=left, reason=_pause_reason,
         )
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.get(url, params=params)
+        resp = await _client(timeout).get(url, params=params)
     except httpx.HTTPError as exc:
         log.warning("Open-Meteo request failed for %s: %s", what, exc)
         raise _Transient(f"network error: {exc}") from exc

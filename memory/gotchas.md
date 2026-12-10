@@ -677,3 +677,11 @@ Render does not sleep here (UptimeRobot pings `/health`, `docs/deploy.md` §6). 
 
 **To check after the deploy:** after the next refresh, `SELECT count(*) FROM climate_cell_history WHERE source = 'forecast' AND date < current_date - 10;` is 0. Then the dates from 29 Oct are final and the backfill can fill them.
 
+### ⚠️ A new `httpx.AsyncClient` per request eats the memory on Python 3.14.3 (found 2026-12-10)
+**Symptom:** Render killed the instance (`oomKilled`, 512 MB) during the 01:10 UTC cell refresh, after a night ingest and a refresh that raised the memory and never gave it back.
+
+**Cause:** each client loads the TLS certificates, and Python 3.14.3 was slow to free them. 848 HTTPS requests with a client each: 40 → **359 MB** on 3.14.3, 40 → 76 on 3.14.11, 37 → 59 on 3.12; with one shared client, 39 → 79, 40 → 50 and 36 → 44. The reason inside Python was not looked into. `MALLOC_ARENA_MAX=2` does not help.
+
+**Why it was hard to see:** local and CI run Python 3.12, Render 3.14.3 (its default: the repo pins none, the version is in the build log); creating clients without connecting does not show it, and calling `gc.collect()` before measuring hides it.
+
+**Rule:** one shared client for repeated requests (`open_meteo._client`, `weather_cache.new_client` per run). To measure memory, use Render's exact Python on Linux and do not force the collector.

@@ -15,6 +15,8 @@ Shutdown sequence:
 """
 import asyncio
 import logging
+import os
+import signal
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime, timedelta
@@ -33,7 +35,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 
 from app.config import settings
-from app.connectors.open_meteo import rate_limit_pause
+from app.connectors.open_meteo import close_clients, rate_limit_pause
 from app.database import AsyncSessionLocal, dispose_engine
 from app.models.scores_cache import ScoresCache
 from app.routers import (
@@ -48,11 +50,13 @@ from app.routers import (
     weather,
     zones,
 )
+from app.services import memory
 from app.services.cell_ingest import next_retry_at, refresh_all, startup_refresh
 from app.services.cell_store import SqlCellStore
 from app.services.day_series import update_day_series
 from app.services.day_series_store import SqlDaySeriesStore, excellent_species
 from app.services.ingest import run_backfill, run_daily_ingest
+from app.services.layer_timing import memory_mb
 from app.services.layer_warmup import warm_default_layers
 from app.services.raster_loader import retry_missing, startup_load
 from app.services.weather_refresh import get_outdated_weather_zones, refresh_weather_cache
@@ -130,7 +134,7 @@ scheduler = AsyncIOScheduler(timezone="UTC")
 
 async def _scheduled_ingest() -> None:
     """Wrapper so the scheduler can call the ingest with a fresh DB session."""
-    async with AsyncSessionLocal() as db:
+    async with memory.job("ingest"), AsyncSessionLocal() as db:
         try:
             summary = await run_daily_ingest(db)
             log.info("Scheduled ingest finished: %s", summary)
@@ -151,7 +155,7 @@ _day_series_lock = asyncio.Lock()
 async def _update_day_series() -> None:
     """Brings the day selector's stored Condiciones figures up to date with the cells (only the
     days that changed; the first run computes them all). It reads stored data only."""
-    async with _day_series_lock, AsyncSessionLocal() as db:
+    async with _day_series_lock, memory.job("day series"), AsyncSessionLocal() as db:
         try:
             started = datetime.now(UTC)
             stats = await update_day_series(
@@ -171,9 +175,26 @@ async def _warm_layers() -> None:
     if not settings.observatory_layer_warmup:
         return
     try:
-        await warm_default_layers()
+        async with memory.job("layer warm-up"):
+            await warm_default_layers()
     except Exception as exc:
         log.exception("Layer warm-up failed: %s", exc)
+
+
+async def _restart_if_memory_is_high() -> bool:
+    """True when the process asked to be stopped, for Render to start a clean one: the memory is
+    above `cell_refresh_restart_above_mb` and the cell refresh, about to run, could take it over
+    the limit. A normal stop (SIGTERM), so the requests being answered finish first."""
+    limit = settings.cell_refresh_restart_above_mb
+    if not settings.is_production or limit <= 0:
+        return False
+    await memory.release()  # what can be given back does not count
+    rss, _ = memory_mb()
+    if rss is None or rss <= limit:
+        return False
+    log.warning("Memory at %d MB (limit %d): restarting before the cell refresh", rss, limit)
+    os.kill(os.getpid(), signal.SIGTERM)
+    return True
 
 
 async def _scheduled_cell_refresh(attempt: int = 1) -> None:
@@ -184,10 +205,14 @@ async def _scheduled_cell_refresh(attempt: int = 1) -> None:
     When Open-Meteo's limit stops the run, it is tried again in the next hour (up to
     `cell_refresh_max_attempts`), only on the cells not refreshed today. The series and the
     warm-up are skipped when that run refreshed nothing: the data did not change."""
+    # only the night's own run: the start-up recovery after a restart refreshes every cell again,
+    # which a retry must not do
+    if attempt == 1 and await _restart_if_memory_is_high():
+        return
     budget = settings.observatory_cell_refresh_budget
     changed = True
     if budget > 0:
-        async with _cell_refresh_lock, AsyncSessionLocal() as db:
+        async with _cell_refresh_lock, memory.job("cell refresh"), AsyncSessionLocal() as db:
             try:
                 now = datetime.now(UTC)
                 midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -231,7 +256,7 @@ async def _startup_cell_refresh() -> None:
     leave the map without its forecast until the next night. Same budget as the job, skipped
     while Open-Meteo is paused after a quota 429. Background: does not block app startup.
     """
-    async with _cell_refresh_lock, AsyncSessionLocal() as db:
+    async with _cell_refresh_lock, memory.job("start-up cell refresh"), AsyncSessionLocal() as db:
         try:
             stats = await startup_refresh(
                 SqlCellStore(db), observatory.get_cell_provider(),
@@ -281,7 +306,7 @@ WEATHER_REFRESH_CRON = {"hour": settings.weather_refresh_cron_hour, "minute": 30
 
 
 async def _scheduled_weather_refresh() -> None:
-    async with AsyncSessionLocal() as db:
+    async with memory.job("weather refresh"), AsyncSessionLocal() as db:
         try:
             await refresh_weather_cache(db)
         except Exception as exc:
@@ -380,6 +405,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Graceful shutdown
     scheduler.shutdown(wait=False)
+    await close_clients()
     await dispose_engine()
     log.info("Fungus API shut down cleanly")
 

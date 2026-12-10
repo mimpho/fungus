@@ -286,7 +286,7 @@ Each degradation is logged in `historial_clima.fuente` and `dist_estacion_km`, a
 5 0 * * *   →  00:05 UTC (01:05 Spanish time), weather refresh 00:30, cell refresh at 01:10 UTC
 ```
 
-The cell refresh has an hour of its own because Open-Meteo's limit is per hour and the egress IP is shared (on 2026-12-07 an hourly 429 stopped the 00:40 run before its first cell). If a run is stopped by the limit it is tried again five minutes into the next hour, only on the cells not refreshed today, up to `CELL_REFRESH_MAX_ATTEMPTS` (3); the day series and the warm-up are skipped when a limited run refreshed nothing. Slot: `CELL_REFRESH_CRON_HOUR`/`CELL_REFRESH_CRON_MINUTE` (1, 10).
+The cell refresh has an hour of its own because Open-Meteo's limit is per hour and the egress IP is shared (on 2026-12-07 an hourly 429 stopped the 00:40 run before its first cell). If a run is stopped by the limit it is tried again five minutes into the next hour, only on the cells not refreshed today, up to `CELL_REFRESH_MAX_ATTEMPTS` (3); the day series and the warm-up are skipped when a limited run refreshed nothing. Slot: `CELL_REFRESH_CRON_HOUR`/`CELL_REFRESH_CRON_MINUTE` (1, 10). In production, above `CELL_REFRESH_RESTART_ABOVE_MB` (400; 0 = never) the process restarts right before the night's run and the start-up recovery does the refresh. Each nightly job writes a `Job memory` log line (`services/memory.py`).
 
 Since 2026-11-11: right after Open-Meteo's free daily quota resets; Render's shared egress IP spends it by ~05:45 UTC (see `memory/decisions.md`). Until then it ran at 05:00 UTC, after the nightly publication of most regional networks; at 00:05 the last hours of yesterday may still be a forecast, and the next run's 7-day lookback replaces them.
 

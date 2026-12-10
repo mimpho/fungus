@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     cell_refresh_cron_minute: int = 10
     # Tries of the night's cell refresh when the provider's limit stops it (the first included)
     cell_refresh_max_attempts: int = 3
+    # Safety net (2026-12-10): in production, a process above this many MB right before the night's
+    # cell refresh restarts first, instead of being killed half way (Render's limit is 512 MB).
+    # The start-up recovery then runs the refresh. 0 = never.
+    cell_refresh_restart_above_mb: int = 400
     ingest_max_concurrency: int = 6
     # Days re-fetched on every daily run (ending yesterday) to fill missed days
     ingest_lookback_days: int = 7
