@@ -111,6 +111,12 @@ class SavedPointStore(Protocol):
         database's unique key does not see rows without an owner). `except_point`: leave that
         row out, the one being published."""
         ...
+    async def list_public_in(
+        self, south: float, west: float, north: float, east: float
+    ) -> list[SavedPointRecord]:
+        """The public zones inside the box (edges included), oldest first. Never the user's
+        own corners: this is the one read that serves every signed-in user."""
+        ...
     async def add(self, record: SavedPointRecord) -> SavedPointRecord: ...
     async def update(
         self, user_id: int, point_id: int, changes: dict, *, public: bool = False

@@ -232,3 +232,23 @@ class TestPrivacy:
                 "INSERT INTO saved_points (user_id, lat, lon, name, kind) "
                 "VALUES (NULL, 41, 2, 'Ghost', 'unspecified')"
             )
+
+
+class TestInterestArea:
+    BOX = {"bbox": "1.5,41.0,2.5,42.0"}
+
+    async def test_it_serves_only_the_public_zones_inside_the_box(self, world):
+        inside = await _zone(world, lat=41.7, lon=2.4)
+        await _zone(world, "boss", lat=42.5, lon=1.0)  # outside the box
+        await world.call("root", "POST", json={"lat": 41.8, "lon": 2.2, "kind": POI})  # draft
+        await _corner(world, "ana", lat=41.9, lon=2.1)  # someone's corner
+        for user in ("ana", "ben", "root"):
+            r = await world.call(user, "GET", "/interest", params=self.BOX)
+            assert r.status_code == 200, r.text
+            assert [z["id"] for z in r.json()] == [inside]
+
+    async def test_a_zone_without_owner_is_still_served(self, world):
+        zone = await _zone(world, "root", lat=41.7, lon=2.4)
+        await world.delete_account("root")
+        r = await world.call("ana", "GET", "/interest", params=self.BOX)
+        assert [z["id"] for z in r.json()] == [zone]

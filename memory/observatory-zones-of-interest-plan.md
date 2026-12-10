@@ -25,7 +25,7 @@
 |---|---|---|
 | T1 | Migration 030, model, schemas, store (`is_public`, `source_point_id`, nullable owner), the kind admitted, tests of the constraints and of the downgrade | Done (`feat/zones-of-interest-migration`; see «As built — T1») |
 | T2 | Permissions and privacy: only the administrator creates or edits public rows; public rows out of every personal query; the kind rule (leaving the kind makes it private); account deletion keeps public rows; public rows out of the per-user caps; tests with two accounts | Done (express, on the epic branch; see «As built — T2») |
-| T3 | `GET /saved-points/interest?bbox`, `fetchPointsOfInterest`, tests | Pending |
+| T3 | `GET /saved-points/interest?bbox`, `fetchPointsOfInterest`, tests | Done (express; see «As built — T3») |
 | T4 | Front: the kind `point_of_interest` (heart pin, label, selector only for the administrator), the Private / Public switch with its notice, the button «Guardar zona de interés», the confirmation when unpublishing, the draft look of a private one | Pending |
 | T5 | Map: the «Zonas de interés» row active, the pins layer, the point card with *Observar* and *Añadir como rincón* (the copy keeps `source_point_id`; the public pin shows as saved and the copy is not drawn on top) | Pending |
 | T6 | The list with its count in the badge (reuse `SavedPointsList`); edit and delete for the administrator | Pending |
@@ -68,3 +68,9 @@ A normal user does not see other users' private corners nor a private point of i
 - **Account deletion** (`DELETE /me/account`): photo objects of private corners go first (`keys_for_user` skips public rows), then `delete_private_for_user`, then the user; the foreign key leaves the zones with no owner. An ownerless zone is still editable and deletable by any administrator, but cannot be made private (the database refuses it).
 - **Tests:** unit (two administrators, two normal users, in `test_saved_points.py`) and `tests/integration/test_zones_of_interest_privacy.py` (real Postgres, API over the real store: account deletion with the real constraints, duplicates with a null owner, privacy between accounts).
 - **For T3:** the bbox endpoint reads `is_public` rows only, with `find`-style queries of its own; it must not reuse the personal methods.
+
+## As built — T3 (the area endpoint)
+
+- **Endpoint:** `GET /observatory/saved-points/interest?bbox=west,south,east,north` (Leaflet's `toBBoxString()` order), declared before `/{point_id}` so it is not read as an id. Answers `SavedPointOut[]` of the rows with `is_public`, inside the box with its edges, oldest first; `SavedPointStore.list_public_in(south, west, north, east)` is its own query (it uses the partial index) and does not reuse the personal methods. No cap on the box: there are 10–15 zones.
+- **Not in it:** photos (cut 2), private drafts of the administrator (they come from the personal list), any owner field.
+- **Front:** `fetchPointsOfInterest({ west, south, east, north }, { signal })` in `src/services/observatoryService.js`; nothing calls it until T5. T4 still has to add `is_public` to `createSavedPoint` and `updateSavedPoint` (`updateSavedPoint` takes it already; `createSavedPoint` filters its fields).

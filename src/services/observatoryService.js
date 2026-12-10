@@ -197,6 +197,13 @@ export const updateSavedPoint = (id, changes) => request(`/saved-points/${id}`, 
 export const deleteSavedPoint = id => request(`/saved-points/${id}`, { method: 'DELETE' })
 export const fetchSavedPointSpecies = (id, { date, signal } = {}) =>
   request(`/saved-points/${id}/species`, { signal, params: { date } })
+/**
+ * The public zones of interest inside an area, for any signed-in user. `bbox` is
+ * { west, south, east, north } in degrees (a Leaflet `getBounds()` gives them through
+ * getWest(), getSouth(), getEast() and getNorth()). Same shape as a saved point, with is_public.
+ */
+export const fetchPointsOfInterest = ({ west, south, east, north }, { signal } = {}) =>
+  request('/saved-points/interest', { signal, params: { bbox: [west, south, east, north].join(',') } })
 
 // ── Corner photos ────────────────────────────────────────────────────────────
 // The API answers { id, position, thumb_url, large_url, species_ids }: the URLs are signed and

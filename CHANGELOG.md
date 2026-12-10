@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: the area endpoint, on `epic/observatory-zones-of-interest` (2026-12-10, T3, express)
+
+- **Added:** `GET /observatory/saved-points/interest?bbox=west,south,east,north`: the public zones of interest inside the box (edges included, oldest first), for any signed-in user, in the same shape as a saved point (name, kind, notes, species, labels, `has_header`, coordinates; no owner). Only `is_public` rows: no one's private corner and no administrator's draft ever comes out of it. A malformed box (not four finite numbers, or west > east, south > north) is a 422. Never cached (`private, no-store`).
+- **Added (front end):** `fetchPointsOfInterest({ west, south, east, north })` in `observatoryService.js`, not used by any view yet (T5).
+- **Tests:** seven unit tests and two against a real Postgres (box, privacy, a zone with no owner still served).
+
 ### Zones of interest: permissions and privacy, on `epic/observatory-zones-of-interest` (2026-12-10, T2, express)
 
 - **Added:** `POST` and `PATCH /observatory/saved-points` accept `is_public`. Only an administrator can create or edit a corner of the kind `point_of_interest` or make one public (403 for anyone else); a public row needs that kind (422); a kind other than that one makes the corner private by itself. Two public zones cannot share a place, whoever wrote them (409; the database's unique key does not see rows without an owner, so it is checked in code).

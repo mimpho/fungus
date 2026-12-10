@@ -199,6 +199,20 @@ class SqlSavedPointStore:
         )
         return (await self._with_tags([row]))[0] if row else None
 
+    async def list_public_in(
+        self, south: float, west: float, north: float, east: float
+    ) -> list[SavedPointRecord]:
+        rows = await self.db.scalars(
+            select(SavedPoint)
+            .where(
+                SavedPoint.is_public.is_(True),
+                SavedPoint.lat.between(south, north),
+                SavedPoint.lon.between(west, east),
+            )
+            .order_by(SavedPoint.created_at, SavedPoint.id)
+        )
+        return await self._with_tags(list(rows))
+
     async def add(self, record: SavedPointRecord) -> SavedPointRecord:
         generated = ("id", "created_at", "updated_at")
         values = {f: getattr(record, f) for f in _FIELDS if f not in generated}

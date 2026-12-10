@@ -9,6 +9,7 @@ from /observatory/point/* when the corner is opened.
 """
 import asyncio
 import logging
+import math
 from datetime import date
 from functools import lru_cache
 
@@ -137,6 +138,33 @@ async def list_saved_points(
     store: SavedPointStore = Depends(get_saved_point_store),
 ) -> list[SavedPointOut]:
     return [to_out(r) for r in await store.list_for_user(user.id)]
+
+
+def _bbox(value: str) -> tuple[float, float, float, float]:
+    """`west,south,east,north` in degrees (the order Leaflet's `toBBoxString()` gives)."""
+    try:
+        west, south, east, north = (float(x) for x in value.split(","))
+    except ValueError:
+        raise HTTPException(
+            422, detail="bbox must be four numbers: west,south,east,north"
+        ) from None
+    if not all(map(math.isfinite, (west, south, east, north))) or west > east or south > north:
+        raise HTTPException(
+            422, detail="bbox needs west <= east and south <= north, finite numbers"
+        )
+    return south, west, north, east
+
+
+@router.get("/interest", response_model=list[SavedPointOut])
+async def list_zones_of_interest(
+    bbox: str = Query(..., description="west,south,east,north, in degrees"),
+    user: User = Depends(get_current_user),
+    store: SavedPointStore = Depends(get_saved_point_store),
+) -> list[SavedPointOut]:
+    """The public zones of interest inside the visible area, for any signed-in user. Only
+    `is_public` rows, whoever wrote them; an administrator's private drafts are never here (they
+    are in the administrator's own list)."""
+    return [to_out(r) for r in await store.list_public_in(*_bbox(bbox))]
 
 
 @router.get("/labels", response_model=list[LabelOut])

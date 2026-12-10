@@ -118,6 +118,13 @@ class FakeSavedStore:
             None,
         )
 
+    async def list_public_in(self, south, west, north, east):
+        found = [
+            r for r in self.rows.values()
+            if r.is_public and south <= r.lat <= north and west <= r.lon <= east
+        ]
+        return sorted(found, key=lambda r: (r.created_at, r.id))
+
     async def add(self, record):
         if self.race_on_add:
             raise DuplicatePoint(0)
@@ -1122,3 +1129,57 @@ class TestZonesAdministration:
         pid = (await _call(env, ANA, "POST", json=SANTA_FE)).json()["id"]
         r = await _call(env, ANA, "PATCH", f"/{pid}", json={"is_public": False})
         assert r.status_code == 200 and r.json()["is_public"] is False
+
+
+# ── Zones of interest: the area endpoint (T3) ──────────────────────────────────
+
+AROUND = {"bbox": "2.0,41.5,2.8,42.0"}  # west, south, east, north (around SANTA_FE's lon)
+
+
+class TestZonesInArea:
+    async def test_without_a_token_it_answers_401(self, env):
+        async with _client(env.app) as c:
+            r = await c.get(f"{BASE}/interest", params=AROUND)
+        assert r.status_code == 401
+
+    async def test_any_signed_in_user_gets_the_public_zones_inside_the_box(self, env):
+        inside = await _zone(env, name="In", lat=41.7, lon=2.4)
+        await _zone(env, name="Out", lat=42.5, lon=1.0)
+        for user in (ANA, BEN, ADMIN):
+            r = await _call(env, user, "GET", "/interest", params=AROUND)
+            assert r.status_code == 200, r.text
+            assert [z["id"] for z in r.json()] == [inside["id"]]
+        assert r.headers["Cache-Control"] == "private, no-store"
+
+    async def test_what_it_answers_is_what_the_card_needs_and_no_owner(self, env):
+        env.points.catalogue.add("esp-001")
+        await _zone(env, name="Artiga", lat=41.7, lon=2.4, notes="n", species_ids=["esp-001"],
+                    labels=["Hayedo"])
+        zone = (await _call(env, ANA, "GET", "/interest", params=AROUND)).json()[0]
+        assert zone["name"] == "Artiga" and zone["notes"] == "n" and zone["kind"] == POI
+        assert zone["species_ids"] == ["esp-001"] and zone["labels"] == ["Hayedo"]
+        assert (zone["lat"], zone["lon"], zone["has_header"]) == (41.7, 2.4, False)
+        assert "user_id" not in zone
+
+    async def test_private_rows_never_come_out_whoever_asks(self, env):
+        await _call(env, ADMIN, "POST", json={"lat": 41.7, "lon": 2.4, "kind": POI})
+        await _call(env, ANA, "POST", json={"lat": 41.71, "lon": 2.41})
+        for user in (ADMIN, ANA, BEN):
+            r = await _call(env, user, "GET", "/interest", params=AROUND)
+            assert r.json() == []
+
+    async def test_the_edges_of_the_box_are_inside(self, env):
+        await _zone(env, lat=41.5, lon=2.0)
+        r = await _call(env, ANA, "GET", "/interest", params=AROUND)
+        assert len(r.json()) == 1
+
+    async def test_it_is_not_a_corner_id(self, env):
+        r = await _call(env, ANA, "GET", "/interest")  # no bbox: its own 422, not a 404/422 by id
+        assert r.status_code == 422 and "bbox" in r.text
+
+    @pytest.mark.parametrize(
+        "bbox", ["", "1,2,3", "a,b,c,d", "3,1,2,2", "1,3,2,2", "nan,1,2,2", "1,1,inf,2"]
+    )
+    async def test_a_bad_box_is_a_422(self, env, bbox):
+        r = await _call(env, ANA, "GET", "/interest", params={"bbox": bbox})
+        assert r.status_code == 422, bbox
