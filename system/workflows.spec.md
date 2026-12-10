@@ -95,7 +95,17 @@ Only after those file edits are in place does git start. Git follows the scope i
 
 **Why:** Marcos cannot judge back-end code line by line, so reading the PR adds his time and no safety. The decision he keeps is whether the branch goes in, and Claude always asks it before step 2.
 
-**Still only the human's:** tags; checking out `epic/*` or `main`; pushing to them other than through a PR; force pushes; the epic → `main` PR with *Create a merge commit* (below); SQL that changes production. Without the yes, Claude prepares the commits, the title and the body and stops, as before.
+**Still only the human's:** tags; checking out `epic/*` or `main`; pushing to them other than through a PR; force pushes; the epic → `main` PR with *Create a merge commit* (below); SQL that changes production. Without the yes, Claude prepares the commits, the title and the body and stops, as before. (Exception: an express epic, next section, for the epic it names.)
+
+**Express epic (Marcos, 2026-12-10) — tasks committed straight on the epic branch.** For an epic where only Marcos writes code and nobody reviews each task, the per-task branch, PR, pipelines and squash cost more than they give. An epic is express when its plan says so on a line `Mode: express (decided <date>)`; without that line the rules above hold. The first one is `epic/observatory-zones-of-interest`, from T2 on (T1 already went through PR #259). In an express epic, and **only on that epic's branch**:
+
+1. Claude may `git switch` to the epic branch (clean working tree first, or changes that travel harmlessly; it says which branch it moved to) and `git pull --ff-only` it.
+2. One commit per task, with the code and its docs (CHANGELOG, `pending.md`, the plan's «As built», `decisions.md`, `gotchas.md` as the checklist says) together, or two (code, then docs) when the task is large. Conventional Commit in English, scope from the allowed list, no attribution to Claude, explicit paths only. The message stays in the epic's history, so it is written as a squash title would be.
+3. When the task is ready Claude asks one question, «¿Integro?»; Marcos's yes covers the doc checklist, the commit and `git push origin <epic-branch>` (plain, never `--force`). No PR, no squash, no `docs/*` or `feat/*` branch for the task.
+4. **Before each commit Claude runs, locally, what the pipelines would have run**: the whole backend suite (`tests/unit` and, when a migration or the database is touched, `tests/integration` against a local Postgres), `ruff check app/`, and `npm run build` when the front end changed; it reports the result. A failing one stops the commit: Claude says what failed and does not push. Check `git branch --show-current` is the epic branch right before committing (other sessions may share the checkout).
+5. `ci.yml` runs on every push to `epic/**` (and on pull requests into `epic/**` and `main`), so each task's push starts one run of the pipelines: it no longer blocks anything (there is no PR to wait for), and Claude does not wait for it; Marcos looks at it when a push is red, and Claude fixes it with a new commit on the epic. Running locally first (point 4) is what keeps it green. To stop those runs altogether, `epic/**` would come out of the `push` trigger of `ci.yml`, a separate chore that Marcos decides; the epic's PR into `main` runs the pipelines in any case.
+6. A task that goes wrong is undone with a `git revert` of its commit, never a rebase or a reset: those stay Marcos's, like force pushes, as does the epic → `main` PR (*Create a merge commit*), the tags, checking out `main`, and SQL that changes production. The epic's migrations reach production only with that PR's deploy.
+7. A task that is a side change (a fix that is not part of the epic) still goes by its own `fix/*` or `chore/*` branch and PR into `main`.
 
 **Epic → main**: a PR from `epic/<name>` into `main`, integrated on GitHub with *Create a merge commit* (never *Squash*, never *Rebase*: they would flatten the epic's history, and the merge commit is the visible boundary in the graph). It cannot be a local `git merge` + `git push origin main`: the `main` ruleset requires a PR and its checks (Unit tests, Lint (ruff), Integration tests), so the push is rejected (GH013; seen closing `epic/observatory-species-filter`, whose local merge had to be thrown away and redone as PR #186). The PR title is the merge commit's title, so it is the Conventional Commit `chore: merge epic/<name> — release vX.Y.0`.
 
@@ -387,7 +397,7 @@ pytest --cov=app --cov-report=term-missing
 
 ### CI
 
-GitHub Actions runs the full suite on every push to `epic/*` and `main`. Uses `postgis/postgis:16-3.4` as a service for integration tests.
+GitHub Actions runs the full suite on every push to `main`, `epic/**`, `feat/**`, `fix/**` and `chore/**` and on pull requests into `epic/**` and `main` (`.github/workflows/ci.yml`; a PR from a feature branch therefore runs twice, see the CI-waits chore in `memory/pending.md`; for an express epic see «Express epic»). Uses `postgis/postgis:16-3.4` as a service for integration tests.
 
 ---
 

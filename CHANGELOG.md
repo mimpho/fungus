@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Known, until T2 (epic branch only):** deleting an account with private corners fails on the owner check; any user can set the new kind on a private corner.
 - **Tests:** `test_saved_points.py` updated; new `tests/integration/test_zones_of_interest_migration.py` (16 tests against a real Postgres, scratch databases, local server only).
 
+### Express epics: tasks committed straight on the epic branch, `docs/express-epic-mode` (2026-12-10)
+
+- **Changed (process):** an epic whose plan says `Mode: express` takes its tasks as one commit each directly on the epic branch, with no task branch, PR or squash. Claude may switch to that branch, commit after one «¿Integro?» and push it (never forced), after running locally the backend suite, `ruff check app/` and, when the front end changed, `npm run build`. Tags, rebase, reset, force pushes, the epic → `main` PR and production SQL stay Marcos's. In `CLAUDE.md` and `system/workflows.spec.md` («Express epic»); `ci.yml` is unchanged, so each push to `epic/**` still starts a run that blocks nothing.
+
 ### The nightly jobs no longer run Render out of memory, `fix/nightly-memory` (2026-12-10)
 
 - **Fixed:** the Open-Meteo connector opened an HTTP client per request, and on Render's Python 3.14.3 each one left its TLS certificates in memory for a long time; the cell refresh (850 requests) went over the 512 MB and Render killed the instance (2026-12-10, 01:14 UTC). It now shares one client. In a test of a whole refresh, 42 → 251 MB before and 41 → 71 MB now.
