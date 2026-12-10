@@ -1,7 +1,7 @@
 # Plan — Zones of interest (`epic/observatory-zones-of-interest`)
 
 > Technical plan of `memory/observatory-zones-of-interest-prd.md`. Written 2026-12-10 after Marcos accepted the PRD's proposals and added the «point of interest» kind. T1 built (see «As built — T1»).
-> Two cuts, one small PR into the epic branch per task (as `observatory-meteo`), the epic into `main` with a merge commit. **Next free migration: 030.**
+> Two cuts, the epic into `main` with a merge commit. **Mode: express (decided 2026-12-10)**: T1 went by PR #259; from T2 each task is one commit on this branch (see `system/workflows.spec.md`, «Express epic»). **Next free migration: 031.**
 
 ## What was decided (2026-12-10, Marcos)
 
