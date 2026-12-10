@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePhotoSrc, safeUrl } from './markdownSafe'
+import { parseCallout, parsePhotoSrc, safeUrl } from './markdownSafe'
 
 describe('safeUrl', () => {
   it.each(['https://example.com/a?b=1', 'http://example.com', 'HTTPS://EXAMPLE.COM'])('keeps the link %s', url => {
@@ -34,5 +34,24 @@ describe('parsePhotoSrc', () => {
     for (const bad of [null, undefined, '', 'foto:', 'foto:x', 'foto:7#', 'foto:7#izq#der', 'https://a.b/c.png']) {
       expect(parsePhotoSrc(bad)).toBeNull()
     }
+  })
+})
+
+describe('parseCallout', () => {
+  it.each([['[!AVISO]\ntexto', 'aviso', 'texto'], ['[!consejo] hola', 'consejo', 'hola'], ['[!DANGER]', 'peligro', ''], ['[!TIP]\nx', 'consejo', 'x'], ['[!WARNING]\nx', 'aviso', 'x']])('reads %j', (text, kind, rest) => {
+    expect(parseCallout(text)).toEqual({ kind, rest })
+  })
+  it('is null for anything else', () => {
+    expect(parseCallout('texto [!AVISO]')).toBeNull()
+    expect(parseCallout('[!OTRO]\nx')).toBeNull()
+    expect(parseCallout(null)).toBeNull()
+  })
+})
+
+describe('stickers', () => {
+  it('lets a sticker of the list through as an image, nothing else', () => {
+    expect(safeUrl('sticker:ruta', 'src')).toBe('sticker:ruta')
+    expect(safeUrl('sticker:otro', 'src')).toBe('')
+    expect(safeUrl('sticker:ruta', 'href')).toBe('')
   })
 })

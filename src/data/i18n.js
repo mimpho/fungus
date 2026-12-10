@@ -458,6 +458,65 @@ export const i18n = {
     obsMdH2: 'Título 2',
     obsMdTable: 'Tabla',
     obsMdQuote: 'Bloque',
+    obsMdCalloutTip: 'Consejo',
+    obsMdCalloutWarning: 'Aviso',
+    obsMdCalloutDanger: 'Peligro',
+    obsMdCalloutText: 'Escribe aquí el texto',
+    obsMdSticker: 'Insertar sticker (ilustración junto a un título)',
+    obsMdStickerTitle: 'Elige el sticker que quieres poner en el texto',
+    obsMdTemplate: 'Insertar plantilla de rincón (apartados para rellenar)',
+    obsMdTemplateBody: `> [!CONSEJO]
+> Resumen en dos líneas: qué es este sitio y por qué merece la pena.
+
+## ![](sticker:mapa) Cómo llegar
+
+- **Zona:**
+- **En coche:**
+- **Transporte público:**
+- **Restricciones de acceso:**
+
+## ![](sticker:ruta) La ruta
+
+| Dato | Valor |
+| --- | --- |
+| Tipo | Circular / ida y vuelta |
+| Distancia |  |
+| Desnivel positivo |  |
+| Altitud |  |
+| Duración |  |
+| Dificultad |  |
+
+1. Salida:
+2. Tramo principal:
+3. Llegada:
+
+## ![](sticker:otono) Cuándo ir
+
+![](sticker:primavera)![](sticker:verano)![](sticker:otono)![](sticker:invierno)
+
+- **Setas:**
+- **Sin setas:**
+
+## ![](sticker:ninos) Con niños
+
+- ¿Apto para niños?
+- ¿Apto para carrito?
+
+## ![](sticker:setas) Qué setas buscar
+
+- **Especie:** dónde y cómo se encuentra.
+
+## ![](sticker:comer) Dónde comer
+
+- Restaurantes, refugios o bares cerca de la ruta:
+
+## ![](sticker:aviso) Precauciones
+
+> [!AVISO]
+> Normativa de recogida, límites y permisos de la zona.
+
+> [!PELIGRO]
+> Tramos expuestos, meteorología o cualquier riesgo serio (borra este bloque si no hay).`,
     obsMdTableCol1: 'Columna 1',
     obsMdTableCol2: 'Columna 2',
     obsMdPhoto: 'Insertar foto',
@@ -1553,6 +1612,65 @@ export const i18n = {
     obsMdH2: 'Títol 2',
     obsMdTable: 'Taula',
     obsMdQuote: 'Bloc',
+    obsMdCalloutTip: 'Consell',
+    obsMdCalloutWarning: 'Avís',
+    obsMdCalloutDanger: 'Perill',
+    obsMdCalloutText: 'Escriu aquí el text',
+    obsMdSticker: "Insereix sticker (il·lustració al costat d'un títol)",
+    obsMdStickerTitle: 'Tria el sticker que vols posar al text',
+    obsMdTemplate: "Insereix plantilla de racó (apartats per omplir)",
+    obsMdTemplateBody: `> [!CONSEJO]
+> Resum en dues línies: què és aquest lloc i per què val la pena.
+
+## ![](sticker:mapa) Com arribar-hi
+
+- **Zona:**
+- **En cotxe:**
+- **Transport públic:**
+- **Restriccions d'accés:**
+
+## ![](sticker:ruta) La ruta
+
+| Dada | Valor |
+| --- | --- |
+| Tipus | Circular / anada i tornada |
+| Distància |  |
+| Desnivell positiu |  |
+| Altitud |  |
+| Durada |  |
+| Dificultat |  |
+
+1. Sortida:
+2. Tram principal:
+3. Arribada:
+
+## ![](sticker:otono) Quan anar-hi
+
+![](sticker:primavera)![](sticker:verano)![](sticker:otono)![](sticker:invierno)
+
+- **Bolets:**
+- **Sense bolets:**
+
+## ![](sticker:ninos) Amb nens
+
+- Apte per a nens?
+- Apte per a cotxet?
+
+## ![](sticker:setas) Quins bolets buscar
+
+- **Espècie:** on i com es troba.
+
+## ![](sticker:comer) On menjar
+
+- Restaurants, refugis o bars a prop de la ruta:
+
+## ![](sticker:aviso) Precaucions
+
+> [!AVISO]
+> Normativa de recollida, límits i permisos de la zona.
+
+> [!PELIGRO]
+> Trams exposats, meteorologia o qualsevol risc seriós (esborra aquest bloc si no n'hi ha).`,
     obsMdTableCol1: 'Columna 1',
     obsMdTableCol2: 'Columna 2',
     obsMdPhoto: 'Insereix foto',
@@ -2648,6 +2766,65 @@ export const i18n = {
     obsMdH2: 'Heading 2',
     obsMdTable: 'Table',
     obsMdQuote: 'Block',
+    obsMdCalloutTip: 'Tip',
+    obsMdCalloutWarning: 'Warning',
+    obsMdCalloutDanger: 'Danger',
+    obsMdCalloutText: 'Write the text here',
+    obsMdSticker: 'Insert sticker (an illustration beside a title)',
+    obsMdStickerTitle: 'Choose the sticker to put in the text',
+    obsMdTemplate: 'Insert corner template (sections to fill in)',
+    obsMdTemplateBody: `> [!CONSEJO]
+> Two-line summary: what this place is and why it is worth a visit.
+
+## ![](sticker:mapa) How to get there
+
+- **Area:**
+- **By car:**
+- **Public transport:**
+- **Access restrictions:**
+
+## ![](sticker:ruta) The route
+
+| Item | Value |
+| --- | --- |
+| Type | Loop / out and back |
+| Distance |  |
+| Elevation gain |  |
+| Altitude |  |
+| Duration |  |
+| Difficulty |  |
+
+1. Start:
+2. Main stretch:
+3. Finish:
+
+## ![](sticker:otono) When to go
+
+![](sticker:primavera)![](sticker:verano)![](sticker:otono)![](sticker:invierno)
+
+- **Mushrooms:**
+- **Without mushrooms:**
+
+## ![](sticker:ninos) With children
+
+- Suitable for children?
+- Suitable for a pushchair?
+
+## ![](sticker:setas) Mushrooms to look for
+
+- **Species:** where and how it is found.
+
+## ![](sticker:comer) Where to eat
+
+- Restaurants, huts or bars near the route:
+
+## ![](sticker:aviso) Precautions
+
+> [!AVISO]
+> Picking rules, limits and permits of the area.
+
+> [!PELIGRO]
+> Exposed stretches, weather or any serious risk (delete this block if there is none).`,
     obsMdTableCol1: 'Column 1',
     obsMdTableCol2: 'Column 2',
     obsMdPhoto: 'Insert photo',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { insertBlock, findImageAt, findImageById, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from './markdownEdit'
+import { callout, insertInline, insertBlock, findImageAt, findImageById, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from './markdownEdit'
 
 const at = (text, from, to = from) => ({ text, start: from, end: to })
 const sel = r => r.text.slice(r.start, r.end)
@@ -238,5 +238,32 @@ describe('insertBlock', () => {
   it('does the same with the end-of-wrap mark, and is refused when it does not fit', () => {
     expect(insertBlock(at('', 0), '\\').text).toBe('\\')
     expect(insertBlock(at('hola', 4), '---', 5).refused).toBe(true)
+  })
+})
+
+describe('callout (typed notes)', () => {
+  it('writes the mark and a placeholder, selected, on lines of its own', () => {
+    const r = callout(at('uno', 3), 'aviso', 'Escribe')
+    expect(r.text).toBe('uno\n\n> [!AVISO]\n> Escribe')
+    expect(sel(r)).toBe('Escribe')
+  })
+  it('turns the selection into the note, one quoted line per line', () => {
+    const r = callout(at('a\nl1\nl2\nb', 2, 7), 'peligro', 'x')
+    expect(r.text).toContain('> [!PELIGRO]\n> l1\n> l2')
+  })
+  it('is refused when it does not fit', () => {
+    expect(callout(at('', 0), 'consejo', 'x', 5).refused).toBe(true)
+  })
+})
+
+describe('insertInline (stickers)', () => {
+  it('writes the token at the cursor, with a space when text follows', () => {
+    const r = insertInline(at('## Cómo llegar', 3), '![](sticker:mapa)')
+    expect(r.text).toBe('## ![](sticker:mapa) Cómo llegar')
+    expect(r.text.slice(0, r.start)).toBe('## ![](sticker:mapa) ')
+  })
+  it('adds no space at the end of the line, and is refused when it does not fit', () => {
+    expect(insertInline(at('## ', 3), '![](sticker:ruta)').text).toBe('## ![](sticker:ruta)')
+    expect(insertInline(at('abc', 3), '![](sticker:ruta)', 5).refused).toBe(true)
   })
 })

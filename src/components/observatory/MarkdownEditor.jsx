@@ -1,15 +1,17 @@
-import { Bold, CornerDownLeft, Eye, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Minus, Pencil, Quote, Redo2, Table as TableIcon, Undo2 } from 'lucide-react'
+import { Bold, CornerDownLeft, Eye, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, LayoutTemplate, Lightbulb, Link as LinkIcon, List, ListOrdered, Maximize2, Minimize2, Minus, OctagonAlert, Pencil, Quote, Redo2, Smile, Table as TableIcon, TriangleAlert, Undo2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { useScopedBackClose } from '../../hooks/useBackClose'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { canRedo, canUndo, current, newHistory, record, redo, undo } from '../../lib/editHistory'
-import { findImageAt, findImageById, insertBlock, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from '../../lib/markdownEdit'
+import { stickerToken } from '../../lib/cornerStickers'
+import { callout, findImageAt, findImageById, insertBlock, insertInline, insertPhoto, link, prefixLines, setImageAlign, table, wrap } from '../../lib/markdownEdit'
 import { CLEAR_MARK } from '../../lib/markdownSafe'
 import { Tabs } from '../ui/Tabs'
 import { Markdown } from './Markdown'
 import { PhotoPicker } from './PhotoPicker'
+import { StickerPicker } from './StickerPicker'
 import { dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 
 const TOOL = 'p-2 rounded-lg text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40'
@@ -59,6 +61,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const [full, setFull] = useState(false)
   const [notice, setNotice] = useState(null)
   const [picking, setPicking] = useState(false)
+  const [stickering, setStickering] = useState(false)
   const [caret, setCaret] = useState({ start: 0, end: 0 }) // the last selection in the textarea: the photo buttons act on its line
   const [history, setHistory] = useState(() => newHistory({ text: value, start: 0, end: 0 }))
 
@@ -113,6 +116,11 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
   const addRule = () => apply(s => insertBlock(s, '---', maxLength))
   const addClear = () => apply(s => insertBlock(s, CLEAR_MARK, maxLength))
   const addTable = () => apply(s => table(s, [t.obsMdTableCol1, t.obsMdTableCol2], maxLength))
+  const addTip = () => apply(s => callout(s, 'consejo', t.obsMdCalloutText, maxLength))
+  const addWarning = () => apply(s => callout(s, 'aviso', t.obsMdCalloutText, maxLength))
+  const addDanger = () => apply(s => callout(s, 'peligro', t.obsMdCalloutText, maxLength))
+  // The corner's skeleton goes in at the cursor, after what is already written: it never replaces anything
+  const addTemplate = () => apply(s => insertBlock(s, t.obsMdTemplateBody, maxLength))
 
   // The button is not disabled for a corner without photos: a disabled one says nothing on a phone, this one explains
   function openPicker() {
@@ -136,8 +144,14 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
     setMode('write')
   }
 
+  // The sticker goes in the line, at the cursor (beside a title it makes the title's picture)
+  function pickSticker(id) {
+    setStickering(false)
+    apply(s => insertInline(s, stickerToken(id), maxLength))
+  }
+
   // Out of the writing tab there is nothing to insert into
-  useEffect(() => { if (mode !== 'write') setPicking(false) }, [mode])
+  useEffect(() => { if (mode !== 'write') { setPicking(false); setStickering(false) } }, [mode])
 
   /** Goes to another step of the history: the text and the selection as they were. */
   function travel(go) {
@@ -196,8 +210,11 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
     [t.obsMdBold, Bold, bold], [t.obsMdItalic, Italic, italic],
     [t.obsMdH1, Heading1, h1], [t.obsMdH2, Heading2, h2], [t.obsMdTitle, Heading3, h3],
     [t.obsMdBullets, List, bullets], [t.obsMdNumbers, ListOrdered, numbers], [t.obsMdLink, LinkIcon, addLink], [t.obsMdTable, TableIcon, addTable], [t.obsMdQuote, Quote, quote],
+    [t.obsMdCalloutTip, Lightbulb, addTip], [t.obsMdCalloutWarning, TriangleAlert, addWarning], [t.obsMdCalloutDanger, OctagonAlert, addDanger],
     [t.obsMdPhoto, ImageIcon, openPicker],
+    [t.obsMdSticker, Smile, () => setStickering(s => !s)],
     [t.obsMdClear, CornerDownLeft, addClear], [t.obsMdRule, Minus, addRule],
+    [t.obsMdTemplate, LayoutTemplate, addTemplate],
   ]
   const writing = mode === 'write'
   const nearLimit = maxLength > 0 && value.length >= maxLength * 0.8
@@ -242,6 +259,7 @@ export function MarkdownEditor({ id, value, onChange, maxLength, placeholder, ro
         />
       </div>
     </div>
+    {stickering && <div className="mt-2"><StickerPicker onPick={pickSticker} onClose={() => setStickering(false)} /></div>}
     {picking && photos?.length > 0 && <div className="mt-2"><PhotoPicker photos={photos} current={image} onDescribe={onDescribePhoto} onPick={pickPhoto} onClose={() => setPicking(false)} /></div>}
     </>
   )
