@@ -89,21 +89,32 @@ class FakeSavedStore:
         self._clock += timedelta(minutes=1)
         return self._clock
 
+    def _mine(self, user_id):
+        return [r for r in self.rows.values() if r.user_id == user_id and not r.is_public]
+
     async def count_for_user(self, user_id):
-        return sum(r.user_id == user_id for r in self.rows.values())
+        return len(self._mine(user_id))
 
     async def list_for_user(self, user_id):
-        mine = [r for r in self.rows.values() if r.user_id == user_id]
-        return sorted(mine, key=lambda r: r.created_at, reverse=True)
+        return sorted(self._mine(user_id), key=lambda r: r.created_at, reverse=True)
 
-    async def get(self, user_id, point_id):
+    async def get(self, user_id, point_id, *, public=False):
         row = self.rows.get(point_id)
-        return row if row and row.user_id == user_id else None
+        if row is None:
+            return None
+        return row if (row.user_id == user_id and not row.is_public) or (
+            public and row.is_public
+        ) else None
 
     async def find_at(self, user_id, lat, lon):
         return next(
+            (r for r in self._mine(user_id) if (r.lat, r.lon) == (lat, lon)), None
+        )
+
+    async def find_public_at(self, lat, lon, *, except_point=None):
+        return next(
             (r for r in self.rows.values()
-             if (r.user_id, r.lat, r.lon) == (user_id, lat, lon)),
+             if r.is_public and (r.lat, r.lon) == (lat, lon) and r.id != except_point),
             None,
         )
 
@@ -116,8 +127,8 @@ class FakeSavedStore:
         self._next += 1
         return saved
 
-    async def update(self, user_id, point_id, changes):
-        row = await self.get(user_id, point_id)
+    async def update(self, user_id, point_id, changes, *, public=False):
+        row = await self.get(user_id, point_id, public=public)
         if row is None:
             return None
         changes = dict(changes)
@@ -128,11 +139,17 @@ class FakeSavedStore:
         self.rows[point_id] = dataclasses.replace(row, **changes, updated_at=self._tick())
         return self.rows[point_id]
 
-    async def delete(self, user_id, point_id):
-        if await self.get(user_id, point_id) is None:
+    async def delete(self, user_id, point_id, *, public=False):
+        if await self.get(user_id, point_id, public=public) is None:
             return False
         del self.rows[point_id]
         return True
+
+    async def delete_private_for_user(self, user_id):
+        gone = [r.id for r in self._mine(user_id)]
+        for point_id in gone:
+            del self.rows[point_id]
+        return len(gone)
 
     async def known_species(self, ids):
         return set(ids) & self.catalogue
@@ -141,7 +158,7 @@ class FakeSavedStore:
         first: dict[str, str] = {}
         count: dict[str, int] = {}
         for row in sorted(self.rows.values(), key=lambda r: r.created_at):
-            if row.user_id != user_id or row.id == except_point:
+            if row.user_id != user_id or row.is_public or row.id == except_point:
                 continue
             for label in row.labels:
                 key = label_key(label)
@@ -939,3 +956,169 @@ class TestSpeciesOfASavedPointUpToAWeekAhead:
             "date": iso(answered), "last_data_date": iso(-1), "max_date": iso(7),
             "forecast_from": iso(0), "basis": basis, "clamped": clamped,
         }
+
+
+# ── Zones of interest: who may write them, who may see them (T2) ───────────────
+
+ADMIN, OTHER_ADMIN, ANA, BEN = 1, 2, 3, 4  # two administrators and two normal users
+POI = "point_of_interest"
+ELSEWHERE = {"lat": 41.8, "lon": 2.4}
+
+
+def _as(env, user_id):
+    role = "admin" if user_id in (ADMIN, OTHER_ADMIN) else "user"
+    env.app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+        id=user_id, role=role
+    )
+
+
+async def _call(env, user_id, method, path="", **kwargs):
+    _as(env, user_id)
+    async with _client(env.app) as c:
+        return await c.request(method, f"{BASE}{path}", **kwargs)
+
+
+async def _zone(env, user_id=ADMIN, **body):
+    """A public zone written by an administrator."""
+    r = await _call(
+        env, user_id, "POST", json={**SANTA_FE, "kind": POI, "is_public": True, **body}
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+class TestZonesWrite:
+    async def test_a_normal_user_cannot_create_a_point_of_interest(self, env):
+        r = await _call(env, ANA, "POST", json={**SANTA_FE, "kind": POI})
+        assert r.status_code == 403 and env.points.rows == {}
+
+    async def test_a_normal_user_cannot_publish(self, env):
+        r = await _call(env, ANA, "POST", json={**SANTA_FE, "kind": POI, "is_public": True})
+        assert r.status_code == 403 and env.points.rows == {}
+
+    async def test_a_normal_user_cannot_turn_a_corner_into_one(self, env):
+        pid = (await _call(env, ANA, "POST", json=SANTA_FE)).json()["id"]
+        for body in ({"kind": POI}, {"is_public": True}, {"kind": POI, "is_public": True}):
+            r = await _call(env, ANA, "PATCH", f"/{pid}", json=body)
+            assert r.status_code == 403, body
+        assert env.points.rows[pid].kind == "unspecified" and not env.points.rows[pid].is_public
+
+    async def test_an_administrator_creates_a_public_zone(self, env):
+        body = await _zone(env, name="Artiga de Lin")
+        assert (body["is_public"], body["kind"], body["source_point_id"]) == (True, POI, None)
+        assert env.points.rows[body["id"]].user_id == ADMIN
+
+    async def test_an_administrator_can_keep_a_point_of_interest_private(self, env):
+        r = await _call(env, ADMIN, "POST", json={**SANTA_FE, "kind": POI})
+        assert r.status_code == 201 and r.json()["is_public"] is False
+
+    async def test_only_that_kind_can_be_public(self, env):
+        r = await _call(
+            env, ADMIN, "POST", json={**SANTA_FE, "kind": "prospect", "is_public": True}
+        )
+        assert r.status_code == 422 and env.points.rows == {}
+
+    async def test_two_zones_cannot_share_a_place_even_from_two_administrators(self, env):
+        await _zone(env, ADMIN)
+        r = await _call(
+            env, OTHER_ADMIN, "POST", json={**SANTA_FE, "kind": POI, "is_public": True}
+        )
+        assert r.status_code == 409 and len(env.points.rows) == 1
+
+    async def test_a_zone_does_not_stop_someone_saving_a_corner_at_the_same_place(self, env):
+        await _zone(env)
+        r = await _call(env, ANA, "POST", json=SANTA_FE)
+        assert r.status_code == 201
+
+    async def test_a_public_zone_counts_in_no_limit(self, env, monkeypatch):
+        monkeypatch.setattr(sp.settings, "observatory_max_saved_points_per_user", 1)
+        monkeypatch.setattr(sp.settings, "observatory_max_new_corners_per_user_per_day", 1)
+        await _zone(env)
+        await _zone(env, **ELSEWHERE)
+        assert (await _call(env, ADMIN, "POST", json={**SANTA_FE, "lat": 42.0})).status_code == 201
+        assert (await _call(env, ADMIN, "POST", json={**SANTA_FE, "lat": 42.1})).status_code == 409
+
+
+class TestZonesPrivacy:
+    async def test_a_zone_is_in_nobodys_list_not_even_its_authors(self, env):
+        await _zone(env)
+        mine = await _call(env, ADMIN, "POST", json={**SANTA_FE, **ELSEWHERE})
+        for user in (ADMIN, OTHER_ADMIN, ANA):
+            listed = (await _call(env, user, "GET")).json()
+            assert [p["is_public"] for p in listed] == ([False] if user == ADMIN else [])
+        assert [p["id"] for p in (await _call(env, ADMIN, "GET")).json()] == [mine.json()["id"]]
+
+    async def test_a_normal_user_gets_404_for_a_zone_by_id(self, env):
+        pid = (await _zone(env))["id"]
+        for method, kwargs in (
+            ("GET", {}), ("PATCH", {"json": {"name": "mine"}}), ("DELETE", {}),
+            ("GET", {"path": "/species"}),
+        ):
+            path = f"/{pid}" + kwargs.pop("path", "")
+            r = await _call(env, ANA, method, path, **kwargs)
+            assert r.status_code == 404, (method, path)
+        assert pid in env.points.rows and env.points.rows[pid].name != "mine"
+
+    async def test_a_private_point_of_interest_is_only_its_authors(self, env):
+        pid = (await _call(env, ADMIN, "POST", json={**SANTA_FE, "kind": POI})).json()["id"]
+        assert (await _call(env, ADMIN, "GET", f"/{pid}")).status_code == 200
+        for user in (OTHER_ADMIN, ANA):
+            assert (await _call(env, user, "GET", f"/{pid}")).status_code == 404
+            assert (await _call(env, user, "GET")).json() == []
+
+    async def test_a_zone_leaves_the_vocabulary_and_the_count_of_its_author(self, env):
+        await _zone(env, labels=["Hayedo"])
+        assert (await _call(env, ADMIN, "GET", "/labels")).json() == []
+        assert await env.points.count_for_user(ADMIN) == 0
+
+    async def test_a_corner_keeps_its_own_coordinates_apart_from_a_zone_there(self, env):
+        zone = await _zone(env)
+        mine = (await _call(env, ANA, "POST", json=SANTA_FE)).json()
+        assert mine["id"] != zone["id"] and mine["is_public"] is False
+
+
+class TestZonesAdministration:
+    async def test_any_administrator_edits_and_deletes_a_zone_of_anyone(self, env):
+        pid = (await _zone(env, ADMIN))["id"]
+        r = await _call(env, OTHER_ADMIN, "PATCH", f"/{pid}", json={"notes": "lovely"})
+        assert r.status_code == 200 and r.json()["notes"] == "lovely" and r.json()["is_public"]
+        assert (await _call(env, OTHER_ADMIN, "GET", f"/{pid}")).status_code == 200
+        assert (await _call(env, OTHER_ADMIN, "DELETE", f"/{pid}")).status_code == 204
+        assert pid not in env.points.rows
+
+    async def test_publishing_a_draft_and_unpublishing_it(self, env):
+        pid = (await _call(env, ADMIN, "POST", json={**SANTA_FE, "kind": POI})).json()["id"]
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"is_public": True})
+        assert r.status_code == 200 and r.json()["is_public"] is True
+        assert (await _call(env, ANA, "GET", f"/{pid}")).status_code == 404
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"is_public": False})
+        assert r.json()["is_public"] is False and r.json()["kind"] == POI
+
+    async def test_leaving_the_kind_makes_it_private(self, env):
+        pid = (await _zone(env))["id"]
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"kind": "mushroom_site"})
+        body = r.json()
+        assert r.status_code == 200
+        assert (body["kind"], body["is_public"]) == ("mushroom_site", False)
+        assert (await _call(env, ADMIN, "GET")).json()[0]["id"] == pid  # now in their list
+
+    async def test_asking_for_public_with_another_kind_is_a_422(self, env):
+        pid = (await _call(env, ADMIN, "POST", json=SANTA_FE)).json()["id"]
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"is_public": True})
+        assert r.status_code == 422 and not env.points.rows[pid].is_public
+
+    async def test_publishing_over_another_zone_is_a_409(self, env):
+        await _zone(env, OTHER_ADMIN)
+        pid = (await _call(env, ADMIN, "POST", json={**SANTA_FE, "kind": POI})).json()["id"]
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"is_public": True})
+        assert r.status_code == 409 and not env.points.rows[pid].is_public
+
+    async def test_editing_a_zone_does_not_trip_over_itself(self, env):
+        pid = (await _zone(env))["id"]
+        r = await _call(env, ADMIN, "PATCH", f"/{pid}", json={"is_public": True, "notes": "x"})
+        assert r.status_code == 200
+
+    async def test_a_normal_user_can_still_unpublish_nothing_by_sending_false(self, env):
+        pid = (await _call(env, ANA, "POST", json=SANTA_FE)).json()["id"]
+        r = await _call(env, ANA, "PATCH", f"/{pid}", json={"is_public": False})
+        assert r.status_code == 200 and r.json()["is_public"] is False

@@ -1,6 +1,8 @@
 """Saved points ("corners") of the free-map Observatory: coordinates a user named and keeps.
 
-Login required; every point is private to its owner (someone else's id is a 404). What is
+Login required; every point is private to its owner (someone else's id is a 404). The only
+public rows are the zones of interest (kind «point of interest», `is_public`), which an
+administrator alone writes; they never show in these endpoints for anyone else. What is
 stored is what the user writes (name, notes, kind, tagged species) plus the coordinates and
 the elevation; the climate, the forest, the soil and the toponym are never stored: they come
 from /observatory/point/* when the corner is opened.
@@ -39,6 +41,7 @@ from app.services.point_forest import fetch_toponym
 from app.services.saved_point_store import SqlSavedPointStore
 from app.services.saved_points import (
     LABEL_VOCABULARY_MAX,
+    PUBLIC_KIND,
     DuplicatePoint,
     NewPoint,
     PointContext,
@@ -109,8 +112,20 @@ def storage_error(exc: StorageError) -> HTTPException:
     )
 
 
-async def _found(store: SavedPointStore, user: User, point_id: int) -> SavedPointRecord:
-    record = await store.get(user.id, point_id)
+def _is_admin(user: User) -> bool:
+    return user.role == "admin"
+
+
+def _admin_only(what: str) -> HTTPException:
+    return HTTPException(
+        status.HTTP_403_FORBIDDEN, detail=f"Only an administrator can {what}"
+    )
+
+
+async def _found(
+    store: SavedPointStore, user: User, point_id: int, *, public: bool = False
+) -> SavedPointRecord:
+    record = await store.get(user.id, point_id, public=public)
     if record is None:  # someone else's point looks the same as a missing one
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Saved point not found")
     return record
@@ -147,6 +162,11 @@ async def _canonical_labels(
     return result
 
 
+def _duplicate_error(public: bool) -> HTTPException:
+    what = "There is already a zone of interest" if public else "You already saved a point"
+    return HTTPException(status.HTTP_409_CONFLICT, detail=f"{what} at these coordinates")
+
+
 async def _check_species(store: SavedPointStore, ids: list[str]) -> None:
     """Every tagged species must exist in the catalogue: an unknown id is a 422."""
     unknown = sorted(set(ids) - await store.known_species(ids))
@@ -162,7 +182,15 @@ async def create_point(
     usage: UsageLog = Depends(get_usage_log),
 ) -> SavedPointOut:
     """Save a point. Toponym and elevation are looked up here, never taken from the client. The
-    name defaults to the nearest toponym."""
+    name defaults to the nearest toponym. The kind «point of interest» and publishing are the
+    administrator's (403 for anyone else); a public row needs that kind (422) and counts in none
+    of the user's limits."""
+    if (body.kind == PUBLIC_KIND or body.is_public) and not _is_admin(user):
+        raise _admin_only("create a point of interest or a public zone")
+    if body.is_public and body.kind != PUBLIC_KIND:
+        raise HTTPException(
+            422, detail=f"Only the kind {PUBLIC_KIND!r} can be public, not {body.kind!r}"
+        )
     await _check_species(store, body.species_ids)
     labels = await _canonical_labels(store, user, body.labels)
 
@@ -177,7 +205,7 @@ async def create_point(
             store, user.id,
             NewPoint(
                 body.lat, body.lon, body.name, body.notes, body.kind, tuple(body.species_ids),
-                labels,
+                labels, body.is_public,
             ),
             context, max_per_user=settings.observatory_max_saved_points_per_user,
             usage=usage, max_new_per_day=settings.observatory_max_new_corners_per_user_per_day,
@@ -185,9 +213,7 @@ async def create_point(
     except DailyLimitExceeded as exc:
         raise daily_limit_error(exc) from exc
     except DuplicatePoint as exc:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, detail="You already saved a point at these coordinates"
-        ) from exc
+        raise _duplicate_error(body.is_public) from exc
     except SavedPointLimitExceeded as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail=f"Limit of {exc.limit} saved points reached"
@@ -201,7 +227,7 @@ async def get_point(
     user: User = Depends(get_current_user),
     store: SavedPointStore = Depends(get_saved_point_store),
 ) -> SavedPointOut:
-    return to_out(await _found(store, user, point_id))
+    return to_out(await _found(store, user, point_id, public=_is_admin(user)))
 
 
 @router.patch("/{point_id}", response_model=SavedPointOut)
@@ -212,13 +238,33 @@ async def update_point(
     store: SavedPointStore = Depends(get_saved_point_store),
     photos: PhotoStore = Depends(get_photo_store),
 ) -> SavedPointOut:
-    """Edit a corner. A species taken off its tags is taken off its photos too (they stay)."""
+    """Edit a corner. A species taken off its tags is taken off its photos too (they stay).
+
+    An administrator also edits the public zones, of anyone; the kind «point of interest» and
+    publishing are theirs alone (403). A kind other than that one makes the corner private (the
+    server does it), and asking it to be public with another kind is a 422."""
     changes = body.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(
             422,
-            detail="Send at least one of name, notes, kind, species_ids, labels",
+            detail="Send at least one of name, notes, kind, species_ids, labels, is_public",
         )
+    admin = _is_admin(user)
+    if not admin and (changes.get("kind") == PUBLIC_KIND or changes.get("is_public")):
+        raise _admin_only("make a corner a point of interest or publish it")
+    if "kind" in changes or "is_public" in changes:
+        current = await _found(store, user, point_id, public=admin)
+        if changes.get("kind", current.kind) != PUBLIC_KIND:
+            if changes.get("is_public"):
+                raise HTTPException(
+                    422, detail=f"Only the kind {PUBLIC_KIND!r} can be public"
+                )
+            if current.is_public:
+                changes["is_public"] = False  # leaving the kind unpublishes it
+        elif changes.get("is_public") and not current.is_public and await store.find_public_at(
+            current.lat, current.lon, except_point=point_id
+        ):
+            raise _duplicate_error(True)
     if "labels" in changes:
         changes["labels"] = await _canonical_labels(
             store, user, changes["labels"], except_point=point_id
@@ -226,19 +272,19 @@ async def update_point(
     dropped: set[str] = set()
     if "species_ids" in changes:
         await _check_species(store, changes["species_ids"])
-        before = await _found(store, user, point_id)
+        before = await _found(store, user, point_id, public=admin)
         dropped = set(before.species_ids) - set(changes["species_ids"])
     if changes.get("name") == "":  # blank name: the default one again, as when it was saved
-        current = await _found(store, user, point_id)
+        current = await _found(store, user, point_id, public=admin)
         changes["name"] = default_name(
             current.lat, current.lon, await fetch_toponym(current.lat, current.lon)
         )
-    record = await store.update(user.id, point_id, changes)
+    record = await store.update(user.id, point_id, changes, public=admin)
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Saved point not found")
     if dropped:
         await photos.remove_species(point_id, dropped)
-        record = await store.get(user.id, point_id) or record
+        record = await store.get(user.id, point_id, public=admin) or record
     return to_out(record)
 
 
@@ -251,13 +297,15 @@ async def delete_point(
     storage: PhotoStorage | None = Depends(get_photo_storage),
 ) -> Response:
     """Delete a corner. Its photos' objects go first (the database cascade does not reach the
-    storage); if that fails nothing is deleted and the call can simply be repeated."""
-    await _found(store, user, point_id)
+    storage); if that fails nothing is deleted and the call can simply be repeated. An
+    administrator also deletes public zones, of anyone."""
+    admin = _is_admin(user)
+    await _found(store, user, point_id, public=admin)
     try:
         await purge_point_photos(photos, storage, point_id)
     except StorageError as exc:
         raise storage_error(exc) from exc
-    if not await store.delete(user.id, point_id):
+    if not await store.delete(user.id, point_id, public=admin):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Saved point not found")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

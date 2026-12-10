@@ -11,6 +11,7 @@ from app.services.saved_points import (
     LABELS_MAX,
     NAME_MAX,
     NOTES_MAX,
+    PUBLIC_KIND,
     SPECIES_MAX,
     SavedPointRecord,
     all_species_ids,
@@ -71,6 +72,10 @@ class SavedPointCreate(BaseModel):
         default_factory=list,
         description=f"The user's own labels: up to {LABELS_MAX}, {LABEL_MAX_LEN} characters each",
     )
+    is_public: bool = Field(
+        False,
+        description=f"Publish it as a zone of interest: administrator only, kind {PUBLIC_KIND!r}",
+    )
 
     @field_validator("name")
     @classmethod
@@ -105,6 +110,18 @@ class SavedPointUpdate(BaseModel):
     kind: str | None = None
     species_ids: list[str] | None = None
     labels: list[str] | None = None
+    is_public: bool | None = Field(
+        None,
+        description="Publish (true) or unpublish (false) a zone of interest: administrator only. "
+        "A kind other than the point of interest makes the corner private by itself",
+    )
+
+    @field_validator("is_public")
+    @classmethod
+    def _check_public(cls, value: bool | None) -> bool:
+        if value is None:
+            raise ValueError("is_public cannot be null")
+        return value
 
     @field_validator("name")
     @classmethod

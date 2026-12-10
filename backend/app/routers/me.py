@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User, UserFavSpecies, UserFollowedZone
-from app.routers.saved_points import get_photo_storage, get_photo_store
+from app.routers.saved_points import get_photo_storage, get_photo_store, get_saved_point_store
 from app.schemas.auth import UserOut
 from app.services.corner_photos import PhotoStore, purge_user_photos
 from app.services.photo_storage import PhotoStorage, StorageError
+from app.services.saved_points import SavedPointStore
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -76,10 +77,13 @@ async def delete_account(
     db: AsyncSession = Depends(get_db),
     photos: PhotoStore = Depends(get_photo_store),
     storage: PhotoStorage | None = Depends(get_photo_storage),
+    points: SavedPointStore = Depends(get_saved_point_store),
 ) -> None:
     """Permanently delete the authenticated user and all associated data, the objects of their
     corner photos included (the database cascade does not reach the storage). If the storage
-    fails nothing is deleted: the call can be repeated."""
+    fails nothing is deleted: the call can be repeated. The public zones of interest they wrote
+    stay, with no owner: their private rows go first (a row needs an owner unless it is public),
+    then the account."""
     try:
         await purge_user_photos(photos, storage, current_user.id)
     except StorageError as exc:
@@ -87,6 +91,7 @@ async def delete_account(
             status.HTTP_502_BAD_GATEWAY,
             detail="Your photos could not be removed; try deleting the account again later",
         ) from exc
+    await points.delete_private_for_user(current_user.id)
     await db.delete(current_user)
     await db.commit()
 
