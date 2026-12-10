@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: the form, on `epic/observatory-zones-of-interest` (2026-12-10, T4, express)
+
+- **Added:** the kind «Punto de interés» (red heart pin) in the corner forms, offered in the kind selector only to an administrator. When it is chosen, the administrator gets a **Privada / Pública** segmented control at the top right of the dialog, beside the ×, and a line under the name that says what the choice means («Visible para todos como zona de interés» or «Es un borrador: solo lo ves tú»). Publishing turns the button into «Publicar punto de interés» (an edit of a zone already public keeps «Guardar cambios»); deleting one reads «Eliminar punto de interés», with its own confirmation («Dejará de verse para todos los usuarios» when it is public).
+- **Added:** making a public zone private (the switch, or changing its kind) asks first («¿Hacer privada esta zona?»); changing the kind of a public zone warns in the form.
+- **Changed (copy, one verb per action):** the submit button says what it will do: «Publicar punto de interés» (new, or a draft going public), «Despublicar punto de interés» (a public one going private, by the switch) and «Guardar cambios» (a public one edited as it is); the two double-check dialogs say the same («¿Publicar este punto de interés?» / «Publicar» / «Seguir en privado»; «¿Despublicar este punto de interés?» / «Despublicar» / «Mantener público»). «Eliminar punto de interés» appears only while the form is public; a private one, draft or not, keeps «Eliminar rincón». Everything reads «punto de interés», no longer «zona».
+- **Added:** the same double check when a private zone is published («¿Publicar esta zona?»). The selected option of the control is the site's olive (`bg-bar`), whichever it is.
+- **Fixed (back end):** an administrator manages the photos of a public zone (list, upload, tag, delete); they gave 404 and the zone's pictures vanished on publishing. Other users' reading of them stays cut 2.
+- **Changed:** while a zone is public its kind selector is locked (a public row can only be a point of interest), and the line under the name says so: «Para cambiar el tipo, hazla privada antes». The Privada / Pública control therefore never disappears under a public zone. The warning about changing the kind remains only for a recovered local draft.
+- **Added:** `SegmentedControl` (a radio group drawn as joined buttons) and, in `ObsModal`, a slot beside the × that content can portal a control into.
+- **Changed:** the form, its draft and the requests carry `is_public`; the draft of before it counts as private.
+- **Texts:** ES / CA / EN.
+- **Known, until T5/T6 (epic branch only):** the zones are not drawn on the map nor listed; the personal list (which never holds a public row) forgets a zone after a reload, so an administrator cannot reopen one yet. Other users reading a public zone's photos belongs to cut 2.
+- **Tests:** `zonesOfInterest.test.js` and `SegmentedControl.test.jsx`.
+
 ### Zones of interest: the area endpoint, on `epic/observatory-zones-of-interest` (2026-12-10, T3, express)
 
 - **Added:** `GET /observatory/saved-points/interest?bbox=west,south,east,north`: the public zones of interest inside the box (edges included, oldest first), for any signed-in user, in the same shape as a saved point (name, kind, notes, species, labels, `has_header`, coordinates; no owner). Only `is_public` rows: no one's private corner and no administrator's draft ever comes out of it. A malformed box (not four finite numbers, or west > east, south > north) is a 422. Never cached (`private, no-store`).

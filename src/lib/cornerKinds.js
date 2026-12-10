@@ -7,8 +7,12 @@
 // Leaflet outside React's DOM, where CSS variables do not reach (memory/gotchas.md).
 // =====================================================
 
-export const KINDS = ['unspecified', 'mushroom_site', 'prospect', 'parking']
+export const KINDS = ['unspecified', 'mushroom_site', 'prospect', 'parking', 'point_of_interest']
 export const DEFAULT_KIND = 'unspecified'
+/** The kind of a zone of interest: the only one that can be public, and only an administrator can give it (the server says 403 to anyone else). */
+export const PUBLIC_KIND = 'point_of_interest'
+/** The kinds a user can choose: the point of interest is the administrator's. */
+export const kindsFor = isAdmin => (isAdmin ? KINDS : KINDS.filter(k => k !== PUBLIC_KIND))
 /** Tagged species per corner: the API's own limit (SPECIES_MAX). */
 export const SPECIES_MAX = 50
 /** Photos per corner: the API's own limit (corner_photos_max_per_corner). */
@@ -23,6 +27,7 @@ export const KIND_META = {
   mushroom_site: { labelKey: 'obsKindMushroomSite', hintKey: 'obsKindMushroomSiteHint', color: '#4a7c59' },
   prospect:      { labelKey: 'obsKindProspect', hintKey: 'obsKindProspectHint', color: '#b9712f' },
   parking:       { labelKey: 'obsKindParking', hintKey: 'obsKindParkingHint', color: '#4f86b3' },
+  point_of_interest: { labelKey: 'obsKindPointOfInterest', hintKey: 'obsKindPointOfInterestHint', color: '#c24a63' },
 }
 
 export const kindMeta = kind => KIND_META[kind] ?? KIND_META[DEFAULT_KIND]
@@ -32,6 +37,7 @@ const GLYPH = {
   unspecified: `<circle cx="15" cy="14" r="4" fill="${CREAM}"/>`,
   mushroom_site: `<path d="M8 15a7 6.2 0 0 1 14 0z" fill="${CREAM}"/><rect x="13" y="15" width="4" height="5" rx="1" fill="${CREAM}"/>`,
   prospect: `<path d="M11.5 7.5v13" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 8h8.5l-2.2 3 2.2 3h-8.5z" fill="${CREAM}"/>`,
+  point_of_interest: `<path d="M15 20.2 9.4 14.4a3.5 3.5 0 0 1 5-5L15 10l.6-.6a3.5 3.5 0 0 1 5 5z" fill="${CREAM}"/>`,
   parking: `<text x="15" y="18.6" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${CREAM}">P</text>`,
 }
 

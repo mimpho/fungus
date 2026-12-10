@@ -1,6 +1,7 @@
 """Photos of a saved point ("corner"): up to `corner_photos_max_per_corner` (15) per corner, two
 WebP copies each in a private bucket, shown through short-lived signed URLs. Login required;
-someone else's corner is a 404.
+someone else's corner is a 404. An administrator also manages the photos of a public zone of
+interest (the other users' reading of them is cut 2 of the zones epic).
 """
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 
@@ -9,6 +10,7 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.routers.saved_points import (
     _found,
+    _is_admin,
     daily_limit_error,
     get_photo_storage,
     get_photo_store,
@@ -52,13 +54,15 @@ async def _sync_corner(
     """The corner's species follow its photos': what a photo gains is tagged on the corner too
     (kept in the order they came); what it loses leaves the corner unless another photo of the
     corner still has it."""
-    corner = await _found(points, user, point_id)
+    corner = await _found(points, user, point_id, public=_is_admin(user))
     still = {s for p in await photos.list_photos(point_id) for s in p.species_ids}
     dropped = {s for s in lost if s not in still}
     current = [s for s in corner.species_ids if s not in dropped]
     wanted = current + [s for s in dict.fromkeys(gained) if s not in current]
     if wanted != list(corner.species_ids):
-        await points.update(user.id, point_id, {"species_ids": wanted})
+        await points.update(
+            user.id, point_id, {"species_ids": wanted}, public=_is_admin(user)
+        )
 
 
 async def _signed(storage: PhotoStorage | None, records: list[PhotoRecord]) -> list[PhotoOut]:
@@ -82,7 +86,7 @@ async def list_photos(
     photos: PhotoStore = Depends(get_photo_store),
     storage: PhotoStorage | None = Depends(get_photo_storage),
 ) -> list[PhotoOut]:
-    await _found(points, user, point_id)
+    await _found(points, user, point_id, public=_is_admin(user))
     return await _signed(storage, await photos.list_photos(point_id))
 
 
@@ -100,7 +104,7 @@ async def upload_photo(
     """Upload a photo. The original is discarded after making the thumbnail (~600 px) and large
     (~1200 px) WebP copies, without EXIF/GPS. Checks, cheapest first: ownership, storage on,
     uploads of the day, species, size, full corner, readable image, pixels."""
-    await _found(points, user, point_id)
+    await _found(points, user, point_id, public=_is_admin(user))
     if storage is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="Photos are not enabled")
     try:
@@ -158,7 +162,7 @@ async def tag_photo(
     gains the new ones and loses the ones no photo of it has any more. `is_header` marks it as the
     corner's header (the previous header is unmarked) or clears its mark. `description` writes the
     photo's caption (blank or null clears it)."""
-    await _found(points, user, point_id)
+    await _found(points, user, point_id, public=_is_admin(user))
     record = await photos.get_photo(point_id, photo_id)
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")
@@ -186,7 +190,7 @@ async def delete_photo(
 ) -> Response:
     """Delete a photo: the objects first, then the row. If the storage fails the row stays and
     the call can be repeated (deleting a missing object is not an error)."""
-    await _found(points, user, point_id)
+    await _found(points, user, point_id, public=_is_admin(user))
     record = await photos.get_photo(point_id, photo_id)
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")

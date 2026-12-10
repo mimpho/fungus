@@ -179,7 +179,7 @@ export const fetchClassRaster = (kind, { signal } = {}) =>
 // ── Saved points ─────────────────────────────────────────────────────────────
 
 export const fetchSavedPoints = ({ signal } = {}) => request('/saved-points', { signal })
-export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels }) =>
+export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels, is_public }) =>
   request('/saved-points', {
     method: 'POST',
     body: {
@@ -189,10 +189,11 @@ export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, lab
       ...(kind ? { kind } : {}),
       ...(species_ids?.length ? { species_ids } : {}),
       ...(labels?.length ? { labels } : {}),
+      ...(is_public ? { is_public: true } : {}),
     },
   })
 export const fetchSavedPoint = (id, { signal } = {}) => request(`/saved-points/${id}`, { signal })
-/** `changes` uses the API names: { name, notes, kind, species_ids, labels } (notes: null = remove them; species_ids and labels replace the list). */
+/** `changes` uses the API names: { name, notes, kind, species_ids, labels, is_public } (notes: null = remove them; species_ids and labels replace the list). */
 export const updateSavedPoint = (id, changes) => request(`/saved-points/${id}`, { method: 'PATCH', body: changes })
 export const deleteSavedPoint = id => request(`/saved-points/${id}`, { method: 'DELETE' })
 export const fetchSavedPointSpecies = (id, { date, signal } = {}) =>

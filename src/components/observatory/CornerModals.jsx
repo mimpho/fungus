@@ -44,7 +44,7 @@ function DiscardConfirm({ onKeep, onDiscard }) {
   )
 }
 
-const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [], labels: [] }
+const EMPTY = { name: '', notes: '', kind: DEFAULT_KIND, species_ids: [], labels: [], is_public: false }
 
 /**
  * The edit form of a saved corner. Photos act at once (upload, tag, delete), not with «Guardar cambios»: a section of the
@@ -149,7 +149,9 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
     )
   }
   if (!existing || !['view', 'edit', 'remove'].includes(mode)) return null
-  const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : t.obsSavedRemove
+  // Only a public one is a «punto de interés» to delete: a draft of that kind is one of the administrator's corners
+  const isPoi = existing.is_public === true
+  const title = mode === 'view' ? t.obsCornerCardTitle : mode === 'edit' ? t.obsSavedEditTitle : isPoi ? t.obsSavedRemovePoi : t.obsSavedRemove
   // The view: the header photo bleeds to the window's top, and «Editar» is the pencil beside the ×
   const header = headerState(existing, shared.api)
   const hero = mode === 'view' && header.band
@@ -184,7 +186,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
             onDirtyChange={setDirty}
           />
         )}
-        {mode === 'remove' && <RemoveConfirm name={existing.name} onConfirm={remove} onCancel={onClose} />}
+        {mode === 'remove' && <RemoveConfirm name={existing.name} onConfirm={remove} onCancel={onClose} poi={isPoi} isPublic={isPoi} />}
       </div>
       {asking && <DiscardConfirm onKeep={keepEditing} onDiscard={discard} />}
     </ObsModal>
