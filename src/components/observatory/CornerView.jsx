@@ -1,31 +1,15 @@
-import { ChevronRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useMemo } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { BigCta } from './BigCta'
-import { OBSERVE_SCENES } from './BigCtaScenes'
+import { CORNERS_SCENES, OBSERVE_SCENES } from './BigCtaScenes'
 import { CornerTitle, headerState, placeName } from './CornerHeader'
 import { CornerPhotos } from './CornerPhotos'
-import { SpeciesPills } from './SpeciesPills'
+import { SpeciesMiniCards } from './SpeciesMiniCards'
 import { LabelTags } from './LabelTags'
 import { Markdown } from './Markdown'
 import { emptySpots, notesAreSpeciesNames } from './CornerSummary'
-
-/** «Mis rincones ›», the way to the list of saved corners. */
-export function CornerListLink({ onClick }) {
-  const { t } = useApp()
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-haspopup="dialog"
-      className={`shrink-0 inline-flex items-center gap-0.5 text-sm font-medium transition-colors rounded-lg outline-none focus-visible:ring-2 min-h-[44px] text-cream/80 hover:text-cream focus-visible:ring-cream/40`}
-    >
-      {t.obsSavedListTitle}
-      <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
-    </button>
-  )
-}
 
 /** An empty spot of the corner's view: where the description or the photos would be, one under the other, each opening the form on it. */
 function EmptySpot({ label, onClick }) {
@@ -44,7 +28,7 @@ function EmptySpot({ label, onClick }) {
 
 /**
  * What a saved corner has, read in its dialog: the pin of its kind and its name (the dialog draws them over the header photo when it has one), its notes,
- * the species it has (as tag pills) and its photos. `photos`: the variant of CornerPhotos for the container.
+ * its labels, the species it has (a block of mini cards) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
 export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null }) {
   const { t } = useApp()
@@ -63,16 +47,14 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
     <>
       {!band && <CornerTitle corner={corner} place={place} />}
 
-      {/* The tags go first, right under the title: the species, then the user's own labels, in one flowing line */}
-      {((corner.species_ids?.length ?? 0) > 0 || (corner.labels?.length ?? 0) > 0) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <SpeciesPills ids={corner.species_ids} className="!contents" />
-          <LabelTags labels={corner.labels} className="!contents" onSelect={onLabel} />
-        </div>
-      )}
+      {/* The user's own labels (olive) go first, right under the title */}
+      <LabelTags labels={corner.labels} onSelect={onLabel} />
 
       {onAdd && prompts.includes('notes') && <EmptySpot label={t.obsEmptyAddNotes} onClick={() => onAdd('notes')} />}
       {corner.notes && !notesAreSpeciesNames(corner.notes, species.map(r => r.scientific)) && <Markdown data-testid="saved-notes" text={corner.notes} photos={shared.api.photos} onOpenPhoto={shared.setViewing} />}
+
+      {/* The mushrooms of the corner, a block of its own with a mini card each */}
+      <SpeciesMiniCards ids={corner.species_ids} />
 
       <CornerPhotos corner={corner} variant={photos} shared={shared} onChanged={() => saved.refresh(corner.id)} />
     </>
@@ -89,15 +71,12 @@ export function CornerView({ corner, saved, toponym = null, onOpenList, shared, 
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
       <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} />
-      {onOpenList && (
-        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-cream/10">
-          <CornerListLink onClick={() => onOpenList()} />
-        </div>
-      )}
-      {/* Opened from the map: the same block as the map's panel, last of all */}
-      {onObserve && (
-        <div className="max-w-[350px] mx-auto">
-          <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} testId="corner-observe" />
+      {/* The foot of the view, two buttons of half the width: «Observar zona» at the left (only when opened from the map: opened from the observed
+          zone it is right under the window, so it is left out) and «Ver mis rincones» at the right (still, with the map and its pins; «Observar zona» is the one on olive); one under the other on a narrow window */}
+      {(onObserve || onOpenList) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {onObserve && <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} className="cta-big--olive" testId="corner-observe" />}
+          {onOpenList && <BigCta still scenes={CORNERS_SCENES} className={onObserve ? '' : 'sm:col-start-2'} title={t.obsSavedListOpen} onClick={() => onOpenList()} haspopup="dialog" testId="corner-list" />}
         </div>
       )}
     </div>

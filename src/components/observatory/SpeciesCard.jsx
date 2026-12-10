@@ -2,7 +2,7 @@ import { EdibilityTag, resolveUrl } from '../../lib/helpers'
 
 // The look of the species list's card (glass, rounded, photo to the edges, Latin name in the display font)
 // in a size for rows of several: smaller type and tag.
-const CARD = 'glass rounded-2xl overflow-hidden block w-full text-left'
+const CARD = 'glass rounded-2xl overflow-hidden block w-full'
 
 function Body({ row }) {
   const title = row.scientific || row.name
@@ -38,13 +38,14 @@ function Body({ row }) {
  * A species as a card like the ones of the species list: photo to the edges (4:3) with its
  * edibility tag, the Latin name as title and the common name under it. With `onOpen` the whole
  * card is a button (it opens the species' sheet); `onRemove` adds a × over the photo.
- * `placeholder` is the empty place a species will take: the same card, dashed and empty, so
+ * `center`: the names are centred under the photo. `placeholder` is the empty place a species will take: the same card, dashed and empty, so
  * the free places have the size of the full ones.
  */
-export function SpeciesCard({ row, onOpen, openLabel, onRemove, removeLabel, placeholder = false, className = '' }) {
+export function SpeciesCard({ row, onOpen, openLabel, onRemove, removeLabel, placeholder = false, center = false, className = '' }) {
+  const align = center ? 'text-center' : 'text-left'
   if (placeholder) {
     return (
-      <div aria-hidden="true" className={`${CARD} border-2 border-dashed border-cream/25 !bg-transparent !backdrop-filter-none ${className}`}>
+      <div aria-hidden="true" className={`${CARD} ${align} border-2 border-dashed border-cream/25 !bg-transparent !backdrop-filter-none ${className}`}>
         <span className="block aspect-[4/3]" />
         <span className="block px-2.5 py-2">
           <span className="block text-sm leading-snug">&nbsp;</span>
@@ -61,11 +62,11 @@ export function SpeciesCard({ row, onOpen, openLabel, onRemove, removeLabel, pla
           onClick={onOpen}
           aria-label={openLabel}
           title={openLabel}
-          className={`${CARD} hover-lift outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-cream/50`}
+          className={`${CARD} ${align} hover-lift outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-cream/50`}
         >
           <Body row={row} />
         </button>
-      ) : <div className={CARD}><Body row={row} /></div>}
+      ) : <div className={`${CARD} ${align}`}><Body row={row} /></div>}
       {onRemove && (
         <button
           type="button"

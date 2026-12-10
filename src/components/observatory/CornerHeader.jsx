@@ -9,11 +9,11 @@ export const headerPhoto = photos => (photos ?? []).find(p => p.is_header) ?? nu
  * the corner's pin, kind and name over its bottom edge, on a dark gradient so the text reads on a light photo too.
  * The band grows with a long name (the gradient with it). The place's own name, when there is one, goes under the
  * title. The photo is a button that opens the viewer on the header photo (`onOpen(index)`); `onImageError` asks for
- * fresh signed URLs. `action`: a button at the bottom right, level with the title (the map's «Observar zona»). `plain`: without the pin and the kind (the summary card). `flush`: the band of the summary card, edge to edge of its card (the card clips it). `bleed`: the band of the corner's dialog, edge to edge of the window (taller; rounded at the bottom, and at the top from `sm` up, like the species' sheet's hero), as the species' sheet has its hero. The corner says it has a header before its photos are read (`has_header`): with `pending` the band
+ * fresh signed URLs. `overlay`: something floating at the bottom right of the band (the map's panel puts its «Ver rincón» button there); `titleTop`: the title at the top, on a scrim that fades downwards, leaving the bottom free for the overlay; `square`: with `flush`, no rounded bottom (the band is the whole card). `action`: a button at the bottom right, level with the title (the map's «Observar zona»). `plain`: without the pin and the kind (the summary card). `flush`: the band of the summary card, edge to edge of its card (the card clips it). `bleed`: the band of the corner's dialog, edge to edge of the window (taller; rounded at the bottom, and at the top from `sm` up, like the species' sheet's hero), as the species' sheet has its hero. The corner says it has a header before its photos are read (`has_header`): with `pending` the band
  * is drawn already, its place held with the title over a pulsing background, so nothing jumps when the photo arrives.
  * With no header photo and not pending nothing is drawn: `CornerDetails` keeps its plain title.
  */
-export function CornerHeader({ corner, photos, place = null, onOpen = null, onImageError = undefined, pending = false, bleed = false, flush = false, action = null, plain = false }) {
+export function CornerHeader({ corner, photos, place = null, onOpen = null, onImageError = undefined, pending = false, bleed = false, flush = false, action = null, plain = false, square = false, overlay = null, titleTop = false }) {
   const { t } = useApp()
   const photo = headerPhoto(photos)
   const url = photo && (photo.large_url || photo.thumb_url)
@@ -21,7 +21,7 @@ export function CornerHeader({ corner, photos, place = null, onOpen = null, onIm
   const index = url ? photos.findIndex(p => p.id === photo.id) : -1
   const image = url && <img src={url} alt="" decoding="async" onError={onImageError} className="absolute inset-0 h-full w-full object-cover" />
   return (
-    <div data-testid="corner-header" className={`relative flex items-end overflow-hidden bg-cream/[0.08] hero-on-image ${bleed ? 'min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] rounded-b-2xl sm:rounded-2xl' : flush ? 'cb-band w-full min-h-[9rem] aspect-[21/9] rounded-b-2xl' : 'min-h-[9rem] aspect-[21/9] rounded-2xl'} ${url ? '' : 'animate-pulse'}`}>
+    <div data-testid="corner-header" className={`relative flex ${titleTop ? 'items-start' : 'items-end'} overflow-hidden bg-cream/[0.08] hero-on-image ${bleed ? 'min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] rounded-b-2xl sm:rounded-2xl' : flush ? `cb-band w-full min-h-[9rem] aspect-[21/9] ${square ? '' : 'rounded-b-2xl'}` : 'min-h-[9rem] aspect-[21/9] rounded-2xl'} ${url ? '' : 'animate-pulse'}`}>
       {url && onOpen ? (
         <button
           type="button"
@@ -33,9 +33,10 @@ export function CornerHeader({ corner, photos, place = null, onOpen = null, onIm
           {image}
         </button>
       ) : image}
+      {overlay && <div className="pointer-events-none absolute bottom-4 right-4">{overlay}</div>}
       {/* The scrim covers the band from the bottom and is as tall as the text needs: the band is taller with a long name */}
-      <div aria-hidden="true" className="cb-band-scrim pointer-events-none absolute inset-x-0 bottom-0 top-[18%]" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.42) 55%, rgba(0,0,0,0))' }} />
-      <div className={`cb-band-text pointer-events-none relative flex w-full min-w-0 items-end justify-between gap-3 pb-3 pt-10 ${bleed ? 'px-6 pb-4' : 'px-4'}`}>
+      <div aria-hidden="true" className={`cb-band-scrim pointer-events-none absolute inset-x-0 ${titleTop ? 'top-0 bottom-[30%]' : 'bottom-0 top-[18%]'}`} style={{ background: `linear-gradient(to ${titleTop ? 'bottom' : 'top'}, rgba(0,0,0,0.72), rgba(0,0,0,0.42) 55%, rgba(0,0,0,0))` }} />
+      <div className={`cb-band-text pointer-events-none relative flex w-full min-w-0 justify-between gap-3 ${titleTop ? 'items-start pb-16 pt-4' : 'items-end pb-3 pt-10'} ${bleed ? 'px-6 pb-4' : 'px-4'}`}>
         <div className="flex min-w-0 items-center gap-3">
         {!plain && <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />}
         <div className="min-w-0">
@@ -72,8 +73,8 @@ export function CornerTitle({ corner, place = null, action = null, plain = false
         {!plain && corner.kind && corner.kind !== DEFAULT_KIND && (
           <p className="text-[11px] uppercase tracking-[1.4px] font-medium text-cream/90">{t[kindMeta(corner.kind).labelKey]}</p>
         )}
-        <h3 data-testid="saved-badge" className="font-display text-xl font-semibold text-cream break-words">{corner.name}</h3>
-        {place && <p data-testid="saved-place" className="text-sm text-cream/85 break-words">{place}</p>}
+        <h3 data-testid="saved-badge" className="font-display text-xl font-semibold leading-[1.05] text-cream break-words">{corner.name}</h3>
+        {place && <p data-testid="saved-place" className="mt-1.5 text-sm text-cream/85 break-words">{place}</p>}
       </div>
     </div>
     {action && <div className="shrink-0">{action}</div>}

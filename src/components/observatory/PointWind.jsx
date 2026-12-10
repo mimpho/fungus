@@ -1,6 +1,7 @@
 import { useApp } from '../../contexts/AppContext'
 import { fill, formatDay } from '../../lib/thermometer'
 import { compassPoint } from '../../lib/windLayer'
+import { InfoTip } from './InfoTip'
 
 /** Where the wind comes from: a small arrow pointing where it goes, and the compass point in words. */
 function Direction({ degrees }) {
@@ -44,32 +45,40 @@ export function PointWind({ value }) {
           ))}
         </p>
       ) : (
-        <div className="h-10 flex items-center gap-4">
+        <div className="h-10 flex items-center gap-3">
           {figures && (
             <>
-              <p className="font-display font-bold text-[40px] leading-10 text-cream whitespace-nowrap">
+              <p className="font-display font-bold text-[32px] leading-10 text-cream whitespace-nowrap">
                 <span className="sr-only">{names[main].full}: </span>≈ {Math.round(figures[main])}
-                <span className="ml-1 font-sans text-[14px] font-medium">km/h</span>
+                <span className="ml-1 font-sans text-[13px] font-medium">km/h</span>
               </p>
-              <p className="h-10 flex flex-col justify-between leading-[19px] whitespace-nowrap">
-                <span className="text-[13px] text-cream/80">
-                  <span aria-hidden="true">{names[other].short} </span>
-                  <span className="sr-only">{names[other].full}: </span>
-                  <span className="text-[15px] font-semibold text-cream tabular-nums">{Math.round(figures[other])}</span> km/h
-                </span>
-                <Direction degrees={figures.dir} />
-              </p>
+              <div className="flex min-w-0 flex-col justify-center text-xs leading-[18px] text-cream/80">
+                <p className="flex items-center gap-2.5 whitespace-nowrap">
+                  <span>
+                    <span aria-hidden="true">{names[other].short} </span>
+                    <span className="sr-only">{names[other].full}: </span>
+                    <span className="font-semibold text-cream tabular-nums">{Math.round(figures[other])}</span>
+                  </span>
+                  <Direction degrees={figures.dir} />
+                </p>
+                {ready && value.date && (
+                  <p className="whitespace-nowrap">
+                    {names[main].short} · {formatDay(value.date, lang)}
+                    {value.forecast && <span className="ml-1.5 inline-block rounded-full bg-coffee-light/20 px-2 text-[11px] font-semibold leading-4 text-cream">{value.forecast === 'day' ? t.obsLayForecast : t.obsMeteoRainIncludesForecast}</span>}
+                  </p>
+                )}
+              </div>
+              {value.estimated && <InfoTip label={t.obsPointLayerInfo} block>{t.obsPointRainEstimated}</InfoTip>}
             </>
           )}
-          {ready && !figures && <p className="text-sm text-cream/80">{t.obsPointWindNone}</p>}
+          {ready && !figures && (
+            <div>
+              <p className="text-sm text-cream/80">{t.obsPointWindNone}</p>
+              {value.since && <p className="text-xs text-cream/80">{fill(t.obsPointWindSince, { dia: value.since }, lang)}</p>}
+            </div>
+          )}
         </div>
       )}
-      <p className="mt-1 min-h-[34px] text-xs leading-[17px] text-cream/80">
-        {ready && value.date && <>{figures && `${names[main].short} · `}{formatDay(value.date, lang)}</>}
-        {ready && value.date && value.forecast && <span className="ml-1.5 inline-block rounded-full bg-coffee-light/20 px-2 text-[11px] font-semibold text-cream">{value.forecast === 'day' ? t.obsLayForecast : t.obsMeteoRainIncludesForecast}</span>}
-        {figures && value.estimated && <span className="block">{t.obsPointRainEstimated}</span>}
-        {ready && !figures && value.since && <span className="block">{fill(t.obsPointWindSince, { dia: value.since }, lang)}</span>}
-      </p>
     </div>
   )
 }
