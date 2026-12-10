@@ -4,6 +4,12 @@ Pitfalls and errors we've already encountered. Consult before modifying these ar
 
 ---
 
+## CSS: the `--*-rgb` tokens are comma-separated, so `rgb(var(--x-rgb) / 0.14)` is invalid (2026-12-10)
+
+`tokens.css` holds channels as `217, 119, 6`. `rgb(var(--warning-rgb) / 0.14)` expands to `rgb(217, 119, 6 / 0.14)`, which mixes commas and the slash: the browser drops the whole declaration and the element shows no background or border, with no error. Write `rgba(var(--warning-rgb), 0.14)` (found in the typed notes, `Markdown.jsx`).
+
+---
+
 ## Mobile — expo-secure-store
 
 ### ⚠️ `expo-secure-store` no disponible en web → crash silencioso en API calls

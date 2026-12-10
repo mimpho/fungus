@@ -4,6 +4,15 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Zones of interest: a «Punto de interés» kind (red heart) next to the Private / Public switch (2026-12-10, `epic/observatory-zones-of-interest`)
+
+**Decision (Marcos, with the PRD's proposals for Q2–Q5, Q7, Q8 and Q10 accepted):** a new corner kind, `point_of_interest`, joins sin tipo, sitio de setas, prospección and aparcamiento. Only the administrator sees it in the kind selector; a normal user never has it, and the private copy of a zone («Añadir como rincón») takes the kind «sin tipo». Its pin is a **red heart** (`#c24a63`, cream outline and heart), chosen among five (violet star, violet mountain, green with a gold border, red heart, violet compass). **The Private / Public switch stays**: saving a point and making it visible to everyone are different acts, so the administrator can keep a point of interest as a private draft (drawn dimmed, for them only) and publish it when ready. The two are tied by a rule: a row is public only with that kind, and changing the kind makes it private (the server enforces it; the form warns first). A public row has no owner and survives the deletion of any account.
+**Why:** the kind makes the zones recognisable on the map and in forms without a separate concept, while the switch keeps a draft from reaching users by mistake. **Discarded:** the kind replacing the switch (Claude's first proposal: no visibility column; it would have lost the draft state); a public row of any kind, for example a public car park (not needed now); an administrator's catalogue of base labels for the zones (Marcos: not now).
+**Claude's recommendation that was not taken:** the violet star (the violet matches no other kind and a star reads as «featured»); Marcos chose the heart. It can be mistaken for «favourite», which the map does not use for corners.
+Plan: `memory/observatory-zones-of-interest-plan.md` (T1–T8 cut 1, then cut 2).
+
+---
+
 ## Own labels on a corner: a comparison key, a tag shape and a veil by theme (2026-12-04, `feat/corner-field-data`, T8)
 
 **Decision (Marcos, every row of a table, option A):** the user's own labels («etiquetas», `labels` in the code, because «tags» is the species) live in `saved_point_labels` (migration 028), kept as written and compared by a key without case, accents or extra spaces, so «Pinar» and «pínar» are one label and the form first used is shown. Up to 10 per corner, 30 characters, 200 distinct per user. Field = pills with × plus a box that suggests the user's labels; shown after the species in the dialog and, up to two and «+N», in the briefs; «Mis rincones» filters by them with OR inside the labels and AND with the other filters. **Look (Marcos):** a tag shape (pointed left side, rectangular right side with rounded corners) (the «#» that first went before the name was dropped in T8b); olive over the stone and the dialog, a dark veil over the ground colour; species pills and the editor's switch use a dark veil in light, because the glass is white over white.
