@@ -1749,3 +1749,14 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 **Discarded:** scoring them without dimming (a coloured map out of season reads as an invitation to go out); keeping the gap and only explaining it on the curve (still no value, and the map and the zone still disagree); a smoother season ramp at the month boundary (a model change: a new `MODEL_VERSION` invalidates every stored answer; left for later).
 
 **Built (same day; Marcos chose curve 3 and map a of four each, shown side by side):** the map draws the out-of-season picture at half its opacity (`OUT_OF_SEASON_ALPHA` 0.5 on the basemap's alpha scale; the cells' fallback too); the curve keeps the score's colours, stripes the months the species does not fruit and draws them at a third through a mask (`outOfSeasonSpans`). The dashed line was not used for it: on the curve it already means forecast. The per-species day series is computed again (`SERIES_VERSION` 2); the excellent mean is unchanged.
+
+## Copying a zone of interest as your own corner keeps only the coordinates and the name (2026-12-11, `epic/observatory-zones-of-interest`, T5)
+
+- **Decision:** «Añadir como rincón» opens the usual form prefilled with the zone's name; the copy keeps `source_point_id` and nothing else of the zone (no description, photos, species or labels; kind «sin tipo»). The zone's pin carries an olive tick once copied and the copy is not drawn over it; at a spot with both, the map opens the user's corner, with a red «Ver punto de interés» button; the zone's dialog offers «Ver mi rincón».
+- **Why:** a corner is what the user finds and notes; the zone's text and photos are the administrator's and copying them would duplicate his work (and species would claim the user saw them). The PRD said «name, coordinates and species».
+- **Discarded:** one-tap creation with no form (he wants to see what is saved); copying everything; opening the zone first from a tick pin (users come back for their own notes); a darker heart or a tick-less pin (the badge reads on satellite).
+
+## The administrator does not copy his own zone; the key stays (2026-12-11, `epic/observatory-zones-of-interest`, T5)
+
+- **Decision:** the unique key `(user_id, lat, lon)` is untouched. «Añadir como rincón» is hidden for administrators; for the rest it stays. To have a private corner near a zone, the administrator clicks beside the pin.
+- **Why:** the zone's owner is the administrator, so a copy at the same coordinates would clash with his own row. Discarded: migration 031 (a partial unique index over private rows) with extra 409 rules for unpublishing and for the kind, which made a simple case complicated for a rare need.

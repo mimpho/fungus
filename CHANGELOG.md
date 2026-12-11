@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: the map, on `epic/observatory-zones-of-interest` (2026-12-11, T5, express)
+
+- **Added:** the **«Zonas de interés» row** of the Zonas tab is active (checkbox remembered in `fungus-obs-zones-interest`; its «Ver listado» is T6). The public zones are loaded once for the whole of Catalonia (`useSavedPoints` now returns `zones`, `zonesStatus` and `findZone`, and moves a row between `points` and `zones` when it is published or unpublished) and drawn as red heart pins in their own pane (380), not clustered.
+- **Added:** the point card of a zone: its brief, **«Añadir como rincón»** and *Observar zona*; its dialog is read only for everyone but an administrator, who can edit, unpublish and delete it from the map (this is where the unpublish path of T4 can be tried). A corner with a zone at the same spot gets a red **«Ver punto de interés»** button, in the card and at the foot of its dialog; the zone's dialog has «Ver mi rincón» once the user has one.
+- **Added:** `POST /saved-points` accepts `source_point_id` (the public zone a private corner is copied from; 422 if it is not a public zone, or if the row is itself public). The form of the copy is prefilled with the zone's name only: description, photos, species and labels are not copied.
+- **Changed:** «Añadir como rincón» is not offered to an administrator: the zone is his own row, and one owner cannot have two corners at the same coordinates (the key stays as it was). A corner beside it is one click away on the map.
+- **Changed:** a corner copied from a zone is not drawn over it; the zone's pin carries an olive tick instead. An administrator's private point of interest is drawn faded (a draft).
+
 ### Zones of interest: the form, on `epic/observatory-zones-of-interest` (2026-12-10, T4, express)
 
 - **Added:** the kind «Punto de interés» (red heart pin) in the corner forms, offered in the kind selector only to an administrator. When it is chosen, the administrator gets a **Privada / Pública** segmented control at the top right of the dialog, beside the ×, and a line under the name that says what the choice means («Visible para todos como zona de interés» or «Es un borrador: solo lo ves tú»). Publishing turns the button into «Publicar punto de interés» (an edit of a zone already public keeps «Guardar cambios»); deleting one reads «Eliminar punto de interés», with its own confirmation («Dejará de verse para todos los usuarios» when it is public).
