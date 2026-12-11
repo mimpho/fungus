@@ -56,13 +56,14 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
     // What opens over the card too (a photo, a species' card) closes with Back
     <BackCloseScope.Provider value>
       {/* One section and one button through «saved» and «new», so that the focus has somewhere to come back to */}
-      {/* A point of interest at this spot is a block of its own, apart from the user's corner: the administrator's publication (it opens the zone's dialog) */}
+      {/* A point of interest at this spot is a block of its own, apart from the user's corner: the administrator's publication (it opens the zone's dialog). No margin of its own: the column's gap spaces every block alike */}
       {zone && (state === 'new' || state === 'saved') && (
-        <div className={`${CARD} mb-3`}>
+        <div className={CARD}>
           <CornerBrief corner={zone} openLabel={t.obsZoneSee} toponym={toponym} onOpen={() => setZoneMode('view')} />
         </div>
       )}
-      <section
+      {/* The administrator's own zone leaves nothing to put here (no corner, and no «Guardar rincón» for it): no empty block, no extra gap */}
+      {!(state === 'new' && ownZone) && <section
         aria-label={state === 'new' ? t.obsSaveCardTitle : t.obsCornerCardTitle}
         aria-busy={state === 'loading' || undefined}
         data-testid="corner-card"
@@ -91,7 +92,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         )}
         {/* The corner in brief is one call to action: it opens the corner's dialog, where it is read in full and edited */}
         {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} />}
-      </section>
+      </section>}
       <CornerModals
         mode={mode}
         setMode={setMode}
