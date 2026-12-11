@@ -531,12 +531,12 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
 | v7.9 | ✅ Done | One date for the whole observed zone: slider and species filters always in sight, weather card, calendar and chart around the date, a point's dates up to a week ahead (`epic/observatory-zone-time`; full stack, no migration) |
 | v7.10 | ✅ Done | Colour palette and design system: three ramps, semantic and fixed tokens, every UI colour a token or a commented exception, `/admin/design-system` (admin only), a new look in dark and light for the Observatory's surfaces, buttons, scores and edibility badges. Front end only (`feat/design-system`) |
+| v7.12 | ✅ Done | Zones of interest: public corners (`is_public`, kind «Punto de interés») written by the administrator, `GET .../saved-points/interest`, the row in the Zonas tab, pins, list and the copy as one's own corner (`source_point_id`); migration 030 (`epic/observatory-zones-of-interest`, first express epic; cut 2: species filter and clustering) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| 1 | `epic/observatory-zones-of-interest` | 🗂 Next | «Zonas de interés» markers, endpoint and data; entry point is the «Zonas» tab. Full stack |
 | — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ Paused | Android app (React Native + Expo SDK 54 · MapLibre · EAS Build). Paused 2026-10-10; merged into `main` without tag |
 | 2 | Shared package | 🗂 Backlog | Scoring, constants, types, i18n as monorepo internal packages |
 | 3 | SEO | 🗂 Backlog | Static prerendering + Core Web Vitals |

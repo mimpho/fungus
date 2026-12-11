@@ -415,6 +415,18 @@ GET  /api/v1/observatory/layer/wind?date=YYYY-MM-DD
 
 Wind follows the same states and neighbours, with no altitude; neighbouring directions are averaged as unit vectors (`services/layer_wind.py`).
 
+### Observatory: zones of interest (login required)
+
+```
+GET  /api/v1/observatory/saved-points/interest?bbox=west,south,east,north
+     → The public zones inside the box (`Cache-Control: private, no-store`); 422 on a malformed, non-finite or inverted box
+POST /api/v1/observatory/saved-points          ← also `is_public` (administrator, kind point_of_interest) and `source_point_id`
+PATCH /api/v1/observatory/saved-points/{id}    ← also `is_public`; an administrator reaches public rows of anyone
+GET  /api/v1/observatory/saved-points/{id}/photos   ← a public zone's photos are read by every signed-in user
+```
+
+A zone is a `saved_points` row with `is_public` (migration 030): the personal store methods (list, count, find, labels) never return it, even to its author; an `is_public` row needs the kind `point_of_interest`; a private row always has an owner, a public one may lose it when its owner deletes the account. `source_point_id` must name a public row (422 otherwise) and a copy is private. Public rows count in no limit. Writes to a zone and to its photos are the administrator's (403 or 404 for anyone else).
+
 ### Observatory: dates of a point (login required)
 
 ```

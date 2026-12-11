@@ -151,12 +151,12 @@ POST /api/v1/images/set-order                 ← admin only
 | v7.8 | ✅ | Meteo layers, wind: the day's mean wind or maximum gust on the map with direction arrows, and all three in the point card |
 | v7.9 | ✅ | One date for the observed zone: a date slider and the species always in sight, from about 165 days back to a week ahead; weather, calendar and chart follow it |
 | v7.10 | ✅ | Colour palette and design system: every colour of the app is a token (or a commented exception), an admin page with the palette and the real components, a new look in dark and light for the Observatory's surfaces, buttons, scores and edibility badges |
+| v7.12 | ✅ | Zones of interest: public corners published by the administrator (heart pin, row in the Zonas tab, list, «Guardar rincón» keeps one with its origin), `epic/observatory-zones-of-interest` |
 
 **Next epics** — ordered by priority, no version number: it is assigned when the epic is merged into `main` (see `system/workflows.spec.md`).
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| 1 | `epic/observatory-zones-of-interest` | 🗂 | «Zonas de interés» on the map, with endpoint and data. Full stack |
 | — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ | Android app, paused 2026-10-10. Scaffold, nav, design system, zones done; species + map pending. Merged into `main` without tag, not distributed |
 | 2 | Shared package | 🗂 | Scoring, constants, types, i18n extracted as monorepo internal packages |
 | 3 | SEO | 🗂 | Static prerendering + Core Web Vitals |

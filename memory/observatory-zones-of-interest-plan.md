@@ -30,7 +30,7 @@
 | T5 | Map: the «Zonas de interés» row active, the pins layer, the point card with *Observar* and *Guardar rincón* (the copy keeps `source_point_id`; the public pin shows as saved and the copy is not drawn on top) | Done (express; see «As built — T5») |
 | T6 | The list with its count in the badge (reuse `SavedPointsList`); edit and delete for the administrator | Done (express; see «As built — T6») |
 | T7 | Initial data: 10–15 zones created by Marcos from the interface, all inside the loaded cells. The first one is the model corner (Artiga de Lin: template, callouts, stickers; `memory/corner-model-pirineo-draft.md` has its text, with the figures still to verify). No file of coordinates in the repo | Pending (Marcos) |
-| T8 | Docs and close (CHANGELOG, decisions, specs, retro) | Pending |
+| T8 | Docs and close (CHANGELOG, decisions, specs, retro) | Done 2026-12-11 (release docs; retro with Marcos pending) |
 
 Order: T1 → T2 → T3; T4 after T2; T5 after T3 and T4; T6 after T5; T7 once T6 works; T8 last.
 
