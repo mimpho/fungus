@@ -268,6 +268,12 @@ Produce two documents in `memory/`:
 
 **A button on a coloured card has its token from the start (retro of `feat/corner-field-data`):** a chip or button drawn over a card of the zone (olive, ground) is a token pair in `tokens.css` and on `/admin/design-system` the first time it is drawn, not a black at an alpha written in the component and corrected later.
 
+**Surfaces and journeys, for an epic with roles or several places where one object shows (retro v7.12, `epic/observatory-zones-of-interest`):** the PRD carries (a) a **table of surfaces**: every place the object appears (the map's card, the observed zone's card, the dialog, the list…), and each task says which of them it touches; (b) **Gherkin scenarios only for the journeys** that take more than one step or more than one role (for example «an administrator publishes, unpublishes and publishes again», «a normal user sees the zone and keeps it as a corner»), written before building and tried by the human at the close of the task with **each role** (the administrator's account alone hid the photos and the buttons a normal user lacked). Not a scenario per screen: that would make the plan heavy.
+
+**Ownership and uniqueness are decided before the migration (retro v7.12):** a table of cases (who owns the row, what the unique key allows, what happens on publishing, unpublishing and deleting the account) is agreed with the human before writing it. Migration 031 was built and thrown away the same day for lack of it.
+
+**Mock-ups side by side before building a visual choice (retro v7.12):** for a new card, a switch or a button layout, Claude draws the options next to each other and builds the one the human picks (it worked for the switch and the list's card, and each wrong guess built blind cost a rework).
+
 **Contrast per task:** a UI task of an epic with a contrast target in its PRD (≥ 4.5:1 for text) measures it in the light and the dark theme before it closes, with the real surface behind the text; it does not wait for the last task (T5 of `epic/observatory-navigation` found failures from T1–T4). Disabled items are exempt.
 
 ---
