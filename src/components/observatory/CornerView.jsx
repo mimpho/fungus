@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { BigCta } from './BigCta'
-import { CORNERS_SCENES, OBSERVE_SCENES } from './BigCtaScenes'
+import { CORNERS_SCENES, HeartScene, OBSERVE_SCENES } from './BigCtaScenes'
 import { CornerTitle, headerState, placeName } from './CornerHeader'
 import { CornerPhotos } from './CornerPhotos'
 import { SpeciesMiniCards } from './SpeciesMiniCards'
@@ -64,19 +64,21 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
 /**
  * A saved corner to be read in its dialog, with «Mis rincones» at the foot (editing is the pencil beside the ×, removing
  * is in the edit form). `shared`: the corner's photos and viewer (`useSharedPhotos`), owned by the dialog, which also
- * draws the header photo.
+ * draws the header photo. `cta` = { title, subtitle, onClick, poi }: one more button across the foot (the zone of interest this corner
+ * comes from, or, in a zone's view, adding it as a corner or going to the one that was added); `poi` paints it the pin's red.
  */
-export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null }) {
+export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null, cta = null }) {
   const { t } = useApp()
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
       <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} />
       {/* The foot of the view, two buttons of half the width: «Observar zona» at the left (only when opened from the map: opened from the observed
           zone it is right under the window, so it is left out) and «Ver mis rincones» at the right (still, with the map and its pins; «Observar zona» is the one on olive); one under the other on a narrow window */}
-      {(onObserve || onOpenList) && (
+      {(onObserve || onOpenList || cta) && (
         <div className="grid gap-3 sm:grid-cols-2">
           {onObserve && <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} className="cta-big--olive" testId="corner-observe" />}
           {onOpenList && <BigCta still scenes={CORNERS_SCENES} className={onObserve ? '' : 'sm:col-start-2'} title={t.obsSavedListOpen} onClick={() => onOpenList()} haspopup="dialog" testId="corner-list" />}
+          {cta && <BigCta still scenes={[HeartScene]} className={`sm:col-span-2 ${cta.poi ? 'cta-big--poi' : ''}`} title={cta.title} subtitle={cta.subtitle} onClick={cta.onClick} testId="corner-cta" />}
         </div>
       )}
     </div>

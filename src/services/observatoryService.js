@@ -179,7 +179,7 @@ export const fetchClassRaster = (kind, { signal } = {}) =>
 // ── Saved points ─────────────────────────────────────────────────────────────
 
 export const fetchSavedPoints = ({ signal } = {}) => request('/saved-points', { signal })
-export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels, is_public }) =>
+export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels, is_public, source_point_id }) =>
   request('/saved-points', {
     method: 'POST',
     body: {
@@ -190,6 +190,7 @@ export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, lab
       ...(species_ids?.length ? { species_ids } : {}),
       ...(labels?.length ? { labels } : {}),
       ...(is_public ? { is_public: true } : {}),
+      ...(source_point_id ? { source_point_id } : {}),
     },
   })
 export const fetchSavedPoint = (id, { signal } = {}) => request(`/saved-points/${id}`, { signal })

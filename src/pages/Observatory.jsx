@@ -79,6 +79,7 @@ const HINT_FADE_MS = 1500 // and how long it takes to fade out
 // Zonas · «Mis rincones» checkbox and Bosque's checked classes, remembered in this browser (the Zonas switch keeps
 // `fungus-obs-corners`, see useMapNavigation)
 const CORNERS_ROW_KEY = 'fungus-obs-zones-corners'
+const INTEREST_ROW_KEY = 'fungus-obs-zones-interest'
 const FOREST_CLASSES_KEY = 'fungus-obs-forest-classes'
 const ALL_FOREST = FOREST_TYPES.map(f => f.key)
 // Hábitat's segment: the forest classes or the chosen species' habitat
@@ -89,6 +90,9 @@ function storedHabitatView() {
 
 function storedCornersRow() {
   try { return localStorage.getItem(CORNERS_ROW_KEY) !== 'off' } catch (_e) { return true }
+}
+function storedInterestRow() {
+  try { return localStorage.getItem(INTEREST_ROW_KEY) !== 'off' } catch (_e) { return true }
 }
 
 // Stored as a JSON list of class keys; unknown keys are dropped, anything unreadable means all classes
@@ -191,6 +195,13 @@ export default function Observatory() {
   const [cornersRow, setCornersRowState] = useState(storedCornersRow)
   const setCornersRow = value => { setCornersRowState(value); store(CORNERS_ROW_KEY, value ? 'on' : 'off') }
   const cornersOn = nav.on.zones && cornersRow
+  // «Zonas de interés»: the public points. A corner copied from one is not drawn over it (the zone's pin carries a tick instead)
+  const [interestRow, setInterestRowState] = useState(storedInterestRow)
+  const setInterestRow = value => { setInterestRowState(value); store(INTEREST_ROW_KEY, value ? 'on' : 'off') }
+  const interestOn = nav.on.zones && interestRow
+  const zoneIds = useMemo(() => new Set(saved.zones.map(z => z.id)), [saved.zones])
+  const ownedZoneIds = useMemo(() => new Set(saved.points.map(p => p.source_point_id).filter(id => zoneIds.has(id))), [saved.points, zoneIds])
+  const mapCorners = useMemo(() => (interestOn ? saved.points.filter(p => !ownedZoneIds.has(p.source_point_id)) : saved.points), [saved.points, interestOn, ownedZoneIds])
   // Forest type layer (Bosque): the forest raster by dominant type; the panel's checkboxes say which classes show
   const forestOn = nav.on.habitat
   const [forestShown, setForestShownState] = useState(storedForestClasses)
@@ -645,6 +656,7 @@ export default function Observatory() {
             count: saved.status === 'ready' ? saved.points.length : null,
             onList: () => { setListLabel(null); setSavedOpen(true) },
           }}
+          interest={{ checked: interestRow, onChange: setInterestRow }}
         />
       )}
       {tab === 'habitat' && (
@@ -713,8 +725,11 @@ export default function Observatory() {
             <ObservatoryMap
               observed={observed}
               pending={pending}
-              saved={saved.points}
+              saved={mapCorners}
               showSaved={cornersOn}
+              zones={saved.zones}
+              showZones={interestOn}
+              ownedZoneIds={ownedZoneIds}
               pinLabel={t.obsCornerPinLabel}
               layer={probabilityOn && !habitatShown ? layer.data : null}
               habitatMap={habitatMap}

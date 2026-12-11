@@ -141,6 +141,7 @@
 .cta-big--plain { padding-left: 18px; }
 /* The main one of two buttons side by side: the primary olive (the active tab, chip and primary buttons) */
 .cta-big--olive { background: var(--color-bar); }
+.cta-big--poi { background: #c24a63; color: #fff; }   /* the red of the point-of-interest pin (cornerKinds.js) */
 /* A button that does not move: its only scene is there from the start, and the text and the arrow with it */
 .cta-big--still .cta-big__scene, .cta-big--still .cta-big__title, .cta-big--still .cta-big__sub, .cta-big--still .cta-big__arrow { animation: none; }
 .cta-big--still .cta-big__scene--0 { opacity: 1; }

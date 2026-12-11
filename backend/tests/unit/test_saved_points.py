@@ -111,6 +111,10 @@ class FakeSavedStore:
             (r for r in self._mine(user_id) if (r.lat, r.lon) == (lat, lon)), None
         )
 
+    async def get_public(self, point_id):
+        row = self.rows.get(point_id)
+        return row if row and row.is_public else None
+
     async def find_public_at(self, lat, lon, *, except_point=None):
         return next(
             (r for r in self.rows.values()
@@ -1183,3 +1187,44 @@ class TestZonesInArea:
     async def test_a_bad_box_is_a_422(self, env, bbox):
         r = await _call(env, ANA, "GET", "/interest", params={"bbox": bbox})
         assert r.status_code == 422, bbox
+
+
+# ── Zones of interest: copying one as your own corner (T5) ─────────────────────
+
+class TestCopyOfAZone:
+    async def test_a_normal_user_copies_a_zone_and_the_copy_remembers_it(self, env):
+        zone = await _zone(env, name="Artiga")
+        r = await _call(
+            env, ANA, "POST", json={**SANTA_FE, "name": "Artiga", "source_point_id": zone["id"]}
+        )
+        body = r.json()
+        assert r.status_code == 201, r.text
+        assert (body["source_point_id"], body["is_public"], body["kind"]) == (
+            zone["id"], False, "unspecified"
+        )
+        assert [p["id"] for p in (await _call(env, ANA, "GET")).json()] == [body["id"]]
+
+    async def test_it_must_point_at_a_public_zone(self, env):
+        draft = (await _call(env, ADMIN, "POST", json={**ELSEWHERE, "kind": POI})).json()
+        mine = (await _call(env, ANA, "POST", json={**SANTA_FE, "lat": 41.9})).json()
+        for source in (draft["id"], mine["id"], 9999):
+            r = await _call(
+                env, BEN, "POST", json={**SANTA_FE, "lat": 41.95, "source_point_id": source}
+            )
+            assert r.status_code == 422, source
+
+    async def test_a_zone_cannot_be_a_copy(self, env):
+        zone = await _zone(env)
+        r = await _call(
+            env, ADMIN, "POST",
+            json={**ELSEWHERE, "kind": POI, "is_public": True, "source_point_id": zone["id"]},
+        )
+        assert r.status_code == 422
+
+    async def test_the_copy_counts_as_a_corner_in_the_limits(self, env, monkeypatch):
+        monkeypatch.setattr(sp.settings, "observatory_max_saved_points_per_user", 1)
+        zone = await _zone(env)
+        ok = await _call(env, ANA, "POST", json={**SANTA_FE, "source_point_id": zone["id"]})
+        again = await _call(env, ANA, "POST", json={**ELSEWHERE, "source_point_id": zone["id"]})
+        assert (ok.status_code, again.status_code) == (201, 409)
+

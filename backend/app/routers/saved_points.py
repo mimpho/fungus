@@ -219,6 +219,11 @@ async def create_point(
         raise HTTPException(
             422, detail=f"Only the kind {PUBLIC_KIND!r} can be public, not {body.kind!r}"
         )
+    if body.source_point_id is not None:
+        if body.is_public or await store.get_public(body.source_point_id) is None:
+            raise HTTPException(
+                422, detail="source_point_id must be a public zone, and a copy is private"
+            )
     await _check_species(store, body.species_ids)
     labels = await _canonical_labels(store, user, body.labels)
 
@@ -233,7 +238,7 @@ async def create_point(
             store, user.id,
             NewPoint(
                 body.lat, body.lon, body.name, body.notes, body.kind, tuple(body.species_ids),
-                labels, body.is_public,
+                labels, body.is_public, body.source_point_id,
             ),
             context, max_per_user=settings.observatory_max_saved_points_per_user,
             usage=usage, max_new_per_day=settings.observatory_max_new_corners_per_user_per_day,

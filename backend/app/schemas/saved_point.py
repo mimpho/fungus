@@ -76,6 +76,11 @@ class SavedPointCreate(BaseModel):
         False,
         description=f"Publish it as a zone of interest: administrator only, kind {PUBLIC_KIND!r}",
     )
+    source_point_id: int | None = Field(
+        None, ge=1,
+        description="The public zone of interest this private corner is copied from (a 422 if it "
+        "is not one); the map then draws the zone once",
+    )
 
     @field_validator("name")
     @classmethod

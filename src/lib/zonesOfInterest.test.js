@@ -47,3 +47,17 @@ describe('is_public in the form and the requests', () => {
     expect(differs(form({ is_public: true }), form())).toBe(true)
   })
 })
+
+describe('zone pins (T5)', () => {
+  it('carries the tick only when the user already has the zone as a corner', async () => {
+    const { pinSvg } = await import('./cornerKinds')
+    expect(pinSvg('point_of_interest')).not.toContain('#4a7c59')
+    expect(pinSvg('point_of_interest', { owned: true })).toContain('#4a7c59')
+  })
+
+  it('fades a draft', async () => {
+    const { pinSvg } = await import('./cornerKinds')
+    expect(pinSvg('point_of_interest', { dim: true })).toContain('opacity:.55')
+    expect(pinSvg('point_of_interest')).not.toContain('opacity')
+  })
+})

@@ -188,6 +188,12 @@ class SqlSavedPointStore:
         )
         return (await self._with_tags([row]))[0] if row else None
 
+    async def get_public(self, point_id: int) -> SavedPointRecord | None:
+        row = await self.db.scalar(
+            select(SavedPoint).where(SavedPoint.id == point_id, SavedPoint.is_public.is_(True))
+        )
+        return (await self._with_tags([row]))[0] if row else None
+
     async def find_public_at(
         self, lat: float, lon: float, *, except_point: int | None = None
     ) -> SavedPointRecord | None:

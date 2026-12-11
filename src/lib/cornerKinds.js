@@ -41,13 +41,20 @@ const GLYPH = {
   parking: `<text x="15" y="18.6" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${CREAM}">P</text>`,
 }
 
-/** The pin as an SVG string (30×38, tip at the bottom centre). Static markup: no user text in it. */
-export function pinSvg(kind) {
+/**
+ * The pin as an SVG string (30×38, tip at the bottom centre). Static markup: no user text in it.
+ * `dim`: a draft (the administrator's private point of interest) is drawn faded. `owned`: a zone the user already has as a
+ * corner carries an olive disc with a tick at its top right.
+ */
+export function pinSvg(kind, { dim = false, owned = false } = {}) {
   const { color } = kindMeta(kind)
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))">'
+    `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" style="overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65));${dim ? 'opacity:.55' : ''}">`
     + `<path d="M15 36.5C15 36.5 2.5 23.5 2.5 14.2a12.5 12.5 0 0 1 25 0c0 9.3-12.5 22.3-12.5 22.3z" fill="${color}" stroke="${CREAM}" stroke-width="2"/>`
     + (GLYPH[kind] ?? GLYPH[DEFAULT_KIND])
+    + (owned
+      ? `<circle cx="26" cy="6" r="6.5" fill="#4a7c59" stroke="${CREAM}" stroke-width="1.6"/><path d="M23 6.2l2.2 2.2 4-4.4" fill="none" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+      : '')
     + '</svg>'
   )
 }

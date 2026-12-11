@@ -83,6 +83,7 @@ class NewPoint:
     species_ids: tuple[str, ...] = ()
     labels: tuple[str, ...] = ()
     is_public: bool = False  # a zone of interest: only an administrator, only of that kind
+    source_point_id: int | None = None  # the zone a private corner is copied from
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,9 @@ class SavedPointStore(Protocol):
         self, user_id: int, point_id: int, *, public: bool = False
     ) -> SavedPointRecord | None: ...
     async def find_at(self, user_id: int, lat: float, lon: float) -> SavedPointRecord | None: ...
+    async def get_public(self, point_id: int) -> SavedPointRecord | None:
+        """The public zone with this id, whoever asks (it is for every signed-in user to copy)."""
+        ...
     async def find_public_at(
         self, lat: float, lon: float, *, except_point: int | None = None
     ) -> SavedPointRecord | None:
@@ -202,7 +206,7 @@ async def create_saved_point(
         SavedPointRecord(
             user_id=user_id, lat=lat, lon=lon, name=name, notes=point.notes, kind=point.kind,
             elevation_m=ctx.elevation_m, species_ids=point.species_ids, labels=point.labels,
-            is_public=point.is_public,
+            is_public=point.is_public, source_point_id=point.source_point_id,
         )
     )
     if usage is not None and not point.is_public:

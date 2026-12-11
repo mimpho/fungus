@@ -56,7 +56,7 @@ const LAYER_PANE = 'obsLayer' // Meteo: the conditions layer (350)
 const FOREST_PANE = 'obsForest' // Bosque: over the conditions (355), so both can be read at once
 const ARROWS_PANE = 'obsArrows' // Meteo: the wind's arrows (357)
 const LABELS_PANE = 'obsLabels' // place names of the dark maps: over both layers (360)
-// Reserved for epic/observatory-zones-of-interest and the Top 10: 370 and 380
+const ZONES_PANE = 'obsZones' // Zonas de interés: the public points, over the data layers and under the corners (380; 370 stays for the Top 10)
 // How the layer mixes with the base map: on the relief it multiplies the grey shading; on the satellite
 // `hard-light` keeps the colour strong while the ground (valleys, rivers, towns) still reads through it
 const LAYER_BLEND = { relief: 'multiply', satellite: 'hard-light' }
@@ -72,11 +72,18 @@ function clusterIcon(cluster) {
   })
 }
 
-function cornerMarker(sp, pinLabel, onPick) {
+// `zone`: a public point of interest (its own pane; `owned`: the user already has it as a corner, so its pin carries the tick).
+// A point of interest that is not public is the administrator's draft: faded.
+function cornerMarker(sp, pinLabel, onPick, { zone = false, owned = false } = {}) {
   const marker = L.marker([sp.lat, sp.lon], {
-    icon: L.divIcon({ className: 'corner-pin', html: pinSvg(sp.kind), iconSize: [30, 38], iconAnchor: [15, 37], tooltipAnchor: [0, -34] }),
+    icon: L.divIcon({
+      className: 'corner-pin',
+      html: pinSvg(sp.kind, { owned, dim: !zone && sp.kind === 'point_of_interest' && !sp.is_public }),
+      iconSize: [30, 38], iconAnchor: [15, 37], tooltipAnchor: [0, -34],
+    }),
     title: pinLabel.replace('{name}', sp.name), // setAttribute: the name is user text, never HTML
     riseOnHover: true,
+    ...(zone ? { pane: ZONES_PANE } : {}),
   })
   const name = document.createElement('span')
   name.textContent = sp.name
@@ -152,7 +159,7 @@ function afterPaint(work) {
  * { data (the answer of /layer/wind), value ('mean' | 'gust') } by windLayer.js, with its arrows over it. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
  * the forest is not one the species fits or the soil pH is not its own. Neither takes clicks, so picking a point works over the layer.
  */
-export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, windLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
+export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, zones = [], showZones = false, ownedZoneIds = null, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, windLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
   const { t, setCreditsOpen } = useApp()
   const elRef      = useRef(null)
   const mapRef     = useRef(null)
@@ -160,6 +167,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
   const pendingRef  = useRef(null)
   const tilesRef    = useRef(null)
   const savedRef    = useRef(null)
+  const zonesRef    = useRef(null)
   const layerRef    = useRef(null)
   const forestRef   = useRef(null)
   const onPickRef  = useRef(onPick)
@@ -198,6 +206,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
     arrows.style.zIndex = 357
     arrows.style.pointerEvents = 'none'
     map.createPane(LABELS_PANE).style.zIndex = 360
+    map.createPane(ZONES_PANE).style.zIndex = 380
     if (leafletZoom) L.control.zoom({ position: 'bottomright' }).addTo(map)
     if (initial.current) map.setView([initial.current.lat, initial.current.lon], initial.current.zoom ?? OBSERVED_ZOOM)
     else map.fitBounds(BOUNDS)
@@ -216,7 +225,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       ro.disconnect()
       onMap?.(null)
       try { map.remove() } catch (_e) { /* partial state: ignore */ }
-      mapRef.current = observedRef.current = pendingRef.current = tilesRef.current = savedRef.current = layerRef.current = forestRef.current = null
+      mapRef.current = observedRef.current = pendingRef.current = tilesRef.current = savedRef.current = zonesRef.current = layerRef.current = forestRef.current = null
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -450,6 +459,21 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       })
     return () => { cancelled = true }
   }, [saved, showSaved, pinLabel])
+
+  // Zonas de interés: the public points, a heart pin each, not clustered (there are a dozen); a click picks the point like any other
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return undefined
+    zonesRef.current?.remove()
+    zonesRef.current = null
+    if (!showZones || !zones.length) return undefined
+    const group = L.layerGroup()
+    const pick = (lat, lon) => onPickRef.current?.(lat, lon)
+    for (const z of zones) cornerMarker(z, pinLabel, pick, { zone: true, owned: ownedZoneIds?.has(z.id) }).addTo(group)
+    group.addTo(map)
+    zonesRef.current = group
+    return () => { group.remove() }
+  }, [zones, showZones, ownedZoneIds, pinLabel])
 
   // Observed point: marker, and the view goes to it (also when it comes from the URL)
   useEffect(() => {
