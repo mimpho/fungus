@@ -1752,11 +1752,11 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 ## Copying a zone of interest as your own corner keeps only the coordinates and the name (2026-12-11, `epic/observatory-zones-of-interest`, T5)
 
-- **Decision:** «Añadir como rincón» opens the usual form prefilled with the zone's name; the copy keeps `source_point_id` and nothing else of the zone (no description, photos, species or labels; kind «sin tipo»). The zone's pin carries an olive tick once copied and the copy is not drawn over it; at a spot with both, the map opens the user's corner, with a red «Ver punto de interés» button; the zone's dialog offers «Ver mi rincón».
+- **Decision:** «Guardar rincón» opens the usual form prefilled with the zone's name; the copy keeps `source_point_id` and nothing else of the zone (no description, photos, species or labels; kind «sin tipo»). The zone's pin carries an olive tick once copied and the copy is not drawn over it; at a spot with both, the map opens the user's corner, with a red «Ver punto de interés» button; the zone's dialog offers «Ver mi rincón».
 - **Why:** a corner is what the user finds and notes; the zone's text and photos are the administrator's and copying them would duplicate his work (and species would claim the user saw them). The PRD said «name, coordinates and species».
 - **Discarded:** one-tap creation with no form (he wants to see what is saved); copying everything; opening the zone first from a tick pin (users come back for their own notes); a darker heart or a tick-less pin (the badge reads on satellite).
 
 ## The administrator does not copy his own zone; the key stays (2026-12-11, `epic/observatory-zones-of-interest`, T5)
 
-- **Decision:** the unique key `(user_id, lat, lon)` is untouched. «Añadir como rincón» is hidden for administrators; for the rest it stays. To have a private corner near a zone, the administrator clicks beside the pin.
+- **Decision:** the unique key `(user_id, lat, lon)` is untouched. «Guardar rincón» is hidden for administrators; for the rest it stays. To have a private corner near a zone, the administrator clicks beside the pin.
 - **Why:** the zone's owner is the administrator, so a copy at the same coordinates would clash with his own row. Discarded: migration 031 (a partial unique index over private rows) with extra 409 rules for unpublishing and for the kind, which made a simple case complicated for a rare need.
