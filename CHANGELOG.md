@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Zones of interest: the list, on `epic/observatory-zones-of-interest` (2026-12-11, T6, express)
+
+- **Added:** «Ver listado» on the «Zonas de interés» row, with the count of published points in its badge. It opens a dialog with the same search and filters as «Mis rincones» (`SavedPointsList` takes the zones as its list, with its own empty text), but with **image-first cards** (`variant="zones"`, option A of three, Marcos 2026-12-11): the header photo bleeds across the top with the heart pin, «Punto de interés» and the name over it, and under it altitude, forest and the day's conditions; with no photo, the title over the picture of its main forest; choosing a card closes the dialog and picks that spot on the map (the map flies to it), where its card offers «Guardar rincón», and, to an administrator, view, edit, unpublish and delete.
+- **Changed:** `useSavedPoints` also returns `zonesError`.
+
 ### Zones of interest: the map, on `epic/observatory-zones-of-interest` (2026-12-11, T5, express)
 
 - **Added:** the **«Zonas de interés» row** of the Zonas tab is active (checkbox remembered in `fungus-obs-zones-interest`; its «Ver listado» is T6). The public zones are loaded once for the whole of Catalonia (`useSavedPoints` now returns `zones`, `zonesStatus` and `findZone`, and moves a row between `points` and `zones` when it is published or unpublished) and drawn as red heart pins in their own pane (380), not clustered.

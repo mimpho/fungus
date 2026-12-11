@@ -28,7 +28,7 @@
 | T3 | `GET /saved-points/interest?bbox`, `fetchPointsOfInterest`, tests | Done (express; see «As built — T3») |
 | T4 | Front: the kind `point_of_interest` (heart pin, label, selector only for the administrator), the Private / Public switch with its notice, the button «Guardar zona de interés», the confirmation when unpublishing, the draft look of a private one | Built, to be tried by Marcos (see «As built — T4») |
 | T5 | Map: the «Zonas de interés» row active, the pins layer, the point card with *Observar* and *Guardar rincón* (the copy keeps `source_point_id`; the public pin shows as saved and the copy is not drawn on top) | Done (express; see «As built — T5») |
-| T6 | The list with its count in the badge (reuse `SavedPointsList`); edit and delete for the administrator | Pending |
+| T6 | The list with its count in the badge (reuse `SavedPointsList`); edit and delete for the administrator | Done (express; see «As built — T6») |
 | T7 | Initial data: 10–15 zones created by Marcos from the interface, all inside the loaded cells. The first one is the model corner (Artiga de Lin: template, callouts, stickers; `memory/corner-model-pirineo-draft.md` has its text, with the figures still to verify). No file of coordinates in the repo | Pending (Marcos) |
 | T8 | Docs and close (CHANGELOG, decisions, specs, retro) | Pending |
 
@@ -75,13 +75,18 @@ A normal user does not see other users' private corners nor a private point of i
 - **Not in it:** photos (cut 2), private drafts of the administrator (they come from the personal list), any owner field.
 - **Front:** `fetchPointsOfInterest({ west, south, east, north }, { signal })` in `src/services/observatoryService.js`; nothing calls it until T5. T4 still has to add `is_public` to `createSavedPoint` and `updateSavedPoint` (`updateSavedPoint` takes it already; `createSavedPoint` filters its fields).
 
+## As built — T6 (the list)
+
+- `SavedPointsList` (the corners' dialog) is reused with the zones as its list: new props `emptyText`, `regionLabel` and `variant="zones"` (**image-first card**, option A of three chosen by Marcos 2026-12-11: header photo with title over it, practical line under it; fallback to the forest picture; `ZoneCard` in `SavedPoints.jsx`, photos read with `useCornerPhotos`); `Observatory.jsx` builds `{ status, points, error, reload }` from `zones`. The row's badge shows `zones.length`. Choosing a card closes the dialog and does what a search result does (`handleSearchSelect`: picks the spot and flies there), so the point card of T5 is the way to view, edit, unpublish or delete (administrator) or save it as a corner.
+- **Not in T6:** the species filter and clustering (cut 2). **Not seen by Marcos yet.**
+
 ## As built — T5 (the map)
 
 - **Decisions (Marcos 2026-12-11):** the copy keeps **coordinates and name only** (the zone's description, photos, species and labels are the administrator's; the kind is «sin tipo»); the form is shown prefilled (not a one-tap save), so he sees what is saved. A zone the user already copied carries an **olive tick** on its pin; the copy is not drawn over it. At a spot with both, the map opens the user's corner, with a red **«Ver punto de interés»** button (card and dialog foot); the zone's dialog has «Ver mi rincón».
 - **The administrator does not copy his own zone (Marcos 2026-12-11):** «Guardar rincón» is hidden for administrators (their zone is their own row, and the key `(user_id, lat, lon)` stays). A private corner of his at the same place is made by clicking beside the pin. Normal users keep the button (their copy has another owner).
 - **Photos (Marcos 2026-12-11, option A):** reading the photos of a public zone is open to every signed-in user (a draft is not); the writes stay the administrator's. A normal user's card showed no image before this.
 - **Back end:** `SavedPointCreate.source_point_id` (≥ 1) validated in the router with the new store method `get_public` (422 otherwise, and 422 with `is_public`); `NewPoint.source_point_id`. A copy counts in the user's limits like any corner.
-- **Front end:** `useSavedPoints` loads `GET .../interest` once (the whole of Catalonia) and keeps `zones` in step; `ObservatoryMap` draws them in pane 380; `PointPanel` finds the zone (`findZone`) and opens a second `CornerModals` (`zone` prop; read only without `setMode`); non-administrators get the zone with `photo_count: 0` so no photo is asked for (cut 2).
+- **Front end:** `useSavedPoints` loads `GET .../interest` once (the whole of Catalonia) and keeps `zones` in step; `ObservatoryMap` draws them in pane 380; `PointPanel` finds the zone (`findZone`) and opens a second `CornerModals` (`zone` prop; read only without `setMode`); photos of a zone are read by everyone (see above).
 - **Not tried by Marcos yet:** everything of T5, including the unpublish path of T4.
 
 ## As built — T4 (the form)
