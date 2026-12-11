@@ -16,7 +16,7 @@ const WHOLE_MAP = { west: CATALONIA_BOUNDS.lon[0], south: CATALONIA_BOUNDS.lat[0
  */
 export function useSavedPoints(enabled) {
   const [state, setState] = useState({ status: 'idle', points: [], error: null })
-  const [zonesState, setZonesState] = useState({ status: 'idle', zones: [] })
+  const [zonesState, setZonesState] = useState({ status: 'idle', zones: [], error: null })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -38,16 +38,16 @@ export function useSavedPoints(enabled) {
   // The zones are read by every signed-in user; a failure only leaves the layer empty (the corners do not wait for them)
   useEffect(() => {
     if (!enabled) {
-      setZonesState({ status: 'idle', zones: [] })
+      setZonesState({ status: 'idle', zones: [], error: null })
       return undefined
     }
     const ctrl = new AbortController()
     setZonesState(z => ({ ...z, status: 'loading' }))
     fetchPointsOfInterest(WHOLE_MAP, { signal: ctrl.signal })
-      .then(zones => setZonesState({ status: 'ready', zones }))
+      .then(zones => setZonesState({ status: 'ready', zones, error: null }))
       .catch(error => {
         if (error?.name === 'AbortError') return
-        setZonesState({ status: 'error', zones: [] })
+        setZonesState({ status: 'error', zones: [], error })
       })
     return () => ctrl.abort()
   }, [enabled, attempt])
@@ -97,5 +97,5 @@ export function useSavedPoints(enabled) {
   const findZone = useCallback(point => findSaved(zonesState.zones, point), [zonesState.zones])
   const reload = useCallback(() => setAttempt(a => a + 1), [])
 
-  return { status: state.status, points: state.points, error: state.error, add, update, remove, refresh, find, reload, zones: zonesState.zones, zonesStatus: zonesState.status, findZone }
+  return { status: state.status, points: state.points, error: state.error, add, update, remove, refresh, find, reload, zones: zonesState.zones, zonesStatus: zonesState.status, zonesError: zonesState.error, findZone }
 }

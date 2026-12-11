@@ -163,6 +163,7 @@ export default function Observatory() {
     return () => clearTimeout(timer)
   }, [hintOn])
   const [savedOpen, setSavedOpen] = useState(false)
+  const [zonesOpen, setZonesOpen] = useState(false) // the list of the public points of interest
   const [listLabel, setListLabel] = useState(null) // a label the list opens filtered by (clicked on a corner's dialog)
   // The map's navigation: tabs Meteo / Zonas / Bosque, each with a switch remembered in this browser, and
   // one panel open at a time (memory/observatory-navigation-plan.md, T1). First visit: Meteo on, Zonas on
@@ -656,7 +657,7 @@ export default function Observatory() {
             count: saved.status === 'ready' ? saved.points.length : null,
             onList: () => { setListLabel(null); setSavedOpen(true) },
           }}
-          interest={{ checked: interestRow, onChange: setInterestRow }}
+          interest={{ checked: interestRow, onChange: setInterestRow, count: saved.zonesStatus === 'ready' ? saved.zones.length : null, onList: () => setZonesOpen(true) }}
         />
       )}
       {tab === 'habitat' && (
@@ -672,6 +673,15 @@ export default function Observatory() {
       )}
     </NavPanel>
   )
+  // The points of interest as a list: the same cards as the corners'; choosing one closes it and picks the spot on the map, where its card is
+  const zonesAsSaved = useMemo(
+    () => ({ status: saved.zonesStatus === 'idle' ? 'loading' : saved.zonesStatus, points: saved.zones, error: saved.zonesError, reload: saved.reload }),
+    [saved.zonesStatus, saved.zones, saved.zonesError, saved.reload],
+  )
+  const pickZone = zone => {
+    setZonesOpen(false)
+    handleSearchSelect({ lat: zone.lat, lon: zone.lon })
+  }
   const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleOpenCorner} initialLabel={listLabel} />
 
   // With all of Catalonia in view, the map moves it clear of whatever panels, cards and sheets are up (and back)
@@ -890,6 +900,11 @@ export default function Observatory() {
         </>
       )}
 
+      {zonesOpen && (
+        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide>
+          <SavedPointsList saved={zonesAsSaved} observed={pending ?? observed} onSelect={pickZone} emptyText={t.obsZonesEmpty} regionLabel={t.obsLayerInterest} variant="zones" />
+        </ObsModal>
+      )}
       {savedOpen && (
         <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide>
           {savedList}

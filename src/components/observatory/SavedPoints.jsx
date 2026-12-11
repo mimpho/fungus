@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { useSpecies } from '../../hooks/useSpecies'
 import { useCornerInsights } from '../../hooks/useCornerInsights'
+import { useCornerPhotos } from '../../hooks/useCornerPhotos'
+import { CornerHeader, CornerTitle, headerState } from './CornerHeader'
 import { speciesName } from '../../lib/speciesList'
 import { getScoreBand } from '../../lib/scoreBands'
 import { ScorePill } from '../ui/ScorePill'
@@ -128,6 +130,61 @@ function Card({ sp, info, observed, onSelect }) {
   )
 }
 
+/**
+ * A point of interest as a leaflet: its header photo bleeds across the top of the card with the pin, «Punto de interés» and the name over it
+ * (the same band as the corner's own dialog); without a photo, the title on the picture of its main forest. Under it, the practical line:
+ * altitude, forest and the day's conditions. The whole card selects the zone (a button stretched over it).
+ */
+function ZoneCard({ sp, info, observed, onSelect }) {
+  const { t } = useApp()
+  const isObserved = samePoint(observed, sp)
+  const api = useCornerPhotos(sp.id, sp.photo_count, undefined, sp.updated_at)
+  const { band, pending } = headerState(sp, api)
+  const top = info?.toponym
+  const place = [top?.name, top?.comarca].filter(Boolean).join(' · ') || formatCoords(sp)
+  const forestTypes = forestParts({ forest: info?.forest }, t).slice(0, 2)
+  const bg = forestOf(info).find(k => FOREST_IMAGES.has(k))
+  return (
+    <li
+      data-testid="zone-item"
+      className={`glass rounded-2xl hover-lift overflow-hidden relative focus-within:ring-2 focus-within:ring-cream/50 ${isObserved ? 'ring-2 ring-bar' : ''}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSelect(sp)}
+        aria-current={isObserved ? 'true' : undefined}
+        aria-label={sp.name}
+        className="absolute inset-0 z-[2] rounded-2xl outline-none cursor-pointer"
+      />
+      {band ? (
+        <CornerHeader flush square corner={sp} photos={api.photos} place={place} pending={pending} />
+      ) : (
+        <div className="relative overflow-hidden px-4 pt-5 pb-4">
+          {bg && <img className="absolute bottom-0 right-1 opacity-20 pointer-events-none" src={`/assets/images/forest-type/${bg}.webp`} alt="" height="125" width="125" />}
+          <div className="relative"><CornerTitle corner={sp} place={place} /></div>
+        </div>
+      )}
+      <div className="relative z-[1] pointer-events-none px-4 pb-4 pt-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/70 mb-3 empty:hidden">
+          {Number.isFinite(sp.elevation_m) && (
+            <span className="flex items-center gap-1.5">
+              <img src="/assets/images/icons/mountain.png" alt="" height="16" width="16" />
+              {Math.round(sp.elevation_m)} m
+            </span>
+          )}
+          {forestTypes.map(f => (
+            <span key={f.key} className="flex items-center gap-1.5">
+              {forestIcon(f.key) && <img src={`/assets/images/icons/forest-type-${forestIcon(f.key)}.png`} alt="" height="16" width="16" />}
+              {f.label}
+            </span>
+          ))}
+        </div>
+        <CardMeter info={info} label={t.obsSavedCondLabel} />
+      </div>
+    </li>
+  )
+}
+
 /** A native checkbox (several can be on) or radio (exactly one) with its label, in the dialog's own text: no button around it. */
 function Option({ type, name, checked, onChange, children }) {
   return (
@@ -156,8 +213,9 @@ function Block({ title, children }) {
  * corner are asked from the browser (`useCornerInsights`), so the filters that need them fill in as
  * the answers arrive. It is the content of the «Mis rincones» dialog, in the Observatory and in the
  * profile; `onSelect(corner)` is what a click does (observe it, or go and observe it). `initialLabel`: it opens filtered by that label.
+ * It also lists the public zones of interest (`saved` = { status, points, error, reload } of them, `variant="zones"`: leaflet cards, image first): `emptyText` and `regionLabel` are then the zones' own.
  */
-export function SavedPointsList({ saved, observed, onSelect, initialLabel = null }) {
+export function SavedPointsList({ saved, observed, onSelect, initialLabel = null, emptyText = null, regionLabel = null, variant = 'corners' }) {
   const { t, lang } = useApp()
   const { infoOf, done, total, loading } = useCornerInsights(saved.points)
 
@@ -202,10 +260,10 @@ export function SavedPointsList({ saved, observed, onSelect, initialLabel = null
   )
 
   return (
-    <div id="obs-saved-list" role="region" aria-label={t.obsSavedListTitle} className="space-y-4">
+    <div id="obs-saved-list" role="region" aria-label={regionLabel ?? t.obsSavedListTitle} className="space-y-4">
       {saved.status === 'loading' && <p className="text-sm text-cream/60 animate-pulse px-1">{t.obsSavedLoading}</p>}
       {saved.status === 'error' && <ObservatoryNotice error={saved.error} onRetry={saved.reload} />}
-      {saved.status === 'ready' && saved.points.length === 0 && <p className="text-sm text-cream/60 px-1">{t.obsSavedEmpty}</p>}
+      {saved.status === 'ready' && saved.points.length === 0 && <p className="text-sm text-cream/60 px-1">{emptyText ?? t.obsSavedEmpty}</p>}
       {saved.status === 'ready' && saved.points.length > 0 && (
         <>
           {headerSlot ? createPortal(searchBar, headerSlot) : searchBar}
@@ -300,7 +358,9 @@ export function SavedPointsList({ saved, observed, onSelect, initialLabel = null
             </p>
           ) : (
             <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {visible.map(sp => <Card key={sp.id} sp={sp} info={infoOf(sp)} observed={observed} onSelect={onSelect} />)}
+              {visible.map(sp => variant === 'zones'
+                ? <ZoneCard key={sp.id} sp={sp} info={infoOf(sp)} observed={observed} onSelect={onSelect} />
+                : <Card key={sp.id} sp={sp} info={infoOf(sp)} observed={observed} onSelect={onSelect} />)}
             </ul>
           )}
         </>

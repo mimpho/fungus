@@ -8,7 +8,7 @@ const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
 /**
  * The Zonas tab's content: three rows, each a checkbox and «Ver listado» with the count in a badge.
  * «Mis rincones» and «Zonas de interés» work; «Top 10» is shown inert with «Pronto» until its epic (PRD Q8).
- * `corners` = { checked, onChange, count (null while loading), onList }; `interest` = { checked, onChange } (its list is T6: no button yet).
+ * `corners` = { checked, onChange, count (null while loading), onList }; `interest` = { checked, onChange, count, onList }.
  */
 export function ZonasPanel({ corners, interest }) {
   const { t, lang } = useApp()
@@ -29,7 +29,7 @@ export function ZonasPanel({ corners, interest }) {
             ariaLabel={r.ready ? undefined : `${r.label} · ${t.obsLayerSoon}`}
             className="flex-1 text-[15px] font-medium"
           />
-          {r.ready && !r.onList ? null : r.ready ? (
+          {r.ready ? (
             <button
               type="button"
               aria-haspopup="dialog"
