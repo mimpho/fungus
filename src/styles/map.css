@@ -147,7 +147,6 @@
 @container (min-width: 460px) { .cta-foot__grid[data-n="2"], .cta-foot__grid[data-alone] { grid-template-columns: repeat(2, 1fr); } .cta-foot__grid[data-alone] > * { grid-column: 2; } }
 @container (min-width: 696px) { .cta-foot__grid[data-n="3"] { grid-template-columns: repeat(3, 1fr); } }
 .cta-big--ground { background: var(--surface-featured); color: var(--color-cream); }   /* earth: what is yours (the saved corner's surface) */
-.cta-big--poi { background: #c24a63; color: #fff; }   /* the red of the point-of-interest pin (cornerKinds.js) */
 /* A button that does not move: its only scene is there from the start, and the text and the arrow with it */
 .cta-big--still .cta-big__scene, .cta-big--still .cta-big__title, .cta-big--still .cta-big__sub, .cta-big--still .cta-big__arrow { animation: none; }
 .cta-big--still .cta-big__scene--0 { opacity: 1; }

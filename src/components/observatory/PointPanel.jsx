@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { BigCta } from './BigCta'
-import { HeartScene, OBSERVE_SCENES } from './BigCtaScenes'
+import { OBSERVE_SCENES } from './BigCtaScenes'
 import { useApp } from '../../contexts/AppContext'
 import { fetchPointForest } from '../../services/observatoryService'
 import { formatCoords } from '../../lib/observatoryView'
@@ -15,6 +15,7 @@ import { PointHabitat } from './PointHabitat'
 import { InfoTip } from './InfoTip'
 import { CornerBrief } from './CornerBrief'
 import { CornerModals } from './CornerModals'
+import { ZoneModals } from './ZoneModals'
 import { useCornerUrl } from './cornerUrl'
 import { IC } from '../../lib/helpers'
 import { getScoreBand } from '../../lib/scoreBands'
@@ -231,7 +232,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   const isAdmin = user?.role === 'admin'
   const zone = saved.findZone?.(point) ?? null
   const [zoneMode, setZoneMode] = useState('idle')
-  useEffect(() => { setZoneMode('idle') }, [point.lat, point.lon, zone?.id])
+  useEffect(() => { setZoneMode('idle') }, [point.lat, point.lon])
 
   useEffect(() => {
     if (sample) return undefined
@@ -343,30 +344,22 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
       {/* The two things to do with a point: keep it and look at it (the zone below the map). Saved already: the corner takes
           the place of «Guardar rincón», right above «Observar zona», and opens its dialog, where «Editar» is. */}
       <div className="grid gap-2">
+        {/* What the administrator published and what the user keeps are two blocks: the point of interest first (it opens the zone's dialog), then the user's own corner */}
+        {zone && (
+          <section data-testid="point-zone" aria-label={t.obsZoneHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
+            <CornerBrief compact corner={zone} openLabel={t.obsZoneSee} toponym={d?.toponym} onOpen={() => setZoneMode('view')} />
+          </section>
+        )}
         {corner ? (
           <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
             {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
             <CornerBrief compact corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
           </section>
-        ) : zone ? (
-          <>
-            <section data-testid="point-zone" aria-label={t.obsZoneHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
-              <CornerBrief compact corner={zone} openLabel={t.obsZoneSee} toponym={d?.toponym} onOpen={() => setZoneMode('view')} />
-            </section>
-            {/* The administrator's zone is his own: he edits it (a corner beside it is one click away on the map) */}
-            {!isAdmin && <button
-              type="button"
-              data-testid="zone-add"
-              onClick={() => setMode('create')}
-              className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
-            >
-              <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(false)}</span>
-              {t.obsSaveZoneButton}
-            </button>}
-          </>
-        ) : (
+        ) : !(zone && isAdmin) && (
+          // The administrator's zone is his own row: he edits it (a corner beside it is one click away on the map)
           <button
             type="button"
+            data-testid={zone ? 'zone-add' : undefined}
             onClick={() => setMode('create')}
             className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           >
@@ -374,35 +367,11 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
             {t.obsSaveZoneButton}
           </button>
         )}
-        {/* A corner copied from a point of interest, still there: a button of the pin's red to go to it */}
-        {corner && zone && (
-          <BigCta still scenes={[HeartScene]} className="cta-big--poi" title={t.obsZoneSee} subtitle={t.obsZoneSeeSub} onClick={() => setZoneMode('view')} testId="zone-see" />
-        )}
         <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
-      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={() => setMode(m => (m === 'edit' ? 'view' : 'idle'))} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) }, onOpenList: onOpenList && (label => { setMode('idle'); onOpenList(label) }), cta: corner && zone ? { title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, poi: true, onClick: () => { setMode('idle'); setZoneMode('view') } } : null }} point={point} saved={saved} sourceId={zone?.id ?? null} suggestedName={zone?.name ?? d?.toponym?.name ?? d?.toponym?.label} />
-      {zone && zoneMode !== 'idle' && (
-        <CornerModals
-          zone={zone}
-          mode={zoneMode}
-          setMode={isAdmin ? setZoneMode : null}
-          onClose={() => setZoneMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))}
-          onSaved={() => setZoneMode(m => (m === 'edit' ? 'view' : 'idle'))}
-          onRemoved={() => setZoneMode('idle')}
-          view={{
-            toponym: d?.toponym,
-            onObserve: () => { setZoneMode('idle'); onObserve(point) },
-            // «Ver mis rincones» only when the user has some (a zone's dialog has none of its own to list)
-            onOpenList: onOpenList && saved.points.length > 0 ? (label => { setZoneMode('idle'); onOpenList(label) }) : undefined,
-            cta: corner
-              ? { ground: true, title: t.obsZoneMine, onClick: () => { setZoneMode('idle'); setMode('view') } }
-              : isAdmin ? null : { ground: true, title: t.obsSaveZoneButton, onClick: () => { setZoneMode('idle'); setMode('create') } },
-          }}
-          point={point}
-          saved={saved}
-        />
-      )}
+      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={row => { if (row?.is_public) { setMode('idle'); setZoneMode('view') } else setMode(m => (m === 'edit' ? 'view' : 'idle')) }} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) }, onOpenList: onOpenList && (label => { setMode('idle'); onOpenList(label) }), cta: corner && zone ? { title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, ground: true, onClick: () => { setMode('idle'); setZoneMode('view') } } : null }} point={point} saved={saved} sourceId={zone?.id ?? null} suggestedName={zone?.name ?? d?.toponym?.name ?? d?.toponym?.label} />
+      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={d?.toponym} onObserve={() => onObserve(point)} onOpenList={onOpenList} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
     </>
   )
 

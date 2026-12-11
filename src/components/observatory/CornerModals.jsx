@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { buildChanges, buildCreate, formFromSaved } from '../../lib/savedPoints'
-import { DEFAULT_KIND } from '../../lib/cornerKinds'
+import { DEFAULT_KIND, PUBLIC_KIND } from '../../lib/cornerKinds'
 import { vocabularyOf } from '../../lib/cornerLabels'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { MODAL } from '../../lib/constants'
@@ -71,7 +71,7 @@ function EditForm({ corner, saved, shared, ...formProps }) {
  * saved) and `onRemoved`; the last two are `onClose` when not given. With `setMode` the edit dialog
  * offers «Eliminar rincón» (it switches to 'remove') and the view «Editar».
  * `view`: what 'view' needs ({ toponym, onOpenList, onObserve, cta }): `onObserve` is the map's «Observar zona», the block at the foot of the view; `cta`
- * ({ title, subtitle, onClick, poi }) is one more button there (see CornerView).
+ * ({ title, subtitle, onClick, ground }) is one more button there (see CornerView).
  * `zone`: the dialogs are of this public point of interest, not of the user's corner at `point` (with no `setMode` it is read only). `sourceId`: the
  * zone a new corner is copied from.
  */
@@ -114,14 +114,14 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   }, [mode])
 
   async function create(form) {
-    await saved.add({ ...buildCreate(point, form), ...(sourceId ? { source_point_id: sourceId } : {}) })
-    onSaved()
+    const created = await saved.add({ ...buildCreate(point, form), ...(sourceId ? { source_point_id: sourceId } : {}) })
+    onSaved(created)
   }
 
   async function edit(form) {
     const changes = buildChanges(existing, form)
-    if (Object.keys(changes).length) await saved.update(existing.id, changes)
-    onSaved()
+    const updated = Object.keys(changes).length ? await saved.update(existing.id, changes) : existing
+    onSaved(updated) // the row as it is now: a publish or an unpublish moves it, and the card decides where to go
   }
 
   async function remove() {
@@ -154,11 +154,19 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
   if (!existing || !['view', 'edit', 'remove'].includes(mode)) return null
   // Only a public one is a «punto de interés» to delete: a draft of that kind is one of the administrator's corners
   const isPoi = existing.is_public === true
-  const title = mode === 'view' ? (isPoi ? t.obsZoneHere : t.obsCornerCardTitle) : mode === 'edit' ? t.obsSavedEditTitle : isPoi ? t.obsSavedRemovePoi : t.obsSavedRemove
+  const title = mode === 'view' ? (isPoi ? t.obsZoneHere : t.obsCornerCardTitle) : mode === 'edit' ? (existing.kind === PUBLIC_KIND ? t.obsEditPoiTitle : t.obsSavedEditTitle) : isPoi ? t.obsSavedRemovePoi : t.obsSavedRemove
   // The view: the header photo bleeds to the window's top, and «Editar» is the pencil beside the ×
   const header = headerState(existing, shared.api)
+  // The administrator's own points of interest say whether they are published (a tag at the top left of the view)
+  const statusTag = mode === 'view' && user?.role === 'admin' && existing.kind === PUBLIC_KIND
+    ? (
+      <span data-testid="zone-status" className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${existing.is_public ? 'bg-bar text-white' : 'bg-black/65 text-cream'}`}>
+        {existing.is_public ? t.obsStatusPublished : t.obsZoneDraftTag}
+      </span>
+    )
+    : null
   const hero = mode === 'view' && header.band
-    ? <CornerHeader bleed corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
+    ? <CornerHeader bleed badge={statusTag} corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
     : null
   const actions = mode === 'view' && setMode
     ? [{ key: 'edit', label: t.obsSavedEdit, icon: IC.pencil, onClick: () => setMode('edit'), focus: 'edit' }]
@@ -168,7 +176,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
     <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'xl'} titleNowrap contentKey={mode} actions={actions} hero={hero}>
       <div ref={bodyRef}>
         {mode === 'view' && (
-          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} onObserve={view?.onObserve} cta={view?.cta} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
+          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} onObserve={view?.onObserve} cta={view?.cta} badge={statusTag} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
         )}
         {mode === 'edit' && (
           <EditForm

@@ -4,6 +4,7 @@ import { BackCloseScope, useBackClose } from '../../hooks/useBackClose'
 import { BigCta } from './BigCta'
 import { SAVE_SCENES } from './BigCtaScenes'
 import { CornerModals } from './CornerModals'
+import { ZoneModals } from './ZoneModals'
 import { CornerBrief } from './CornerBrief'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { useCornerUrl } from './cornerUrl'
@@ -26,16 +27,21 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
   // A point of interest here: the corner saved from it keeps the link, with its name. The administrator's own zone is not copied (one owner, one row per place)
   const zone = saved.findZone?.(point) ?? null
   const ownZone = zone && user?.role === 'admin'
+  const [zoneMode, setZoneMode] = useState('idle') // the zone's own dialogs ('idle' | 'view' | 'edit' | 'remove')
   // The address says which corner's dialog is open (and in which step); a page opened on it reopens it here
   useCornerUrl(corner, mode, setMode, { restore: true })
 
+  useBackClose(zoneMode !== 'idle', () => setZoneMode('idle'))
   useBackClose(mode !== 'idle', () => setMode('idle'))
   useBackClose(mode === 'edit' || mode === 'remove', () => setMode('view'))
   useBackClose(mode === 'remove', () => setMode('edit'))
 
   const closeStep = () => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))
   // A form that saved: the edit goes back to the view, a new corner closes. By then Back may have moved on
-  const onSaved = () => setMode(m => (m === 'edit' ? 'view' : m === 'create' ? 'idle' : m))
+  // A corner that was published (an administrator's) is a zone now: its dialog goes on as the zone's
+  const onSaved = row => {
+    if (row?.is_public) { setMode('idle'); setZoneMode('view') } else setMode(m => (m === 'edit' ? 'view' : m === 'create' ? 'idle' : m))
+  }
   // From the dialog the list takes its place; closed, the focus comes back to the card's button
   // `label`: a label of the corner that was clicked, the list opens filtered by it
   const openListFromDialog = onOpenList && ((label = null) => {
@@ -50,6 +56,12 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
     // What opens over the card too (a photo, a species' card) closes with Back
     <BackCloseScope.Provider value>
       {/* One section and one button through «saved» and «new», so that the focus has somewhere to come back to */}
+      {/* A point of interest at this spot is a block of its own, apart from the user's corner: the administrator's publication (it opens the zone's dialog) */}
+      {zone && (state === 'new' || state === 'saved') && (
+        <div className={`${CARD} mb-3`}>
+          <CornerBrief corner={zone} openLabel={t.obsZoneSee} toponym={toponym} onOpen={() => setZoneMode('view')} />
+        </div>
+      )}
       <section
         aria-label={state === 'new' ? t.obsSaveCardTitle : t.obsCornerCardTitle}
         aria-busy={state === 'loading' || undefined}
@@ -90,8 +102,15 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         saved={saved}
         suggestedName={zone?.name ?? suggestedName}
         sourceId={zone?.id ?? null}
-        view={{ toponym, onOpenList: openListFromDialog }}
+        // «Observar zona» is also here (Marcos 2026-12-11): the zone is already open under the dialog, so it only closes it
+        view={{
+          toponym,
+          onOpenList: openListFromDialog,
+          onObserve: () => setMode('idle'),
+          cta: zone ? { ground: true, title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, onClick: () => { setMode('idle'); setZoneMode('view') } } : null,
+        }}
       />
+      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={toponym} onObserve={() => setZoneMode('idle')} onOpenList={openListFromDialog} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
     </BackCloseScope.Provider>
   )
 }

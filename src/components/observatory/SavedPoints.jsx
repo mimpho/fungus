@@ -138,6 +138,7 @@ function Card({ sp, info, observed, onSelect }) {
 function ZoneCard({ sp, info, observed, onSelect }) {
   const { t } = useApp()
   const isObserved = samePoint(observed, sp)
+  const draft = sp.is_public !== true // the administrator's unpublished point of interest: faded and tagged, as on the map
   const api = useCornerPhotos(sp.id, sp.photo_count, undefined, sp.updated_at)
   const { band, pending } = headerState(sp, api)
   const top = info?.toponym
@@ -149,13 +150,15 @@ function ZoneCard({ sp, info, observed, onSelect }) {
       data-testid="zone-item"
       className={`glass rounded-2xl hover-lift overflow-hidden relative focus-within:ring-2 focus-within:ring-cream/50 ${isObserved ? 'ring-2 ring-bar' : ''}`}
     >
+      {draft && <span data-testid="zone-draft" className="absolute right-3 top-3 z-[3] pointer-events-none rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-cream">{t.obsZoneDraftTag}</span>}
       <button
         type="button"
         onClick={() => onSelect(sp)}
         aria-current={isObserved ? 'true' : undefined}
-        aria-label={sp.name}
+        aria-label={draft ? `${sp.name} · ${t.obsZoneDraftTag}` : sp.name}
         className="absolute inset-0 z-[2] rounded-2xl outline-none cursor-pointer"
       />
+      <div className={draft ? 'opacity-55' : undefined}>
       {band ? (
         <CornerHeader flush square corner={sp} photos={api.photos} place={place} pending={pending} />
       ) : (
@@ -180,6 +183,7 @@ function ZoneCard({ sp, info, observed, onSelect }) {
           ))}
         </div>
         <CardMeter info={info} label={t.obsSavedCondLabel} />
+      </div>
       </div>
     </li>
   )

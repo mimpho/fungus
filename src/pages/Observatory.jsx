@@ -126,7 +126,7 @@ function store(key, value) {
  * the URL; the point just picked on the map, still without observing it, is local.
  */
 export default function Observatory() {
-  const { t, lang, isAuthenticated, authLoading, setAuthModal } = useApp()
+  const { t, lang, user, isAuthenticated, authLoading, setAuthModal } = useApp()
   const { point: observed, until, days, initialMeteo, initialSpecies, initialCorner, setCorner, observe, clear, setWindow, setMeteo, setSpecies: writeSpecies } = useObservatoryView()
   const saved = useSavedPoints(isAuthenticated)
   // A link with `rincon` reopens that corner's dialog (see cornerUrl.jsx). Until the corners load nothing can be said of it;
@@ -674,9 +674,16 @@ export default function Observatory() {
     </NavPanel>
   )
   // The points of interest as a list: the same cards as the corners'; choosing one closes it and picks the spot on the map, where its card is
+  // The administrator also sees there his unpublished points of interest (drafts, faded and tagged as on the map); no one else can have one
+  const isAdmin = user?.role === 'admin'
   const zonesAsSaved = useMemo(
-    () => ({ status: saved.zonesStatus === 'idle' ? 'loading' : saved.zonesStatus, points: saved.zones, error: saved.zonesError, reload: saved.reload }),
-    [saved.zonesStatus, saved.zones, saved.zonesError, saved.reload],
+    () => ({
+      status: saved.zonesStatus === 'idle' ? 'loading' : saved.zonesStatus,
+      points: isAdmin ? [...saved.zones, ...saved.points.filter(p => p.kind === 'point_of_interest' && !p.is_public)] : saved.zones,
+      error: saved.zonesError,
+      reload: saved.reload,
+    }),
+    [saved.zonesStatus, saved.zones, saved.points, saved.zonesError, saved.reload, isAdmin],
   )
   const pickZone = zone => {
     setZonesOpen(false)
