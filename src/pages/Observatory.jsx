@@ -79,6 +79,7 @@ const HINT_FADE_MS = 1500 // and how long it takes to fade out
 // Zonas · «Mis rincones» checkbox and Bosque's checked classes, remembered in this browser (the Zonas switch keeps
 // `fungus-obs-corners`, see useMapNavigation)
 const CORNERS_ROW_KEY = 'fungus-obs-zones-corners'
+const INTEREST_ROW_KEY = 'fungus-obs-zones-interest'
 const FOREST_CLASSES_KEY = 'fungus-obs-forest-classes'
 const ALL_FOREST = FOREST_TYPES.map(f => f.key)
 // Hábitat's segment: the forest classes or the chosen species' habitat
@@ -89,6 +90,9 @@ function storedHabitatView() {
 
 function storedCornersRow() {
   try { return localStorage.getItem(CORNERS_ROW_KEY) !== 'off' } catch (_e) { return true }
+}
+function storedInterestRow() {
+  try { return localStorage.getItem(INTEREST_ROW_KEY) !== 'off' } catch (_e) { return true }
 }
 
 // Stored as a JSON list of class keys; unknown keys are dropped, anything unreadable means all classes
@@ -122,7 +126,7 @@ function store(key, value) {
  * the URL; the point just picked on the map, still without observing it, is local.
  */
 export default function Observatory() {
-  const { t, lang, isAuthenticated, authLoading, setAuthModal } = useApp()
+  const { t, lang, user, isAuthenticated, authLoading, setAuthModal } = useApp()
   const { point: observed, until, days, initialMeteo, initialSpecies, initialCorner, setCorner, observe, clear, setWindow, setMeteo, setSpecies: writeSpecies } = useObservatoryView()
   const saved = useSavedPoints(isAuthenticated)
   // A link with `rincon` reopens that corner's dialog (see cornerUrl.jsx). Until the corners load nothing can be said of it;
@@ -159,6 +163,7 @@ export default function Observatory() {
     return () => clearTimeout(timer)
   }, [hintOn])
   const [savedOpen, setSavedOpen] = useState(false)
+  const [zonesOpen, setZonesOpen] = useState(false) // the list of the public points of interest
   const [listLabel, setListLabel] = useState(null) // a label the list opens filtered by (clicked on a corner's dialog)
   // The map's navigation: tabs Meteo / Zonas / Bosque, each with a switch remembered in this browser, and
   // one panel open at a time (memory/observatory-navigation-plan.md, T1). First visit: Meteo on, Zonas on
@@ -191,6 +196,13 @@ export default function Observatory() {
   const [cornersRow, setCornersRowState] = useState(storedCornersRow)
   const setCornersRow = value => { setCornersRowState(value); store(CORNERS_ROW_KEY, value ? 'on' : 'off') }
   const cornersOn = nav.on.zones && cornersRow
+  // «Zonas de interés»: the public points. A corner copied from one is not drawn over it (the zone's pin carries a tick instead)
+  const [interestRow, setInterestRowState] = useState(storedInterestRow)
+  const setInterestRow = value => { setInterestRowState(value); store(INTEREST_ROW_KEY, value ? 'on' : 'off') }
+  const interestOn = nav.on.zones && interestRow
+  const zoneIds = useMemo(() => new Set(saved.zones.map(z => z.id)), [saved.zones])
+  const ownedZoneIds = useMemo(() => new Set(saved.points.map(p => p.source_point_id).filter(id => zoneIds.has(id))), [saved.points, zoneIds])
+  const mapCorners = useMemo(() => (interestOn ? saved.points.filter(p => !ownedZoneIds.has(p.source_point_id)) : saved.points), [saved.points, interestOn, ownedZoneIds])
   // Forest type layer (Bosque): the forest raster by dominant type; the panel's checkboxes say which classes show
   const forestOn = nav.on.habitat
   const [forestShown, setForestShownState] = useState(storedForestClasses)
@@ -645,6 +657,7 @@ export default function Observatory() {
             count: saved.status === 'ready' ? saved.points.length : null,
             onList: () => { setListLabel(null); setSavedOpen(true) },
           }}
+          interest={{ checked: interestRow, onChange: setInterestRow, count: saved.zonesStatus === 'ready' ? saved.zones.length : null, onList: () => setZonesOpen(true) }}
         />
       )}
       {tab === 'habitat' && (
@@ -660,6 +673,22 @@ export default function Observatory() {
       )}
     </NavPanel>
   )
+  // The points of interest as a list: the same cards as the corners'; choosing one closes it and picks the spot on the map, where its card is
+  // The administrator also sees there his unpublished points of interest (drafts, faded and tagged as on the map); no one else can have one
+  const isAdmin = user?.role === 'admin'
+  const zonesAsSaved = useMemo(
+    () => ({
+      status: saved.zonesStatus === 'idle' ? 'loading' : saved.zonesStatus,
+      points: isAdmin ? [...saved.zones, ...saved.points.filter(p => p.kind === 'point_of_interest' && !p.is_public)] : saved.zones,
+      error: saved.zonesError,
+      reload: saved.reload,
+    }),
+    [saved.zonesStatus, saved.zones, saved.points, saved.zonesError, saved.reload, isAdmin],
+  )
+  const pickZone = zone => {
+    setZonesOpen(false)
+    handleSearchSelect({ lat: zone.lat, lon: zone.lon })
+  }
   const savedList = <SavedPointsList saved={saved} observed={observed} onSelect={handleOpenCorner} initialLabel={listLabel} />
 
   // With all of Catalonia in view, the map moves it clear of whatever panels, cards and sheets are up (and back)
@@ -713,8 +742,11 @@ export default function Observatory() {
             <ObservatoryMap
               observed={observed}
               pending={pending}
-              saved={saved.points}
+              saved={mapCorners}
               showSaved={cornersOn}
+              zones={saved.zones}
+              showZones={interestOn}
+              ownedZoneIds={ownedZoneIds}
               pinLabel={t.obsCornerPinLabel}
               layer={probabilityOn && !habitatShown ? layer.data : null}
               habitatMap={habitatMap}
@@ -875,6 +907,11 @@ export default function Observatory() {
         </>
       )}
 
+      {zonesOpen && (
+        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide>
+          <SavedPointsList saved={zonesAsSaved} observed={pending ?? observed} onSelect={pickZone} emptyText={t.obsZonesEmpty} regionLabel={t.obsLayerInterest} variant="zones" />
+        </ObsModal>
+      )}
       {savedOpen && (
         <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide>
           {savedList}

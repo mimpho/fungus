@@ -840,3 +840,63 @@ class TestDescriptionMigration:
 
         column = SavedPointPhoto.__table__.c.description
         assert column.nullable is True and column.type.length == 300
+
+
+# ── Photos of a public zone of interest: the administrator's ──────────────────
+
+class TestZonePhotos:
+    async def _zone(self, env, owner=1):
+        record = await env.points.add(
+            SavedPointRecord(
+                user_id=owner, lat=41.7, lon=2.4, name="Zone", kind="point_of_interest",
+                is_public=True,
+            )
+        )
+        env.photos.own(record.id, owner)
+        return record.id
+
+    def _as(self, env, user_id, role):
+        env.app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+            id=user_id, role=role
+        )
+
+    async def test_an_administrator_manages_the_photos_of_a_zone_of_anyone(self, env):
+        zone = await self._zone(env, owner=2)
+        self._as(env, 1, "admin")
+        photo = await _upload(env, zone, species=["esp-001"])
+        assert photo.status_code == 201, photo.text
+        pid = photo.json()["id"]
+        async with _client(env.app) as c:
+            assert [p["id"] for p in (await c.get(f"{BASE}/{zone}/photos")).json()] == [pid]
+            r = await c.patch(f"{BASE}/{zone}/photos/{pid}", json={"description": "Hola"})
+            assert r.status_code == 200 and r.json()["description"] == "Hola"
+            assert (await c.delete(f"{BASE}/{zone}/photos/{pid}")).status_code == 204
+        assert pid not in env.photos.rows
+
+    async def test_the_species_of_a_photo_reach_the_zone(self, env):
+        zone = await self._zone(env)
+        self._as(env, 1, "admin")
+        await _upload(env, zone, species=["esp-001"])
+        assert env.points.rows[zone].species_ids == ("esp-001",)
+
+    async def test_a_normal_user_reads_them_but_cannot_change_them(self, env):
+        zone = await self._zone(env, owner=2)
+        self._as(env, 1, "admin")
+        pid = (await _upload(env, zone)).json()["id"]
+        self._as(env, 3, "user")
+        async with _client(env.app) as c:
+            listed = await c.get(f"{BASE}/{zone}/photos")
+            assert [p["id"] for p in listed.json()] == [pid]
+            assert (await c.patch(f"{BASE}/{zone}/photos/{pid}", json={"description": "x"})).status_code == 404
+            assert (await c.delete(f"{BASE}/{zone}/photos/{pid}")).status_code == 404
+        assert (await _upload(env, zone)).status_code == 404
+        assert list(env.photos.rows) == [pid]
+
+    async def test_the_draft_of_an_administrator_is_still_not_readable(self, env):
+        draft = await env.points.add(
+            SavedPointRecord(user_id=1, lat=41.6, lon=2.3, name="Draft", kind="point_of_interest")
+        )
+        env.photos.own(draft.id, 1)
+        self._as(env, 3, "user")
+        async with _client(env.app) as c:
+            assert (await c.get(f"{BASE}/{draft.id}/photos")).status_code == 404

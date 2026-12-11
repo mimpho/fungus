@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useApp } from '../../contexts/AppContext'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
 import { BigCta } from './BigCta'
-import { CORNERS_SCENES, OBSERVE_SCENES } from './BigCtaScenes'
+import { CORNERS_SCENES, HeartScene, OBSERVE_SCENES } from './BigCtaScenes'
 import { CornerTitle, headerState, placeName } from './CornerHeader'
 import { CornerPhotos } from './CornerPhotos'
 import { SpeciesMiniCards } from './SpeciesMiniCards'
@@ -30,7 +30,7 @@ function EmptySpot({ label, onClick }) {
  * What a saved corner has, read in its dialog: the pin of its kind and its name (the dialog draws them over the header photo when it has one), its notes,
  * its labels, the species it has (a block of mini cards) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
-export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null }) {
+export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null, badge = null }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const species = useMemo(() => {
@@ -45,6 +45,7 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
 
   return (
     <>
+      {!band && badge && <div>{badge}</div>}
       {!band && <CornerTitle corner={corner} place={place} />}
 
       {/* The user's own labels (olive) go first, right under the title */}
@@ -64,19 +65,23 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
 /**
  * A saved corner to be read in its dialog, with «Mis rincones» at the foot (editing is the pencil beside the ×, removing
  * is in the edit form). `shared`: the corner's photos and viewer (`useSharedPhotos`), owned by the dialog, which also
- * draws the header photo.
+ * draws the header photo. `cta` = { title, subtitle, onClick, poi }: one more button across the foot (the zone of interest this corner
+ * comes from, or, in a zone's view, adding it as a corner or going to the one that was added); `ground` paints it the earth (what is yours).
  */
-export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null }) {
+export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null, cta = null, badge = null }) {
   const { t } = useApp()
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
-      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} />
-      {/* The foot of the view, two buttons of half the width: «Observar zona» at the left (only when opened from the map: opened from the observed
-          zone it is right under the window, so it is left out) and «Ver mis rincones» at the right (still, with the map and its pins; «Observar zona» is the one on olive); one under the other on a narrow window */}
-      {(onObserve || onOpenList) && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {onObserve && <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} className="cta-big--olive" testId="corner-observe" />}
-          {onOpenList && <BigCta still scenes={CORNERS_SCENES} className={onObserve ? '' : 'sm:col-start-2'} title={t.obsSavedListOpen} onClick={() => onOpenList()} haspopup="dialog" testId="corner-list" />}
+      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} badge={badge} />
+      {/* The foot of the view: «Observar zona» (the one on olive), `cta` when there is one and, always last (at the right), «Ver mis rincones» (still, with the map and its pins). All in one row
+          while they fit (see `.cta-foot` in map.css), otherwise one under the other at the full width. «Ver mis rincones» alone keeps the right half. */}
+      {(onObserve || onOpenList || cta) && (
+        <div className="cta-foot">
+          <div className="cta-foot__grid" data-n={[onObserve, onOpenList, cta].filter(Boolean).length} data-alone={(!onObserve && !cta) || undefined}>
+            {onObserve && <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={onObserve} scenes={OBSERVE_SCENES} className="cta-big--olive" testId="corner-observe" />}
+            {cta && <BigCta still scenes={[HeartScene]} className={cta.ground ? 'cta-big--ground' : ''} title={cta.title} subtitle={cta.subtitle} onClick={cta.onClick} testId="corner-cta" />}
+            {onOpenList && <BigCta still scenes={CORNERS_SCENES} title={t.obsSavedListOpen} onClick={() => onOpenList()} haspopup="dialog" testId="corner-list" />}
+          </div>
         </div>
       )}
     </div>

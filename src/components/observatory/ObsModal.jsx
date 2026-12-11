@@ -45,13 +45,20 @@ function usePhone(active) {
  */
 export const ObsModalHeaderSlot = createContext(null)
 
+/**
+ * The place beside the ×, before the actions, that content can portal a control into (the form's
+ * Private / Public switch). It exists on a desktop modal and on a phone sheet; null outside a modal.
+ */
+export const ObsModalActionsSlot = createContext(null)
+
 /** The × and the actions of a window: plain beside the title, or as chips over a hero picture. */
-function WindowButtons({ actions, onClose, closeLabel, overHero }) {
+function WindowButtons({ actions, onClose, closeLabel, overHero, slotRef = null }) {
   const base = overHero
     ? 'p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all outline-none focus-visible:ring-2 focus-visible:ring-white/70'
     : 'p-1 text-cream/40 hover:text-cream transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40 rounded-lg'
   return (
     <div className={`flex items-center ${overHero ? 'gap-2' : 'gap-1 -mr-1'}`}>
+      <div ref={slotRef} className="contents" />
       {actions.map(a => (
         <button key={a.key} type="button" onClick={a.onClick} aria-label={a.label} title={a.label} data-focus={a.focus} className={`shrink-0 ${base}`}>
           <span aria-hidden="true" className="block [&>svg]:w-[18px] [&>svg]:h-[18px]">{a.icon}</span>
@@ -97,6 +104,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
   }, [contentKey])
   const phone = usePhone(sheet)
   const [headerSlot, setHeaderSlot] = useState(null)
+  const [actionsSlot, setActionsSlot] = useState(null)
 
   useEffect(() => {
     if (!sheet || !phone) return undefined
@@ -179,10 +187,12 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
             {!hero && (
               <div className="flex items-center justify-between gap-3 mb-5">
                 <h2 id={titleId} className="font-display text-2xl font-semibold text-cream">{title}</h2>
-                <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} />
+                <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} slotRef={setActionsSlot} />
               </div>
             )}
-            {children}
+            <ObsModalActionsSlot.Provider value={actionsSlot}>
+              {children}
+            </ObsModalActionsSlot.Provider>
           </div>
         </div>
       </div>,
@@ -224,12 +234,14 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
             <h2 id={titleId} className={`font-display text-2xl font-semibold text-cream ${titleNowrap ? 'whitespace-nowrap' : ''}`}>{title}</h2>
             <div ref={setHeaderSlot} className="min-w-0" />
             <div className="justify-self-end">
-              <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} />
+              <WindowButtons actions={actions} onClose={onClose} closeLabel={t.obsPointClose} slotRef={setActionsSlot} />
             </div>
           </div>
         )}
         <ObsModalHeaderSlot.Provider value={headerSlot}>
-          {children}
+          <ObsModalActionsSlot.Provider value={actionsSlot}>
+            {children}
+          </ObsModalActionsSlot.Provider>
         </ObsModalHeaderSlot.Provider>
         </div>
       </div>

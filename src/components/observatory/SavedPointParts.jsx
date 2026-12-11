@@ -1,7 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../../contexts/AppContext'
 import { NAME_MAX, NOTES_MAX, conflictKind } from '../../lib/savedPoints'
-import { KINDS, kindMeta, pinSvg, suggestKind } from '../../lib/cornerKinds'
+import { PUBLIC_KIND, kindMeta, kindsFor, pinSvg, suggestKind } from '../../lib/cornerKinds'
+import { MODAL } from '../../lib/constants'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { ObsModalActionsSlot, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
+import { SegmentedControl } from './SegmentedControl'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { CornerSpeciesPicker } from './CornerSpeciesPicker'
 import { CornerLabelPicker } from './CornerLabelPicker'
@@ -37,8 +42,8 @@ export function SaveError({ error }) {
   return <ObservatoryNotice error={error} />
 }
 
-/** The four kinds as a select beside the name: the chosen one's pin sits inside it, and its meaning is the tooltip. */
-function KindSelect({ value, onChange, uid }) {
+/** The kinds as a select beside the name (the point of interest only for an administrator): the chosen one's pin sits inside it, and its meaning is the tooltip. */
+function KindSelect({ value, onChange, uid, kinds, locked = false }) {
   const { t } = useApp()
   return (
     <div className="w-full sm:w-52 sm:shrink-0">
@@ -50,13 +55,54 @@ function KindSelect({ value, onChange, uid }) {
           id={`${uid}-kind`}
           value={value}
           onChange={e => onChange(e.target.value)}
-          className={`${FIELD} appearance-none pl-10 pr-8 cursor-pointer [&>option]:bg-modal [&>option]:text-cream`}
+          disabled={locked}
+          className={`${FIELD} appearance-none pl-10 pr-8 ${locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} [&>option]:bg-modal [&>option]:text-cream`}
         >
-          {KINDS.map(k => <option key={k} value={k}>{t[kindMeta(k).labelKey]}</option>)}
+          {kinds.map(k => <option key={k} value={k}>{t[kindMeta(k).labelKey]}</option>)}
         </select>
         <svg aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-cream/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
       </div>
     </div>
+  )
+}
+
+/** «¿Publicar?» / «¿Hacer privada?» over the form, a double check either way: Esc keeps things as they are (it does not close the dialog under it). */
+function PublishConfirm({ publish, onKeep, onConfirm }) {
+  const { t } = useApp()
+  const ref = useRef(null)
+  useDialogAboveObsModal()
+  useDialogFocus(ref)
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key !== 'Escape' || dialogsAboveCount() > 1) return
+      e.stopPropagation()
+      onKeep()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onKeep])
+  return createPortal(
+    <div className="fixed inset-0 z-[250] flex items-center justify-center p-4" style={{ background: MODAL.overlay }}>
+      <div ref={ref} role="alertdialog" aria-modal="true" aria-label={publish ? t.obsPublishTitle : t.obsUnpublishTitle} tabIndex={-1} data-obs-dialog="" className="outline-none w-full max-w-sm rounded-2xl p-6 space-y-5 text-cream" style={MODAL.surface}>
+        <p className="text-base font-medium">{publish ? t.obsPublishTitle : t.obsUnpublishTitle}</p>
+        <p className="text-sm text-cream/70">{publish ? t.obsPublishBody : t.obsUnpublishBody}</p>
+        <div className="flex flex-wrap justify-end gap-3">
+          {/* Publishing is not destructive: the olive button on the right is the one that goes ahead. Making private is the other way round (the safe answer is the olive one) */}
+          {publish ? (
+            <>
+              <button type="button" onClick={onKeep} className={BTN_SECONDARY}>{t.obsPublishKeep}</button>
+              <button type="button" onClick={onConfirm} className={BTN_PRIMARY}>{t.obsPublishYes}</button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={onConfirm} className={BTN_SECONDARY}>{t.obsUnpublishYes}</button>
+              <button type="button" onClick={onKeep} className={BTN_PRIMARY}>{t.obsUnpublishKeep}</button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -72,12 +118,15 @@ function KindSelect({ value, onChange, uid }) {
  * says so and a button to discard it; it is cleared when the form saves. Without a key (a new corner) there is no draft.
  */
 export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, onRemove = null, photos = null, photoList = null, onDescribePhoto = null, cornerSpecies = null, startWith = null, nameRequired = false, onDirtyChange = null, draftKey = null, labelVocabulary = [] }) {
-  const { t, lang } = useApp()
+  const { t, lang, user } = useApp()
   const uid = useId()
+  const isAdmin = user?.role === 'admin'
+  const actionsSlot = useContext(ObsModalActionsSlot)
+  const [confirming, setConfirming] = useState(null) // 'publish' | 'unpublish' while the double check is up
   // A draft written before a refresh or a closed tab: the form starts on it
   const [recovered, setRecovered] = useState(() => (draftKey ? recover(window.localStorage, draftKey, initial) : null))
   // A draft from before the labels existed has none
-  const [form, setForm] = useState(recovered ? { labels: [], ...recovered.form } : initial)
+  const [form, setForm] = useState(recovered ? { labels: [], is_public: false, ...recovered.form } : initial)
   const [nameError, setNameError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -98,6 +147,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
   const dirty = form.name !== initial.name || form.kind !== initial.kind || form.notes !== initial.notes
     || form.species_ids.length !== initial.species_ids.length || form.species_ids.some(id => !initial.species_ids.includes(id))
     || form.labels.length !== initial.labels.length || form.labels.some((l, i) => l !== initial.labels[i])
+    || Boolean(form.is_public) !== Boolean(initial.is_public)
   useEffect(() => {
     onDirtyChange?.(dirty)
   }, [dirty, onDirtyChange])
@@ -152,7 +202,12 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
     }
   }, [])
 
-  async function submit(e) {
+  // A public zone that would stop being public (switched to Private, or its kind changed) asks first: it disappears for everyone
+  const unpublishing = Boolean(initial.is_public) && !(form.is_public && form.kind === PUBLIC_KIND)
+  // ... and a private one that would become public asks too: everyone will see it
+  const publishing = !initial.is_public && form.is_public && form.kind === PUBLIC_KIND
+
+  function submit(e) {
     e.preventDefault()
     if (busy) return
     // A corner that exists keeps a name: when creating, empty means «the place's name», when editing it is an error
@@ -161,10 +216,20 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       formRef.current?.querySelector('input[type=text]')?.focus()
       return
     }
+    if (unpublishing || publishing) {
+      setConfirming(publishing ? 'publish' : 'unpublish')
+      return
+    }
+    save()
+  }
+
+  async function save() {
+    setConfirming(null)
+    if (busy) return
     setBusy(true)
     setError(null)
     try {
-      await onSubmit(form)
+      await onSubmit(form.kind === PUBLIC_KIND ? form : { ...form, is_public: false })
       if (draftKey) clearDraft(window.localStorage, draftKey)
     } catch (err) {
       setError(err)
@@ -172,8 +237,30 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
     }
   }
 
+  // The Private / Public switch: for an administrator, once the kind is «point of interest» (a public row can have no other)
+  const showSwitch = isAdmin && form.kind === PUBLIC_KIND
+  // While it is public the kind cannot change (a public row can only be a point of interest): first make it private
+  const kindLocked = showSwitch && Boolean(form.is_public)
+  const publishSwitch = (
+    <SegmentedControl
+      label={t.obsVisLabel}
+      value={Boolean(form.is_public)}
+      onChange={is_public => setForm(f => ({ ...f, is_public }))}
+      options={[{ value: false, label: t.obsVisPrivate }, { value: true, label: t.obsVisPublic }]}
+    />
+  )
+
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-5 mb-[calc(-1*var(--modal-pb,1.5rem))]" aria-label={t.obsSaveZoneTitle}>
+      {/* What the choice means, right under the title and above the form */}
+      {showSwitch && (
+        <p role="status" className={`text-xs rounded-xl px-3 py-2 text-cream ${form.is_public ? 'glass-warm' : 'bg-cream/[0.06] text-cream/70'}`}>
+          {form.is_public ? `${t.obsPublicNotice} ${t.obsKindLockedPublic}` : t.obsPrivateDraftNotice}
+        </p>
+      )}
+      {initial.is_public && form.kind !== PUBLIC_KIND && (
+        <p role="status" className="text-xs rounded-xl glass-warm px-3 py-2 text-cream">{t.obsKindUnpublishNotice}</p>
+      )}
       {recovered && (
         <div role="status" data-testid="draft-notice" className="rounded-xl bg-blue-500/20 ring-1 ring-blue-400/30 px-3 py-2 text-xs text-cream space-y-1.5">
           <p>{t.obsDraftRecovered.replace('{date}', new Date(recovered.at).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }))}</p>
@@ -197,8 +284,12 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
           />
           {nameError && <p id={`${uid}-name-error`} role="alert" className="mt-2 text-xs text-red-300">{t.obsSaveNameRequired}</p>}
         </div>
-        <KindSelect value={form.kind} onChange={kind => setForm(f => ({ ...f, kind }))} uid={uid} />
+        <KindSelect value={form.kind} onChange={kind => setForm(f => ({ ...f, kind, ...(kind === PUBLIC_KIND ? {} : { is_public: false }) }))} uid={uid} kinds={kindsFor(isAdmin)} locked={kindLocked} />
       </div>
+      {/* Beside the dialog's ×: the choice that matters most sits where the eye leaves the title */}
+      {showSwitch && (actionsSlot
+        ? createPortal(<div className="mr-2">{publishSwitch}</div>, actionsSlot)
+        : <div>{publishSwitch}</div>)}
       <div>
         <label htmlFor={`${uid}-notes`} className={LABEL}>{t.obsSaveNotes}</label>
         <MarkdownEditor
@@ -236,19 +327,20 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       <div className="sticky bottom-[var(--modal-stick-b,-1.5rem)] z-10 -mx-6 flex items-center gap-3 border-t border-cream/10 bg-modal px-6 pb-[var(--modal-pb,1.5rem)] pt-4" data-testid="form-footer">
         {onRemove && (
           <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-lg text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
-            {t.obsSavedRemove}
+            {form.is_public && form.kind === PUBLIC_KIND ? t.obsSavedRemovePoi : t.obsSavedRemove}
           </button>
         )}
         <div className="flex gap-3 ml-auto">
-          <button type="submit" disabled={busy} className={BTN_PRIMARY}>{busy ? t.obsSaving : submitLabel}</button>
+          <button type="submit" disabled={busy} className={BTN_PRIMARY}>{busy ? t.obsSaving : publishing ? t.obsSaveZoneSubmit : unpublishing ? t.obsUnpublishSubmit : submitLabel}</button>
         </div>
       </div>
+      {confirming && <PublishConfirm publish={confirming === 'publish'} onKeep={() => setConfirming(null)} onConfirm={save} />}
     </form>
   )
 }
 
 /** «¿Eliminar “X” de Zonas guardadas?» with its two answers, centred. */
-export function RemoveConfirm({ name, onConfirm, onCancel }) {
+export function RemoveConfirm({ name, onConfirm, onCancel, poi = false, isPublic = false }) {
   const { t } = useApp()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -265,8 +357,9 @@ export function RemoveConfirm({ name, onConfirm, onCancel }) {
   }
 
   return (
-    <div role="alertdialog" aria-label={t.obsSavedRemove} className="space-y-6">
-      <p className="text-base text-cream/90">{t.obsSavedRemoveConfirm.replace('{name}', name)}</p>
+    <div role="alertdialog" aria-label={poi ? t.obsSavedRemovePoi : t.obsSavedRemove} className="space-y-6">
+      <p className="text-base text-cream/90">{(poi ? t.obsSavedRemovePoiConfirm : t.obsSavedRemoveConfirm).replace('{name}', name)}</p>
+      {isPublic && <p className="text-sm text-cream/70">{t.obsSavedRemovePublicWarning}</p>}
       <SaveError error={error} />
       <div className="flex flex-wrap justify-center gap-4 pt-2">
         <button type="button" onClick={confirm} disabled={busy} className={`${BTN_PRIMARY} !px-7 !py-3 !text-base`}>{busy ? t.obsSaving : t.obsSavedRemoveYes}</button>

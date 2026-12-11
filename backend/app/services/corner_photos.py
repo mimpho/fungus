@@ -146,7 +146,8 @@ async def purge_point_photos(
 async def purge_user_photos(
     photos: PhotoStore, storage: PhotoStorage | None, user_id: int
 ) -> None:
-    """Same for every corner of a user, before deleting the account."""
+    """Same for every private corner of a user, before deleting the account (the photos of a
+    public zone stay with it)."""
     await _purge(storage, await photos.keys_for_user(user_id))
 
 

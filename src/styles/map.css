@@ -141,6 +141,12 @@
 .cta-big--plain { padding-left: 18px; }
 /* The main one of two buttons side by side: the primary olive (the active tab, chip and primary buttons) */
 .cta-big--olive { background: var(--color-bar); }
+/* The foot of a corner's dialog: its buttons in one row while each keeps 224 px (the box's own width, not the screen's), else one under the other */
+.cta-foot { container-type: inline-size; padding-top: 12px; }   /* air above the buttons, whatever block is over them (padding: the parent's spacing is a margin) */
+.cta-foot__grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@container (min-width: 460px) { .cta-foot__grid[data-n="2"], .cta-foot__grid[data-alone] { grid-template-columns: repeat(2, 1fr); } .cta-foot__grid[data-alone] > * { grid-column: 2; } }
+@container (min-width: 696px) { .cta-foot__grid[data-n="3"] { grid-template-columns: repeat(3, 1fr); } }
+.cta-big--ground { background: var(--surface-featured); color: var(--color-cream); }   /* earth: what is yours (the saved corner's surface) */
 /* A button that does not move: its only scene is there from the start, and the text and the arrow with it */
 .cta-big--still .cta-big__scene, .cta-big--still .cta-big__title, .cta-big--still .cta-big__sub, .cta-big--still .cta-big__arrow { animation: none; }
 .cta-big--still .cta-big__scene--0 { opacity: 1; }

@@ -11,6 +11,7 @@ from app.services.saved_points import (
     LABELS_MAX,
     NAME_MAX,
     NOTES_MAX,
+    PUBLIC_KIND,
     SPECIES_MAX,
     SavedPointRecord,
     all_species_ids,
@@ -71,6 +72,15 @@ class SavedPointCreate(BaseModel):
         default_factory=list,
         description=f"The user's own labels: up to {LABELS_MAX}, {LABEL_MAX_LEN} characters each",
     )
+    is_public: bool = Field(
+        False,
+        description=f"Publish it as a zone of interest: administrator only, kind {PUBLIC_KIND!r}",
+    )
+    source_point_id: int | None = Field(
+        None, ge=1,
+        description="The public zone of interest this private corner is copied from (a 422 if it "
+        "is not one); the map then draws the zone once",
+    )
 
     @field_validator("name")
     @classmethod
@@ -105,6 +115,18 @@ class SavedPointUpdate(BaseModel):
     kind: str | None = None
     species_ids: list[str] | None = None
     labels: list[str] | None = None
+    is_public: bool | None = Field(
+        None,
+        description="Publish (true) or unpublish (false) a zone of interest: administrator only. "
+        "A kind other than the point of interest makes the corner private by itself",
+    )
+
+    @field_validator("is_public")
+    @classmethod
+    def _check_public(cls, value: bool | None) -> bool:
+        if value is None:
+            raise ValueError("is_public cannot be null")
+        return value
 
     @field_validator("name")
     @classmethod
@@ -143,6 +165,10 @@ class SavedPointOut(BaseModel):
     notes: str | None
     kind: str
     elevation_m: float | None
+    is_public: bool = Field(False, description="A zone of interest, seen by every signed-in user")
+    source_point_id: int | None = Field(
+        None, description="The public zone this corner was copied from, if any"
+    )
     species_ids: list[str] = Field(description="Tagged on the corner itself (what a change writes)")
     labels: list[str] = Field([], description="The user's own labels, in the order given")
     all_species_ids: list[str] = Field(
@@ -159,7 +185,8 @@ class SavedPointOut(BaseModel):
 def to_out(r: SavedPointRecord) -> SavedPointOut:
     return SavedPointOut(
         id=r.id, lat=r.lat, lon=r.lon, name=r.name, notes=r.notes, kind=r.kind,
-        elevation_m=r.elevation_m, species_ids=list(r.species_ids), labels=list(r.labels),
+        elevation_m=r.elevation_m, is_public=r.is_public, source_point_id=r.source_point_id,
+        species_ids=list(r.species_ids), labels=list(r.labels),
         all_species_ids=all_species_ids(r), photo_count=r.photo_count,
         has_header=r.has_header, created_at=r.created_at, updated_at=r.updated_at,
     )

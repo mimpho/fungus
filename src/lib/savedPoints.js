@@ -24,6 +24,7 @@ export function formFromSaved(sp) {
     kind: KINDS.includes(sp?.kind) ? sp.kind : DEFAULT_KIND,
     species_ids: [...(sp?.species_ids ?? [])],
     labels: [...(sp?.labels ?? [])],
+    is_public: sp?.is_public === true,
   }
 }
 
@@ -40,6 +41,7 @@ export function buildCreate(point, form) {
     ...(form.kind && form.kind !== DEFAULT_KIND ? { kind: form.kind } : {}),
     ...(form.species_ids?.length ? { species_ids: form.species_ids } : {}),
     ...(uniqueLabels(form.labels).length ? { labels: uniqueLabels(form.labels) } : {}),
+    ...(form.is_public ? { is_public: true } : {}),
   }
 }
 
@@ -60,6 +62,7 @@ export function buildChanges(original, form) {
   const labels = uniqueLabels(form.labels)
   const before = original.labels ?? []
   if (!sameLabels(labels, before) || labels.some((l, i) => l !== before[i])) changes.labels = labels
+  if (Boolean(form.is_public) !== Boolean(original.is_public)) changes.is_public = Boolean(form.is_public)
   return changes
 }
 

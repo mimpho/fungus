@@ -456,9 +456,10 @@ GET    /api/v1/observatory/layer/forest-raster[/meta]   ← private forest class
 GET    /api/v1/observatory/layer/substrate-raster[/meta] ← private substrate class raster
        (point/snapshot, series and calendar accept species=excellent → ensemble mean)
 GET    /api/v1/observatory/saved-points        ← my saved points
-POST   /api/v1/observatory/saved-points
+POST   /api/v1/observatory/saved-points        ← also `source_point_id`: the public zone a private corner is copied from
 GET    /api/v1/observatory/saved-points/{id}
-PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes (markdown, 10,000), kind, species_ids, labels (responses carry species_ids, all_species_ids, labels and has_header)
+PATCH  /api/v1/observatory/saved-points/{id}   ← name, notes (markdown, 10,000), kind, species_ids, labels, is_public (administrator only, with the kind `point_of_interest`; responses carry species_ids, all_species_ids, labels, has_header, is_public and source_point_id; public zones are an administrator's to read, edit and delete, a 404 for anyone else)
+GET    /api/v1/observatory/saved-points/interest?bbox=west,south,east,north ← the public zones of interest inside the area, for any signed-in user (same shape, no owner)
 GET    /api/v1/observatory/saved-points/labels ← the user's label vocabulary [{label, count}], most used first
 DELETE /api/v1/observatory/saved-points/{id}
 GET    /api/v1/observatory/saved-points/{id}/species
@@ -530,12 +531,12 @@ See `docs/content-guide.md` for the full image generation pipeline.
 | v7.8 | ✅ Done | Meteo layers, wind: the day's mean wind, maximum gust and direction on the map and in the point card, a weekly band in the day selector (`epic/observatory-meteo`, third and last delivery; full stack, migration 024) |
 | v7.9 | ✅ Done | One date for the whole observed zone: slider and species filters always in sight, weather card, calendar and chart around the date, a point's dates up to a week ahead (`epic/observatory-zone-time`; full stack, no migration) |
 | v7.10 | ✅ Done | Colour palette and design system: three ramps, semantic and fixed tokens, every UI colour a token or a commented exception, `/admin/design-system` (admin only), a new look in dark and light for the Observatory's surfaces, buttons, scores and edibility badges. Front end only (`feat/design-system`) |
+| v7.12 | ✅ Done | Zones of interest: public corners (`is_public`, kind «Punto de interés») written by the administrator, `GET .../saved-points/interest`, the row in the Zonas tab, pins, list and the copy as one's own corner (`source_point_id`); migration 030 (`epic/observatory-zones-of-interest`, first express epic; cut 2: species filter and clustering) |
 
 **Next epics** — ordered by priority, no version number (assigned when the epic is merged into `main`; see `system/workflows.spec.md`):
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| 1 | `epic/observatory-zones-of-interest` | 🗂 Next | «Zonas de interés» markers, endpoint and data; entry point is the «Zonas» tab. Full stack |
 | — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ Paused | Android app (React Native + Expo SDK 54 · MapLibre · EAS Build). Paused 2026-10-10; merged into `main` without tag |
 | 2 | Shared package | 🗂 Backlog | Scoring, constants, types, i18n as monorepo internal packages |
 | 3 | SEO | 🗂 Backlog | Static prerendering + Core Web Vitals |

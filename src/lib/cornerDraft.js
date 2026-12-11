@@ -20,6 +20,7 @@ const same = (a, b) => FIELDS.every(k => a[k] === b[k])
   && a.species_ids.length === b.species_ids.length
   && a.species_ids.every(id => b.species_ids.includes(id))
   && sameList(a.labels, b.labels)
+  && (a.is_public ?? false) === (b.is_public ?? false)
 
 /** True when the form is not what the corner started with. */
 export const differs = (form, initial) => !same(form, initial)

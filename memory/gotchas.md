@@ -4,6 +4,12 @@ Pitfalls and errors we've already encountered. Consult before modifying these ar
 
 ---
 
+## `saved_points`: public rows have no owner, so the unique place does not cover them (2026-12-10, migration 030)
+
+`UNIQUE (user_id, lat, lon)` treats NULLs as different, so two public zones with a null owner at the same coordinates are accepted by the database; duplicates among public rows are checked in code (`find_public_at`, T2). Also, with `user_id` on `ON DELETE SET NULL`, deleting a user who still has private rows fails on `ck_saved_points_owner` (a private row needs an owner): the account deletion deletes the user's private rows first (`delete_private_for_user`, T2); any new way of deleting users must do the same. And an ownerless public row cannot be made private again (the same check): unpublishing it is refused by the database.
+
+---
+
 ## CSS: the `--*-rgb` tokens are comma-separated, so `rgb(var(--x-rgb) / 0.14)` is invalid (2026-12-10)
 
 `tokens.css` holds channels as `217, 119, 6`. `rgb(var(--warning-rgb) / 0.14)` expands to `rgb(217, 119, 6 / 0.14)`, which mixes commas and the slash: the browser drops the whole declaration and the element shows no background or border, with no error. Write `rgba(var(--warning-rgb), 0.14)` (found in the typed notes, `Markdown.jsx`).

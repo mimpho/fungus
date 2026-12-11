@@ -34,9 +34,9 @@ function OpenPill({ label }) {
  * is a column on the left (rounded on its right side) and the text goes beside it; narrower, the band is on top (rounded below).
  * It has no padding of its own around the header: the band runs edge to edge of the card or block that holds it, which
  * must not pad it.
- * `buttonRef` is for the focus to come back to when the dialog closes.
+ * `openLabel`: the pill's words when the brief is not of a corner (a point of interest says «Ver punto de interés»). `buttonRef` is for the focus to come back to when the dialog closes.
  */
-export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined, compact = false }) {
+export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefined, compact = false, openLabel = null }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const api = useCornerPhotos(corner.id, corner.photo_count, undefined, corner.updated_at)
@@ -82,7 +82,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
     // The map's panel, where height is scarce: no tags, no description and no thumbnails. The title and the place sit at the top of the
     // header photo (or fill the row, with no photo) and the call to action («Ver rincón») is one pill-shaped glass button, white text and arrow on a
     // single background, at the bottom right (at the right of the row, with no photo).
-    const open = <OpenPill label={t.obsCornerOpenShort} />
+    const open = <OpenPill label={openLabel ?? t.obsCornerOpenShort} />
     return (
       <div data-testid="corner-brief" className="group relative min-w-0 overflow-hidden rounded-2xl">
         <button
@@ -143,7 +143,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
                 ))}
               </ul>
             )}
-            <span ref={pillRef} className="ml-auto shrink-0"><OpenPill label={t.obsCornerOpen} /></span>
+            <span ref={pillRef} className="ml-auto shrink-0"><OpenPill label={openLabel ?? t.obsCornerOpen} /></span>
           </div>
         </div>
       </div>

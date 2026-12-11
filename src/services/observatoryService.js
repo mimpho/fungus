@@ -179,7 +179,7 @@ export const fetchClassRaster = (kind, { signal } = {}) =>
 // ── Saved points ─────────────────────────────────────────────────────────────
 
 export const fetchSavedPoints = ({ signal } = {}) => request('/saved-points', { signal })
-export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels }) =>
+export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, labels, is_public, source_point_id }) =>
   request('/saved-points', {
     method: 'POST',
     body: {
@@ -189,14 +189,23 @@ export const createSavedPoint = ({ lat, lon, name, notes, kind, species_ids, lab
       ...(kind ? { kind } : {}),
       ...(species_ids?.length ? { species_ids } : {}),
       ...(labels?.length ? { labels } : {}),
+      ...(is_public ? { is_public: true } : {}),
+      ...(source_point_id ? { source_point_id } : {}),
     },
   })
 export const fetchSavedPoint = (id, { signal } = {}) => request(`/saved-points/${id}`, { signal })
-/** `changes` uses the API names: { name, notes, kind, species_ids, labels } (notes: null = remove them; species_ids and labels replace the list). */
+/** `changes` uses the API names: { name, notes, kind, species_ids, labels, is_public } (notes: null = remove them; species_ids and labels replace the list). */
 export const updateSavedPoint = (id, changes) => request(`/saved-points/${id}`, { method: 'PATCH', body: changes })
 export const deleteSavedPoint = id => request(`/saved-points/${id}`, { method: 'DELETE' })
 export const fetchSavedPointSpecies = (id, { date, signal } = {}) =>
   request(`/saved-points/${id}/species`, { signal, params: { date } })
+/**
+ * The public zones of interest inside an area, for any signed-in user. `bbox` is
+ * { west, south, east, north } in degrees (a Leaflet `getBounds()` gives them through
+ * getWest(), getSouth(), getEast() and getNorth()). Same shape as a saved point, with is_public.
+ */
+export const fetchPointsOfInterest = ({ west, south, east, north }, { signal } = {}) =>
+  request('/saved-points/interest', { signal, params: { bbox: [west, south, east, north].join(',') } })
 
 // ── Corner photos ────────────────────────────────────────────────────────────
 // The API answers { id, position, thumb_url, large_url, species_ids }: the URLs are signed and

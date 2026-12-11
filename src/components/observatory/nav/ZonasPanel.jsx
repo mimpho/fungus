@@ -7,14 +7,14 @@ const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
 
 /**
  * The Zonas tab's content: three rows, each a checkbox and «Ver listado» with the count in a badge.
- * Only «Mis rincones» works; «Zonas de interés» and «Top 10» are shown inert with «Pronto» until their
- * epics (PRD Q8). `corners` = { checked, onChange, count (null while loading), onList }.
+ * «Mis rincones» and «Zonas de interés» work; «Top 10» is shown inert with «Pronto» until its epic (PRD Q8).
+ * `corners` = { checked, onChange, count (null while loading), onList }; `interest` = { checked, onChange, count, onList }.
  */
-export function ZonasPanel({ corners }) {
+export function ZonasPanel({ corners, interest }) {
   const { t, lang } = useApp()
   const rows = [
     { id: 'corners', label: t.obsLayerCorners, ready: true, ...corners },
-    { id: 'interest', label: t.obsLayerInterest, ready: false },
+    { id: 'interest', label: t.obsLayerInterest, ready: true, ...interest },
     { id: 'top10', label: t.obsLayerTop10, ready: false },
   ]
   return (

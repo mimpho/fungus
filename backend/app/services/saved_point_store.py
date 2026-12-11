@@ -2,7 +2,7 @@
 from collections import defaultdict
 from collections.abc import Iterable
 
-from sqlalchemy import delete, func, insert, select, true
+from sqlalchemy import and_, delete, func, insert, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,8 +17,8 @@ from app.models.species import Species
 from app.services.saved_points import DuplicatePoint, SavedPointRecord, label_key
 
 _FIELDS = (
-    "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "id", "created_at",
-    "updated_at",
+    "user_id", "lat", "lon", "name", "notes", "kind", "elevation_m", "is_public",
+    "source_point_id", "id", "created_at", "updated_at",
 )
 
 
@@ -115,6 +115,7 @@ class SqlSavedPointStore:
             .join(SavedPoint, SavedPoint.id == SavedPointLabel.saved_point_id)
             .where(
                 SavedPoint.user_id == user_id,
+                SavedPoint.is_public.is_(False),
                 SavedPoint.id != except_point if except_point is not None else true(),
             )
             .order_by(SavedPointLabel.created_at, SavedPointLabel.label)
@@ -150,33 +151,73 @@ class SqlSavedPointStore:
 
     async def count_for_user(self, user_id: int) -> int:
         return await self.db.scalar(
-            select(func.count()).select_from(SavedPoint).where(SavedPoint.user_id == user_id)
+            select(func.count())
+            .select_from(SavedPoint)
+            .where(SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False))
         )
 
     async def list_for_user(self, user_id: int) -> list[SavedPointRecord]:
         rows = await self.db.scalars(
             select(SavedPoint)
-            .where(SavedPoint.user_id == user_id)
+            .where(SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False))
             .order_by(SavedPoint.created_at.desc(), SavedPoint.id.desc())
         )
         return await self._with_tags(list(rows))
 
-    async def _row(self, user_id: int, point_id: int) -> SavedPoint | None:
-        return await self.db.scalar(
-            select(SavedPoint).where(SavedPoint.id == point_id, SavedPoint.user_id == user_id)
-        )
+    async def _row(
+        self, user_id: int, point_id: int, *, public: bool = False
+    ) -> SavedPoint | None:
+        """The user's own private row; with `public`, a public row of anyone as well."""
+        reach = and_(SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False))
+        if public:
+            reach = or_(reach, SavedPoint.is_public.is_(True))
+        return await self.db.scalar(select(SavedPoint).where(SavedPoint.id == point_id, reach))
 
-    async def get(self, user_id: int, point_id: int) -> SavedPointRecord | None:
-        row = await self._row(user_id, point_id)
+    async def get(
+        self, user_id: int, point_id: int, *, public: bool = False
+    ) -> SavedPointRecord | None:
+        row = await self._row(user_id, point_id, public=public)
         return (await self._with_tags([row]))[0] if row else None
 
     async def find_at(self, user_id: int, lat: float, lon: float) -> SavedPointRecord | None:
         row = await self.db.scalar(
             select(SavedPoint).where(
-                SavedPoint.user_id == user_id, SavedPoint.lat == lat, SavedPoint.lon == lon
+                SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False),
+                SavedPoint.lat == lat, SavedPoint.lon == lon,
             )
         )
         return (await self._with_tags([row]))[0] if row else None
+
+    async def get_public(self, point_id: int) -> SavedPointRecord | None:
+        row = await self.db.scalar(
+            select(SavedPoint).where(SavedPoint.id == point_id, SavedPoint.is_public.is_(True))
+        )
+        return (await self._with_tags([row]))[0] if row else None
+
+    async def find_public_at(
+        self, lat: float, lon: float, *, except_point: int | None = None
+    ) -> SavedPointRecord | None:
+        row = await self.db.scalar(
+            select(SavedPoint).where(
+                SavedPoint.is_public.is_(True), SavedPoint.lat == lat, SavedPoint.lon == lon,
+                SavedPoint.id != except_point if except_point is not None else true(),
+            )
+        )
+        return (await self._with_tags([row]))[0] if row else None
+
+    async def list_public_in(
+        self, south: float, west: float, north: float, east: float
+    ) -> list[SavedPointRecord]:
+        rows = await self.db.scalars(
+            select(SavedPoint)
+            .where(
+                SavedPoint.is_public.is_(True),
+                SavedPoint.lat.between(south, north),
+                SavedPoint.lon.between(west, east),
+            )
+            .order_by(SavedPoint.created_at, SavedPoint.id)
+        )
+        return await self._with_tags(list(rows))
 
     async def add(self, record: SavedPointRecord) -> SavedPointRecord:
         generated = ("id", "created_at", "updated_at")
@@ -208,9 +249,9 @@ class SqlSavedPointStore:
             )
 
     async def update(
-        self, user_id: int, point_id: int, changes: dict
+        self, user_id: int, point_id: int, changes: dict, *, public: bool = False
     ) -> SavedPointRecord | None:
-        row = await self._row(user_id, point_id)
+        row = await self._row(user_id, point_id, public=public)
         if row is None:
             return None
         changes = dict(changes)
@@ -227,13 +268,24 @@ class SqlSavedPointStore:
         await self.db.refresh(row)
         return (await self._with_tags([row]))[0]
 
-    async def delete(self, user_id: int, point_id: int) -> bool:
-        row = await self._row(user_id, point_id)
+    async def delete(self, user_id: int, point_id: int, *, public: bool = False) -> bool:
+        row = await self._row(user_id, point_id, public=public)
         if row is None:
             return False
         await self.db.delete(row)
         await self.db.commit()
         return True
+
+    async def delete_private_for_user(self, user_id: int) -> int:
+        """The user's private rows (their species, labels and photos go with them by cascade).
+        Their public rows stay: the foreign key leaves them without an owner."""
+        done = await self.db.execute(
+            delete(SavedPoint).where(
+                SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False)
+            )
+        )
+        await self.db.commit()
+        return done.rowcount
 
     async def known_species(self, ids: Iterable[str]) -> set[str]:
         wanted = set(ids)

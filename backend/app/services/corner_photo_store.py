@@ -224,6 +224,6 @@ class SqlPhotoStore:
         rows = await self.db.execute(
             select(SavedPointPhoto.thumb_key, SavedPointPhoto.large_key)
             .join(SavedPoint, SavedPoint.id == SavedPointPhoto.saved_point_id)
-            .where(SavedPoint.user_id == user_id)
-        )
+            .where(SavedPoint.user_id == user_id, SavedPoint.is_public.is_(False))
+        )  # a public zone's photos outlive the account that wrote it
         return [key for pair in rows for key in pair]
