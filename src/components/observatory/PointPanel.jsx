@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { BigCta } from './BigCta'
 import { HeartScene, OBSERVE_SCENES } from './BigCtaScenes'
@@ -226,11 +226,10 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
   useEffect(() => { onFoldedChange?.(shownFolded) }, [shownFolded]) // eslint-disable-line react-hooks/exhaustive-deps
   const corner = saved.find(point)
   useCornerUrl(corner, mode, setMode)
-  // The public point of interest at this spot, if there is one. Only an administrator edits it; for anyone else it is read only, and
-  // its photos are not asked for (the server gives them to the administrator only, for now)
+  // The public point of interest at this spot, if there is one. Only an administrator edits it; for anyone else it is read only
+  // (its photos are readable by everyone, uploading and deleting them is the administrator's)
   const isAdmin = user?.role === 'admin'
-  const rawZone = saved.findZone?.(point) ?? null
-  const zone = useMemo(() => (rawZone && !isAdmin ? { ...rawZone, photo_count: 0, has_header: false } : rawZone), [rawZone, isAdmin])
+  const zone = saved.findZone?.(point) ?? null
   const [zoneMode, setZoneMode] = useState('idle')
   useEffect(() => { setZoneMode('idle') }, [point.lat, point.lon, zone?.id])
 
@@ -362,7 +361,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
               className="inline-flex items-center justify-center gap-2 px-3 min-h-[44px] rounded-lg btn-secondary text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
             >
               <span aria-hidden="true" className="[&>svg]:w-4 [&>svg]:h-4">{IC.heart(false)}</span>
-              {t.obsZoneAdd}
+              {t.obsSaveZoneButton}
             </button>}
           </>
         ) : (
@@ -394,9 +393,11 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
           view={{
             toponym: d?.toponym,
             onObserve: () => { setZoneMode('idle'); onObserve(point) },
+            // «Ver mis rincones» only when the user has some (a zone's dialog has none of its own to list)
+            onOpenList: onOpenList && saved.points.length > 0 ? (label => { setZoneMode('idle'); onOpenList(label) }) : undefined,
             cta: corner
-              ? { title: t.obsZoneMine, onClick: () => { setZoneMode('idle'); setMode('view') } }
-              : isAdmin ? null : { title: t.obsZoneAdd, onClick: () => { setZoneMode('idle'); setMode('create') } },
+              ? { ground: true, title: t.obsZoneMine, onClick: () => { setZoneMode('idle'); setMode('view') } }
+              : isAdmin ? null : { ground: true, title: t.obsSaveZoneButton, onClick: () => { setZoneMode('idle'); setMode('create') } },
           }}
           point={point}
           saved={saved}

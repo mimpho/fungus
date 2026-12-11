@@ -19,10 +19,13 @@ const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data-theme=
  * confirmation over the form. Every way out (×, Esc, Back) goes one step.
  */
 export function CornerCard({ point, saved, suggestedName, toponym = null, onOpenList }) {
-  const { t } = useApp()
+  const { t, user } = useApp()
   const [mode, setMode] = useState('idle') // 'idle' | 'create' | 'view' | 'edit' | 'remove'
   const actionRef = useRef(null)
   const corner = saved.find(point)
+  // A point of interest here: the corner saved from it keeps the link, with its name. The administrator's own zone is not copied (one owner, one row per place)
+  const zone = saved.findZone?.(point) ?? null
+  const ownZone = zone && user?.role === 'admin'
   // The address says which corner's dialog is open (and in which step); a page opened on it reopens it here
   useCornerUrl(corner, mode, setMode, { restore: true })
 
@@ -62,7 +65,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
           </div>
         )}
         {state === 'error' && <div className="p-4"><ObservatoryNotice error={saved.error} onRetry={saved.reload} /></div>}
-        {state === 'new' && (
+        {state === 'new' && !ownZone && (
           <BigCta
             buttonRef={actionRef}
             testId="corner-action"
@@ -85,7 +88,8 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         onRemoved={() => setMode('idle')}
         point={point}
         saved={saved}
-        suggestedName={suggestedName}
+        suggestedName={zone?.name ?? suggestedName}
+        sourceId={zone?.id ?? null}
         view={{ toponym, onOpenList: openListFromDialog }}
       />
     </BackCloseScope.Provider>

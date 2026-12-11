@@ -86,7 +86,9 @@ async def list_photos(
     photos: PhotoStore = Depends(get_photo_store),
     storage: PhotoStorage | None = Depends(get_photo_storage),
 ) -> list[PhotoOut]:
-    await _found(points, user, point_id, public=_is_admin(user))
+    # A public zone's photos are read by every signed-in user; changing them is the owner's or,
+    # for a zone, the administrator's (the other endpoints)
+    await _found(points, user, point_id, public=True)
     return await _signed(storage, await photos.list_photos(point_id))
 
 

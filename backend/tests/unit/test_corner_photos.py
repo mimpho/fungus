@@ -879,10 +879,24 @@ class TestZonePhotos:
         await _upload(env, zone, species=["esp-001"])
         assert env.points.rows[zone].species_ids == ("esp-001",)
 
-    async def test_a_normal_user_gets_404_for_them(self, env):
+    async def test_a_normal_user_reads_them_but_cannot_change_them(self, env):
         zone = await self._zone(env, owner=2)
-        self._as(env, 1, "user")
-        assert (await _upload(env, zone)).status_code == 404
+        self._as(env, 1, "admin")
+        pid = (await _upload(env, zone)).json()["id"]
+        self._as(env, 3, "user")
         async with _client(env.app) as c:
-            assert (await c.get(f"{BASE}/{zone}/photos")).status_code == 404
-        assert env.photos.rows == {} and env.storage.objects == {}
+            listed = await c.get(f"{BASE}/{zone}/photos")
+            assert [p["id"] for p in listed.json()] == [pid]
+            assert (await c.patch(f"{BASE}/{zone}/photos/{pid}", json={"description": "x"})).status_code == 404
+            assert (await c.delete(f"{BASE}/{zone}/photos/{pid}")).status_code == 404
+        assert (await _upload(env, zone)).status_code == 404
+        assert list(env.photos.rows) == [pid]
+
+    async def test_the_draft_of_an_administrator_is_still_not_readable(self, env):
+        draft = await env.points.add(
+            SavedPointRecord(user_id=1, lat=41.6, lon=2.3, name="Draft", kind="point_of_interest")
+        )
+        env.photos.own(draft.id, 1)
+        self._as(env, 3, "user")
+        async with _client(env.app) as c:
+            assert (await c.get(f"{BASE}/{draft.id}/photos")).status_code == 404
