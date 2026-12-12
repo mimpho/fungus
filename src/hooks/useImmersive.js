@@ -23,8 +23,9 @@ function useNativeFullscreen() {
 }
 
 /**
- * True when the page is already in fullscreen without the Fullscreen API having been asked: the installed app
- * (`display: fullscreen` in the manifest; iPhone ignores it) or the browser's own (F11). The page cannot leave it.
+ * True when the page is already in fullscreen without the Fullscreen API having been asked: the browser's own (F11),
+ * or an app installed while the manifest still said `display: fullscreen`, until Chrome updates it (it is
+ * `standalone` since 2026-12-12). The page cannot leave it.
  */
 export function useAppFullscreen() {
   const displayMode = useMediaQuery('(display-mode: fullscreen)')
