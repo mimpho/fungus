@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Google Play developer account and `hola@fungus.cat` (2026-12-12, docs)
+
+- **Docs:** the Play developer account exists (personal, «Fungus App»; Q5 of the Android TWA PRD) and the public contact is `hola@fungus.cat`, a Cloudflare Email Routing forward to Marcos's Gmail that coexists with Resend (Q7). `pending.md` records what is left: Google's identity check and the contact phone, and steps 7–8 of `docs/domain-setup.md`.
+
 ### Epic summary — zones of interest, `epic/observatory-zones-of-interest` (2026-12-11, v7.12.0)
 
 - **A zone of interest is a public corner.** The administrator publishes a corner of the new kind «Punto de interés» (red heart pin) with a Privado / Público switch; every signed-in user sees it on the map («Zonas de interés» row of the Zonas tab) and in a list with image-first cards and a count in the badge. A normal user keeps one as their own corner with «Guardar rincón» (coordinates and name only; the copy remembers its origin and the zone's pin carries an olive tick instead of drawing both); the administrator edits, unpublishes and deletes from the map. Photos of a zone are read by everyone; writing them is the administrator's.
