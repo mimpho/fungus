@@ -23,7 +23,7 @@ The branch goes into `main` at the end of stage 3, not at the end of everything:
 | T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | ✅ Done 2026-12-12 |
 | T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
 | T1 | Test app against production | Claude; the device, Marcos's choice | S | — | ➖ Skipped 2026-12-12 |
-| T2 | Installed app with the status bar | Claude | M | — | ✅ Built 2026-12-12 (the map's layout in `standalone` not seen: it needs a login) |
+| T2 | Installed app with the status bar | Claude | M | — | ✅ Done 2026-12-12, checked on Marcos's phone |
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | To do |
 | T6 | Offline page | Claude | S | — | To do |
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | To do |
@@ -102,6 +102,8 @@ adb shell "echo '_ --disable-digital-asset-link-verification-for-url=\"https://f
 **Check:** the layouts at 360 and 375 px, both themes, with `display-mode: standalone` emulated; `npm run build`.
 
 ## T3 — Colours of the bars
+
+**Seen on Marcos's phone (2026-12-12, installed from Chrome, dark theme):** the status bar takes `#2b2a26` and matches the map; the bottom gesture strip comes out in the manifest's old green (`#4c5240`). Marcos: it must be the darkest grey used now (`#2b2a26`). In light theme the status bar is pure white (`#ffffff`) over the map's cream bars (`#f8f6f0`), and the strip stays green. The status bar follows the theme chosen **inside the app**, also with the phone in dark mode (app installed from Chrome; the TWA is still to be checked in T4). The map's layout in `standalone` and the fullscreen switch work.
 
 Today's values, which do not match the surfaces any more:
 
