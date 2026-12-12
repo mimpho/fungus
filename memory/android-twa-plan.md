@@ -20,7 +20,7 @@ The branch goes into `main` at the end of stage 3, not at the end of everything:
 
 | # | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
-| T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | To do |
+| T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | ✅ Done 2026-12-12 |
 | T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
 | T1 | Test app against production | Claude; the device, Marcos's choice | S | — | To do |
 | T2 | Installed app with the status bar | Claude | M | T1 | To do |
@@ -53,6 +53,8 @@ Decided 2026-12-10 (Marcos): Q8 `android/` in this repo · Q9 the offline page i
 
 ## T0 — Own domain
 
+✅ **Done 2026-12-11/12:** `fungus.cat` is the main address (web, `no-reply@` emails, `hola@` contact); `fungus-ashen.vercel.app` still answers. Renews 2027-12-11, automatic renewal on.
+
 The guide has every step and its check. Two things of this epic depend on it: the app is tied to the address for good (T5), and the privacy contact (Q7). It also closes the 🔴 email item of `pending.md`, so it is worth doing whatever happens with the app.
 
 ## T8 — Archive `mobile/` (`chore/archive-mobile`, from `main`)
@@ -77,7 +79,7 @@ A throwaway app built with Bubblewrap against production, to see four things tha
 **How:** `npx @bubblewrap/cli init` with the manifest's address, in a temporary folder (it downloads its own JDK 17 and Android SDK, ~1 GB: ask first). Built with a throwaway key. Without T4 Chrome shows the URL bar; to avoid that, in `chrome://flags` turn on «Enable command line on non-rooted devices» and run:
 
 ```bash
-adb shell "echo '_ --disable-digital-asset-link-verification-for-url=\"https://fungus-ashen.vercel.app\"' > /data/local/tmp/chrome-command-line"
+adb shell "echo '_ --disable-digital-asset-link-verification-for-url=\"https://fungus.cat\"' > /data/local/tmp/chrome-command-line"
 ```
 
 **Device (Marcos):** his phone by USB, which has the real Chrome, or an emulator, which is a bigger download and may bring an older Chrome. This is an experiment, not a test every task has to pass. If neither is wanted now, the four points move to T4 and T2 is built on what is known.

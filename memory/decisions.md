@@ -4,6 +4,12 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## `fungus.cat` is the main address, bare and not `www` (2026-12-12, Marcos, `chore/own-domain`)
+
+**Decision:** the web, the emails' links (`FRONTEND_URL`) and the sender (`no-reply@fungus.cat`) live on the bare `fungus.cat`; `www.fungus.cat` redirects to it with a 308. `fungus-ashen.vercel.app` keeps answering and stays in Google's origins, CARTO's key and `CORS_ORIGINS`, so nothing that points to it breaks. Production's `CORS_ORIGINS` is `http://localhost:5173,https://fungus-ashen.vercel.app,https://fungus.cat`: the first one lets a front end run locally against the production API (Marcos, 2026-12-12). DNS in Cloudflare (free), registrar cdmon, contact `hola@fungus.cat` by Cloudflare forwarding (PRD Q7). **Why:** the Android app (TWA) is tied for good to one origin, and the short one is the one people type; Vercel's default would have made `www` the main one. **Discarded:** `www` as the main address; dropping `fungus-ashen.vercel.app` (shared links and the installed PWA point to it). How it was set up, and how to change it: [`docs/domain-setup.md`](../docs/domain-setup.md).
+
+---
+
 ## Express epics: tasks straight on the epic branch (2026-12-10, Marcos)
 
 **Decision:** for an epic where only Marcos writes code, each task is one commit pushed directly to `epic/<name>` (plan line `Mode: express`), with Claude running the whole local suite first and asking «¿Integro?» once per task. First one: `epic/observatory-zones-of-interest`, from T2 (T1 went by PR #259). **Why:** a task PR into an epic is reviewed by nobody and only costs the wait and the pipelines. **Cost accepted:** no gate before a task lands (the local run replaces it; the epic's PR into `main` is the real one) and a task is undone by `git revert`. **Discarded:** keeping task PRs with auto-merge (still waits for the pipelines); dropping `epic/**` from the push trigger of `ci.yml` (left open: each push still runs CI, blocking nothing). **Applies to** an epic only once its branch holds this rule (a merge of `main` into the epic, Marcos's). **Needs the bypass:** the `epic/**` ruleset requires PRs (GH013 on a plain push); Marcos added himself to its bypass list on 2026-12-10 (option A; discarded: dropping the PR requirement for `epic/**`, or a separate ruleset). Each push reports «Bypassed rule violations».

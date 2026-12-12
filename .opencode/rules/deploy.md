@@ -2,7 +2,7 @@
 
 ## Frontend
 - **Platform**: Vercel
-- **URL**: `fungus-ashen.vercel.app`
+- **URL**: `fungus.cat` (also `fungus-ashen.vercel.app`)
 - **Branch**: `main`
 - **Auto-deploy**: On merge to main
 

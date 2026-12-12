@@ -10,7 +10,7 @@
 Fungus is a mycological prediction web app for Catalonia/Spain. It combines real meteorological data, soil conditions and a scoring algorithm with a seasonal factor to predict the best zones and timing for mushroom foraging.
 
 **Current version**: v7.10 frontend · v7.10 backend (on release of `feat/design-system`)
-**Frontend deploy**: Vercel → `fungus-ashen.vercel.app` (branch `main`)
+**Frontend deploy**: Vercel → `fungus.cat` (branch `main`; `fungus-ashen.vercel.app` still answers)
 **Backend deploy**: Render → `https://fungus-api.onrender.com`
 **Database**: Supabase — PostgreSQL + PostGIS (Ireland region)
 

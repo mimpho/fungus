@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Own domain `fungus.cat`, `chore/own-domain` (2026-12-12)
+
+- **Changed:** `fungus.cat` is the main address of the web, the sender of the emails (`no-reply@fungus.cat`) and the base of their links; `fungus-ashen.vercel.app` still answers. The README, `system/project.spec.md`, the deploy and environment docs, `backend/.env.example` (full `CORS_ORIGINS`, with `localhost`), the perf harness and the admin placeholder image point to it.
+- **Docs:** `docs/domain-setup.md` corrected after following it for real: Cloudflare's onboarding (not «Registrations»), Vercel's apex `CNAME` and the two boxes to untick, Google adding the authorised domain by itself, Resend's new records (`send`, `rsend`), adding to `CORS_ORIGINS` instead of replacing it, `hola@fungus.cat` and the domains table. T0 of the Android plan is done.
+
 ### Google Play developer account and `hola@fungus.cat` (2026-12-12, docs)
 
 - **Docs:** the Play developer account exists (personal, «Fungus App»; Q5 of the Android TWA PRD) and the public contact is `hola@fungus.cat`, a Cloudflare Email Routing forward to Marcos's Gmail that coexists with Resend (Q7). `pending.md` records what is left: Google's identity check and the contact phone, and steps 7–8 of `docs/domain-setup.md`.

@@ -14,7 +14,7 @@ obligation and destination.
 | `SECRET_KEY` | No | `dev-secret-key-change-in-production` | Legacy, not used by the code. Nothing to set |
 | `ENVIRONMENT` | No | `development` | `development` enables SQL echo and relaxed CORS. Set to `production` on Render |
 | `LOG_LEVEL` | No | `INFO` | Python log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-| `CORS_ORIGINS` | No | `http://localhost:5173` | Comma-separated allowed origins. Add Vercel URL in production |
+| `CORS_ORIGINS` | No | `http://localhost:5173` | Comma-separated allowed origins. In production, add to it: the full value is in [Render (production API)](#render-production-api) |
 | `INGEST_CRON_HOUR` | No | `0` | UTC hour of the daily ingest and of the cell refresh (00:05 UTC: right after Open-Meteo's daily quota resets; Render's shared IP spends it by ~05:45) |
 | `INGEST_CRON_MINUTE` | No | `5` | Minute of the daily ingest |
 | `CELL_REFRESH_CRON_MINUTE` | No | `40` | Minute of the daily cell refresh (after the 00:30 weather refresh) |
@@ -64,13 +64,13 @@ Set these in the Render dashboard → Service → Environment:
 | `DATABASE_URL` | Supabase connection string (Transaction mode, port 5432) |
 | `JWT_SECRET_KEY` | `openssl rand -hex 32` — generate once, store securely. Without it the API does not start |
 | `ENVIRONMENT` | `production` |
-| `CORS_ORIGINS` | `https://fungus-ashen.vercel.app` (plus the own domain, if there is one: [`domain-setup.md`](domain-setup.md); Vercel previews are covered by `allow_origin_regex`) |
+| `CORS_ORIGINS` | `http://localhost:5173,https://fungus-ashen.vercel.app,https://fungus.cat` (a front end run locally against production, the Vercel address and the own domain: [`domain-setup.md`](domain-setup.md); Vercel previews are covered by `allow_origin_regex`) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | The production Supabase project's URL and secret key (Storage) |
 | `RASTERS_BUCKET` | `geo-rasters` — the private bucket with the forest and soil rasters |
 | `CORNER_PHOTOS_BUCKET` | `corner-photos` — private bucket of the production project for the corner photos (it must exist before the first upload) |
-| `FRONTEND_URL` | `https://fungus-ashen.vercel.app` — builds the verification link of the emails (the default is `localhost`) |
+| `FRONTEND_URL` | `https://fungus.cat` — builds the verification link of the emails (the default is `localhost`) |
 | `GOOGLE_CLIENT_ID` | The same ID as `VITE_GOOGLE_CLIENT_ID` in Vercel |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend key and an address of a domain verified in Resend (the default sender only works for tests) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Resend key and an address of a domain verified in Resend: `Fungus <no-reply@fungus.cat>` (the default sender only works for tests) |
 | `ALERT_EMAIL` | Optional: where the stale-zone alert of the daily ingest is sent |
 | `STALE_ZONE_DAYS` | `3` (the code default is `2`, which leaves no margin with the normal archive lag) |
 | `OBSERVATORY_CELL_REFRESH_BUDGET` | Default `1500` weighted Open-Meteo calls a day for the daily refresh of the cells; it shares the 10,000 a day with the ingest and the weather cache |
