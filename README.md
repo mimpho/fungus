@@ -2,7 +2,7 @@
 
 Intelligent mushroom foraging prediction system for Spain.
 
-**Version**: v7.10 · **Frontend**: `fungus-ashen.vercel.app` · **API**: `fungus-api.onrender.com`
+**Version**: v7.10 · **Frontend**: `fungus.cat` · **API**: `fungus-api.onrender.com`
 
 ---
 
