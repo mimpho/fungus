@@ -1,7 +1,7 @@
 # Plan — Fungus on Google Play as a Trusted Web Activity (`feat/android-twa`)
 
 > Technical plan of [`android-twa-prd.md`](android-twa-prd.md). One-branch epic, with `chore/archive-mobile` before it. No migrations and no back-end change expected.
-> Last updated: 2026-12-10
+> Last updated: 2026-12-12
 
 **Gate:** `feat/android-twa` is not opened until the PRD's open questions are answered (table below). T0 and T8 do not wait for it: T0 is panel work and T8 has its own branch.
 
@@ -41,9 +41,9 @@ S: one short session. M: one or two.
 | Q2 | Status bar when the app's theme and the phone's differ | Follow the app's theme, as today (see «Risks») | T3 |
 | Q3 | The colours of the bars | `--map-surface` of each theme; options side by side in T3 | T3 |
 | Q4 | Package name (permanent) | `cat.fungus.app` | T5 |
-| Q5 | Play account | Personal | T9 |
+| Q5 | Play account | ✅ Personal, created 2026-12-12 (PRD, Q5) | — |
 | Q6 | Testers | 15 people, so that losing three does not restart the 14 days | T10 |
-| Q7 | Who signs the privacy policy and the contact address | Marcos, with `contacto@fungus.cat` (forwarding, `domain-setup.md`) | T7 |
+| Q7 | Who signs the privacy policy and the contact address | ✅ Marcos, with `hola@fungus.cat` (Cloudflare forwarding, working since 2026-12-12). Only the deletion link is open | T7 |
 | Q11 | Languages of the listing | es, ca and en | T9 |
 | Q12 | Version | v8.0.0 when stage 3 goes into `main` | Close |
 
