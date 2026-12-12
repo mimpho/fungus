@@ -3,13 +3,13 @@
 > Technical plan of [`android-twa-prd.md`](android-twa-prd.md). One-branch epic, with `chore/archive-mobile` before it. No migrations and no back-end change expected.
 > Last updated: 2026-12-12
 
-**Gate:** `feat/android-twa` is not opened until the PRD's open questions are answered (table below). T0 and T8 do not wait for it: T0 is panel work and T8 has its own branch.
+**Gate:** passed on 2026-12-12: `feat/android-twa` is open. Only Q2 (checked in T4) and Q3 (chosen in T3) are still to be settled. T8 has its own branch.
 
 ## Order
 
 | Stage | Tasks | Ends when |
 |---|---|---|
-| **1. Preparation** | T0 domain · Play account · T8 archive `mobile/` · T1 test app | The site answers on `https://fungus.cat` and T1's findings are written here |
+| **1. Preparation** | T0 domain · Play account · T8 archive `mobile/` (T1 skipped) | The site answers on `https://fungus.cat` |
 | **2. Web** | T2 status bar back · T3 colours · T6 offline page · T7 privacy | All four are on `feat/android-twa` |
 | **3. Android app** | T5 Android project · T4 ownership file | The app opens with no URL bar. **`feat/android-twa` goes into `main` here** |
 | **4. Google Play** | T9 listing · T10 closed test and publication | Fungus is on Play. No code: it is followed in `pending.md` |
@@ -22,8 +22,8 @@ The branch goes into `main` at the end of stage 3, not at the end of everything:
 |---|---|---|---|---|---|
 | T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | ✅ Done 2026-12-12 |
 | T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
-| T1 | Test app against production | Claude; the device, Marcos's choice | S | — | To do |
-| T2 | Installed app with the status bar | Claude | M | T1 | To do |
+| T1 | Test app against production | Claude; the device, Marcos's choice | S | — | ➖ Skipped 2026-12-12 |
+| T2 | Installed app with the status bar | Claude | M | — | ✅ Built 2026-12-12 (the map's layout in `standalone` not seen: it needs a login) |
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | To do |
 | T6 | Offline page | Claude | S | — | To do |
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | To do |
@@ -38,14 +38,14 @@ S: one short session. M: one or two.
 
 | # | Question | Proposal | Blocks |
 |---|---|---|---|
-| Q2 | Status bar when the app's theme and the phone's differ | Follow the app's theme, as today (see «Risks») | T3 |
+| Q2 | Status bar when the app's theme and the phone's differ | Follow the app's theme, as today (see «Risks»); checked in T4 | — |
 | Q3 | The colours of the bars | `--map-surface` of each theme; options side by side in T3 | T3 |
-| Q4 | Package name (permanent) | `cat.fungus.app` | T5 |
+| Q4 | Package name (permanent) | ✅ `fungus.cat` | — |
 | Q5 | Play account | ✅ Personal, created 2026-12-12 (PRD, Q5) | — |
-| Q6 | Testers | 15 people, so that losing three does not restart the 14 days | T10 |
-| Q7 | Who signs the privacy policy and the contact address | ✅ Marcos, with `hola@fungus.cat` (Cloudflare forwarding, working since 2026-12-12). Only the deletion link is open | T7 |
-| Q11 | Languages of the listing | es, ca and en | T9 |
-| Q12 | Version | v8.0.0 when stage 3 goes into `main` | Close |
+| Q6 | Testers | ✅ 14 people (two can drop out); names for T10 | — |
+| Q7 | Who signs the privacy policy and the contact address | ✅ Marcos, with `hola@fungus.cat` (Cloudflare forwarding). Deletion: self-service from the Profile, no email path | — |
+| Q11 | Languages of the listing | ✅ es, ca and en | — |
+| Q12 | Version | ✅ v8.0.0 when stage 3 goes into `main` | — |
 
 Decided 2026-12-10 (Marcos): Q8 `android/` in this repo · Q9 the offline page is in · Q10 `mobile/` is deleted, with a tag · Q13 one-branch epic.
 
@@ -68,6 +68,8 @@ The guide has every step and its check. Two things of this epic depend on it: th
 **Check:** `npm run build` and `npm test` pass; `git grep -E "mobile/|shared/colors|gen:css-vars"` only finds history.
 
 ## T1 — Test app
+
+➖ **Skipped (Marcos, 2026-12-12):** no throwaway app. Its four points are checked in T4, on the app from internal testing, and T2 is built on what is known. What follows is kept as the list to check.
 
 A throwaway app built with Bubblewrap against production, to see four things that the documentation does not settle:
 
@@ -123,7 +125,7 @@ The light `theme-color` is the one that is off: options side by side, Marcos pic
 
 - `src/pages/Privacy.jsx` on `/privacidad` (public, es/ca/en in `i18n.js`), with an anchor for deleting the account.
 - Links: the footer, the profile and the sign-up dialog. The map has no footer, so also in the account menu.
-- Deleting the account: Profile → «Eliminar cuenta», **and** an email address for whoever cannot get in. Google asks for a web path that does not require reinstalling the app; it does not say whether one behind a login is enough, so both are given.
+- Deleting the account: **only** Profile → «Eliminar cuenta», from any browser (PRD, Q7); the anchored section gives the steps and points to password recovery. No deletion by email. If Play's review rejects a path behind a login, add a second one then.
 
 **What the code does today, to write it from (2026-12-10):**
 
@@ -167,13 +169,13 @@ And the app from internal testing opens with no URL bar.
 
 ## T9 — Play listing
 
-Claude drafts in `android/store/`: the texts, the Data safety answers (from T7's table), the content rating answers, and the 1024 × 500 graphic. Screenshots of the map must show the base map's credit and no real corner. Marcos fills in the console.
+Claude drafts in `android/store/`: the texts, the Data safety answers (from T7's table), the content rating answers, and the 1024 × 500 graphic. Screenshots of the map must show the base map's credit and no real corner. Marcos fills in the console. Because the app has a login, the review also needs **working test credentials** (Play's help on testing): an account made for it, typed by Marcos into the console, never written in the repo.
 
 The age and the safety of the content deserve a look when drafting: Fungus talks about wild mushrooms, and the listing should say it does not certify that one is edible.
 
 ## T10 — Closed test and publication
 
-12 testers opted in for 14 days **in a row** (Q6), then «Apply for production» (Google says up to 7 days). It starts by spring 2027 to leave margin before the autumn.
+14 testers, of whom 12 must stay opted in for 14 days **in a row** (Q6), then «Apply for production» (Google says up to 7 days). It starts by spring 2027 to leave margin before the autumn.
 
 ---
 
@@ -187,7 +189,7 @@ The age and the safety of the content deserve a look when drafting: Fungus talks
 | The app stops being verified | It happens if `assetlinks.json` disappears or the domain expires | Automatic renewal (T0); T4's check after touching `vercel.json` or `public/` |
 | Losing the key | With Play App Signing, Google can replace the upload key | Turn it on (T4); copy outside the Mac |
 | A service worker that misbehaves stays in the browsers | It affects the web too, not only the app | It only touches navigations; the way out is in the file (T6) |
-| The 14 days restart | It happens on dropping below 12 testers | 15 testers (Q6) |
+| The 14 days restart | It happens on dropping below 12 testers | 14 testers (Q6) |
 
 ## Sources
 

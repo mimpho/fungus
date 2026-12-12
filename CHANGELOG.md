@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The installed app shows the status bar, `feat/android-twa` (2026-12-12, T2)
+
+- **Changed:** the installed app opens in `standalone` instead of `fullscreen`, so the phone's clock and battery stay visible; the header stays hidden. The map's fullscreen switch («Vista») is available there again. An app already installed changes when Chrome updates it.
+- **Docs:** the Android TWA's open questions answered (package `fungus.cat`, 14 testers, account deletion from the Profile only, listing in es/ca/en, v8.0.0 when the Android app goes into `main`); T1 (test app) skipped, its checks move to T4.
+
 ### Own domain `fungus.cat`, `chore/own-domain` (2026-12-12)
 
 - **Changed:** `fungus.cat` is the main address of the web, the sender of the emails (`no-reply@fungus.cat`) and the base of their links; `fungus-ashen.vercel.app` still answers. The README, `system/project.spec.md`, the deploy and environment docs, `backend/.env.example` (full `CORS_ORIGINS`, with `localhost`), the perf harness and the admin placeholder image point to it.

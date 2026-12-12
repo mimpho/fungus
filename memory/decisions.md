@@ -1517,6 +1517,16 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 ---
 
+## The installed app shows the status bar again (2026-12-12, `feat/android-twa`)
+
+**Decision (Marcos, in the PRD of 2026-12-09; built 2026-12-12):** the manifest says `display: standalone`, with no `display_override`. Replaces «The installed PWA opens in fullscreen» (2026-11-25). The header stays hidden in the installed app, and the map's fullscreen switch (in «Vista») comes back there: it is off by default, and whoever wants the whole screen turns it on.
+
+**Why:** he now prefers the clock and the battery visible, coloured per theme (the page's `theme-color`; the pair of colours is T3), over the extra height. It is also how the Play app opens. An app already installed from Chrome stays in fullscreen until Chrome updates it, so the layout for an unrequested fullscreen is kept.
+
+**Discarded:** keeping `fullscreen` (hides the system icons); removing the fullscreen switch in the app (nothing gained).
+
+---
+
 ## One-branch epic: its branch goes straight into `main` (2026-11-30, `epic/observatory-zone-time`)
 
 **Decision (Marcos):** the epic lived on one branch, `feat/observatory-zone-time`. After the retrospective and the release commits, that branch gets the PR into `main`, with *Create a merge commit*. There is no `epic/observatory-zone-time` branch; the name stays as the epic's.
