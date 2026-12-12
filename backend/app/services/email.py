@@ -7,11 +7,11 @@ API reference: https://resend.com/docs/api-reference/emails/send-email
 
 Configuration (env vars, see config.py):
   RESEND_API_KEY     — required to send; if absent, emails are logged and skipped.
-  EMAIL_FROM         — "Fungus <noreply@yourdomain.com>"
+  EMAIL_FROM         — "Fungus <no-reply@fungus.cat>" in production
                        Use "Fungus <onboarding@resend.dev>" during development.
   FRONTEND_URL       — base URL of the frontend (verification link destination).
   EMAIL_ASSETS_URL   — base URL for static assets in emails; must be a public URL.
-                       Defaults to https://fungus-ashen.vercel.app so dev emails
+                       Defaults to https://fungus-api.onrender.com so dev emails
                        display the logo correctly (Gmail blocks localhost & data URIs).
 """
 import logging

@@ -2559,7 +2559,7 @@ If no diagnostic feature: skip step 1 and open with step 2.`;
                     >
                       <div className="relative w-48 h-48 mx-auto mb-8 flex items-center justify-center">
                         <img
-                          src="https://fungus-ashen.vercel.app/assets/images/placeholder.png"
+                          src="https://fungus.cat/assets/images/placeholder.png"
                           alt="Placeholder"
                           className="w-full h-full object-contain opacity-15"
                           referrerPolicy="no-referrer"

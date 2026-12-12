@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 export const { chromium } = require('playwright')
 
-export const WEB = process.env.FUNGUS_PERF_WEB ?? 'https://fungus-ashen.vercel.app'
+export const WEB = process.env.FUNGUS_PERF_WEB ?? 'https://fungus.cat'
 export const API = process.env.FUNGUS_PERF_API ?? 'https://fungus-api.onrender.com/api/v1'
 export const EMAIL = process.env.FUNGUS_PERF_EMAIL
 export const PASSWORD = process.env.FUNGUS_PERF_PASSWORD
