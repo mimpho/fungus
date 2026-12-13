@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Offline page (`feat/android-twa-app`)
+- **Added:** opening the app with no network shows «the mycelium is broken» (a painting in the app's style, with the app's amanitas and boletus among firs and a mountain pine: the threads of two groups reach for each other and never meet), with a retry button, in ES/CA/EN and in the app's theme, instead of the browser's error. A service worker stores only that page; everything else still goes to the network.
+
 ### The installed app shows the status bar, `feat/android-twa` (2026-12-12, T2)
 
 - **Changed:** the glass surfaces (header, sticky bars, menus) take the page's colour at an alpha, in light too (they were white).
