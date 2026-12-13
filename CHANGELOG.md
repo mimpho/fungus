@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Icons on the dark ground (`feat/android-twa-app`)
+- **Changed:** the icons (installed app, iPhone home screen, browser tab, and with them the launch screen) go from the olive ground to the page's dark `#2b2a26`; the drawing is the same.
+- **Added:** a maskable icon, so a round Android launcher does not frame ours in a white circle; and the Android project's manifest (`android/`), not yet built.
+
 ### Privacy policy (`feat/android-twa-app`)
 - **Added:** a public `/privacidad` page in ES/CA/EN: what is stored, what leaves the phone with «My location», the third-party services, the rights and how to delete the account (`#eliminar-cuenta`, the address Google Play asks for). Linked from the footer, the account menu, the profile and the sign-up dialog.
 

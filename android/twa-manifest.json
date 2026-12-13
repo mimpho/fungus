@@ -1,0 +1,35 @@
+{
+  "packageId": "fungus.cat",
+  "host": "fungus.cat",
+  "name": "Fungus",
+  "launcherName": "Fungus",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#ebe6dd",
+  "themeColorDark": "#2b2a26",
+  "navigationColor": "#ebe6dd",
+  "navigationColorDark": "#2b2a26",
+  "navigationDividerColor": "#ebe6dd",
+  "navigationDividerColorDark": "#2b2a26",
+  "backgroundColor": "#2b2a26",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://fungus.cat/assets/images/favicon/android-chrome-512x512.png",
+  "maskableIconUrl": "https://fungus.cat/assets/images/favicon/maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "fungus"
+  },
+  "appVersion": "8.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://fungus.cat/manifest.webmanifest",
+  "fullScopeUrl": "https://fungus.cat/",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": { "enabled": true }
+  },
+  "minSdkVersion": 24
+}
