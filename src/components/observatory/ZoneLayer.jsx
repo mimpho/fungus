@@ -49,7 +49,7 @@ export function ZoneLayer({ onClose, drop, setHeaderSlot, autoFocus = false, onA
       aria-modal="true"
       aria-label={t.obsTitle}
       tabIndex={-1}
-      className="page-gradient fixed inset-0 z-[150] overflow-y-auto overscroll-contain outline-none"
+      className="page-bg fixed inset-0 z-[150] overflow-y-auto overscroll-contain outline-none"
       style={{ '--zone-drop': drop, ...(headH != null && { '--zone-head-shown': `${Math.max(0, headH + offset)}px` }) }}
     >
       {/* The iPhone app's status bar strip stays; the header goes up behind it */}

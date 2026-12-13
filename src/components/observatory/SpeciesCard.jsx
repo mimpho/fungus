@@ -27,7 +27,7 @@ function Body({ row }) {
         )}
       </span>
       <span className="block px-2.5 py-2">
-        <span className="block font-display text-sm font-semibold text-cream leading-snug truncate">{title}</span>
+        <span className="block font-display text-sm font-bold text-cream leading-snug truncate">{title}</span>
         <span className="block text-muted text-[11px] mt-0.5 truncate">{sub || ' '}</span>
       </span>
     </>

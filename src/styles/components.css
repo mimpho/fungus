@@ -27,12 +27,22 @@
   background: var(--ui-nav-active-bg);
 }
 
-/* ── Filter pill — inactive state ────────────────────────────────────────── */
-.filter-pill-inactive {
-  background: var(--ui-filter-pill-bg);
-  color: var(--ui-filter-pill-text);
-  border: var(--ui-filter-pill-border);
+/* ── Filter chip — a choice in the filter panel: a pill, so it does not read as the panel's submit button.
+   Off, the secondary veil with the theme's ink; on, the component adds `bg-bar text-white`. ─────────── */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
+.filter-chip[aria-pressed="false"]       { background: var(--btn-secondary); color: var(--color-cream); }
+.filter-chip[aria-pressed="false"]:hover { background: var(--btn-secondary-hover); }
 
 /* ── Observatory secondary buttons (cards) — light theme only ──────────────
    On the cream cards of light mode the translucent-white `glass` button disappears; it takes the
@@ -42,7 +52,17 @@
   color: var(--color-cream) !important;
 }
 [data-theme="light"] .obs-btn:hover {
-  background: color-mix(in srgb, var(--ui-nav-active-text) 25%, transparent) !important;   /* light only: rgb(136 133 87) at 25 % */
+  background: color-mix(in srgb, var(--nav-active) 25%, transparent) !important;
+}
+
+/* The header's account dropdown floats like a dialog; the full-screen menus of the phone keep the page's colour */
+[data-theme="light"] .user-dropdown {
+  background: var(--modal-surface);
+}
+
+/* The detail sheets' sticky header takes the sheet's colour, not the page's */
+[data-theme="light"] .modal-inner .glass-olive {
+  background: color-mix(in srgb, var(--modal-surface) 70%, transparent);
 }
 
 /* ── Progress bar ─────────────────────────────────────────────────────────── */

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Layers } from 'lucide-react'
 import { useApp } from '../../../contexts/AppContext'
 import { TABS } from '../../../hooks/useMapNavigation'
-import { TabButton } from './TabRail'
+import { TabButton, TAB_ITEM, TAB_OPEN, TAB_CLOSED } from './TabRail'
 import { SheetHandle } from '../SheetHandle'
 import { MAP_COLUMN } from '../../../lib/mapColumn'
 import { useSheetDrag } from '../../../hooks/useSheetDrag'
@@ -119,11 +119,9 @@ export function PhoneTabBar({ openTab, on, onToggle, panelId, viewPanelId, rende
           aria-expanded={openTab === 'view'}
           aria-controls={openTab === 'view' ? viewPanelId : undefined}
           aria-label={t.obsViewTitle}
-          className={`flex-1 h-[60px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-xs transition-colors ${openTab === 'view' ? 'text-cream font-semibold' : 'text-cream/80 font-medium hover:text-cream'} outline-none focus-visible:ring-2 focus-visible:ring-cream/50`}
+          className={`flex-1 h-[60px] ${TAB_ITEM} ${openTab === 'view' ? TAB_OPEN : TAB_CLOSED} outline-none focus-visible:ring-2 focus-visible:ring-cream/50`}
         >
-          <span className={`w-[48px] h-[30px] rounded-full flex items-center justify-center ${openTab === 'view' ? 'bg-[var(--nav-active)] text-white' : ''}`}>
-            <Layers size={18} aria-hidden="true" />
-          </span>
+          <Layers size={18} aria-hidden="true" />
           {t.obsLayersView}
         </button>
       </nav>

@@ -8,9 +8,9 @@ import { SheetHandle } from '../SheetHandle'
 import { SpeciesCardBody } from './SpeciesCardBody'
 import { useSheetDrag } from '../../../hooks/useSheetDrag'
 
-// The species' sheet. Dark theme: the olive surface (as the zone's filters), cream text. Light theme: a green (the theme's green at 38 %
-// over the map surface, so it is opaque) with the theme's own ink, as the other cards
-export const TINT = 'bg-[var(--surface-olive)] [[data-theme=light]_&]:bg-[image:linear-gradient(rgba(var(--color-bar-rgb),0.38),rgba(var(--color-bar-rgb),0.38)),linear-gradient(var(--map-surface),var(--map-surface))]'
+// The species' sheet. Dark theme: the olive surface (as the zone's filters), cream text. Light theme: the light olive (--surface-olive)
+// with the theme's own ink, as the other cards
+export const TINT = 'bg-[var(--surface-olive)]'
 // Folded sizes. Desktop: as tall as the point's folded card (4 px top spacer + the row = 83), the photo is the whole card.
 // Phone: a 52 px row under the handle; the photo covers what shows above the sheet below it (handle + row).
 // Phone, while another sheet is unfolded: half of that, one line (14 px of handle and a 26 px row with the name and the ×)
@@ -124,7 +124,7 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
       data-open={open}
       data-mini={small || undefined}
       aria-label={t.obsSpSheetBarLabel.replace('{name}', row.name)}
-      className={`relative pointer-events-auto ${column && open ? 'min-h-0 overflow-y-auto overscroll-contain' : 'overflow-hidden'} ${TINT} ${desktop ? `${column && open ? '' : 'shrink-0 '}rounded-2xl shadow-float` : 'z-[2] -mt-6 pb-6 rounded-t-[24px] shadow-bottom'}`}
+      className={`relative pointer-events-auto ${column && open ? 'min-h-0 overflow-y-auto overscroll-contain' : 'overflow-hidden'} ${TINT} ${desktop ? `${column && open ? '' : 'shrink-0 '}rounded-2xl shadow-float` : 'z-[2] -mt-[24px] pb-[24px] rounded-t-[24px] shadow-bottom'}`}
     >
       {open && <OpenScope />}
       {/* Folded: the photo runs to the sheet's edge (top, left and bottom of what shows), square; the sheet's rounded corner crops it */}
@@ -150,13 +150,13 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
             className="absolute inset-0 w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           />
           <div
-            className={`pointer-events-none relative h-full flex items-center gap-2 pr-4 text-cream text-left ${desktop || small ? '' : '-translate-y-[3px]'}`}
+            className={`pointer-events-none relative h-full flex items-center gap-2 pr-4 text-cream text-left`}
             style={{ paddingLeft: size.photo + 12 }}
           >
             {/* The name and, at the right, the cross that takes the filter off (and on desktop the arrow: it has no handle, so it says the bar opens) */}
             <span className="flex-1 min-w-0 flex flex-col leading-tight">
               {!small && <span className="text-[11px] uppercase tracking-[0.04em] whitespace-nowrap">{t.obsSpSheetMapBy}</span>}
-              <span className={`truncate font-display leading-tight ${small ? 'text-base' : 'text-xl'}`}>{row.name}</span>
+              <span className={`truncate font-display font-bold leading-tight ${small ? 'text-base' : 'text-xl'}`}>{row.name}</span>
             </span>
             <button
               type="button"
@@ -178,7 +178,7 @@ export function SpeciesSlot({ row, species, lens, onClear, onOpenChange, onStack
         className="overflow-hidden"
         {...(open ? {} : { inert: '', 'aria-hidden': true })}
       >
-        <div ref={measureRef} className={`px-4 ${desktop ? 'pt-[12px] pb-4' : 'pt-[3px] pb-2'}`}>
+        <div ref={measureRef} className={`px-4 ${desktop ? 'pt-[12px] pb-4' : 'pt-[3px] pb-[18px]'}`}>
           {row && <SpeciesCardBody row={row} species={species} lens={lens} onLower={desktop ? closeIt : null} onClear={onClear} removeLabel={removeLabel} onView={() => setViewing(true)} titleRef={titleRef} />}
         </div>
       </div>

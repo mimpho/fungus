@@ -1,17 +1,11 @@
-// color: 'amber' (default) | 'yellow' | 'emerald' | 'blue'
-export function ActiveFilterChip({ label, emoji, color = 'amber', onRemove }) {
-  const colors = {
-    amber:   'bg-bar/15 text-coffee-light',
-    yellow:  'ui-star-on',
-    emerald: 'bg-accent-positive-subtle text-accent-positive',
-    blue:    'ui-rain-on',
-  }
+// A filter that is on, with its × to take it off: the same olive as the chosen chip of the filter panel
+export function ActiveFilterChip({ label, emoji, onRemove }) {
   return (
-    <span className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${colors[color] ?? colors.amber}`}>
+    <span className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-bar text-white">
       {emoji && <span>{emoji}</span>}
       {label}
-      <button onClick={onRemove}
-        className="hover:text-white -mr-1 p-1 rounded-full hover:bg-white/10 transition-all leading-none">
+      <button type="button" onClick={onRemove} aria-label={`× ${label}`}
+        className="-mr-1.5 -my-1 w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/15 transition-all text-xl leading-none">
         ×
       </button>
     </span>

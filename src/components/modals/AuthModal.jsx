@@ -146,7 +146,7 @@ export function AuthModal({ initialTab = 'login', onClose }) {
 
         {/* Header */}
         <div className="flex flex-col items-center mb-6">
-          <img src="/assets/images/placeholder.png" alt="" className="h-20 w-20 object-contain opacity-70" />
+          <img src="/assets/images/placeholder.png" alt="" className="logo-adaptive h-20 w-20 object-contain opacity-70" />
         </div>
 
         {isForgot && (
@@ -333,15 +333,15 @@ export function AuthModal({ initialTab = 'login', onClose }) {
                 ref={googleBtnRef}
                 className="w-full flex justify-center"
                 style={{
-                  background: 'var(--color-modal)',
-                  transform: 'scale(1.4)' // Scale up so its invisible clickable area exceeds our boundaries
+                  background: 'var(--modal-surface)',
+                  transform:'scale(1.4)' // Scale up so its invisible clickable area exceeds our boundaries
                 }}
               />
 
               {/* Opaque two-layer overlay — covers Google's white button completely */}
               <div
                 className="absolute inset-0 pointer-events-none select-none rounded-lg"
-                style={{ background: 'var(--color-modal)' }}
+                style={{ background: 'var(--modal-surface)' }} // opaque: Google's own text must not show through
               >
                 <div
                   className={`w-full h-full flex items-center justify-center gap-3 py-3 text-sm font-medium surface-subtle text-cream transition-opacity rounded-lg ${googleLoading ? 'opacity-60' : ''}`}

@@ -475,7 +475,7 @@ export function ConfusionesBlock({ species, onViewSpecies, allSpecies = [] }) {
             {/* Columna derecha: nombre+tag arriba, descripción debajo a ancho completo */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2 mb-1">
-                <div className="font-display text-cream text-lg truncate">{ref?.scientificName ?? c.with_species_id}</div>
+                <div className="font-display font-bold text-cream text-lg truncate">{ref?.scientificName ?? c.with_species_id}</div>
                 {ref && <EdibilityTag edibility={ref.edibility} variant="glass" className="shrink-0" />}
               </div>
               {c.diff && (

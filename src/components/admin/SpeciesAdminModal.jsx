@@ -248,13 +248,13 @@ export default function SpeciesAdminModal({ species, onClose, onGenerate }) {
       >
         <div
           className="sm:my-8 w-full max-w-3xl rounded-t-3xl sm:rounded-3xl overflow-hidden anim-scale modal-inner"
-          style={{ background: MODAL.bg }}
+          style={{ background: 'var(--modal-surface)' }}
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
           <div
             className="sticky top-0 z-10 px-6 py-5 flex items-start justify-between border-b border-white/5"
-            style={{ background: MODAL.bg }}
+            style={{ background: 'var(--modal-surface)' }}
           >
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream/40 mb-1">{species?.family}</p>

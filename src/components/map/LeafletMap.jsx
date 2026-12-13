@@ -218,7 +218,7 @@ function MapFullscreenModal({ zonas, singleZone, onZoneClick, title, onClose, mo
       <div className="glass flex items-center justify-between px-4 py-3 shrink-0">
         <div className="flex items-center gap-3">
           {IC.map}
-          <span className="font-display text-lg text-cream">{title || 'Mapa'}</span>
+          <span className="font-display font-bold text-lg text-cream">{title || 'Mapa'}</span>
           {singleZone && (
             <span className="text-xs text-muted hidden sm:block">
               {singleZone.lat.toFixed(4)}, {singleZone.lng.toFixed(4)} · ⛰️ {singleZone.elevation}m

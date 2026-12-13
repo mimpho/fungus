@@ -909,12 +909,12 @@ export default function Observatory() {
       )}
 
       {zonesOpen && (
-        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide>
+        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide list>
           <SavedPointsList saved={zonesAsSaved} observed={pending ?? observed} onSelect={pickZone} emptyText={t.obsZonesEmpty} regionLabel={t.obsLayerInterest} variant="zones" />
         </ObsModal>
       )}
       {savedOpen && (
-        <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide>
+        <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide list>
           {savedList}
         </ObsModal>
       )}

@@ -26,27 +26,25 @@
   --color-cream: #f8f2ec;
   --color-muted: #d9cda1;
   --color-coffee-light: #d4b57c;   /* the gold of accents: 7.3:1 on stone-800 (was #c4a06b, 4.2:1 on the older stone-700); on the ground no gold reaches 4.5:1, so text there is cream */
-  --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light has its own cream (#e8e2d4) */
+  --color-search-bg: var(--surface-olive);   /* dark: the filters' olive; light takes the page's colour */
   --glass-white: rgba(255, 255, 255, 0.04);
   --glass-warm: rgba(139, 111, 71, 0.08);
   --glass-warm-border: rgba(139, 111, 71, 0.20);
-  --glass-olive: rgba(43, 42, 38, 0.50);   /* stone-800 at an alpha: the header, the sticky bars, the menus (was 68, 69, 62) */
-  --glass-olive-80: rgba(43, 42, 38, 0.80);
-  --glass-olive-92: rgba(43, 42, 38, 0.92);
-  /* Modals take the cards' idea: the backdrop is the page's gradient at 90 %, the dialog is glass with the cards' shadow */
-  --modal-overlay: linear-gradient(135deg,
-    color-mix(in srgb, var(--gradient-a) 90%, transparent) 0%,
-    color-mix(in srgb, var(--gradient-b) 90%, transparent) 50%,
-    color-mix(in srgb, var(--gradient-c) 90%, transparent) 100%);
+  --glass-olive: color-mix(in srgb, var(--color-page) 50%, transparent);   /* the page's colour at an alpha: the header, the sticky bars, the menus */
+  --glass-olive-80: color-mix(in srgb, var(--color-page) 80%, transparent);
+  --glass-olive-92: color-mix(in srgb, var(--color-page) 92%, transparent);
+  /* Modals take the cards' idea: the backdrop is the page's colour at 90 %, the dialog is glass with the cards' shadow */
+  --modal-overlay: color-mix(in srgb, var(--color-page) 90%, transparent);
   --modal-surface: var(--stone-900);   /* opaque stone, a little darker than the page and its cards (stone-800) so the dialog stands out from its backdrop */
-  --modal-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  --modal-surface-list:   var(--modal-surface);   /* a dialog that is a grid of cards */
+  --table-head:           color-mix(in srgb, var(--olive-500) 30%, var(--modal-surface));   /* a data table's header, opaque (it is sticky) */
+  --table-head-text:      var(--color-cream);
+  --modal-shadow: 0 -4px 32px rgba(0, 0, 0, 0.55);   /* strong: the dialog's colour is close to the backdrop's */
   --border-default: rgba(255, 255, 255, 0.08);
   --border-accent: rgba(196, 160, 107, 0.15);
-  /* The page's gradient: OKLCH L 26.5, a step below its cards (stone-800, L 28.6), for contrast on a phone in poor light;
-     the same hues as before (was rgb(62, 58, 53), rgb(63, 64, 58), rgb(61, 62, 48), L ≈ 36, until 2026-12-09) */
-  --gradient-a: rgb(40, 37, 33);
-  --gradient-b: rgb(37, 38, 34);
-  --gradient-c: rgb(37, 38, 28);
+  /* The page's background, flat (a gradient until 2026-12-12): the same colour as the map's bars and the system bars,
+     so the strip under the app never differs from what is above it */
+  --color-page: var(--stone-800);
 
   /* [generated:css-vars:end] */
 
@@ -70,11 +68,12 @@
   --stone-800: #2b2a26;   /* the even step below 700 (L 28.6): the map's surface, cards, body; was #383731 (L 33.6), the old modal's colour */
   --stone-900: #201f1b;   /* L 24, half a step below 800: the modal's surface, ~2.5 of L under its backdrop (the page, L 26.5) as before; was #1b1b18. A full step (#171613, L 20) was too dark a dialog */
   /* Olive (olivo): yellowish green — active states, primary buttons, the filters' sheet */
-  --olive-50:  #f4f7ec;
-  --olive-100: #d7dbc9;
-  --olive-200: #bac1a6;
-  --olive-300: #9ea684;
-  --olive-400: #78834c;   /* today: hover of the olive button */
+  --olive-50:  #f7f6eb;
+  --olive-100: #dbdac7;
+  --olive-150: #cdcdb6;   /* half a step: light theme's filters and species' sheet (--surface-olive) */
+  --olive-200: #bec0a4;
+  --olive-300: #a2a582;
+  --olive-400: #7c824a;   /* today: hover of the olive button */
   --olive-500: #6a7443;   /* anchor: the active tab, chip and primary buttons */
   --olive-600: #51543d;   /* today: the filters' and species' sheet, the search field (less chroma than 500 and 700) */
   --olive-700: #3f4230;
@@ -82,6 +81,7 @@
   --olive-900: #1a1c12;
   /* Ground (tierra): yellowish brown, the khaki — what is yours (the point's sheet, the saved corner) */
   --ground-50:  #f8f5ee;
+  --ground-75:  #ebe6dd;   /* half a step: the light theme's page (--color-page); 100 is too dark for muted text, 50 too near white */
   --ground-100: #ddd7cb;
   --ground-200: #c3bbaa;
   --ground-300: #aa9f89;
@@ -260,6 +260,10 @@
   --surface-ground:       var(--ground-600);   /* was ground-500 until 2026-12-09: too light on the darker page (cream 4.8:1 → 6.0:1) */
   --map-surface:          var(--surface-stone);
   --nav-active:           var(--color-bar);   /* dark: the same olive as every active state; light has its own darker olive for 4.5:1 with white */
+  --tab-dot:              var(--color-coffee-light);   /* a tab's «this layer is on» dot */
+  --drag-point:           var(--color-coffee-light);   /* what is dragged: the chosen day on the timelines and the chart */
+  --timeline-frame:       color-mix(in srgb, var(--color-cream) 80%, transparent);   /* the timeline's window and its two handles */
+  --timeline-grip:        color-mix(in srgb, var(--color-bg-deep) 70%, var(--color-cream));   /* the arrow on a handle */
   --switch-on:            var(--color-coffee-light);
   --switch-off:           rgba(var(--color-cream-rgb), 0.25);
   --switch-thumb-on:      var(--map-surface);
@@ -340,21 +344,22 @@
   --color-muted: #6b6045;
   --color-coffee: #6b4f2a;
   --color-coffee-light: #8b6030;
-  --color-search-bg: #e8e2d4;
+  --color-search-bg: var(--color-page);
   --glass-white: rgba(255, 255, 255, 0.60);
   --glass-warm: rgba(139, 111, 71, 0.06);
   --glass-warm-border: rgba(139, 111, 71, 0.25);
-  --glass-olive: rgba(255, 255, 255, 0.70);
-  --glass-olive-80: rgba(255, 255, 255, 0.85);
-  --glass-olive-92: rgba(255, 255, 255, 0.95);
+  --glass-olive: color-mix(in srgb, var(--color-page) 70%, transparent);   /* the page's cream, not white: over the page the header is the same colour */
+  --glass-olive-80: color-mix(in srgb, var(--color-page) 85%, transparent);
+  --glass-olive-92: color-mix(in srgb, var(--color-page) 95%, transparent);
   --modal-overlay: rgba(200, 195, 180, 0.75);
-  --modal-surface: var(--color-modal);   /* light keeps its white panel */
+  --modal-surface: var(--stone-50);   /* a very pale stone: dialogs and detail sheets stand out from the page */
+  --modal-surface-list:   var(--ground-75);   /* darker than the cards, which are almost white */
+  --table-head:           var(--stone-700);
+  --table-head-text:      var(--color-white);
   --modal-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   --border-default: rgba(0, 0, 0, 0.10);
   --border-accent: rgba(139, 111, 71, 0.20);
-  --gradient-a: rgb(240, 237, 230);
-  --gradient-b: rgb(232, 226, 212);
-  --gradient-c: rgb(224, 215, 190);
+  --color-page: var(--ground-75);   /* its value is also the theme-color of the light theme, in AppContext.jsx */
 
   /* RGB channels for Tailwind opacity modifiers */
   --color-cream-rgb:  43, 42, 31;     /* #2b2a1f */
@@ -378,8 +383,8 @@
   --ui-rain-text: #39afe3;
 
   /* Nav active state */
-  --ui-nav-active-bg:        rgb(136 133 87 / 10%);
-  --ui-nav-active-text:      rgb(136, 133, 87);
+  --ui-nav-active-bg:        var(--nav-active);   /* the selected menu item, as the map's open tab (was an olive tint: under 3:1 on the cream) */
+  --ui-nav-active-text:      var(--color-white);
   /* Nav / general hover */
   --ui-nav-hover-bg:         rgba(85, 85, 82, 0.10);
 
@@ -447,30 +452,34 @@
 
   /* Observatory map navigation — light: the header's cream as a surface, the buttons' green (--color-bar) for active */
   --surface-stone:        var(--stone-700);   /* light keeps the lighter stone for the one dark card it has (BigCta): dark went a step down on 2026-12-09, light did not */
-  --map-surface:          #f8f6f0;   /* the header's colour (white at 70 % over the page's cream), opaque: a translucent one lets the satellite show through the text */
+  --map-surface:          var(--color-page);   /* the page's colour, opaque: a translucent one lets the satellite show through the text */
   --nav-active:           var(--olive-500);   /* olive darker than --color-bar (#758847, 3.9:1): 5.0:1 with white text (was #667739, 4.9:1) */
+  --drag-point:           #c8701e;   /* orange (was the brown of --color-coffee-light) */
+  --timeline-frame:       var(--olive-500);
+  --timeline-grip:        var(--olive-100);
+  --tab-dot:              #da9037;   /* orange, to be seen both on the cream (2.0:1) and on the active tab's olive (1.9:1) */
   --switch-on:            var(--color-bar);
   --switch-off:           rgba(var(--color-cream-rgb), 0.35);
   --switch-thumb-on:      #ffffff;
   --switch-thumb-off:     #ffffff;
   --switch-thumb-shadow:  0 1px 2px rgba(0, 0, 0, 0.35);
-  --count-badge-bg:       var(--color-coffee-light);   /* #8b6030 */
-  --count-badge-text:     #ffffff;                     /* 5.3:1 on #8b6030 */
+  --count-badge-bg:       var(--tab-dot);   /* the orange of every other count and dot */
+  --count-badge-text:     var(--stone-900);            /* dark ink, as on the notifications count: white is faint on the orange */
   --surface-featured:     var(--surface-ground);   /* the saved-corner card: the earth, as in dark */
   --surface-featured-action: var(--ground-600);   /* its button: the darker earth (dark uses ground-700 since its card went to 600) */
-  --surface-olive:        color-mix(in srgb, var(--color-bar) 38%, var(--map-surface));   /* the zone's filters and the species' sheet: the green at 38 % over the cream, opaque */
+  --surface-olive:        var(--olive-150);   /* the zone's filters and the species' sheet, opaque */
   --surface-ground:       color-mix(in srgb, var(--ground-500) 38%, var(--map-surface));   /* the point's sheet: the earth at 38 % over the cream, opaque; the species' sheet does the same with the green (TINT) */
   --btn-card:             var(--nav-active);   /* light keeps the olive button with white text */
   --btn-card-hover:       color-mix(in srgb, var(--nav-active) 88%, black);
   --btn-card-ink:         #ffffff;
   --btn-card-outline:     var(--nav-active);
   --btn-card-outline-hover: color-mix(in srgb, var(--nav-active) 10%, transparent);
-  --btn-secondary:        rgb(0 0 0 / 7%);
-  --btn-secondary-hover:  rgb(0 0 0 / 12%);
+  --btn-secondary:        rgb(0 0 0 / 10%);
+  --btn-secondary-hover:  rgb(0 0 0 / 15%);
   --btn-round:            rgb(0 0 0 / 8%);
   --btn-round-hover:      rgb(0 0 0 / 14%);
-  --btn-on-card:          rgb(0 0 0 / 30%);
-  --btn-on-card-hover:    rgb(0 0 0 / 40%);
+  --btn-on-card:          var(--btn-secondary);   /* light: the secondary button (a 30 % black was too heavy on the cream) */
+  --btn-on-card-hover:    var(--btn-secondary-hover);
   --ui-pill-bg:           var(--btn-secondary);   /* a dark veil: the glass is white 60 % over a white dialog */
   --label-tag-bg-hover:   color-mix(in srgb, var(--nav-active) 82%, black);
   --label-tag-ground-bg:  rgb(0 0 0 / 50%);   /* the earth is light here: a stronger veil keeps white text readable */

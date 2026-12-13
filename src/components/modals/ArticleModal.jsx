@@ -139,7 +139,7 @@ export function ArticleModal({ slug, onClose }) {
         <div className={`glass-olive sticky top-0 z-20 flex items-center gap-3 px-4 overflow-hidden transition-all duration-200 sm:rounded-t-2xl ${scrolled ? 'max-h-20 py-3 opacity-100' : 'max-h-0 py-0 opacity-0 pointer-events-none'}`}
           style={{ borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
           <div className="flex-1 min-w-0">
-            <p className="font-display text-xl font-semibold text-cream truncate">{article.title}</p>
+            <p className="font-display text-xl font-bold text-cream truncate">{article.title}</p>
             <p className="text-muted/80 text-xs truncate">{article.subtitle}</p>
           </div>
           <button onClick={onClose}

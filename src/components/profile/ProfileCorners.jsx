@@ -30,7 +30,7 @@ export function ProfileCorners({ saved }) {
   const go = sp => { setOpen(false); navigate(observatoryHref(sp)) }
 
   return (
-    <section className="glass rounded-2xl p-5">
+    <section className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-medium text-cream flex items-center gap-2">
           <span aria-hidden="true" className="[&>svg]:w-[18px] [&>svg]:h-[18px]">{IC.heart(true)}</span>
@@ -58,7 +58,7 @@ export function ProfileCorners({ saved }) {
             <button key={sp.id} type="button" onClick={() => go(sp)} className="w-full flex items-center gap-3 p-3 rounded-xl surface-hover text-left">
               <span aria-hidden="true" className="shrink-0 [&>svg]:w-4 [&>svg]:h-5" dangerouslySetInnerHTML={{ __html: pinSvg(sp.kind) }} />
               <div className="min-w-0">
-                <p className="font-display text-base font-semibold text-cream truncate">{sp.name}</p>
+                <p className="font-display text-base font-bold text-cream truncate">{sp.name}</p>
                 {sp.kind !== DEFAULT_KIND && <p className="text-cream/50 text-xs">{t[kindMeta(sp.kind).labelKey]}</p>}
               </div>
               <span className="ml-auto text-cream/30 flex-shrink-0">{IC.chevron()}</span>
@@ -73,7 +73,7 @@ export function ProfileCorners({ saved }) {
       )}
 
       {open && (
-        <ObsModal title={t.obsSavedListTitle} onClose={() => setOpen(false)} wide>
+        <ObsModal title={t.obsSavedListTitle} onClose={() => setOpen(false)} wide list>
           <SavedPointsList saved={saved} observed={null} onSelect={go} />
         </ObsModal>
       )}

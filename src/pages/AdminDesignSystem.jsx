@@ -16,6 +16,8 @@ import { BigCta } from '../components/observatory/BigCta'
 import { OBSERVE_SCENES, FICHA_SCENES, SAVE_SCENES } from '../components/observatory/BigCtaScenes'
 import { RoundArrow } from '../components/observatory/RoundArrow'
 import { ObsSelect } from '../components/observatory/ObsSelect'
+import { CornerBrief } from '../components/observatory/CornerBrief'
+import { CARD } from '../components/observatory/CornerCard'
 import { PointPanel } from '../components/observatory/PointPanel'
 import { SpeciesCardBody } from '../components/observatory/speciesSheet/SpeciesCardBody'
 import { TINT } from '../components/observatory/speciesSheet/SpeciesSlot'
@@ -53,10 +55,12 @@ const SAMPLE_ANSWER = {
 const NO_CORNERS = { find: () => null, refresh() {} }
 const SAMPLE_ROW = { id: 'ejemplo', name: 'Seta de ejemplo', scientific: 'Boletus exemplum', edibility: 'excelente', photo: null }
 const SAMPLE_SPECIES = { id: 'ejemplo', fruitingMonths: [9, 10, 11] }
+// No photos, so the brief asks the server nothing
+const SAMPLE_CORNER = { id: 'ejemplo', name: 'Mi rincón de ejemplo', kind: null, notes: 'Subiendo por la pista aparece el pinar.', species_ids: [], labels: [], photo_count: 0, has_header: false }
 const NOOP = () => {}
 
 // ── Frame: one block in dark and in light, side by side ─────────────────────────────────────────────────────────────────────
-const PAGE_BG = 'linear-gradient(135deg, var(--gradient-a) 0%, var(--gradient-b) 50%, var(--gradient-c) 100%)'
+const PAGE_BG = 'var(--color-page)'
 
 function Themed({ theme, lightFix, children, innerRef, className = '' }) {
   return (
@@ -103,10 +107,10 @@ function NoClicks({ children }) {
 // ── 1. Typography ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // What the app really sets (tailwind.config.js: `font-display` Cormorant Garamond, `font-sans` DM Sans; base.css: html 18 px so 1 rem = 18 px).
 const TYPE_ROWS = [
-  ['Título de página', 'font-display text-4xl', 'Observatorio', 'Cormorant Garamond'],
-  ['Título de tarjeta', 'font-display text-[27px] leading-tight', 'Condiciones de fructificación', 'Cormorant Garamond'],
-  ['Título de bloque y de BigCta', 'font-display text-[24px] font-semibold leading-none', 'Observar zona', 'Cormorant Garamond 600'],
-  ['Título de hoja (punto, seta)', 'font-display text-xl', 'Boletus edulis', 'Cormorant Garamond'],
+  ['Título de página', 'font-display font-bold text-4xl', 'Observatorio', 'Cormorant Garamond 700'],
+  ['Título de tarjeta', 'font-display font-bold text-[27px] leading-tight', 'Condiciones de fructificación', 'Cormorant Garamond 700'],
+  ['Título de bloque y de BigCta', 'font-display text-[24px] font-bold leading-none', 'Observar zona', 'Cormorant Garamond 700'],
+  ['Título de hoja (punto, seta)', 'font-display font-bold text-[23px] leading-[1.1]', 'Boletus edulis', 'Cormorant Garamond 700'],
   ['Cifra de score (píldora lg)', 'score-pill score-pill-lg', '78', 'Cormorant Garamond 700'],
   ['Cuerpo', 'text-base', 'Condiciones flojas: las lluvias de hace dos a cinco semanas no bastan para que salgan.', 'DM Sans'],
   ['Texto de interfaz', 'text-sm', 'Ponle nombre y tipo, y etiqueta las setas que encuentras aquí.', 'DM Sans'],
@@ -139,9 +143,9 @@ function TypographySection() {
       <div className="rounded-2xl bg-[var(--surface-stone)] p-4 overflow-x-auto">
         <div className="grid sm:grid-cols-2 gap-6 pb-4">
           <div>
-            <p className="font-display text-[54px] leading-none text-cream">Aa</p>
-            <p className="font-display text-xl text-cream mt-2">Cormorant Garamond</p>
-            <p className="text-xs text-cream/60">400 · 600 · 700 · cursiva 400 — títulos, cifras de score, nombres de lugar</p>
+            <p className="font-display font-bold text-[54px] leading-none text-cream">Aa</p>
+            <p className="font-display font-bold text-xl text-cream mt-2">Cormorant Garamond</p>
+            <p className="text-xs text-cream/60">700 en todos los títulos, cifras de score y nombres de lugar · cursiva para nombres científicos</p>
           </div>
           <div>
             <p className="text-[54px] leading-none text-cream">Aa</p>
@@ -162,28 +166,30 @@ function TypographySection() {
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]
 const RAMPS = [
   { name: 'stone', es: 'Piedra', anchor: 700, role: 'página, modales, navegación y tarjetas del mapa' },
-  { name: 'olive', es: 'Olivo', anchor: 500, role: 'estados activos, botones primarios, hoja de filtros y de la seta' },
-  { name: 'ground', es: 'Tierra', anchor: 500, role: 'lo tuyo: hoja del punto y rincón guardado' },
+  { name: 'olive', es: 'Olivo', anchor: 500, role: 'estados activos, botones primarios, hoja de filtros y de la seta; el 150 es esa hoja en claro', extra: [150] },
+  { name: 'ground', es: 'Tierra', anchor: 500, role: 'lo tuyo: hoja del punto y rincón guardado; el 75 es el fondo en claro', extra: [75] },
 ]
+
+const stepsOf = r => [...STEPS, ...(r.extra ?? [])].sort((x, y) => x - y)
 
 function RampSection({ rootRef }) {
   const [hex, setHex] = useState({})
   useLayoutEffect(() => {
     const out = {}
-    for (const r of RAMPS) for (const s of STEPS) {
+    for (const r of RAMPS) for (const s of stepsOf(r)) {
       const c = resolveColor(rootRef.current, `var(--${r.name}-${s})`)
       if (c) out[`${r.name}-${s}`] = toHex(c)
     }
     setHex(out)
   }, [rootRef])
   return (
-    <Section n={2} title="Rampas" intro="Tres familias de 10 pasos, iguales en los dos temas. ★ marca el anclaje medido del tema oscuro; el resto es la primera propuesta (mismo matiz, luminosidad y croma variando) que se afina en T4. Los componentes no usan nunca un paso: usan los tokens de la sección 3.">
+    <Section n={2} title="Rampas" intro="Tres familias de 10 pasos (Olivo tiene además el 150 y Tierra el 75), iguales en los dos temas. ★ marca el anclaje medido del tema oscuro; el resto es la primera propuesta (mismo matiz, luminosidad y croma variando) que se afina en T4. Los componentes no usan nunca un paso: usan los tokens de la sección 3.">
       <div className="space-y-4">
         {RAMPS.map(r => (
           <div key={r.name}>
-            <p className="text-cream mb-2"><span className="font-display text-xl">{r.es}</span> <code className="text-xs text-cream/60">--{r.name}-*</code> <span className="text-xs text-cream/60">· {r.role}</span></p>
+            <p className="text-cream mb-2"><span className="font-display font-bold text-xl">{r.es}</span> <code className="text-xs text-cream/60">--{r.name}-*</code> <span className="text-xs text-cream/60">· {r.role}</span></p>
             <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-              {STEPS.map(s => {
+              {stepsOf(r).map(s => {
                 const h = hex[`${r.name}-${s}`]
                 const c = h ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]
                 const ink = contrastRatio(c, [255, 255, 255]) > contrastRatio(c, [0, 0, 0]) ? '#fff' : '#000'
@@ -204,14 +210,14 @@ function RampSection({ rootRef }) {
 
 // ── 2. Semantic tokens by role ───────────────────────────────────────────────────────────────────────────────────────────
 const TOKEN_GROUPS = [
-  { title: 'Superficies', tokens: ['--surface-stone', '--surface-olive', '--surface-ground', '--map-surface', '--surface-featured', '--surface-featured-action', '--modal-surface', '--color-search-bg'] },
-  { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-on-card', '--btn-on-card-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text'] },
+  { title: 'Superficies', tokens: ['--color-page', '--surface-stone','--surface-olive', '--surface-ground', '--map-surface', '--surface-featured', '--surface-featured-action', '--modal-surface', '--modal-surface-list', '--table-head', '--color-search-bg'] },
+  { title: 'Botones y acciones', tokens: ['--color-bar', '--color-bar-hover', '--nav-active', '--btn-secondary', '--btn-secondary-hover', '--btn-on-card', '--btn-on-card-hover', '--btn-card', '--btn-card-hover', '--btn-card-ink', '--btn-card-outline', '--btn-card-outline-hover', '--btn-round', '--btn-round-hover', '--switch-on', '--switch-off', '--switch-thumb-on', '--switch-thumb-off', '--count-badge-bg', '--count-badge-text', '--tab-dot', '--drag-point', '--timeline-frame', '--timeline-grip'] },
   { title: 'Etiquetas propias del rincón', tokens: ['--ui-pill-bg', '--ui-pill-hover', '--label-tag-bg', '--label-tag-bg-hover', '--label-tag-ground-bg', '--label-tag-ground-bg-hover', '--label-tag-ink'] },
   { title: 'Scores (relleno, tinta, barra y texto)', tokens: SCORE_BANDS.flatMap(b => [`--ui-score-${b.key}-fill`, `--ui-score-${b.key}-fill-sm`, `--ui-score-${b.key}-ink`, `--ui-score-${b.key}-bar`, `--ui-score-${b.key}-text`]) },
   { title: 'Fijos en los dos temas (mapa, ilustración)', tokens: ['--color-white', '--map-ink', '--map-control-bg', '--cta-arrow-bg', '--ink-dark', '--infographic-bg', '--select-option-bg', '--heatmap-very-good', '--heatmap-best', '--color-green-f'] },
   { title: 'Gráficas de la zona observada', tokens: ['--chart-rain', '--chart-air', '--chart-soil', '--chart-soil-dark', '--chart-range-red', '--chart-acc-blue', '--chart-good', '--chart-warn', '--chart-wind', '--chart-wind-line'] },
   { title: 'Estado (positivo, aviso, lluvia, estrella)', tokens: ['--ui-accent-positive', '--ui-accent-positive-subtle', '--color-warning', '--ui-star-text', '--ui-star-bg', '--ui-rain-text', '--ui-rain-bg'] },
-  { title: 'Texto y acentos', tokens: ['--color-cream', '--color-muted', '--color-coffee-light', '--ui-text-muted', '--ui-nav-active-text', '--ui-accent-positive', '--ui-star-text', '--ui-rain-text'] },
+  { title: 'Texto y acentos', tokens: ['--color-cream', '--color-muted', '--color-coffee-light', '--table-head-text', '--ui-text-muted', '--ui-nav-active-text', '--ui-accent-positive', '--ui-star-text', '--ui-rain-text'] },
 ]
 
 function Swatch({ container, name, stamp }) {
@@ -219,7 +225,9 @@ function Swatch({ container, name, stamp }) {
   useLayoutEffect(() => { if (container.current) setC(resolveColor(container.current, `var(${name})`)) }, [container, name, stamp])
   return (
     <span className="flex items-center gap-2 min-w-0">
-      <span className="shrink-0 w-6 h-6 rounded-md ring-1 ring-white/20" style={{ background: `repeating-conic-gradient(#8884 0% 25%, transparent 0% 50%) 50% / 8px 8px, var(${name})` }} />
+      <span className="shrink-0 w-6 h-6 rounded-md ring-1 ring-white/20" style={{ background: `repeating-conic-gradient(#8884 0% 25%, transparent 0% 50%) 50% / 8px 8px` }}>
+        {c && <span className="block w-full h-full rounded-md" style={{ background: `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${c[3] ?? 1})` }} />}
+      </span>
       <span className="text-[11px] tabular-nums truncate">{c ? toHex(c).toUpperCase() : '—'}</span>
     </span>
   )
@@ -362,12 +370,17 @@ function ObservatoryComponents() {
         </div>
       </NoClicks>
 
-      <Surface kind="ground" label="Tarjeta destacada (.surface-featured) y su anidada (.surface-nested)">
-        <div className="surface-featured rounded-2xl p-4 space-y-3">
-          <p className="font-display text-2xl">Mi rincón</p>
-          <div className="surface-nested rounded-xl p-3 text-sm">.surface-nested · un bloque dentro de la tarjeta</div>
-          <button type="button" className="px-4 py-2 rounded-lg bg-[var(--surface-featured-action)] text-white text-sm font-medium">Acción (--surface-featured-action)</button>
+      <NoClicks>
+        <div>
+          <Label>Rincón guardado · zona observada (.surface-featured + CornerBrief, sin margen propio)</Label>
+          <div className={CARD}><CornerBrief corner={SAMPLE_CORNER} onOpen={NOOP} /></div>
         </div>
+      </NoClicks>
+
+      <Surface kind="ground" label="Rincón guardado · hoja del punto (.surface-nested + CornerBrief compacto) y BigCta">
+        <NoClicks>
+          <div className="surface-nested rounded-2xl overflow-hidden"><CornerBrief compact corner={SAMPLE_CORNER} onOpen={NOOP} /></div>
+        </NoClicks>
         <BigCta title="Ver ficha" subtitle="La ficha completa de la seta" onClick={NOOP} scenes={FICHA_SCENES} />
         <BigCta title={t.obsSaveZoneButton} subtitle={t.obsCtaSaveSub} onClick={NOOP} scenes={SAVE_SCENES} />
       </Surface>
@@ -388,17 +401,28 @@ function RestComponents() {
         </div>
       </div>
       <div>
-        <Label>Pestañas (Tabs) y píldoras de filtro</Label>
+        <Label>Pestañas (Tabs): selector y subrayadas (variant="underline")</Label>
         <Stateful initial="a">
-          {(v, set) => <Tabs selected={v} onChange={set} options={[{ id: 'a', label: 'Zonas' }, { id: 'b', label: 'Especies' }, { id: 'c', label: 'Rincones' }]} />}
+          {(v, set) => (
+            <div className="space-y-3">
+              <Tabs selected={v} onChange={set} options={[{ id: 'a', label: 'Zonas' }, { id: 'b', label: 'Especies' }, { id: 'c', label: 'Rincones' }]} />
+              <Tabs variant="underline" selected={v} onChange={set} options={[{ id: 'a', label: 'Siguiendo' }, { id: 'b', label: 'Mis rincones' }, { id: 'c', label: 'Avisos' }]} />
+            </div>
+          )}
         </Stateful>
-        <div className="flex flex-wrap gap-2 mt-3">
-          <span className="filter-pill-inactive px-4 py-2 rounded-full text-sm">Píldora inactiva</span>
-          <ActiveFilterChip label="Filtro activo" onRemove={NOOP} />
-          <ActiveFilterChip label="Seguidas" color="yellow" onRemove={NOOP} />
-          <ActiveFilterChip label="Lluvia" color="blue" onRemove={NOOP} />
-          <ActiveFilterChip label="Excelente" color="emerald" onRemove={NOOP} />
-        </div>
+      </div>
+      <div>
+        <Label>Filtros: opción (.filter-chip, sin elegir y elegida) y filtro activo</Label>
+        <Stateful initial="a">
+          {(v, set) => (
+            <div className="flex flex-wrap gap-2">
+              {[['a', 'Excelente'], ['b', 'Comestible'], ['c', 'Precaución']].map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={v === id} onClick={() => set(id)} className={`filter-chip ${v === id ? 'bg-bar text-white' : ''}`}>{label}</button>
+              ))}
+              <ActiveFilterChip label="Filtro activo" onRemove={NOOP} />
+            </div>
+          )}
+        </Stateful>
       </div>
       <div>
         <Label>Comestibilidad</Label>
@@ -413,7 +437,7 @@ function RestComponents() {
         <Label>Tarjeta de vidrio y modal</Label>
         <div className="glass rounded-2xl p-4 text-sm mb-3">.glass · tarjeta de las páginas</div>
         <div className="rounded-2xl p-5 text-sm" style={MODAL.surface}>
-          <p className="font-display text-xl mb-1">Modal</p>
+          <p className="font-display font-bold text-xl mb-1">Modal</p>
           <p className="text-cream/80">MODAL.surface: <code>--modal-surface</code>, sombra <code>--modal-shadow</code>.</p>
         </div>
       </div>
@@ -425,13 +449,13 @@ function RestComponents() {
 // layers: bottom first; [dark, light]. `large`: ≥ 24 px (or 18.66 px bold), target 3:1 instead of 4.5:1.
 const T = 'var(--color-cream)'
 const FEATURED = ['var(--surface-featured)']
-const OLIVE_LIGHT = ['var(--map-surface)', 'rgba(var(--color-bar-rgb), 0.38)']
+const OLIVE_LIGHT = ['var(--surface-olive)']
 const PAIRS = [
   { group: 'Texto sobre las superficies', rows: [
     ['Crema sobre piedra (paneles del mapa)', T, ['var(--map-surface)']],
     ['Crema sobre olivo (hoja de la seta, filtros)', T, ['var(--surface-olive)'], OLIVE_LIGHT],
     ['Crema sobre tierra (hoja del punto)', T, ['var(--surface-ground)'], ['var(--surface-ground)']],
-    ['Crema sobre la tarjeta destacada (rincón guardado)', T, ['var(--gradient-b)', ...FEATURED]],
+    ['Crema sobre la tarjeta destacada (rincón guardado)', T, ['var(--color-page)', ...FEATURED]],
     ['Crema sobre el modal', T, ['var(--modal-surface)']],
     ['Crema al 50 % (--ui-text-muted) sobre piedra', 'var(--ui-text-muted)', ['var(--map-surface)']],
     ['Texto atenuado (--color-muted) sobre piedra', 'var(--color-muted)', ['var(--map-surface)']],
@@ -449,6 +473,7 @@ const PAIRS = [
     ['Crema del .btn-secondary sobre tierra', T, ['var(--surface-ground)', 'var(--btn-secondary)'], ['var(--surface-ground)', 'var(--btn-secondary)']],
     ['Crema del .btn-secondary sobre olivo', T, ['var(--surface-olive)', 'var(--btn-secondary)'], [...OLIVE_LIGHT, 'var(--btn-secondary)']],
     ['Blanco sobre la acción de la tarjeta destacada', '#ffffff', ['var(--surface-featured-action)']],
+    ['Cabecera de la tabla de datos', 'var(--table-head-text)', ['var(--modal-surface)', 'var(--table-head)']],
     ['Texto del contador «Ver listado»', 'var(--count-badge-text)', ['var(--count-badge-bg)']],
     ['Etiqueta propia del rincón sobre piedra', 'var(--label-tag-ink)', ['var(--surface-stone)', 'var(--label-tag-bg)'], ['var(--surface-stone)', 'var(--label-tag-bg)']],
     ['Etiqueta propia del rincón sobre tierra', 'var(--label-tag-ink)', ['var(--surface-ground)', 'var(--label-tag-ground-bg)'], ['var(--surface-ground)', 'var(--label-tag-ground-bg)']],
@@ -460,11 +485,11 @@ const PAIRS = [
     ...SCORE_BANDS.map(b => [`Tinta de «${b.key}» sobre su relleno pequeño (píldora sm, 12 px)`, `var(--ui-score-${b.key}-ink)`, [`var(--ui-score-${b.key}-fill-sm)`]]),
     ...SCORE_BANDS.map(b => [`Nombre de la banda «${b.key}» sobre piedra (gráfica)`, `var(--ui-score-${b.key}-text)`, ['var(--map-surface)']]),
   ] },
-  { group: 'Comestibilidad (sobre la página)', rows: ['excelente', 'comestible', 'precaucion', 'neutral', 'toxico', 'mortal'].map(k => [`Texto de «${k}» (crema sobre su tinte)`, 'var(--ui-edib-ink)', ['var(--gradient-b)', `var(--ui-edib-${k}-bg)`]]) },
+  { group: 'Comestibilidad (sobre la página)', rows: ['excelente', 'comestible', 'precaucion', 'neutral', 'toxico', 'mortal'].map(k => [`Texto de «${k}» (crema sobre su tinte)`, 'var(--ui-edib-ink)', ['var(--color-page)', `var(--ui-edib-${k}-bg)`]]) },
 ]
 
 function ratioCells(container, fg, layers) {
-  const page = resolveColor(container, 'var(--gradient-b)') ?? [0, 0, 0, 1]
+  const page = resolveColor(container, 'var(--color-page)') ?? [0, 0, 0, 1]
   const bg = flatten(container, layers, page)
   const f = resolveColor(container, fg)
   if (!f || !bg) return null
@@ -499,7 +524,7 @@ function ContrastTable({ darkRef, lightRef, ready }) {
   }
   const body = rows.map(g => (
     <tbody key={g.group}>
-      <tr><th colSpan={4} className="text-left pt-4 pb-1 font-display text-lg font-normal">{g.group}</th></tr>
+      <tr><th colSpan={4} className="text-left pt-4 pb-1 font-display text-lg font-bold">{g.group}</th></tr>
       {g.rows.map(r => (
         <tr key={r.label} className="border-t border-white/10">
           <td className="py-1.5 pr-3">{r.label}</td>

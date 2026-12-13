@@ -159,7 +159,7 @@ export default function UserMenu({ onOpen }) {
         aria-controls={open ? menuId : undefined}
         className={`nav-item flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200${onUserPage || open ? ' nav-item--active' : ''}`}>
         {initials
-          ? <span className="font-display font-semibold text-sm">{initials}</span>
+          ? <span className="font-display font-bold text-sm">{initials}</span>
           : IC.user}
       </button>
 
@@ -169,7 +169,7 @@ export default function UserMenu({ onOpen }) {
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className="glass-olive-92 absolute right-0 top-full mt-2 w-60 p-1.5 rounded-xl border border-white/10 shadow-xl anim-up z-50">
+          className="user-dropdown glass-olive-92 absolute right-0 top-full mt-2 w-60 p-1.5 rounded-xl border border-white/10 shadow-xl anim-up z-50">
           <AccountItems onDone={() => setOpen(false)} />
         </div>
       )}

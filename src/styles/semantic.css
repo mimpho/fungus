@@ -104,3 +104,34 @@
 .btn-card:hover   { background-color: var(--btn-card-hover); }
 .btn-card-outline { border: 2px solid var(--btn-card-outline); color: var(--color-cream); transition: background-color 0.15s ease; }
 .btn-card-outline:hover { background-color: var(--btn-card-outline-hover); }
+
+/* ── Dialogs, light theme: the dimmed text is darker ───────────────────────
+   The `text-cream/NN` steps are tuned for the dark theme; ink at the same alpha on an almost white dialog reads too pale.
+   `.modal-outer` is every dialog. Built on --color-cream-rgb, so text over a picture (.hero-on-image) stays white.
+   The `:not(…)` leaves the hover colour of buttons and links alone. */
+[data-theme="light"] .modal-outer { --color-muted: #4f4732; --color-muted-rgb: 79, 71, 50; }
+[data-theme="light"] .modal-outer .text-cream\/25:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.55); }
+[data-theme="light"] .modal-outer .text-cream\/30:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.55); }
+[data-theme="light"] .modal-outer .text-cream\/40:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.66); }
+[data-theme="light"] .modal-outer .text-cream\/50:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.74); }
+[data-theme="light"] .modal-outer .text-cream\/55:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.77); }
+[data-theme="light"] .modal-outer .text-cream\/60:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.82); }
+[data-theme="light"] .modal-outer .text-cream\/70:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.88); }
+[data-theme="light"] .modal-outer .text-cream\/75:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.90); }
+[data-theme="light"] .modal-outer .text-cream\/80:not(a:hover, button:hover) { color: rgba(var(--color-cream-rgb), 0.93); }
+[data-theme="light"] .modal-outer .text-muted\/80:not(a:hover, button:hover) { color: rgb(var(--color-muted-rgb)); }
+
+/* ── Photo viewers: a black screen in both themes ──────────────────────────
+   In light, the ink, the glass and the secondary veil go back to their dark-theme values: dark ink or a white
+   glass on black would not read. */
+[data-theme="light"] .on-black {
+  --color-cream: #f8f2ec;
+  --color-cream-rgb: 248, 242, 236;
+  --color-muted: #d9cda1;
+  --color-muted-rgb: 217, 205, 161;
+  --glass-white: rgba(255, 255, 255, 0.04);
+  --btn-secondary: rgb(255 255 255 / 10%);
+  --btn-secondary-hover: rgb(255 255 255 / 18%);
+  color: var(--color-cream);
+}
+[data-theme="light"] .on-black .glass { background: var(--glass-white); }

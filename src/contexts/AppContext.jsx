@@ -61,9 +61,9 @@ export function AppProvider({ children }) {
         resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
       }
       document.documentElement.setAttribute('data-theme', resolved)
-      // The installed app's status bar takes this colour: the Observatory's bars (--map-surface) in each theme.
+      // The installed app's status bar takes this colour: the page and the map's bars (--color-page) in each theme.
       // literal on purpose: a meta tag cannot read CSS variables
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#ffffff' : '#2b2a26')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#ebe6dd' : '#2b2a26')
     }
     apply()
     const mq = window.matchMedia('(prefers-color-scheme: light)')

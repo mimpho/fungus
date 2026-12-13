@@ -61,7 +61,7 @@ export function FamilyModal({ family, onClose, onViewSpecies }) {
                     <img src={resolveUrl(e.photo?.url)} alt="" className="w-14 h-14 rounded-lg object-cover opacity-80"
                       onError={ev => { ev.target.style.display = 'none' }} />
                     <div className="flex-1 min-w-0">
-                      <div className="font-display text-cream text-lg truncate">{e.scientificName}</div>
+                      <div className="font-display font-bold text-cream text-lg truncate">{e.scientificName}</div>
                       <div className="text-cream/60 text-xs truncate">{e.commonNames.join(', ')}</div>
                     </div>
                     <EdibilityTag edibility={e.edibility} variant="glass" />
