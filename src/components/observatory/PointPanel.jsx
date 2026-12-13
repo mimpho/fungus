@@ -22,7 +22,7 @@ import { getScoreBand } from '../../lib/scoreBands'
 import { ScorePill } from '../ui/ScorePill'
 
 const BODY_PAD_Y = 9 // the unfolded body's padding: pt-1 (4.5) + pb-[4px] (rounded up)
-const UNFOLDED_PAD = 60 // clear space under the unfolded sheet's content, outside the scroll (36 of it show above the sheet below it)
+const UNFOLDED_PAD = 38 // under the unfolded sheet's content, outside the scroll: 24 go under the sheet below, and 14 + the body's 4 show: 18, as at the sides
 const OPEN_TOP_PX = 72 // a sheet pulled up opens the observed zone once its top is this far from the screen's top (under the map's top bar)
 const FOLDED_PX = 104 // what the phone's point sheet shows of itself while folded: handle, title and coordinates
 
@@ -52,7 +52,7 @@ function PointSheet({ label, onFold, onExpand, onOpenZone, leaving = false, fold
   const bodyRef = useRef(null)
   const contentRef = useRef(null)
   // Natural height of the whole sheet (the folded and the unfolded heights are both px, so the change animates); folded, it shows its
-  // handle and its title block (one or two lines of name, the coordinates), no more. Unfolded it keeps 36 px clear of the sheet under it (24 of the 60 go under that sheet's rounded top)
+  // handle and its title block (one or two lines of name, the coordinates), no more. Unfolded it keeps UNFOLDED_PAD under its content (24 px of it go under the rounded top of the sheet below)
   const [fullPx, setFullPx] = useState(0)
   const [foldedPx, setFoldedPx] = useState(FOLDED_PX)
   useEffect(() => {
@@ -171,7 +171,8 @@ function PointCard({ label, folded, onUnfold, children }) {
       const head = el?.querySelector('[data-point-head]')
       if (!el) return
       setFullPx(el.scrollHeight + 1) // the card's own natural height (content and padding); 1 px of slack so a rounded height never raises a scroll bar
-      if (head) setFoldedPx(Math.ceil(head.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 16))
+      // 12 px under the title: less than the gap to the block below (space-y-3, 13.5 px), so none of it shows
+      if (head) setFoldedPx(Math.ceil(head.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 12))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(content)
@@ -273,7 +274,7 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
     <>
       <div data-point-head="" className={`flex justify-between gap-3 ${small ? 'items-center h-[20px]' : 'items-start'}`}>
         <div className="min-w-0">
-          <p className={`font-display text-cream leading-tight ${small ? 'text-base truncate' : 'text-xl break-words'}`}>{title}</p>
+          <p className={`font-display font-bold text-cream ${small ? 'text-base leading-tight truncate' : 'text-[23px] leading-[1.1] break-words'}`}>{title}</p>
           <p className={`text-xs text-cream/60 mt-0.5 ${small ? 'hidden' : ''}`}>
             {state.status === 'loading' && t.obsPointLooking}
             {state.status === 'ready' && [

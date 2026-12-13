@@ -338,7 +338,8 @@ export default function Observatory() {
   // fullscreen (iPhone Safari has none: there only the header goes). The state follows the browser leaving fullscreen by itself.
   // Starts on when the browser is already in fullscreen (the page was left through the menu and opened again)
   const [fullscreenState, setFullscreenState] = useState(() => Boolean(document.fullscreenElement || document.webkitFullscreenElement))
-  // The installed app opens in fullscreen: the map is laid out so from the start, with no switch to turn it off
+  // Fullscreen that was not asked for here (F11, an app not yet updated to `standalone`): the map is laid out so from
+  // the start, with no switch to turn it off
   const appFullscreen = useAppFullscreen()
   const fullscreen = fullscreenState || appFullscreen
   // The phone's fullscreen reaches under the camera hole (see fullscreenTop). In the iPhone's installed app the status bar
@@ -908,12 +909,12 @@ export default function Observatory() {
       )}
 
       {zonesOpen && (
-        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide>
+        <ObsModal title={t.obsLayerInterest} onClose={() => setZonesOpen(false)} wide list>
           <SavedPointsList saved={zonesAsSaved} observed={pending ?? observed} onSelect={pickZone} emptyText={t.obsZonesEmpty} regionLabel={t.obsLayerInterest} variant="zones" />
         </ObsModal>
       )}
       {savedOpen && (
-        <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide>
+        <ObsModal title={t.obsSavedListTitle} onClose={() => setSavedOpen(false)} wide list>
           {savedList}
         </ObsModal>
       )}

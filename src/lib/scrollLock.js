@@ -21,3 +21,21 @@ export function lockScroll() {
     root.style.overscrollBehavior = before.overscroll
   }
 }
+
+/**
+ * For a viewer that takes the whole screen: the lock, and the page's reserved scrollbar column (`scrollbar-gutter`,
+ * base.css) is let go too, or a strip of the page shows beside it. The reader is left where they were.
+ */
+export function lockFullScreen() {
+  const root = document.documentElement
+  const top = window.scrollY
+  const gutter = root.style.scrollbarGutter
+  const unlock = lockScroll()
+  root.style.scrollbarGutter = 'auto'
+  return () => {
+    root.style.scrollbarGutter = gutter
+    unlock()
+    // the page was a little wider meanwhile: if that moved it, put it back at once (html scrolls smoothly)
+    if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' })
+  }
+}

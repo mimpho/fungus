@@ -10,6 +10,7 @@ import { photoErrorText } from './photoErrors'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { useScopedBackClose } from '../../hooks/useBackClose'
 import { PHOTO_DESCRIPTION_MAX } from '../../lib/cornerKinds'
+import { lockFullScreen } from '../../lib/scrollLock'
 
 const ICON_BTN = 'p-2 rounded-xl hover:bg-white/10 text-cream/70 hover:text-cream disabled:opacity-60 transition-colors'
 const OVERLAY_BTN = 'px-4 py-2 rounded-xl bg-transparent border border-white/70 hover:bg-white/10 hover:border-white disabled:opacity-60 disabled:hover:bg-transparent text-white text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/50'
@@ -34,6 +35,7 @@ const ARROW = 'hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 w-12 h-12 r
 export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete, onHeader = null, onDescribe = null }) {
   const { t } = useApp()
   useDialogAboveObsModal()
+  useEffect(() => lockFullScreen(), [])
   const rows = useSpeciesRows()
   const [mode, setMode] = useState('view') // 'view' | 'tag' | 'delete' | 'describe' (the description is written under the photo)
   const [draft, setDraft] = useState([])
@@ -128,7 +130,7 @@ export function PhotoViewer({ photos, index, onIndex, onClose, onTag, onDelete, 
       aria-label={title}
       tabIndex={-1}
       data-obs-dialog=""
-      className="fixed inset-0 z-[250] flex flex-col outline-none"
+      className="on-black fixed inset-0 z-[250] flex flex-col outline-none"
       style={{ background: 'rgba(0,0,0,0.96)' /* literal: a black backdrop, the same in both themes */ }}
       onClick={() => { if (mode === 'view') onClose() }}
     >

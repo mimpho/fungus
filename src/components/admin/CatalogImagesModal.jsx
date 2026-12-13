@@ -180,12 +180,12 @@ export function CatalogImagesModal({ species, newImageDataUrl, newImageMimeType,
     >
       <div
         className="sm:my-8 w-full max-w-4xl anim-scale modal-inner"
-        style={{ background: MODAL.bg }}
+        style={{ background: 'var(--modal-surface)' }}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="sticky top-0 z-10 px-6 py-4 flex items-center justify-between border-b border-white/5"
-          style={{ background: MODAL.bg }}>
+          style={{ background: 'var(--modal-surface)' }}>
           <div>
             <h2 className="font-display text-xl font-semibold text-cream">
               {newImageDataUrl ? 'Guardar imagen en catálogo' : 'Imágenes del catálogo'}

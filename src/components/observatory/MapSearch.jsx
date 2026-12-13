@@ -7,7 +7,7 @@ import { IC } from '../../lib/helpers'
 import { useIsPhone } from '../../hooks/useIsPhone'
 import { BarHalf, CloseSearchButton } from './BarHalf'
 
-const COMPACT_W = 52 // px: the least the place half shrinks to (its magnifier and a few letters)
+const COMPACT_W = 58 // px: the least the place half shrinks to (its magnifier and a few letters)
 const MIN_CHARS = 3
 const DEBOUNCE_MS = 300
 const RECENT_MAX = 5
@@ -208,7 +208,7 @@ export function MapSearch({ onSelect, focused, collapsed, compact = false, onFoc
 
   return (
     <BarHalf side="left" focused={focused} collapsed={collapsed} minWidth={compact ? COMPACT_W : 0} dropdown={dropdown}>
-      <span className="absolute top-1/2 -translate-y-1/2 pointer-events-none z-10 search-light-text [&>svg]:w-[18px] [&>svg]:h-[18px]" style={{ left: '10px' }}>{IC.search}</span>
+      <span className="absolute top-1/2 -translate-y-1/2 pointer-events-none z-10 search-light-text [&>svg]:w-[18px] [&>svg]:h-[18px]" style={{ left: '16px' }}>{IC.search}</span>
       <input
         ref={inputRef}
         type="text"
@@ -226,7 +226,7 @@ export function MapSearch({ onSelect, focused, collapsed, compact = false, onFoc
         onChange={e => { setText(e.target.value); setActive(-1) }}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
-        className="h-full w-full bg-transparent search-light-input placeholder:!opacity-80 text-[16px] outline-none truncate pl-[34px]"
+        className="h-full w-full bg-transparent search-light-input placeholder:!opacity-80 text-[16px] outline-none truncate pl-[42px]"
         style={{ paddingRight: focused ? '44px' : '6px' }}
       />
       {focused && <CloseSearchButton label={t.obsSearchClose} onClick={close} />}

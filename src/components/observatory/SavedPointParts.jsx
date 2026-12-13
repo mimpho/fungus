@@ -324,7 +324,7 @@ export function SavePointForm({ initial, suggestedName, submitLabel, onSubmit, o
       </div>
       <SaveError error={error} />
       {/* Always in view: «Guardar» does not wait at the end of a long form */}
-      <div className="sticky bottom-[var(--modal-stick-b,-1.5rem)] z-10 -mx-6 flex items-center gap-3 border-t border-cream/10 bg-modal px-6 pb-[var(--modal-pb,1.5rem)] pt-4" data-testid="form-footer">
+      <div className="sticky bottom-[var(--modal-stick-b,-1.5rem)] z-10 -mx-6 flex items-center gap-3 border-t border-cream/10 bg-[var(--modal-surface)] px-6 pb-[var(--modal-pb,1.5rem)] pt-4" data-testid="form-footer">
         {onRemove && (
           <button type="button" data-focus="remove" onClick={onRemove} disabled={busy} className="mr-auto px-3 py-2 rounded-lg text-sm font-medium text-cream/70 hover:text-cream hover:bg-white/10 disabled:opacity-60 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cream/40">
             {form.is_public && form.kind === PUBLIC_KIND ? t.obsSavedRemovePoi : t.obsSavedRemove}

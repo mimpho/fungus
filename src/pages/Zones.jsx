@@ -184,15 +184,18 @@ export default function Zones() {
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.mostrar}</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setOnlyFollowed(false)}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${!onlyFollowed ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+            type="button" aria-pressed={!onlyFollowed}
+            className={`filter-chip ${!onlyFollowed ? 'bg-bar text-white' : ''}`}>
             {t.todasZonas}
           </button>
           <button onClick={() => setOnlyFollowed(true)}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${onlyFollowed ? 'ui-star-on' : 'filter-pill-inactive'}`}>
+            type="button" aria-pressed={onlyFollowed}
+            className={`filter-chip ${onlyFollowed ? 'bg-bar text-white' : ''}`}>
             ⭐ {t.misZonas}
           </button>
           <button onClick={() => setOnlyRained(v => !v)}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${onlyRained ? 'ui-rain-on' : 'filter-pill-inactive'}`}>
+            type="button" aria-pressed={onlyRained}
+            className={`filter-chip ${onlyRained ? 'bg-bar text-white' : ''}`}>
             {t.haLlovido}
           </button>
         </div>
@@ -202,12 +205,14 @@ export default function Zones() {
           <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.comunidadAutonoma}</p>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setCcaaFilter('')}
-              className={`px-4 py-2 rounded-lg text-sm transition-all ${!ccaaFilter ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+              type="button" aria-pressed={!ccaaFilter}
+              className={`filter-chip ${!ccaaFilter ? 'bg-bar text-white' : ''}`}>
               {t.todos}
             </button>
             {comunidades.map(ca => (
               <button key={ca} onClick={() => setCcaaFilter(ca)}
-                className={`px-4 py-2 rounded-lg text-sm transition-all ${ccaaFilter === ca ? 'bg-accent-positive-subtle text-accent-positive' : 'filter-pill-inactive'}`}>
+                type="button" aria-pressed={ccaaFilter === ca}
+                className={`filter-chip ${ccaaFilter === ca ? 'bg-bar text-white' : ''}`}>
                 {ca}
               </button>
             ))}
@@ -219,8 +224,7 @@ export default function Zones() {
           <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.comarca}</p>
           <div className="relative sm:inline-block sm:min-w-[220px]">
             <select value={comarcaFilter} onChange={e => setComarcaFilter(e.target.value)}
-              className="w-full px-4 py-3 pr-10 rounded-lg text-sm outline-none cursor-pointer appearance-none"
-              style={{ background: 'var(--ui-filter-select-bg)', color: 'var(--ui-filter-select-text)', border: 'var(--ui-filter-select-border)' }}>
+              className="w-full pl-4 pr-10 btn-secondary text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-cream/30 cursor-pointer appearance-none">
               <option value="" style={{ background: 'var(--color-modal)' }}>{t.todasLasComarcas}</option>
               {comarcas.map(c => <option key={c} value={c} style={{ background: 'var(--color-modal)' }}>{c}</option>)}
             </select>
@@ -234,14 +238,16 @@ export default function Zones() {
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.tipoBosque}</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setForestFilter('')}
-            className={`px-4 py-2 rounded-lg text-sm transition-all ${!forestFilter ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+            type="button" aria-pressed={!forestFilter}
+            className={`filter-chip ${!forestFilter ? 'bg-bar text-white' : ''}`}>
             {t.todos}
           </button>
           {forestTypes.map(tb => {
             const emoji = { pinar: '🌲', hayedo: '🌳', robledal: '🌿', encinar: '🫒' }
             return (
               <button key={tb} onClick={() => setForestFilter(tb)}
-                className={`px-4 py-2 rounded-lg text-sm transition-all capitalize ${forestFilter === tb ? 'bg-accent-positive-subtle text-accent-positive' : 'filter-pill-inactive'}`}>
+                type="button" aria-pressed={forestFilter === tb}
+                className={`filter-chip capitalize ${forestFilter === tb ? 'bg-bar text-white' : ''}`}>
                 {emoji[tb] || '🌲'} {tb}
               </button>
             )
@@ -253,15 +259,18 @@ export default function Zones() {
           <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.ordenarPor}</p>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setZoneSort('score')}
-              className={`px-4 py-2 rounded-lg text-sm transition-all ${zoneSort === 'score' ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+              type="button" aria-pressed={zoneSort === 'score'}
+              className={`filter-chip ${zoneSort === 'score' ? 'bg-bar text-white' : ''}`}>
               {t.mejorCondicion}
             </button>
             <button onClick={() => setZoneSort('alfa')}
-              className={`px-4 py-2 rounded-lg text-sm transition-all ${zoneSort === 'alfa' ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+              type="button" aria-pressed={zoneSort === 'alfa'}
+              className={`filter-chip ${zoneSort === 'alfa' ? 'bg-bar text-white' : ''}`}>
               {t.azNombre}
             </button>
             <button onClick={() => setZoneSort('elevation')}
-              className={`px-4 py-2 rounded-lg text-sm transition-all ${zoneSort === 'elevation' ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
+              type="button" aria-pressed={zoneSort === 'elevation'}
+              className={`filter-chip ${zoneSort === 'elevation' ? 'bg-bar text-white' : ''}`}>
               {t.altitud}
             </button>
           </div>
@@ -269,7 +278,7 @@ export default function Zones() {
       )}
       <div className="sm:flex sm:justify-end">
         <button onClick={() => setPillOpen(false)}
-          className="w-full sm:w-auto sm:px-6 py-3 bg-bar text-white rounded-lg font-medium hover:bg-bar-hover transition-colors">
+          className="w-full sm:w-auto h-[44px] sm:h-[40px] sm:px-5 bg-bar text-white text-sm rounded-lg font-medium hover:bg-bar-hover transition-colors">
           Ver {filteredZones.length} zona{filteredZones.length !== 1 ? 's' : ''}
         </button>
       </div>
@@ -328,12 +337,12 @@ export default function Zones() {
       {/* Chips filtros activos — visibles en mapa y listado */}
       {(onlyFollowed || onlyRained || forestFilter || ccaaFilter || comarcaFilter || searchQuery) && (
         <div className="flex flex-wrap gap-2 mt-3">
-          {onlyFollowed  && <ActiveFilterChip emoji="⭐" label={t.soloSeguidas} color="yellow" onRemove={() => setOnlyFollowed(false)} />}
-          {onlyRained    && <ActiveFilterChip emoji="🌧️" label={`Lluvia ≥ ${RAIN_THRESHOLD}mm / 14d`} color="blue" onRemove={() => setOnlyRained(false)} />}
-          {forestFilter  && <ActiveFilterChip emoji="🌲" label={forestFilter} color="emerald" onRemove={() => setForestFilter('')} />}
-          {ccaaFilter    && <ActiveFilterChip emoji="📍" label={ccaaFilter} color="amber" onRemove={() => setCcaaFilter('')} />}
-          {comarcaFilter && <ActiveFilterChip emoji="🗺️" label={comarcaFilter} color="amber" onRemove={() => setComarcaFilter('')} />}
-          {searchQuery   && <ActiveFilterChip emoji="🔍" label={`"${searchQuery}"`} color="amber" onRemove={() => setSearchQuery('')} />}
+          {onlyFollowed  && <ActiveFilterChip emoji="⭐" label={t.soloSeguidas} onRemove={() => setOnlyFollowed(false)} />}
+          {onlyRained    && <ActiveFilterChip emoji="🌧️" label={`Lluvia ≥ ${RAIN_THRESHOLD}mm / 14d`} onRemove={() => setOnlyRained(false)} />}
+          {forestFilter  && <ActiveFilterChip emoji="🌲" label={forestFilter} onRemove={() => setForestFilter('')} />}
+          {ccaaFilter    && <ActiveFilterChip emoji="📍" label={ccaaFilter} onRemove={() => setCcaaFilter('')} />}
+          {comarcaFilter && <ActiveFilterChip emoji="🗺️" label={comarcaFilter} onRemove={() => setComarcaFilter('')} />}
+          {searchQuery   && <ActiveFilterChip emoji="🔍" label={`"${searchQuery}"`} onRemove={() => setSearchQuery('')} />}
         </div>
       )}
 
@@ -399,7 +408,7 @@ export default function Zones() {
           theme="light"
         />
         {/* Dropdown filtros flotante — solo desktop, estilo oscuro */}
-        <div className={`hidden sm:block glass-olive-80 w-full rounded-2xl overflow-hidden transition-all duration-300 ${pillOpen ? 'max-h-[700px] opacity-100 mt-1' : 'max-h-0 opacity-0 pointer-events-none'}`}>
+        <div className={`hidden sm:block bg-[var(--modal-surface)] shadow-float w-full rounded-2xl overflow-hidden transition-all duration-300 ${pillOpen ? 'max-h-[700px] opacity-100 mt-1' : 'max-h-0 opacity-0 pointer-events-none'}`}>
           <div className="px-5 py-5">
             {filterContent}
           </div>

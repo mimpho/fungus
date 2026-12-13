@@ -40,7 +40,17 @@
   -webkit-backdrop-filter: blur(16px);
 }
 [data-theme="light"] .glass-search {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--stone-50);
+}
+
+/* Light: cards and the filters' panel are opaque stone, as the dialogs: a translucent white over the cream or over
+   photos was not readable. Inside a dialog (already stone) the card keeps its translucent white */
+[data-theme="light"] .glass,
+[data-theme="light"] .glass-olive-80 {
+  background: var(--stone-50);
+}
+[data-theme="light"] .modal-inner .glass {
+  background: var(--glass-white);
 }
 
 /* search-light variant: --color-search-bg (#4c5240) background with cream text.

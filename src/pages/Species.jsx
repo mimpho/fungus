@@ -204,11 +204,11 @@ export default function Species() {
     <>
       <div className="mb-5">
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.mostrar}</p>
-        <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {SHOW_FILTERS.map(f => (
-            <button key={f.id} onClick={() => setShowFilter(f.id)}
-              className={`py-2.5 rounded-lg text-xs font-medium transition-all flex flex-col sm:flex-row items-center gap-1 sm:px-3.5 ${showFilter === f.id ? 'bg-bar text-white' : 'filter-pill-inactive'}`}>
-              <span className="text-base sm:text-sm">{f.emoji}</span>{t[f.tKey]}
+            <button key={f.id} type="button" onClick={() => setShowFilter(f.id)} aria-pressed={showFilter === f.id}
+              className={`filter-chip ${showFilter === f.id ? 'bg-bar text-white' : ''}`}>
+              <span aria-hidden="true">{f.emoji}</span>{t[f.tKey]}
             </button>
           ))}
         </div>
@@ -217,8 +217,7 @@ export default function Species() {
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.familiaLabel}</p>
         <div className="relative sm:inline-block sm:min-w-[220px]">
           <select value={familyFilter} onChange={e => setFamilyFilter(e.target.value)}
-            className="w-full px-4 py-3 pr-10 rounded-lg text-sm text-cream outline-none cursor-pointer appearance-none"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+            className="w-full pl-4 pr-10 btn-secondary text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-cream/30 cursor-pointer appearance-none">
             <option value="" style={{ background: 'var(--color-modal)' }}>{t.todasLasFamilias}</option>
             {uniqueFamilies.map(f => <option key={f} value={f} style={{ background: 'var(--color-modal)' }}>{f}</option>)}
           </select>
@@ -229,17 +228,14 @@ export default function Species() {
       </div>
       <div className="mb-5">
         <p className="text-muted text-xs uppercase tracking-wider mb-3">{t.ordenarPor}</p>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-wrap gap-2">
           {[
             { id: 'alfa',   label: t.sortNombreAZ },
             { id: 'family', label: t.sortFamilia },
             { id: 'comest', label: t.sortComestibilidad },
           ].map(op => (
-            <button key={op.id} onClick={() => setOrden(op.id)}
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm text-left transition-all ${orden === op.id ? 'bg-bar/20 text-coffee-light' : 'filter-pill-inactive'}`}>
-              <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${orden === op.id ? 'bg-bar' : 'bg-white/20'}`}>
-                {orden === op.id && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
-              </span>
+            <button key={op.id} type="button" onClick={() => setOrden(op.id)} aria-pressed={orden === op.id}
+              className={`filter-chip ${orden === op.id ? 'bg-bar text-white' : ''}`}>
               {op.label}
             </button>
           ))}
@@ -247,7 +243,7 @@ export default function Species() {
       </div>
       <div className="sm:flex sm:justify-end">
         <button onClick={() => setPillOpen(false)}
-          className="w-full sm:w-auto sm:px-6 py-3 bg-bar text-white rounded-lg font-medium hover:bg-bar-hover transition-colors">
+          className="w-full sm:w-auto h-[44px] sm:h-[40px] sm:px-5 bg-bar text-white text-sm rounded-lg font-medium hover:bg-bar-hover transition-colors">
           Ver {filteredSpecies.length} especie{filteredSpecies.length !== 1 ? 's' : ''}
         </button>
       </div>
@@ -369,7 +365,7 @@ export default function Species() {
           theme="light"
         />
         {/* Dropdown filtros flotante — solo desktop, estilo oscuro */}
-        <div className={`hidden sm:block glass-olive-80 w-full rounded-2xl overflow-hidden transition-all duration-300 ${pillOpen ? 'max-h-[700px] opacity-100 mt-1' : 'max-h-0 opacity-0 pointer-events-none'}`}>
+        <div className={`hidden sm:block bg-[var(--modal-surface)] shadow-float w-full rounded-2xl overflow-hidden transition-all duration-300 ${pillOpen ? 'max-h-[700px] opacity-100 mt-1' : 'max-h-0 opacity-0 pointer-events-none'}`}>
           <div className="px-5 py-5">
             {filterContent}
           </div>

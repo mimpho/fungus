@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useApp } from '../../contexts/AppContext'
 import { useSpecies } from '../../hooks/useSpecies'
 import { useSpeciesRows } from '../../hooks/useSpeciesRows'
+import { IC } from '../../lib/helpers'
 import { DEFAULT_EDIB_GROUP, EDIB_GROUPS, countGroups, filterRows } from '../../lib/speciesList'
 import { BarHalf, CloseSearchButton, FIELD_MS } from './BarHalf'
 import { ObsSelect } from './ObsSelect'
@@ -12,9 +13,9 @@ const ALL = 'all'
 const NONE = '__none__' // the «Sin filtro» row
 // The dropdown never reaches below the visible screen (the keyboard on a phone takes part of it)
 const MIN_LIST_H = 160
-const PLACE_MIN = 56 // px the place half keeps (its magnifier and a few letters)
+const PLACE_MIN = 62 // px the place half keeps (its magnifier and a few letters)
 // Width of the half beyond the name: 34 left (icon), 12 gap, 44 the cross, 6 right, and a little for the font's rounding
-const FIT_EXTRA = 98
+const FIT_EXTRA = 106
 let measureCtx = null
 // Width of a name in the half's type (16 px at every width)
 function nameWidth(name) {
@@ -215,12 +216,7 @@ export function MapSpeciesSearch({ speciesId, onChoose, focused, collapsed, fit 
   const fitW = chosen && barWidth ? Math.min(Math.ceil(nameWidth(chosen.name)) + FIT_EXTRA, barWidth - 4 - PLACE_MIN) : null
   return (
     <BarHalf side="right" focused={focused} collapsed={collapsed} fitWidth={fit && showName ? fitW : null} dropdown={dropdown}>
-      <span aria-hidden="true" className={`absolute left-[10px] top-1/2 -translate-y-1/2 pointer-events-none z-10 [&>svg]:w-[18px] [&>svg]:h-[18px] search-light-text`}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2C7.03 2 3 6.03 3 11h18c0-4.97-4.03-9-9-9z" />
-          <path d="M9 11v8a1 1 0 001 1h4a1 1 0 001-1v-8" />
-        </svg>
-      </span>
+      <span aria-hidden="true" className="absolute left-[16px] top-1/2 -translate-y-1/2 pointer-events-none z-10 [&>svg]:w-[18px] [&>svg]:h-[18px] search-light-text">{IC.filter}</span>
       <input
         ref={inputRef}
         type="text"
@@ -239,11 +235,11 @@ export function MapSpeciesSearch({ speciesId, onChoose, focused, collapsed, fit 
         onFocus={onFocus}
         onKeyDown={onKeyDown}
         className={`bg-transparent search-light-input placeholder:!opacity-80 text-[16px] outline-none truncate ${showName ? 'absolute inset-0 h-full w-full' : 'h-full w-full'}`}
-        style={{ paddingLeft: '34px', paddingRight: focused ? '44px' : '6px' }}
+        style={{ paddingLeft: '42px', paddingRight: focused ? '44px' : '6px' }}
       />
       {focused && <CloseSearchButton label={t.obsSearchClose} onClick={close} />}
       {showName && (
-        <span className="pointer-events-none relative flex items-center justify-between gap-[12px] w-full h-[52px] min-w-0 pl-[34px] pr-[6px] search-light-text">
+        <span className="pointer-events-none relative flex items-center justify-between gap-[12px] w-full h-[52px] min-w-0 pl-[42px] pr-[6px] search-light-text">
           {/* Just the name, as plain text: the species' sheet says what is filtered */}
           <span className="truncate text-[16px]">{chosen.name}</span>
           {/* The cross takes the filter off; its touch target reaches 44 px without a visible box */}

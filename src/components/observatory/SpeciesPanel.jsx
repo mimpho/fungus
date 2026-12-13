@@ -12,7 +12,7 @@ import { SpeciesRow } from './SpeciesRow'
 import { ScorePill } from '../ui/ScorePill'
 
 const ALL = 'all'
-const FIELD = 'field-veil px-3 py-2 text-[16px] md:text-sm placeholder:text-cream/55 outline-none'
+const FIELD = 'field-veil px-3 py-2 text-[16px] md:text-sm placeholder:text-cream outline-none'
 
 function Row({ row, selected, onSelect, onOpenCard, lang }) {
   const { t } = useApp()
@@ -116,7 +116,7 @@ export function SpeciesPanel({ state, selected, onSelect, className = '', summar
       {rows.length > 0 && (
         <div className="shrink-0 flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search size={16} aria-hidden="true" className="absolute left-[11px] top-1/2 -translate-y-1/2 text-cream/50 pointer-events-none" />
+            <Search size={16} aria-hidden="true" className="absolute left-[11px] top-1/2 -translate-y-1/2 text-cream pointer-events-none" />
             <input
               ref={searchRef}
               type="search"
@@ -143,7 +143,7 @@ export function SpeciesPanel({ state, selected, onSelect, className = '', summar
             )}
           </div>
           <label htmlFor={`${uid}-edib`} className="sr-only">{t.obsSpEdib}</label>
-          <ObsSelect id={`${uid}-edib`} value={typing ? ALL : group} disabled={typing} onChange={e => setGroup(e.target.value)} className="shrink-0 w-[156px] [&_select]:!h-[44px] [&_select]:!text-[16px] md:[&_select]:!text-sm [[data-theme=light]_&_select]:!bg-[var(--ui-filter-pill-bg)]">
+          <ObsSelect id={`${uid}-edib`} value={typing ? ALL : group} disabled={typing} onChange={e => setGroup(e.target.value)} className="shrink-0 w-[156px] [&_select]:!h-[44px] [&_select]:!text-[16px] md:[&_select]:!text-sm">
             <option value={ALL}>{t.obsSpAll} ({rows.length})</option>
             {groups.map(g => <option key={g} value={g}>{t[g]} ({counts[g]})</option>)}
           </ObsSelect>

@@ -21,7 +21,7 @@ import { EventsList } from './EventsList'
 // Literal colours: the chart is SVG drawn from numbers, the same in both themes.
 const RAIN = 'var(--chart-rain)', AIR = 'var(--chart-air)', SOIL = 'var(--chart-soil)', SOIL_DARK = 'var(--chart-soil-dark)', RANGE_RED = 'var(--chart-range-red)', ACC_BLUE = 'var(--chart-acc-blue)', GOOD = 'var(--chart-good)', WARN = 'var(--chart-warn)', WIND = 'var(--chart-wind)', WIND_LINE = 'var(--chart-wind-line)'
 const CREAM = 'rgb(var(--color-cream-rgb))'
-const MARK = 'var(--color-coffee-light)'
+const MARK = 'var(--drag-point)'
 const NOTICE_MS = 3000 // how long the notice of the limit stays after trying to pass it
 const NOTICE_PX = 240 // its widest usual width, to keep it inside the plot
 const LIMIT_COLOR = { activation: RAIN, moisture: SOIL, temperature: AIR, drying: WIND }
@@ -717,17 +717,18 @@ function DataTable({ days }) {
   const rows = days.map(d => tableRow(d, lang)).reverse()
   const tagText = { frost: t.obsChTagFrost, heat: t.obsChTagHeat, rain: t.obsChTagRain }
   return (
-    <div data-testid="chart-table" className="max-h-[65vh] overflow-auto rounded-xl border border-cream/15" tabIndex={0} aria-label={t.obsChTable}>
+    <div data-testid="chart-table" className="max-h-[65vh] overflow-auto rounded-md border border-cream/15" tabIndex={0} aria-label={t.obsChTable}>
       <table className="w-full text-xs text-cream/80 border-collapse">
-        <thead className="sticky top-0 bg-modal">
-          <tr className="text-left text-cream">
-            {[t.obsChColDay, t.obsChScore, t.obsChColRain, t.obsChColMax, t.obsChColMin, t.obsChColSoil, t.obsChColHum, t.obsChColWind, ''].map((h, i) => <th key={i} scope="col" className="px-2 py-2.5 font-bold whitespace-nowrap bg-bar/30">{h}</th>)}
+        <thead className="sticky top-0 z-20">
+          {/* The day column stays put when the table scrolls sideways (phone): its cells are opaque */}
+          <tr className="text-left text-[var(--table-head-text)]">
+            {[t.obsChColDay, t.obsChScore, t.obsChColRain, t.obsChColMax, t.obsChColMin, t.obsChColSoil, t.obsChColHum, t.obsChColWind, ''].map((h, i) => <th key={i} scope="col" className={`px-2 py-2.5 font-bold whitespace-nowrap bg-[var(--table-head)] ${i === 0 ? 'sticky left-0 z-10' : ''}`}>{h}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map(r => (
-            <tr key={r.date} className="even:bg-cream/[0.06]">
-              <th scope="row" className="px-2 py-2 font-medium whitespace-nowrap text-left">{r.day}</th>
+            <tr key={r.date} className="bg-[var(--modal-surface)] even:bg-[color-mix(in_srgb,var(--color-cream)_6%,var(--modal-surface))]">
+              <th scope="row" className="sticky left-0 bg-inherit px-2 py-2 font-medium whitespace-nowrap text-left">{r.day}</th>
               <td className="px-2 py-2 font-semibold">{r.score != null ? <ScorePill score={r.score} size="sm" /> : '–'}</td>
               <td className="px-2 py-2">{fmt(r.rain, lang)}</td>
               <td className="px-2 py-2">{fmt(r.max, lang)}</td>
@@ -800,7 +801,7 @@ export function WeatherChart({ vm, timeline, speciesName, range, future = [], ta
       {phone ? (
         <div>
           <label htmlFor={`${uid}-tab`} className="sr-only">{t.obsChTabsLabel}</label>
-          <ObsSelect id={`${uid}-tab`} value={tab} onChange={e => setTab(e.target.value)} className="w-full [[data-theme=light]_&_select]:!bg-[var(--ui-filter-pill-bg)]">
+          <ObsSelect id={`${uid}-tab`} value={tab} onChange={e => setTab(e.target.value)} className="w-full">
             {TABS.map(id => <option key={id} value={id}>{t[TAB_KEY[id]]}</option>)}
           </ObsSelect>
         </div>

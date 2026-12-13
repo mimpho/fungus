@@ -85,7 +85,7 @@ export default function Profile() {
         </div>
 
         <section className="glass rounded-2xl p-8 text-center">
-          <img src="/assets/images/placeholder.png" alt="" className="h-20 w-20 object-contain opacity-70 mx-auto mb-4" />
+          <img src="/assets/images/placeholder.png" alt="" className="logo-adaptive h-20 w-20 object-contain opacity-70 mx-auto mb-4" />
           <h3 className="font-display text-2xl text-cream mb-2">{t.bienvenido ?? 'Bienvenido a Fungus'}</h3>
           <p className="text-cream/60 text-sm mb-6 max-w-xs mx-auto">
             {t.authCta ?? 'Crea una cuenta gratuita para seguir zonas y guardar tus especies favoritas.'}
@@ -113,7 +113,8 @@ export default function Profile() {
             <div className="grid grid-cols-3 gap-3">
               {[['system','Sistema'],['dark','Oscuro'],['light','Claro']].map(([mode, label]) => (
                 <button key={mode} onClick={() => setThemeMode(mode)}
-                  className={`py-3 rounded-lg text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
+                  aria-pressed={themeMode === mode}
+                  className={`text-sm font-medium transition-all ${themeMode === mode ? 'min-h-[44px] rounded-lg bg-bar text-white shadow-sm' : 'btn-secondary'}`}>
                   {label}
                 </button>
               ))}
@@ -124,7 +125,8 @@ export default function Profile() {
             <div className="grid grid-cols-3 gap-3">
               {[['es', 'Castellano'], ['ca', 'Català'], ['en', 'English']].map(([code, label]) => (
                 <button key={code} onClick={() => setLang(code)}
-                  className={`py-3 rounded-lg text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
+                  aria-pressed={lang === code}
+                  className={`text-sm font-medium transition-all ${lang === code ? 'min-h-[44px] rounded-lg bg-bar text-white shadow-sm' : 'btn-secondary'}`}>
                   {label}
                 </button>
               ))}
@@ -159,12 +161,12 @@ export default function Profile() {
 
       {/* User info */}
       <section className="glass rounded-2xl p-5 flex items-center gap-4">
-        <div className={`w-12 h-12 rounded-full bg-bar/20 flex items-center justify-center flex-shrink-0 ${initials ? 'font-display font-semibold text-coffee-light text-lg' : 'text-xl'}`}>
+        <div className={`w-12 h-12 rounded-full bg-bar/20 flex items-center justify-center flex-shrink-0 ${initials ? 'font-display font-bold text-coffee-light text-lg' : 'text-xl'}`}>
           {initials ?? '🍄'}
         </div>
         <div className="min-w-0 flex-1">
           {(user.first_name || user.last_name) && (
-            <p className="font-display text-lg font-semibold text-cream truncate leading-tight">
+            <p className="font-display text-lg font-bold text-cream truncate leading-tight">
               {[user.first_name, user.last_name].filter(Boolean).join(' ')}
             </p>
           )}
@@ -178,7 +180,8 @@ export default function Profile() {
         </div>
         <button
           onClick={() => setShowEditModal(true)}
-          className="flex-shrink-0 flex items-center gap-1.5 text-cream/40 hover:text-cream transition-colors px-3 py-2 rounded-lg hover:[background-color:var(--ui-surface-hover)]"
+          className="flex-shrink-0 flex items-center justify-center gap-1.5 min-w-[44px] px-3 btn-secondary"
+          aria-label={t.editarPerfil ?? 'Editar perfil'}
         >
           {IC.pencil}
           <span className="hidden md:inline text-sm">{t.editarPerfil ?? 'Editar perfil'}</span>
@@ -224,6 +227,9 @@ export default function Profile() {
         </section>
       )}
 
+      {/* One card: the tabs head it and each tab's blocks sit inside, split by a hairline */}
+      <div className="glass rounded-2xl overflow-hidden">
+      <div className="px-4 sm:px-5 pt-4 border-b border-cream/10">
       <Tabs
         options={[
           { id: 'settings', label: t.perfilTabConfig ?? 'Configuración' },
@@ -232,14 +238,15 @@ export default function Profile() {
         ]}
         selected={tab}
         onChange={setTab}
-        size="md"
-        fullWidth
+        variant="underline"
       />
+      </div>
+      <div className="divide-y divide-cream/10">
 
       {tab === 'following' && (
         <>
           {/* Zonas seguidas */}
-          <section className="glass rounded-2xl p-5">
+          <section className="p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-medium text-cream flex items-center gap-2">
                 {IC.pin}
@@ -261,7 +268,7 @@ export default function Profile() {
                     className="w-full flex items-center gap-3 p-3 rounded-xl surface-hover text-left">
                     <span className="text-muted flex-shrink-0">{IC.pin}</span>
                     <div className="min-w-0">
-                      <p className="font-display text-base font-semibold text-cream truncate">{z.name}</p>
+                      <p className="font-display text-base font-bold text-cream truncate">{z.name}</p>
                       <p className="text-cream/50 text-xs">{z.region || z.province}</p>
                     </div>
                     <span className="ml-auto text-cream/30 flex-shrink-0">{IC.chevron()}</span>
@@ -280,7 +287,7 @@ export default function Profile() {
           <ProfileCorners saved={corners} />
 
           {/* Especies favoritas */}
-          <section className="glass rounded-2xl p-5">
+          <section className="p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-medium text-cream flex items-center gap-2">
                 {IC.mushroom}
@@ -306,7 +313,7 @@ export default function Profile() {
                           className="w-full h-full object-cover"
                           onError={e => { e.target.style.display = 'none' }} />
                       </div>
-                      <p className="font-display text-sm font-semibold text-cream px-2 py-1.5 truncate leading-tight">
+                      <p className="font-display text-sm font-bold text-cream px-2 py-1.5 truncate leading-tight">
                         {sp.commonNames?.[0] || sp.scientificName}
                       </p>
                     </button>
@@ -326,12 +333,12 @@ export default function Profile() {
       {tab === 'notifications' && (
         <>
           {/* Notificaciones */}
-          <section className="glass rounded-2xl overflow-hidden">
+          <section>
             <div className="p-5 flex items-center gap-2">
               {IC.bell}
               <h3 className="font-medium text-cream">{t.notifications}</h3>
               {notifications.length > 0 && (
-                <span className="ml-auto text-xs px-2 py-0.5 bg-emerald-500 text-white rounded-full">
+                <span className="ml-auto text-xs px-2 py-0.5 bg-[var(--tab-dot)] text-[var(--stone-900)] font-semibold rounded-full">
                   {notifications.length}
                 </span>
               )}
@@ -356,13 +363,14 @@ export default function Profile() {
       {tab === 'settings' && (
         <>
           {/* Apariencia + Idioma */}
-          <section className="glass rounded-2xl p-5 space-y-6">
+          <section className="p-5 space-y-6">
             <div>
               <h3 className="font-medium text-cream mb-4">Apariencia</h3>
               <div className="grid grid-cols-3 gap-3">
                 {[['system','Sistema'],['dark','Oscuro'],['light','Claro']].map(([mode, label]) => (
                   <button key={mode} onClick={() => setThemeMode(mode)}
-                    className={`py-3 rounded-lg text-sm font-medium transition-all ${themeMode === mode ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
+                    aria-pressed={themeMode === mode}
+                    className={`text-sm font-medium transition-all ${themeMode === mode ? 'min-h-[44px] rounded-lg bg-bar text-white shadow-sm' : 'btn-secondary'}`}>
                     {label}
                   </button>
                 ))}
@@ -373,59 +381,64 @@ export default function Profile() {
               <div className="grid grid-cols-3 gap-3">
                 {[['es', 'Castellano'], ['ca', 'Català'], ['en', 'English']].map(([code, label]) => (
                   <button key={code} onClick={() => setLang(code)}
-                    className={`py-3 rounded-lg text-sm font-medium transition-all ${lang === code ? 'bg-bar/80 text-white shadow-sm' : 'filter-pill-inactive'}`}>
+                    aria-pressed={lang === code}
+                    className={`text-sm font-medium transition-all ${lang === code ? 'min-h-[44px] rounded-lg bg-bar text-white shadow-sm' : 'btn-secondary'}`}>
                     {label}
                   </button>
                 ))}
               </div>
             </div>
           </section>
-
-          {/* Sesión */}
-          <section className="pt-2 pb-4">
-            {!confirmDelete ? (
-              <div className="flex items-center gap-3 text-sm text-cream/40">
-                <button
-                  onClick={handleLogout}
-                  disabled={signingOut || deleting}
-                  className="hover:text-cream/70 transition-colors disabled:opacity-40 text-center"
-                  style={{ minWidth: '5.5rem' }}
-                >
-                  {signingOut ? '...' : (t.cerrarSesion ?? 'Cerrar sesión')}
-                </button>
-                <span className="select-none">|</span>
-                <button
-                  onClick={() => setConfirmDelete(true)}
-                  disabled={signingOut || deleting}
-                  className="hover:text-red-400 transition-colors disabled:opacity-40"
-                >
-                  {t.eliminarCuenta ?? 'Eliminar cuenta'}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-sm text-red-400">{t.confirmarEliminar ?? '¿Seguro? Esta acción es irreversible.'}</p>
-                <div className="flex items-center gap-3 text-sm">
-                  <button
-                    onClick={handleDeleteAccount}
-                    disabled={deleting}
-                    className="text-red-400 hover:text-red-300 transition-colors disabled:opacity-40"
-                  >
-                    {deleting ? '...' : (t.siEliminar ?? 'Sí, eliminar')}
-                  </button>
-                  <span className="text-cream/40 select-none">|</span>
-                  <button
-                    onClick={() => setConfirmDelete(false)}
-                    disabled={deleting}
-                    className="text-cream/40 hover:text-cream/70 transition-colors disabled:opacity-40"
-                  >
-                    {t.cancelar ?? 'Cancelar'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
         </>
+      )}
+      </div>
+      </div>
+
+      {/* Sesión: outside the card, it is not a setting */}
+      {tab === 'settings' && (
+        <section className="pt-2 pb-4">
+          {!confirmDelete ? (
+            <div className="flex items-center gap-3 text-sm text-cream/40">
+              <button
+                onClick={handleLogout}
+                disabled={signingOut || deleting}
+                className="hover:text-cream/70 transition-colors disabled:opacity-40 text-center"
+                style={{ minWidth: '5.5rem' }}
+              >
+                {signingOut ? '...' : (t.cerrarSesion ?? 'Cerrar sesión')}
+              </button>
+              <span className="select-none">|</span>
+              <button
+                onClick={() => setConfirmDelete(true)}
+                disabled={signingOut || deleting}
+                className="hover:text-red-400 transition-colors disabled:opacity-40"
+              >
+                {t.eliminarCuenta ?? 'Eliminar cuenta'}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-red-400">{t.confirmarEliminar ?? '¿Seguro? Esta acción es irreversible.'}</p>
+              <div className="flex items-center gap-3 text-sm">
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={deleting}
+                  className="text-red-400 hover:text-red-300 transition-colors disabled:opacity-40"
+                >
+                  {deleting ? '...' : (t.siEliminar ?? 'Sí, eliminar')}
+                </button>
+                <span className="text-cream/40 select-none">|</span>
+                <button
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                  className="text-cream/40 hover:text-cream/70 transition-colors disabled:opacity-40"
+                >
+                  {t.cancelar ?? 'Cancelar'}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
       )}
     </div>
   )

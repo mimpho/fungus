@@ -102,7 +102,7 @@ export function ZoneModal({ zone, onClose }) {
         <div className={`glass-olive sticky top-0 z-20 flex items-center gap-3 px-4 overflow-hidden transition-all duration-200 sm:rounded-t-2xl ${scrolled ? 'max-h-20 py-3 opacity-100' : 'max-h-0 py-0 opacity-0 pointer-events-none'}`}
           style={{ borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
           <div className="flex-1 min-w-0">
-            <p className="font-display text-xl font-semibold text-cream truncate">{zone.name}</p>
+            <p className="font-display text-xl font-bold text-cream truncate">{zone.name}</p>
             <p className="text-muted/80 text-xs truncate">{zone.province} · {zone.forestType}</p>
           </div>
           <div className="flex gap-1.5 shrink-0">
@@ -236,7 +236,7 @@ export function ZoneModal({ zone, onClose }) {
                           onError={ev => { ev.target.parentNode.style.background = 'rgba(var(--earth-rgb),0.15)'; ev.target.style.display = 'none' }} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-display text-lg text-cream truncate group-hover:text-coffee-light transition-colors">{e.scientificName}</div>
+                        <div className="font-display font-bold text-lg text-cream truncate group-hover:text-coffee-light transition-colors">{e.scientificName}</div>
                         <EdibilityTag edibility={e.edibility} variant="glass" />
                       </div>
                       <div className="text-right flex-shrink-0">
@@ -284,7 +284,7 @@ export function ZoneModal({ zone, onClose }) {
                   <div key={e.id} onClick={() => setSelectedSpecies(e)}
                     className="surface-hover rounded-xl p-4 transition-all cursor-pointer group">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="font-display text-lg text-cream group-hover:text-coffee-light transition-colors">{e.scientificName}</span>
+                      <span className="font-display font-bold text-lg text-cream group-hover:text-coffee-light transition-colors">{e.scientificName}</span>
                       <EdibilityTag edibility={e.edibility} variant="glass" className="ml-auto" />
                       <svg className="w-3 h-3 text-cream/50 group-hover:text-muted transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                     </div>

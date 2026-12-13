@@ -9,7 +9,7 @@ import { CornerBrief } from './CornerBrief'
 import { ObservatoryNotice } from './ObservatoryNotice'
 import { useCornerUrl } from './cornerUrl'
 
-const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
+export const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]'
 
 /**
  * The observed point's corner, a card of the zone: on top of everything in one column, on top of the right column

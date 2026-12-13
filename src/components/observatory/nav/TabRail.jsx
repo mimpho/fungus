@@ -8,8 +8,12 @@ export const TAB_META = {
 }
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-cream/50'
+// A tab with its name, here and on the phone bar's Vista
+export const TAB_ITEM = 'flex flex-col items-center justify-center gap-1 rounded-[20px] text-xs transition-colors'
+export const TAB_OPEN = 'bg-[var(--nav-active)] text-white font-semibold'
+export const TAB_CLOSED = 'text-cream/80 font-medium hover:text-cream'
 
-/** One tab: icon in a pill (filled while its panel is open), its name below, a dot while its layer is on. */
+/** One tab: its icon with the name right below, the whole tab filled while its panel is open, a dot while its layer is on. */
 export function TabButton({ id, open, on, onClick, panelId, className = '' }) {
   const { t } = useApp()
   const { icon: Icon, label } = TAB_META[id]
@@ -20,11 +24,11 @@ export function TabButton({ id, open, on, onClick, panelId, className = '' }) {
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
       aria-label={on ? `${t[label]} · ${t.obsTabOn}` : t[label]}
-      className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl text-xs transition-colors ${open ? 'text-cream font-semibold' : 'text-cream/80 font-medium hover:text-cream'} ${FOCUS} ${className}`}
+      className={`${TAB_ITEM} ${open ? TAB_OPEN : TAB_CLOSED} ${FOCUS} ${className}`}
     >
-      <span className={`relative w-[48px] h-[30px] rounded-full flex items-center justify-center ${open ? 'bg-[var(--nav-active)] text-white' : ''}`}>
+      <span className="relative flex">
         <Icon size={18} aria-hidden="true" />
-        {on && <span aria-hidden="true" data-testid={`tab-dot-${id}`} className="absolute top-0.5 right-1.5 w-[9px] h-[9px] rounded-full bg-coffee-light ring-2 ring-[var(--map-surface)]" />}
+        {on && <span aria-hidden="true" data-testid={`tab-dot-${id}`} className={`absolute -top-1 -right-2.5 w-[9px] h-[9px] rounded-full bg-[var(--tab-dot)] ring-2 ${open ? 'ring-[var(--nav-active)]' : 'ring-[var(--map-surface)]'}`} />}
       </span>
       {t[label]}
     </button>
@@ -39,7 +43,7 @@ function LowButton({ icon: Icon, label, open, dot = false, testId, ...props }) {
   return (
     <button type="button" aria-label={label} title={label} className={`${LOW_ITEM} ${open ? 'bg-[var(--nav-active)] text-white' : 'text-cream/80 hover:text-cream'} ${FOCUS}`} {...props}>
       <Icon size={18} aria-hidden="true" />
-      {dot && <span aria-hidden="true" data-testid={testId} className="absolute top-1.5 right-1.5 w-[9px] h-[9px] rounded-full bg-coffee-light ring-2 ring-[var(--map-surface)]" />}
+      {dot && <span aria-hidden="true" data-testid={testId} className={`absolute top-1.5 right-1.5 w-[9px] h-[9px] rounded-full bg-[var(--tab-dot)] ring-2 ${open ? 'ring-[var(--nav-active)]' : 'ring-[var(--map-surface)]'}`} />}
     </button>
   )
 }

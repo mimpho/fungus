@@ -16,10 +16,12 @@ const SAFETY = 4 // px left over, so a rounding never pushes the pill
 const EXTRACT_MAX = 200
 const LABELS_SHOWN = 2
 
-/** The call to action of a brief: one pill-shaped button, text and arrow on a single background (a visual only: the brief's own button is the control). */
-function OpenPill({ label }) {
+/** The call to action of a brief: one pill-shaped button, text and arrow on a single background (a visual only: the brief's own button is the control).
+ * White glass, as over a photo; `onSurface` (no photo behind it): in the light theme the text and arrow take the theme's ink; `onMap` (the point's card), the pill also takes that
+ * card's own colour. */
+function OpenPill({ label, onSurface = false, onMap = false }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/20 py-2 pl-4 pr-3 text-sm font-medium text-white backdrop-blur-md [text-shadow:none]">
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/20 py-2 pl-4 pr-3 text-sm font-medium text-white backdrop-blur-md [text-shadow:none] ${onSurface ? '[[data-theme=light]_&]:text-cream' : ''} ${onSurface && onMap ? '[[data-theme=light]_&]:bg-[var(--surface-ground)]' : ''}`}>
       {label}
       <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
     </span>
@@ -82,7 +84,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
     // The map's panel, where height is scarce: no tags, no description and no thumbnails. The title and the place sit at the top of the
     // header photo (or fill the row, with no photo) and the call to action («Ver rincón») is one pill-shaped glass button, white text and arrow on a
     // single background, at the bottom right (at the right of the row, with no photo).
-    const open = <OpenPill label={openLabel ?? t.obsCornerOpenShort} />
+    const open = <OpenPill label={openLabel ?? t.obsCornerOpenShort} onSurface={!band} onMap />
     return (
       <div data-testid="corner-brief" className="group relative min-w-0 overflow-hidden rounded-2xl">
         <button
@@ -143,7 +145,7 @@ export function CornerBrief({ corner, toponym = null, onOpen, buttonRef = undefi
                 ))}
               </ul>
             )}
-            <span ref={pillRef} className="ml-auto shrink-0"><OpenPill label={openLabel ?? t.obsCornerOpen} /></span>
+            <span ref={pillRef} className="ml-auto shrink-0"><OpenPill label={openLabel ?? t.obsCornerOpen} onSurface /></span>
           </div>
         </div>
       </div>

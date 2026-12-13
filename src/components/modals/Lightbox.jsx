@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { IC, resolveUrl } from '../../lib/helpers'
 import { useDialogAboveObsModal } from '../observatory/ObsModal'
+import { lockFullScreen } from '../../lib/scrollLock'
 
 export function Lightbox({ photos, initialIndex = 0, onClose }) {
   useDialogAboveObsModal() // while it is open, Esc is its own: a dialog of the Observatory under it stays
@@ -12,6 +13,8 @@ export function Lightbox({ photos, initialIndex = 0, onClose }) {
 
   const prev = useCallback(() => setIdx(i => (i - 1 + photos.length) % photos.length), [photos.length])
   const next = useCallback(() => setIdx(i => (i + 1) % photos.length), [photos.length])
+
+  useEffect(() => lockFullScreen(), [])
 
   useEffect(() => {
     const handleKey = e => {
@@ -41,7 +44,7 @@ export function Lightbox({ photos, initialIndex = 0, onClose }) {
   const imgUrl = resolveUrl(photo.largeUrl || photo.url)
 
   return createPortal(
-    <div className="fixed inset-0 z-[10001] flex flex-col"
+    <div className="on-black fixed inset-0 z-[10001] flex flex-col"
       style={{ background: 'rgba(0,0,0,0.96)' }}
       onClick={onClose} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
 

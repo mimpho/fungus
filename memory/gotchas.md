@@ -10,6 +10,12 @@ Pitfalls and errors we've already encountered. Consult before modifying these ar
 
 ---
 
+## CSS: `scrollbar-gutter: stable` keeps the gutter under a full-screen viewer (2026-12-13)
+
+`html` reserves the scrollbar's width even with `overflow: hidden`, so a `fixed inset-0` photo viewer does not reach the right edge. Use `lockFullScreen()` (`src/lib/scrollLock.js`), which releases the gutter and restores the scroll position.
+
+---
+
 ## CSS: the `--*-rgb` tokens are comma-separated, so `rgb(var(--x-rgb) / 0.14)` is invalid (2026-12-10)
 
 `tokens.css` holds channels as `217, 119, 6`. `rgb(var(--warning-rgb) / 0.14)` expands to `rgb(217, 119, 6 / 0.14)`, which mixes commas and the slash: the browser drops the whole declaration and the element shows no background or border, with no error. Write `rgba(var(--warning-rgb), 0.14)` (found in the typed notes, `Markdown.jsx`).

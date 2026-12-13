@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The installed app shows the status bar, `feat/android-twa` (2026-12-12, T2)
+
+- **Changed:** the glass surfaces (header, sticky bars, menus) take the page's colour at an alpha, in light too (they were white).
+- **Changed:** light theme: the dialogs and detail sheets are a very pale stone (`--stone-50`), as is the header's account dropdown (the phone's full-screen menus keep the page's colour), and the selected menu item is filled olive with white text, as the map's open tab.
+- **Changed:** light theme: cards, the search field and the filters' panel are opaque `--stone-50` (they were translucent white, hard to read over photos).
+- **Changed:** every heading (`h1`–`h6`) is bold, 700; DM Sans 700 is now loaded.
+- **Changed:** dark theme: «Guardar rincón» is the light earth (`--ground-200`) with dark text, instead of `--surface-featured`.
+- **Changed:** light theme: the zone's filters and the species' sheet are `--olive-150` (`#cdcdb6`), a new half step, instead of the green at 38 % over the cream.
+- **Changed:** the olive ramp's light steps (50–400) lean warmer, more the lighter they are; 500 and darker are unchanged.
+- **Changed:** light theme, the zone's chart: the timeline's window and handles are olive (arrows `--olive-100`), what is dragged is orange (`--drag-point`), and «Ver datos en tabla» is a secondary button. «Back to today» under the chart is taller.
+- **Changed:** light theme: the secondary button and the fields are a 10 % black veil (was 7 %), and the selects lose their own olive tint, to match the search field.
+- **Fixed:** map sheets on the phone: the space under the last button is 18 px, as at the sides (it was 37–40 under the point's and 12 under the species'); the folded point card on desktop no longer shows the top of the score.
+- **Changed:** catalogue and zones filter panels: «Mostrar» and «Ordenar por» are pills (no radio dot), unchosen ones and the family select look like secondary buttons, and the «Ver N …» button is normal-sized; in zones every chosen pill is now olive.
+- **Changed:** profile and tabs: the notification count is the map's orange dot colour; the chosen appearance and language buttons are the same olive as the tabs and the rest are secondary buttons; «Editar perfil» is a secondary button.
+- **Fixed:** light theme: the calendar icon of date fields was white on the light field.
+- **Fixed:** light theme: the «Mis rincones» and «Zonas de interés» lists have a cream (`--ground-75`) surface, so the cards and the search field stand out.
+- **Changed:** «Datos diarios» table: stone header with white text in the light theme, 6 px corners, and the day column stays in view when scrolling sideways.
+- **Changed:** profile: classic underlined tabs (as in the sign-in dialog) head one card with their content; the blocks of «Siguiendo» are sections of it, split by a hairline.
+- **Changed:** catalogue and zones: the active filter chips are olive with white text and a larger ×, and the count next to «Filtrar» is a round orange dot.
+- **Changed:** light theme, species sheet: the other names are dark grey on the secondary veil, and the photo is no longer washed out; a dark gradient at its foot keeps the name readable.
+- **Fixed:** species sheet: the filled heart over the photo has the same dark backing as the empty one, instead of a faint red one.
+- **Changed:** light theme: the dimmed text in every dialog is darker.
+- **Fixed:** catalogue and zones: the filter dropdown of the sticky bar is opaque.
+- **Fixed:** dark theme: bottom sheets and dialogs blended into their backdrop; the filter sheet (it had the page's colour) now has the dialogs' surface, and dialogs cast a stronger shadow.
+- **Fixed:** light theme, full-screen photos: the arrows were white discs and the close button and counter were invisible on the black screen.
+- **Fixed:** full-screen photos take the whole width: the page's scrollbar column no longer shows beside them, and the page stays where it was on closing.
+- **Fixed:** light theme: «Ver rincón» on a corner with no photo had white text on a pale pill; it is now dark ink on the same pale pill.
+- **Changed:** map search bar: more room around the two icons, and «Filtrar por seta» has the filter icon used elsewhere (was a mushroom).
+- **Changed:** light theme: the «Ver listado» counts in the Zonas panel are the orange of the other dots.
+- **Changed:** the user's initials (header and profile) are bold.
+- **Changed:** every title in the serif is bold, also those that are not headings (scientific names in dialogs and lists, profile and dashboard cards, the big call-to-action).
+- **Changed:** design system page brought up to date: real saved-corner cards, current filter chips, underline tabs, bold titles, new tokens. The unused `.filter-pill-inactive` class is gone.
+- **Fixed:** light theme, sign-in dialog: the logo was invisible and Google's own button text showed through ours.
+- **Changed:** the map's tab bar: the open tab is filled whole (icon and name, which sit closer), and in the light theme the «layer on» dot is orange (`--tab-dot`, `#da9037`).
+- **Changed:** one flat colour per theme (`#ebe6dd` light, `#2b2a26` dark) for the page, the map's bars and the status bar; the page's gradient is gone and the manifest's colours go from the old green to `#2b2a26` (T3).
+- **Changed:** the installed app opens in `standalone` instead of `fullscreen`, so the phone's clock and battery stay visible; the header stays hidden. The map's fullscreen switch («Vista») is available there again. An app already installed changes when Chrome updates it.
+- **Docs:** the Android TWA's open questions answered (package `fungus.cat`, 14 testers, account deletion from the Profile only, listing in es/ca/en, v8.0.0 when the Android app goes into `main`); T1 (test app) skipped, its checks move to T4.
+
 ### Own domain `fungus.cat`, `chore/own-domain` (2026-12-12)
 
 - **Changed:** `fungus.cat` is the main address of the web, the sender of the emails (`no-reply@fungus.cat`) and the base of their links; `fungus-ashen.vercel.app` still answers. The README, `system/project.spec.md`, the deploy and environment docs, `backend/.env.example` (full `CORS_ORIGINS`, with `localhost`), the perf harness and the admin placeholder image point to it.

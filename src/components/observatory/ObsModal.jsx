@@ -83,7 +83,9 @@ const openStack = []
  * `hero`: a picture that bleeds to the window's top and side edges, in place of the title's line; the × and the
  * actions float over it as chips (the title stays for screen readers), as in a species' sheet.
  */
-export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, contentKey = null, actions = [], hero = null, children }) {
+export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = true, sheetBackdrop = true, titleNowrap = false, contentKey = null, actions = [], hero = null, list = false, children }) {
+  // A dialog that is a grid of cards needs a surface the cards stand out from (light theme)
+  const surface = list ? { ...MODAL.surface, background: 'var(--modal-surface-list)' } : MODAL.surface
   const { t } = useApp()
   const titleId = useId()
   const token = useRef({})
@@ -156,7 +158,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
           data-obs-dialog=""
           className="relative w-full rounded-t-2xl overflow-y-auto obs-modal-scroll pointer-events-auto outline-none"
           style={{
-            ...MODAL.surface,
+            ...surface,
             // black shadows stay literal across the Observatory: black at an alpha is the same in both themes
             boxShadow: sheetBackdrop ? undefined : '0 -8px 32px rgba(0,0,0,0.35)',
             maxHeight: 'calc(100dvh - 50px)',
@@ -215,7 +217,7 @@ export function ObsModal({ title, onClose, wide = false, size = 'md', sheet = tr
         tabIndex={-1}
         data-obs-dialog=""
         className={`outline-none relative rounded-2xl w-full ${wide ? 'max-w-7xl' : size === 'xl' ? 'max-w-4xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-md'} ${hero ? '' : 'p-6'} anim-scale max-h-[90vh] overflow-y-auto obs-modal-scroll`}
-        style={MODAL.surface}
+        style={surface}
       >
         {hero && (
           <div className="relative">

@@ -26,9 +26,8 @@ export function SearchFilterBar({ value, onChange, onClear, placeholder, onFilte
   const btnTxtCls   = light
     ? 'search-light-text hover:opacity-100'
     : 'text-cream/85 hover:text-coffee-light'
-  const badgeCls    = light
-    ? 'px-1.5 py-0.5 bg-forest text-white rounded-full text-[10px] font-bold leading-none'
-    : 'px-1.5 py-0.5 bg-bar text-white rounded-full text-[10px] font-bold leading-none'
+  // A round count in the colour of the other notification dots
+  const badgeCls    = 'min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-[var(--tab-dot)] text-[var(--stone-900)] rounded-full text-[11px] font-bold leading-none'
 
   return (
     <div className={`flex ${className}`} style={{ gap: '4px' }}>

@@ -369,9 +369,29 @@ Currently `VITE_GEMINI_API_KEY` is exposed in the frontend bundle. Acceptable wh
 
 ---
 
+## 🟡 Light theme: coloured text on the map's panels under 4.5:1 (2026-12-12)
+
+Since the map's surface went from a near-white cream to `#ebe6dd`: the gold (`--color-coffee-light`) about 4.4:1, the score names high 4.4, ok 4.0, mid 4.1 (`--ui-score-*-text`), danger 3.9. Body and muted text pass. Fix: darken those light tokens a little. Proposed to Marcos, not decided.
+
+---
+
+## 🟡 Visual round of 2026-12-13 — screens to look at in production
+
+Built and tested by Marcos in the dev server as he went. Claude could not see the screens behind the login: if something looks off, the last ones to change were «Ver rincón», the map's search icons, the «Ver listado» counts and the bold serif titles. The design system's contrast table was not reviewed.
+
+---
+
+## 🟡 Observatory on the phone — one detail left (Marcos, 2026-12-12, testing the installed app)
+
+Not caused by `feat/android-twa`; to be done apart (not confirmed on production, though Marcos thinks they happen there too).
+
+1. **The label of a point of interest stays on the map** after tapping it, and ends up cut behind the search bar. It should close when it loses the focus (a tap anywhere else).
+
+---
+
 ## 🔍 Under study — Fungus on Google Play as a TWA (PRD written 2026-12-09)
 
-PRD: [`android-twa-prd.md`](android-twa-prd.md); technical plan: [`android-twa-plan.md`](android-twa-plan.md) (2026-12-10, tasks T0–T10 in four stages). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). **Next:** T8, `chore/archive-mobile` (Claude; Marcos's tag before its merge), and T0, the domain (Marcos). `feat/android-twa` does not open before the questions left are answered (plan, «Questions left»: package name, colours, account, testers, privacy policy, listing languages, version). Target: on Play production before the autumn season of 2027. **Play developer account (2026-12-12):** created, personal, «Fungus App»; public contact `hola@fungus.cat` (Cloudflare forwarding to Marcos's Gmail, tested; Q5 and Q7 in the PRD). **State on 2026-12-12 (end of the day):** trader status declared («not a trader»: Fungus is free and ad-free; **review it when a paid app is published**, e.g. the image upscaler) and the Android device verified; identity documents uploaded, **Google is verifying them** (it can take days; it emails the account owner when done). **Marcos, left:** when that email arrives, verify the contact phone (Console → account details → «Verificar», by SMS or call; it is greyed out until the identity is approved). «Crear aplicación» stays disabled until then, so T9 and T10 cannot start; nothing else of the epic depends on it until T4/T5. Keep the 14-day closed test (Q6) for stage 4. Still to do by Marcos in another conversation: steps 7 and 8 of `docs/domain-setup.md`, whose optional email section still says `contacto@` instead of `hola@fungus.cat`. iOS stays a PWA from Safari (PRD, «iOS»).
+PRD: [`android-twa-prd.md`](android-twa-prd.md); technical plan: [`android-twa-plan.md`](android-twa-plan.md) (2026-12-10, tasks T0–T10 in four stages). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). **Now (2026-12-13):** T2 and T3 are in `main`, with the round of visual changes that followed (light theme above all); the epic goes on on `feat/android-twa-app` (package `fungus.cat`, 14 testers, deletion from the Profile only, listing in es/ca/en, v8.0.0 when stage 3 goes into `main`; T1 skipped). T0 is done, T2 is built (`display: standalone`, checked on Marcos's phone) and T3 too (flat page and bars, `#ebe6dd` light, `#2b2a26` dark); next T6 and T7. T8 (`chore/archive-mobile`, its own session; Marcos's tag before its merge) is still to do. Target: on Play production before the autumn season of 2027. **Play developer account (2026-12-12):** created, personal, «Fungus App»; public contact `hola@fungus.cat` (Cloudflare forwarding to Marcos's Gmail, tested; Q5 and Q7 in the PRD). **State on 2026-12-12 (end of the day):** trader status declared («not a trader»: Fungus is free and ad-free; **review it when a paid app is published**, e.g. the image upscaler) and the Android device verified; identity documents uploaded, **Google is verifying them** (it can take days; it emails the account owner when done). **Marcos, left:** when that email arrives, verify the contact phone (Console → account details → «Verificar», by SMS or call; it is greyed out until the identity is approved). «Crear aplicación» stays disabled until then, so T9 and T10 cannot start; nothing else of the epic depends on it until T4/T5. Keep the 14-day closed test (Q6) for stage 4. Still to do by Marcos in another conversation: steps 7 and 8 of `docs/domain-setup.md`, whose optional email section still says `contacto@` instead of `hola@fungus.cat`. iOS stays a PWA from Safari (PRD, «iOS»).
 
 ## ⏸ Pausado — v8.0 Android app (`epic/v8-android`)
 

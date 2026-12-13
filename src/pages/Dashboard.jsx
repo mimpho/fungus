@@ -134,7 +134,7 @@ export default function Dashboard() {
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="text-xs text-accent-positive uppercase tracking-wider mb-1">🌟 {t.mejorZonaHoy}</div>
-              <div className="font-display text-lg font-semibold text-cream truncate">{topZones[0]?.name}</div>
+              <div className="font-display text-lg font-bold text-cream truncate">{topZones[0]?.name}</div>
               <div className="text-muted text-xs mt-0.5">{topZones[0]?.province} · {topZones[0]?.elevation}m</div>
             </div>
             {conditionsMap[topZones[0]?.id]?.overallScore != null && <ScorePill score={conditionsMap[topZones[0].id].overallScore} size="lg" />}
@@ -171,7 +171,7 @@ export default function Dashboard() {
                 className="flex items-center gap-2 surface-hover rounded-lg p-2 cursor-pointer transition-colors"
                 onClick={() => setSelectedSpecies(e)}>
                 <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${getEdibilityColor(e.edibility).dot}`} />
-                <div className="font-display text-sm text-cream truncate">{e.scientificName}</div>
+                <div className="font-display font-bold text-sm text-cream truncate">{e.scientificName}</div>
               </div>
             ))}
             {inSeasonSpecies.length > 3 && (

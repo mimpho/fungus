@@ -150,27 +150,27 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
         })}
         <span
           aria-hidden="true"
-          className="absolute top-0 bottom-[18px] border-y-2 border-cream/80 bg-cream/[0.06] pointer-events-none"
+          className="absolute top-0 bottom-[18px] border-y-2 border-[var(--timeline-frame)] bg-cream/[0.06] pointer-events-none"
           style={{ left: `${left}%`, width: `${right - left}%` }}
         />
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0L0 5l7 5z" fill="currentColor" /></svg></span>
-        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-cream/80 text-[color-mix(in_srgb,var(--color-bg-deep)_70%,var(--color-cream))] flex items-center justify-center pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 0l7 5-7 5z" fill="currentColor" /></svg></span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-l-lg bg-[var(--timeline-frame)] text-[var(--timeline-grip)] flex items-center justify-center pointer-events-none" style={{ left: `calc(${left}% - 14px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0L0 5l7 5z" fill="currentColor" /></svg></span>
+        <span aria-hidden="true" className="absolute top-0 bottom-[18px] w-[18px] rounded-r-lg bg-[var(--timeline-frame)] text-[var(--timeline-grip)] flex items-center justify-center pointer-events-none" style={{ left: `calc(${right}% - 4px)` }}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 0l7 5-7 5z" fill="currentColor" /></svg></span>
         {marker !== null && (
           <span
             aria-hidden="true"
             data-testid="timeline-marker"
-            className="absolute top-0 bottom-[14px] w-[2.5px] -translate-x-1/2 bg-coffee-light pointer-events-none"
+            className="absolute top-0 bottom-[14px] w-[2.5px] -translate-x-1/2 bg-[var(--drag-point)] pointer-events-none"
             // Inside the strip with its dot (9px): a day past the strip's end stays at its right edge
             style={{ left: `clamp(4.5px, ${(((marker + 0.5) / length) * 100).toFixed(3)}%, calc(100% - 4.5px))` }}
           >
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[9px] h-[9px] rounded-full bg-coffee-light border-[1.5px] border-cream" />
+            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[9px] h-[9px] rounded-full bg-[var(--drag-point)] border-[1.5px] border-cream" />
           </span>
         )}
       </div>
 
       {/* The window's dates, under the strip, with «back to today» at the right: it comes and goes inside the
           row's own fixed height */}
-      <div className="flex items-center justify-between gap-x-3 min-h-[1.625rem] text-xs">
+      <div className="flex items-center justify-between gap-x-3 min-h-[2rem] text-xs">
         {/* On a phone the dates and the days take a line each */}
         <span data-testid="timeline-label" className="text-cream font-semibold">
           <span className="block sm:inline">{dates}</span>
@@ -181,7 +181,7 @@ export function Timeline({ series, win, bounds, tab, onDraft, onCommit, onToday,
           <button
             type="button"
             onClick={onToday}
-            className="shrink-0 px-2.5 py-0.5 rounded-lg bg-[var(--nav-active)] text-white text-xs font-medium hover:brightness-110 transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
+            className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[var(--nav-active)] text-white text-xs font-medium hover:brightness-110 transition-all outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             {t.obsTlToday}
           </button>

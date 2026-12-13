@@ -66,7 +66,7 @@ export function EventsList({ vm, asked = null }) {
             className="w-full flex items-center justify-between gap-3 min-h-[44px] -my-1 text-left rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cream/50"
           >
             <span className="min-w-0">
-              <span className="block font-display text-xl leading-tight text-cream">{t.obsChEvents}</span>
+              <span className="block font-display text-xl font-bold leading-tight text-cream">{t.obsChEvents}</span>
               <span className="block text-xs text-cream/70">{parts.join(' · ')}</span>
             </span>
             <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-cream/80 transition-transform ${open ? 'rotate-180' : ''}`} />

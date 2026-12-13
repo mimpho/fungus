@@ -224,10 +224,10 @@ export function DayBar({ lastDate, maxDate, forecastFrom, date, onChange, weeks 
             <span className="absolute inset-x-0 h-[4px] -translate-y-1/2 rounded-full bg-cream/20" style={{ top: trackTop }} />
           )}
           {windowDays && (
-            <span data-testid="day-bar-window-track" className="absolute h-[6px] -translate-y-1/2 rounded-full bg-coffee-light" style={{ ...markStyle, top: trackTop }} />
+            <span data-testid="day-bar-window-track" className="absolute h-[6px] -translate-y-1/2 rounded-full bg-[var(--drag-point)]" style={{ ...markStyle, top: trackTop }} />
           )}
           <span className="absolute top-0 -translate-x-1/2 w-[1.5px] bg-cream" style={{ left: centre(index), height: trackTop }} />
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-[16px] h-[16px] rounded-full bg-coffee-light border-[1.5px] border-cream" style={{ left: centre(index), top: trackTop }} />
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-[16px] h-[16px] rounded-full bg-[var(--drag-point)] border-[1.5px] border-cream" style={{ left: centre(index), top: trackTop }} />
           {/* over the handle, and past it, so that today is seen with the handle beside or on it */}
           {(zoneBar || (forecastStart > 0 && forecastStart < total)) && (
             <span data-testid="day-bar-today-line" className="absolute top-0 border-l border-dashed border-cream/80" style={{ left: zoneBar ? centre(todayIndex) : `${left(forecastStart)}%`, height: trackTop + 12 }} />

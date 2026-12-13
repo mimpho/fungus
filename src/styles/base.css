@@ -33,8 +33,8 @@ body::after {
 
 /* The page's background. Also the full-screen layers that cover it (the observed zone), so they look like the page and not like a panel */
 body::after,
-.page-gradient {
-  background: linear-gradient(135deg, var(--gradient-a) 0%, var(--gradient-b) 50%, var(--gradient-c) 100%);
+.page-bg {
+  background: var(--color-page);
 }
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */
@@ -110,11 +110,25 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
 
+/* Light theme: the native black icon, softened to the field's ink */
+[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.83;
+}
+[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
 /* Hide native datalist picker indicator (Chrome shows it on hover) */
 input[list]::-webkit-calendar-picker-indicator {
   display: none !important;
   opacity: 0 !important;
   width: 0 !important;
+}
+
+/* Every heading is bold. !important: many carry a weight utility (font-semibold, font-medium) that would win */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700 !important;
 }
 
 /* Cormorant Garamond draws old-style figures by default (4, 9, 3… hang below the baseline):

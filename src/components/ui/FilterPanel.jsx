@@ -20,9 +20,11 @@ export function FilterPanel({ isOpen, onClose, children, hideDesktop = false }) 
   }
 
   const drawerStyle = isDragging
-    ? { transform: `translateY(${dragY}px)`, transition: 'none',    background: MODAL.bg }
-    : { transform: isOpen ? 'translateY(0)' : 'translateY(100%)',
-        transition: 'transform 0.35s cubic-bezier(0.32,0.72,0,1)', background: MODAL.bg }
+    ? { ...MODAL.surface, transform: `translateY(${dragY}px)`, transition: 'none' }
+    : { ...MODAL.surface, transform: isOpen ? 'translateY(0)' : 'translateY(100%)',
+        // closed, the sheet waits just under the screen: its shadow would show at the foot of the page
+        boxShadow: isOpen ? MODAL.surface.boxShadow : 'none',
+        transition: 'transform 0.35s cubic-bezier(0.32,0.72,0,1)' }
 
   return (
     <>

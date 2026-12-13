@@ -221,7 +221,7 @@ export function SpeciesModal({ species, onClose }) {
         <div className={`glass-olive sticky top-0 z-20 flex items-center gap-3 px-4 overflow-hidden transition-all duration-200 sm:rounded-t-2xl ${scrolled ? 'max-h-20 py-3 opacity-100' : 'max-h-0 py-0 opacity-0 pointer-events-none'}`}
           style={{ borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
           <div className="flex-1 min-w-0">
-            <p className="font-display text-xl font-semibold text-cream truncate">{detail.scientificName}</p>
+            <p className="font-display text-xl font-bold text-cream truncate">{detail.scientificName}</p>
             <p className="text-muted/80 text-xs truncate">{detail.commonNames?.[0]}</p>
           </div>
           <div className="flex gap-1.5 shrink-0">
@@ -241,9 +241,11 @@ export function SpeciesModal({ species, onClose }) {
         >
           {/* Fade-in once the full detail is loaded — avoids the stale-photo flash
               caused by setDetail(species) using the partial list-cache entry.      */}
-          <div className={`absolute inset-0 transition-opacity duration-500 ${detailLoading ? 'opacity-0' : 'opacity-[0.85]'}`}>
+          <div className={`absolute inset-0 transition-opacity duration-500 ${detailLoading ? 'opacity-0' : 'opacity-[0.85] [[data-theme=light]_&]:opacity-100'}`}>
             <SpeciesImg localSrc={detail.photo?.largeUrl || detail.photo?.url} scientificName={detail.scientificName} className="w-full h-full transition-transform duration-300 group-hover:scale-[1.02]" objectFit="cover" objectPosition="top" />
           </div>
+          {/* Light theme: a shade at the foot so the name reads over a pale photo (dark already dims the whole photo) */}
+          <div aria-hidden="true" className="hidden [[data-theme=light]_&]:block absolute inset-x-0 bottom-0 h-1/2 pointer-events-none" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.65))' }} />
           {heroPhotos.length > 0 && (
             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/40 rounded-lg px-2 py-1 flex items-center gap-1.5 text-white/80 text-xs pointer-events-none">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>
@@ -256,7 +258,7 @@ export function SpeciesModal({ species, onClose }) {
           </div>
           <div className="absolute top-4 right-4 flex gap-2">
             <button onClick={(e) => { e.stopPropagation(); toggleFavorite(species) }}
-              className={`p-2 rounded-lg transition-all ${isFav ? 'bg-red-500/20 text-red-400' : 'bg-black/40 text-white/50 hover:text-red-400'}`}>
+              className={`p-2 rounded-lg transition-all bg-black/40 ${isFav ? 'text-red-400' : 'text-white/50 hover:text-red-400'}`}>
               {IC.heart(isFav)}
             </button>
             <button onClick={(e) => { e.stopPropagation(); onClose() }} className="p-2 rounded-lg bg-black/40 text-white/80 hover:text-white transition-all">{IC.close}</button>
@@ -297,7 +299,7 @@ export function SpeciesModal({ species, onClose }) {
               <h3 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">{t.tambienConocida}</h3>
               <div className="flex flex-wrap gap-2">
                 {detail.commonNames.map((n, i) => (
-                  <span key={i} className="px-3 py-1 rounded-full bg-bar/15 text-coffee-light text-sm">{n}</span>
+                  <span key={i} className="px-3 py-1 rounded-full bg-bar/15 text-coffee-light text-sm [[data-theme=light]_&]:bg-[var(--btn-secondary)] [[data-theme=light]_&]:text-cream/80">{n}</span>
                 ))}
               </div>
               <TaxonomyBlock species={detail} />
