@@ -10,11 +10,11 @@
 | Stage | Tasks | Ends when |
 |---|---|---|
 | **1. Preparation** | T0 domain · Play account · T8 archive `mobile/` (T1 skipped) | The site answers on `https://fungus.cat` |
-| **2. Web** | T2 status bar back · T3 colours · T6 offline page · T7 privacy | All four are on `feat/android-twa` |
-| **3. Android app** | T5 Android project · T4 ownership file | The app opens with no URL bar. **`feat/android-twa` goes into `main` here** |
+| **2. Web** | T2 status bar back · T3 colours · T6 offline page · T7 privacy | T2 and T3 in `main` (2026-12-13); T6 and T7 on `feat/android-twa-app` |
+| **3. Android app** | T5 Android project · T4 ownership file | The app opens with no URL bar. **`feat/android-twa-app` goes into `main` here** |
 | **4. Google Play** | T9 listing · T10 closed test and publication | Fungus is on Play. No code: it is followed in `pending.md` |
 
-The branch goes into `main` at the end of stage 3, not at the end of everything: T4 only works once it is in production, and the closed test alone takes 14 days plus review, longer than the two to three weeks an epic may stay unmerged (`system/workflows.spec.md`).
+**Changed 2026-12-13 (Marcos):** `feat/android-twa` went into `main` after T3, with a round of visual changes that had grown on it, so they reach production without waiting for T4. The rest of the epic goes on `feat/android-twa-app`, cut from `main`, which goes into `main` at the end of stage 3: T4 only works once it is in production, and the closed test alone takes 14 days plus review.
 
 ## Tasks
 
@@ -24,7 +24,7 @@ The branch goes into `main` at the end of stage 3, not at the end of everything:
 | T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
 | T1 | Test app against production | Claude; the device, Marcos's choice | S | — | ➖ Skipped 2026-12-12 |
 | T2 | Installed app with the status bar | Claude | M | — | ✅ Done 2026-12-12, checked on Marcos's phone |
-| T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | To do |
+| T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | ✅ Done 2026-12-12 |
 | T6 | Offline page | Claude | S | — | To do |
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | To do |
 | T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | To do |
@@ -39,7 +39,7 @@ S: one short session. M: one or two.
 | # | Question | Proposal | Blocks |
 |---|---|---|---|
 | Q2 | Status bar when the app's theme and the phone's differ | Follow the app's theme, as today (see «Risks»); checked in T4 | — |
-| Q3 | The colours of the bars | `--map-surface` of each theme; options side by side in T3 | T3 |
+| Q3 | The colours of the bars | ✅ `#ebe6dd` light, `#2b2a26` dark | — |
 | Q4 | Package name (permanent) | ✅ `fungus.cat` | — |
 | Q5 | Play account | ✅ Personal, created 2026-12-12 (PRD, Q5) | — |
 | Q6 | Testers | ✅ 14 people (two can drop out); names for T10 | — |
@@ -102,6 +102,8 @@ adb shell "echo '_ --disable-digital-asset-link-verification-for-url=\"https://f
 **Check:** the layouts at 360 and 375 px, both themes, with `display-mode: standalone` emulated; `npm run build`.
 
 ## T3 — Colours of the bars
+
+✅ **Chosen by Marcos (2026-12-12), one colour per theme:** light `#ebe6dd`, dark `#2b2a26` (`--color-page`). The page's gradient became flat, and the page, the map's bars and the status bar share it. Built: `tokens.css`, the page's `theme-color` (`AppContext.jsx`) and the web manifest's `theme_color` and `background_color` (`#2b2a26`, one value: the bottom strip and splash of the app installed from Chrome). **For T5:** `themeColor` `#ebe6dd`, `themeColorDark` `#2b2a26`, `navigationColor` `#ebe6dd`, `navigationColorDark` `#2b2a26`, `backgroundColor` `#2b2a26`. The table and notes below are the state before.
 
 **Seen on Marcos's phone (2026-12-12, installed from Chrome, dark theme):** the status bar takes `#2b2a26` and matches the map; the bottom gesture strip comes out in the manifest's old green (`#4c5240`). Marcos: it must be the darkest grey used now (`#2b2a26`). In light theme the status bar is pure white (`#ffffff`) over the map's cream bars (`#f8f6f0`), and the strip stays green. The status bar follows the theme chosen **inside the app**, also with the phone in dark mode (app installed from Chrome; the TWA is still to be checked in T4). The map's layout in `standalone` and the fullscreen switch work.
 

@@ -1517,6 +1517,50 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 ---
 
+## `feat/android-twa` went into `main` after T3, not at the end of stage 3 (2026-12-13, Marcos)
+
+**Decision:** the branch is squashed into `main` with T2, T3 and the visual round that grew on it; T6, T7, T5 and T4 go on `feat/android-twa-app`.
+
+**Why:** the visual changes were ready and would have waited for the ownership file (T4). **Discarded:** keeping them on the epic branch until T4; moving only the design to a new branch, which meant splitting by hand files that T3 also changes.
+
+---
+
+## Controls and surfaces after the visual round (2026-12-13, Marcos, `feat/android-twa`)
+
+**Decisions:**
+- Every title in the serif is bold; `h1`–`h6` by one rule in `base.css`, the rest by class.
+- A choice in a filter panel is a pill (`.filter-chip`): off, the secondary veil; on, olive with white text. So it does not read as the panel's submit button.
+- Tabs that head a card are underlined (`Tabs variant="underline"`), so they do not compete with the buttons inside.
+- Counts and dots are orange (`--tab-dot`) with dark ink, in both places in the light theme.
+- Lists in dialogs sit on `--modal-surface-list`; the data table's header on `--table-head`.
+- Photo viewers are black in both themes: `.on-black` puts the light theme's ink and veils back to the dark values, and `lockFullScreen()` gives them the whole width.
+
+**Why:** choices made on screen, one by one. **Discarded:** a hairline border to separate dialogs from the backdrop (Marcos: the shadow alone).
+
+---
+
+## The olive ramp's light steps are warmer (2026-12-13, `feat/android-twa`)
+
+**Decision (Marcos):** steps 50–400 turn toward yellow in OKLCH (from 14° at 50 to 4° at 400); 500–900 are unchanged. New half steps `--olive-150` (light theme's zone filters and species' sheet) and `--ground-75` (light theme's page).
+
+**Why:** the ramp kept one hue (about 117°), so the pale, low-chroma greens read colder than the 500, more so beside the warm cream.
+
+**Discarded:** a smaller turn (8° at 50); turning the whole ramp alike, which also browns the buttons' green.
+
+---
+
+## One flat colour per theme for the page and every bar (2026-12-12, `feat/android-twa`)
+
+**Decision (Marcos):** `--color-page`, `#ebe6dd` (`--ground-75`, a new half step) in light and `#2b2a26` (`--stone-800`) in dark, for the page's background, the map's bars (`--map-surface`), the status bar and the navigation bar. The page's gradient is gone. The web manifest holds one value, the dark one.
+
+**Why:** an installed app has one colour for the strip under it, so anything above it must be that colour. Since the dark theme lost its olive, the gradient was barely visible and only made the bars differ from the page. The strip cannot follow the theme chosen inside the app: in the app from Chrome it is the manifest's value, and in the Play app it follows the phone's theme.
+
+**Also (same day):** the glass surfaces (header, sticky bars, menus) are `--color-page` at an alpha. In light, dialogs and detail sheets (`--modal-surface`) are `--stone-50`, a very pale stone (the page's own cream looked bad on the sign-in dialog; chosen over `--ground-50`, Marcos); so are cards, the search field and the filters' panel, opaque, and the selected menu item is `--nav-active` with white text, as the map's open tab. In dark the sheets keep `--stone-900`, to stand out from the backdrop.
+
+**Discarded:** keeping the gradient; the old gradient middle `#e8e2d4` (in no ramp), `--ground-50` (too near white) and `--ground-100` (muted text under 4.5:1); the map's cream `#f8f6f0` in light (too light a page); `#f0ede6`; the middle of the dark gradient `#252622` (two near-identical greys); white, the earth and the brand olive for the bars.
+
+---
+
 ## The installed app shows the status bar again (2026-12-12, `feat/android-twa`)
 
 **Decision (Marcos, in the PRD of 2026-12-09; built 2026-12-12):** the manifest says `display: standalone`, with no `display_override`. Replaces «The installed PWA opens in fullscreen» (2026-11-25). The header stays hidden in the installed app, and the map's fullscreen switch (in «Vista») comes back there: it is off by default, and whoever wants the whole screen turns it on.
