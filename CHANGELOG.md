@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Menu pinned on Especies and Zonas; header border in dark, `claude/affectionate-keller-lnw792` (2026-12-13)
+
+- **Changed:** on `/especies` and `/zonas` (and their detail routes) the floating menu button of the installed app and fullscreen no longer leaves with the scroll: bare at the top, the round button once the page scrolls, always in place, level with the sticky search and filters. The other pages keep the leave-and-return behaviour. Front end only.
+- **Changed:** the header's 1 px bottom border (`--border-default`) now shows in dark too, as in light (it was light only).
+- **Not seen by Claude:** the phone in the installed app; the build passes.
+
 ### The installed app shows the status bar, `feat/android-twa` (2026-12-12, T2)
 
 - **Changed:** the glass surfaces (header, sticky bars, menus) take the page's colour at an alpha, in light too (they were white).
