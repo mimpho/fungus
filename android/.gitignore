@@ -10,3 +10,5 @@
 !.gitignore
 !README.md
 !twa-manifest.json
+!store/
+!store/*.md

@@ -183,6 +183,8 @@ Claude drafts in `android/store/`: the texts, the Data safety answers (from T7's
 
 The age and the safety of the content deserve a look when drafting: Fungus talks about wild mushrooms, and the listing should say it does not certify that one is edible.
 
+**Drafted (2026-12-13):** `android/store/listing.md` (es, ca, en) and `android/store/forms.md` (store settings, app content, access for the review, content rating, Data safety), for Marcos to review. Left: the 1024 × 500 graphic, the screenshots and the test account.
+
 ## T10 — Closed test and publication
 
 14 testers, of whom 12 must stay opted in for 14 days **in a row** (Q6), then «Apply for production» (Google says up to 7 days). It starts by spring 2027 to leave margin before the autumn.
