@@ -4,6 +4,12 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## Offline, 404 and error pages are painted scenes; unknown addresses no longer go home (2026-12-13, Marcos, `feat/android-twa-app`)
+
+**Decision:** the three states share one painted wood with its mycelium: cut (no network), whole and with no mushrooms (404), a wilted mushroom (error). The catch-all route shows the 404 page instead of redirecting to `/`. A page's crash is caught inside `Layout`, so the menu stays; a crash outside it goes to the router's `errorElement`. **Why:** inside the installed app there is no address bar, so a silent redirect or a blank screen gives no clue of what happened. **Discarded:** line drawings (not the style of the app's illustrations); keeping the redirect; a service worker that caches more than the offline page.
+
+---
+
 ## `fungus.cat` is the main address, bare and not `www` (2026-12-12, Marcos, `chore/own-domain`)
 
 **Decision:** the web, the emails' links (`FRONTEND_URL`) and the sender (`no-reply@fungus.cat`) live on the bare `fungus.cat`; `www.fungus.cat` redirects to it with a 308. `fungus-ashen.vercel.app` keeps answering and stays in Google's origins, CARTO's key and `CORS_ORIGINS`, so nothing that points to it breaks. Production's `CORS_ORIGINS` is `http://localhost:5173,https://fungus-ashen.vercel.app,https://fungus.cat`: the first one lets a front end run locally against the production API (Marcos, 2026-12-12). DNS in Cloudflare (free), registrar cdmon, contact `hola@fungus.cat` by Cloudflare forwarding (PRD Q7). **Why:** the Android app (TWA) is tied for good to one origin, and the short one is the one people type; Vercel's default would have made `www` the main one. **Discarded:** `www` as the main address; dropping `fungus-ashen.vercel.app` (shared links and the installed PWA point to it). How it was set up, and how to change it: [`docs/domain-setup.md`](../docs/domain-setup.md).

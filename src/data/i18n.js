@@ -72,6 +72,12 @@ export const i18n = {
 
     // ── Observatorio ────────────────────────────────────────────────────────
     obsTitle: 'Observatorio',
+    notFoundTitle: 'Aquí no ha salido nada',
+    notFoundText: 'No hay ninguna página en esta dirección.',
+    errorTitle: 'Esta ha salido mala',
+    errorText: 'Algo ha fallado al mostrar la página. Recárgala para probar otra vez.',
+    errorReload: 'Recargar',
+    goHome: 'Volver al inicio',
     obsSubtitle: 'Consulta las condiciones de cualquier punto de Cataluña.',
     obsLoginTitle: 'Inicia sesión para usar el Observatorio',
     obsLoginBody: 'El Observatorio está disponible para usuarios con la sesión iniciada.',
@@ -1262,6 +1268,12 @@ export const i18n = {
 
     // ── Observatori ─────────────────────────────────────────────────────────
     obsTitle: 'Observatori',
+    notFoundTitle: 'Aquí no ha sortit res',
+    notFoundText: 'No hi ha cap pàgina en aquesta adreça.',
+    errorTitle: 'Aquest ha sortit dolent',
+    errorText: 'Alguna cosa ha fallat en mostrar la pàgina. Recarrega-la per tornar-ho a provar.',
+    errorReload: 'Recarrega',
+    goHome: 'Torna a l’inici',
     obsSubtitle: 'Consulta les condicions de qualsevol punt de Catalunya.',
     obsLoginTitle: 'Inicia sessió per fer servir l\'Observatori',
     obsLoginBody: 'L\'Observatori està disponible per als usuaris amb la sessió iniciada.',
@@ -2452,6 +2464,12 @@ export const i18n = {
 
     // ── Observatory ─────────────────────────────────────────────────────────
     obsTitle: 'Observatory',
+    notFoundTitle: 'Nothing has come up here',
+    notFoundText: 'There is no page at this address.',
+    errorTitle: 'This one has gone bad',
+    errorText: 'Something failed while showing the page. Reload it to try again.',
+    errorReload: 'Reload',
+    goHome: 'Back to home',
     obsSubtitle: 'Check the conditions at any point in Catalonia.',
     obsLoginTitle: 'Sign in to use the Observatory',
     obsLoginBody: 'The Observatory is available to signed-in users.',

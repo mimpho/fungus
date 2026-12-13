@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Offline page (`feat/android-twa-app`)
 - **Added:** opening the app with no network shows «the mycelium is broken» (a painting in the app's style, with the app's amanitas and boletus among firs and a mountain pine: the threads of two groups reach for each other and never meet), with a retry button, in ES/CA/EN and in the app's theme, instead of the browser's error. A service worker stores only that page; everything else still goes to the network.
+- **Added:** a 404 page («nothing has come up here») instead of silently going to the home page, and an error page («this one has gone bad», with reload and home) instead of a blank screen or the router's default message, over the same painted wood.
 
 ### The installed app shows the status bar, `feat/android-twa` (2026-12-12, T2)
 
