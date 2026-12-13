@@ -94,6 +94,18 @@ export default function Layout() {
   // It moves the header or, without one, the floating menu button (whose reach is in headerHRef)
   const { offset: headerTransform, transition: headerTransition, over: overContent } = useRevealHeader(window, headerHRef)
 
+  // Pages with a sticky search and filters (Especies, Zonas): the header still leaves with the scroll, but the floating menu
+  // button (the installed app, fullscreen) stays pinned, level with that bar. Bare at the top, the round button once the page scrolls
+  const pinnedMenu = /^\/(especies|zonas)(\/|$)/.test(pathname)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    if (!pinnedMenu) return undefined
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [pinnedMenu])
+
   // Four sections (Zonas is deprecated: its page stays reachable, but it is not in the row). Perfil lives in the avatar menu (UserMenu), not in this row.
   const navItems = [
     { to: '/',            label: t.dashboard,  icon: IC.chart,       end: true },
@@ -160,7 +172,9 @@ export default function Layout() {
         !(mapState.fullscreen && mapState.covered) && (
           // Over the map it stays put; on the other pages it leaves and comes back with the scroll, as the header does
           <FloatingMenu navItems={navItems} raised={mapState.fullscreen}
-            scroll={fullBleed || mapState.fullscreen ? null : { offset: headerTransform, over: overContent, transition: headerTransition }}
+            scroll={fullBleed || mapState.fullscreen ? null
+              : pinnedMenu ? { offset: 0, over: scrolled, transition: 'none' }
+              : { offset: headerTransform, over: overContent, transition: headerTransition }}
             onReach={reach => { headerHRef.current = reach }} />
         )
       ) : (

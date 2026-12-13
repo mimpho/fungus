@@ -141,9 +141,9 @@
   filter: invert(1) brightness(0.25);
 }
 
-/* ── Light theme — header border ──────────────────────────────────────────── */
-/* Subtle bottom border so the header is distinguishable from page background */
-[data-theme="light"] header.glass-olive {
+/* ── Header border (both themes) ──────────────────────────────────────────── */
+/* Subtle bottom border so the header is distinguishable from page background (--border-default: white 8% dark, black 10% light) */
+header.glass-olive {
   border-bottom: 1px solid var(--border-default);
 }
 
