@@ -208,7 +208,7 @@ backend/
 
 ### Colours (palette and tokens, `src/styles/tokens.css`)
 
-`src/styles/tokens.css` is the web's source of truth for colour (the generator `scripts/generate-css-vars.ts` is stale: see `memory/pending.md`). Three layers, from the bottom:
+`src/styles/tokens.css` is the web's source of truth for colour, edited by hand. Three layers, from the bottom:
 
 1. **Ramps** — `--stone-*` (page, modal, navigation surfaces; anchor `#42403a` at 700), `--olive-*` (active states, buttons, the filters' sheet; anchor `#6a7443` at 500) and `--ground-*` (the point's sheet and the saved-corner card; anchor `#796a4b` at 500), steps 50–900. Components never use a ramp step directly.
 2. **Semantic tokens** pointing into the ramps, by role: surfaces (`--surface-stone`, `--surface-olive`, `--surface-ground`, `--map-surface`, `--surface-featured`, `--modal-surface`), buttons (`--btn-*`, `--color-bar`, `--nav-active`), scores (`--ui-score-<band>-fill`, `-fill-sm`, `-ink`, `-bar`, `-text`), edibility (`--ui-edib-*`), text (`--color-cream`, `--color-muted`, `--color-coffee-light`, `--ui-text-muted`), status (`--ui-accent-positive`, `--color-warning`, `--ui-star-*`, `--ui-rain-*`). Each has a dark value (`:root`) and, where it differs, a light one (`[data-theme="light"]`).
@@ -220,7 +220,7 @@ backend/
 - Contrast target: text ≥ 4.5:1 (3:1 from 24 px); the page lists the pairs and the known exceptions (gold on the ground, muted text on the ground).
 - A colour change is decided on `/admin/design-system` with options side by side, and applied in one place.
 
-**Literals that stay, each with a comment saying why:** black or white at an alpha (shadows, scrims, hairlines); everything Leaflet draws outside React's DOM or builds by string (`BAND_HEX`/`MAP_HEX` in `layerColors.js`, `FOREST_COLORS`, `cornerKinds.js`, the observed point, the reticle and the cluster discs in `ObservatoryMap.jsx`); the raster scales in `src/lib` (`rainLayer.js`, `temperatureLayer.js`, `windLayer.js`, `forestLayer.js`: painted on a canvas, paired with `--meteo-*`); channels interpolated in JS (`TEMP_COLORS`); the scenes of `BigCtaScenes.jsx` (the same in both themes); the Google logo; `theme-color` in `AppContext.jsx`; `ArticleCallout`'s `color` (concatenated with an alpha suffix). Out of the migration: `src/articles/` and `src/components/admin/` (content and admin tools). The mobile app keeps its own colours (`shared/colors.ts`).
+**Literals that stay, each with a comment saying why:** black or white at an alpha (shadows, scrims, hairlines); everything Leaflet draws outside React's DOM or builds by string (`BAND_HEX`/`MAP_HEX` in `layerColors.js`, `FOREST_COLORS`, `cornerKinds.js`, the observed point, the reticle and the cluster discs in `ObservatoryMap.jsx`); the raster scales in `src/lib` (`rainLayer.js`, `temperatureLayer.js`, `windLayer.js`, `forestLayer.js`: painted on a canvas, paired with `--meteo-*`); channels interpolated in JS (`TEMP_COLORS`); the scenes of `BigCtaScenes.jsx` (the same in both themes); the Google logo; `theme-color` in `AppContext.jsx`; `ArticleCallout`'s `color` (concatenated with an alpha suffix). Out of the migration: `src/articles/` and `src/components/admin/` (content and admin tools).
 
 ### Special CSS classes (`styles.css`)
 
@@ -537,7 +537,7 @@ See `docs/content-guide.md` for the full image generation pipeline.
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ Paused | Android app (React Native + Expo SDK 54 · MapLibre · EAS Build). Paused 2026-10-10; merged into `main` without tag |
-| 2 | Shared package | 🗂 Backlog | Scoring, constants, types, i18n as monorepo internal packages |
+| — | `epic/v8-android` (legacy name) | 🗄 Archived | Native Expo app, archived 2026-12-13 (tag `archive/v8-android-expo`). Google Play goes through a Trusted Web Activity instead: `memory/android-twa-plan.md` |
+| 2 | Shared package | ⏸ On hold | It shared code with the Expo app, now archived |
 | 3 | SEO | 🗂 Backlog | Static prerendering + Core Web Vitals |
 | — | Hardening | 🗂 No date | Move generator API keys to backend FastAPI |
