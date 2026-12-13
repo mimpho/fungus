@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The Expo app is archived, `chore/archive-mobile` (2026-12-13, T8)
+
+- **Removed:** `mobile/`, `shared/colors.ts`, `scripts/generate-css-vars.ts` with `npm run gen:css-vars`, `docs/mobile-architecture.md` and the mobile diagrams. The tag `archive/v8-android-expo` keeps them.
+- **Changed:** `memory/v8-android-plan.md` moves to `memory/archive/`; `tokens.css` loses its generator comments (no colour changes).
+
 ### Menu pinned on Especies and Zonas; header border in dark, `claude/affectionate-keller-lnw792` (2026-12-13)
 
 - **Changed:** on `/especies` and `/zonas` (and their detail routes) the floating menu button of the installed app and fullscreen no longer leaves with the scroll: bare at the top, the round button once the page scrolls, always in place, level with the sticky search and filters. The other pages keep the leave-and-return behaviour. Front end only.

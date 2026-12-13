@@ -100,7 +100,7 @@ PRD: `memory/design-system-prd.md`; plan: `memory/design-system-plan.md`; decisi
 - **Visual pending of the branch:** the active species' gold outline, light's orange and red, the heat layer on the satellite (saturated red, light yellow; `BAND_OPACITY` and `ALPHA_SCALE_BY_BASEMAP` may need raising on days with good scores), the 42 % tint of the edibility labels in light.
 - **Contrast exceptions listed on the page:** on the ground since it went to ground-600 on 2026-12-09: gold 3.4:1, muted text 4.2:1, cream at 60 % 3.3:1; the edibility texts and the score texts under 4.5:1 in light, white on the hover of `bg-bar`.
 - **Status colours** (positive, warning, rain, star) are tokens but not a ramp; `--count-badge-text` (`#22281d`) and `--ink-dark` (`#2b2a1f`) are two close dark inks; the chart colours are old hex turned into tokens, not a palette.
-- **Not migrated:** `src/articles/Micorrizas.jsx` (hardcoded cream, 69 literals), `src/components/admin/ImageGenerator.jsx` and the other admin components, the mobile app (`shared/colors.ts`), the stale generator (see «Colour tokens: the generator is stale» above).
+- **Not migrated:** `src/articles/Micorrizas.jsx` (hardcoded cream, 69 literals), `src/components/admin/ImageGenerator.jsx` and the other admin components.
 - The forms of the saved corner (`SavedPointParts.jsx`) and the other rounded cards keep their own look.
 
 ## 🔍 Under study — Weather history of previous years, to compare seasons (raised 2026-11-25)
@@ -234,7 +234,6 @@ Small items that only lived in the Spanish status documents of the Claude Projec
 - **The observed zone's filters, the map's cards and the light theme** (`ccr-11b63324-2lx2eg`, 2026-11-25; the CHANGELOG lists all of it): **to check on a real phone after the deploy** — the zone's species pill in the fixed bar, the list as a card after the thermometer, the sticky species card (desktop, screens ≥ 48 rem tall), the folded rows, the data table in a bottom sheet, the cards' bare crosses and their alignment, the pale green sheet and the cream map surfaces in the light theme, the double search with one shadow. **Small things seen, not done:** (1) `handleObserve` only carries the Meteo day to the zone while Condiciones is on (`probabilityOn`), not for the other Meteo layers; (2) the browser keeps every GET for an hour (`Cache-Control: public, max-age=3600`), so a field new to an endpoint (`trend`) does not show until it expires; a hard reload clears it; (3) `TREND_STEP` (8 points) and the pale green's 20 % are by eye; (4) the old `ZoneModal` still uses the `termometro` key, now plural; (5) the species' folded bar and the point's title can wrap to three lines with long names on a phone; (6) the zone's old `buildRows` still computes `window` and `conditions` that no card shows; (7) `obs-btn` in the light theme now uses the ink for the four buttons that have it (Timeline, ObservatoryNotice, the chart's table button, the page's); (8) the corner's card without photos has no drop target for a dragged file (add in «Editar»); (9) the branch is not a `feat/*` one: rename it before the squash/PR.
 - **Integrated branches that can be deleted:** those of `epic/observatory`, `feat/map-fullscreen-observe`, `docs/observatory-map-close`. `epic/observatory` and `epic/observatory-map` by hand once everything is deployed (the `epic/*` ruleset blocks it; switch it off for a moment).
 - **External answers:** CREAF (needed before monetising) and ICGC (geocoder limits, licence of `ombres_tfosc`).
-- **Colour tokens: the generator is stale** (found 2026-11-11, T1 of `epic/observatory-navigation`). `scripts/generate-css-vars.ts` (`npm run gen:css-vars`) still writes into `src/styles.css`, which no longer has its markers (it would append blocks there), and the «generated» blocks of `src/styles/tokens.css` have been edited by hand (the light block has 76 variables; the script writes 21). In practice `src/styles/tokens.css` is the web's source of truth and `shared/colors.ts` only feeds the mobile app. **Re-scoped by `feat/design-system` (2026-12-03):** the palette epic made `tokens.css` the declared source of truth of the web (ramps, semantic and fixed tokens; rules in `system/project.spec.md`) and did not touch the generator; fixing it stays in the shared-package epic, with a longer list of hand-added tokens now (ramps, `--surface-*`, `--btn-*`, `--chart-*`, the fixed tokens). **Do not run the script** until it is fixed. Fix (fits the shared-package epic): point it at `tokens.css`, generate every variable that block holds (RGB channels and `--ui-*` included) from `shared/colors.ts`, and move there the tokens added by hand (`--map-surface`, `--nav-active`, `--switch-*`, `--shadow-float`, `--shadow-bottom`, light `--color-bar`).
 
 ## 🟡 Cell refresh stops when the archive API is slow (found 2026-12-01)
 
@@ -393,30 +392,9 @@ Not caused by `feat/android-twa`; to be done apart (not confirmed on production,
 
 PRD: [`android-twa-prd.md`](android-twa-prd.md); technical plan: [`android-twa-plan.md`](android-twa-plan.md) (2026-12-10, tasks T0–T10 in four stages). The same web on Google Play as a Trusted Web Activity (Bubblewrap), instead of the paused Expo app below; the installed app goes from `display: fullscreen` to `standalone`, with the status bar visible and coloured per theme; `mobile/` is archived (T8). Domain decided: **`fungus.cat`** (Q1, 2026-12-09). **Now (2026-12-13):** T2 and T3 are in `main`, with the round of visual changes that followed (light theme above all); the epic goes on on `feat/android-twa-app` (package `fungus.cat`, 14 testers, deletion from the Profile only, listing in es/ca/en, v8.0.0 when stage 3 goes into `main`; T1 skipped). T0 is done, T2 is built (`display: standalone`, checked on Marcos's phone) and T3 too (flat page and bars, `#ebe6dd` light, `#2b2a26` dark); next T6 and T7. T8 (`chore/archive-mobile`, its own session; Marcos's tag before its merge) is still to do. Target: on Play production before the autumn season of 2027. **Play developer account (2026-12-12):** created, personal, «Fungus App»; public contact `hola@fungus.cat` (Cloudflare forwarding to Marcos's Gmail, tested; Q5 and Q7 in the PRD). **State on 2026-12-12 (end of the day):** trader status declared («not a trader»: Fungus is free and ad-free; **review it when a paid app is published**, e.g. the image upscaler) and the Android device verified; identity documents uploaded, **Google is verifying them** (it can take days; it emails the account owner when done). **Marcos, left:** when that email arrives, verify the contact phone (Console → account details → «Verificar», by SMS or call; it is greyed out until the identity is approved). «Crear aplicación» stays disabled until then, so T9 and T10 cannot start; nothing else of the epic depends on it until T4/T5. Keep the 14-day closed test (Q6) for stage 4. Still to do by Marcos in another conversation: steps 7 and 8 of `docs/domain-setup.md`, whose optional email section still says `contacto@` instead of `hola@fungus.cat`. iOS stays a PWA from Safari (PRD, «iOS»).
 
-## ⏸ Pausado — v8.0 Android app (`epic/v8-android`)
+## 🗄 Archived — v8.0 Android app (`epic/v8-android`)
 
-**To be replaced** by the TWA above if its PRD goes ahead (`mobile/` is deleted with a tag: T8 of its plan).
-
-**Paused on 2026-10-10** to prioritise the web Observatory. The epic is merged into `main` (without release tag, see `memory/decisions.md`); `mobile/` ships with the repo but is not built or distributed. Resume with `feat/v8-2-species` after the Observatory phase 1.
-
-Stack: React Native + Expo SDK 54 + expo-router v4 + Zustand + MapLibre. Ver `memory/v8-android-plan.md`.
-
-**Completado:**
-- [x] Scaffold: expo-router, Zustand store, API client (cache AsyncStorage + SecureStore JWT), scoring port, i18n ES/CA/EN
-- [x] Nav: 4 tabs (Zonas · Mapa · Especies · Perfil), MushroomIcon SVG, expo-router file structure
-- [x] Design system: gradient background, Cormorant Garamond + DM Sans, `lib/theme.ts` (Typography, Glass, Font, Gradient), `components/ui/Background.tsx`
-- [x] `feat/v8-0-zones`: zones list (search, filter, sort, follow), zone detail modal, full UI QA pass — ✅ merged to epic
-
-**Pendiente (en orden):**
-- [x] `feat/v8-1-theming`: theming system — semantic tokens, light theme fixes, web-parity UI (zones/detail/auth/filter sheet) — ✅ merged to epic (#108, #110); final visual parity pass (icons, hero, glass) in the closing PR
-- [ ] `chore/v8-1-shared-scoring`: extraer `shared/scoring.ts` + `shared/constants.ts` (solo scoring + constants — riesgo "Alto" de divergencia, ver sección v8.5 más abajo). Bloqueante antes de `v8-2-species` para que el catálogo no introduzca una tercera copia de las constantes de puntuación.
-- [ ] `feat/v8-2-species`: catálogo + detalle de especie
-- [ ] `feat/v8-3-map`: mapa MapLibre con markers coloreados por score
-- [ ] `feat/v8-4-auth`: login/registro funcional + perfil completo (favoritos, seguidos)
-- [ ] `feat/v8-5-polish`: splash screen, icono, revisión UX
-- [ ] `feat/v8-6-eas-build`: EAS Build → APK de distribución directa
-
-iOS fuera de roadmap (Apple Developer $99/año); Google Play en v8.1.
+The paused Expo app left the tree on 2026-12-13 (T8 of the TWA plan); the tag `archive/v8-android-expo` keeps it, and its plan is [`archive/v8-android-plan.md`](archive/v8-android-plan.md). Nothing left to do here: Google Play goes through the TWA above.
 
 ---
 
@@ -428,30 +406,9 @@ iOS fuera de roadmap (Apple Developer $99/año); Google Play en v8.1.
 
 ---
 
-## 🗂 Backlog — Shared package epic: `shared/` design tokens & business logic (web + mobile)
+## 🗂 Backlog — Shared package epic (on hold since 2026-12-13)
 
-**Nota (2026-06-18):** la porción de mayor riesgo (scoring + constants) se adelanta como `chore/v8-1-shared-scoring` antes de `v8-2-species` — ver epic Android arriba. Esta sección queda acotada a colores, tipos e i18n, que sí requieren el refactor previo del web (`chore/shared-design-tokens`) y pueden esperar a después de la épica SEO.
-
-Actualmente web y mobile duplican lógica que debería tener una sola fuente de verdad:
-
-| Archivo | Web | Mobile | Riesgo de divergencia |
-|---|---|---|---|
-| Colores | `src/styles.css` + `tailwind.config.js` | `mobile/constants/Colors.ts` | Medio |
-| Algoritmo scoring | `src/lib/helpers.jsx` (`computeOverallScore`) | `mobile/lib/scoring.ts` | **Alto** — pesos pueden desincronizarse |
-| Constantes (SEASONAL_FACTOR, EDIBILITY_SCORE…) | `src/lib/constants.js` | `mobile/lib/constants.ts` | **Alto** |
-| i18n strings | (web tiene su propio sistema) | `mobile/lib/i18n.ts` | Medio |
-| TypeScript types | (sin tipos) | dispersos en services/api.ts | Bajo |
-
-**Plan propuesto:** crear `shared/` en la raíz del monorepo con:
-- `shared/colors.ts` — tokens de color; web Tailwind config + CSS vars derivan de aquí
-- `shared/scoring.ts` — algoritmo puro sin dependencias de plataforma
-- `shared/constants.ts` — SEASONAL_FACTOR, EDIBILITY_SCORE, ForestType, Lang, API_BASE_URL
-- `shared/types.ts` — Zone, Species, WeatherParams, etc.
-- `shared/i18n.ts` — strings de traducción (el mecanismo de carga queda en cada plataforma)
-
-**Prerequisito:** el web necesita refactorizarse para importar desde `shared/` en vez de definir colores en CSS directamente. Hacerlo en un `chore/shared-design-tokens` antes de la épica SEO.
-
-**Prioridad inmediata:** scoring y constants son los más críticos — cualquier cambio en los pesos de la fórmula debe propagarse a ambos fronts.
+It existed to share colours, scoring, constants and i18n between the web and the Expo app. With `mobile/` archived there is one front end, so it has no second consumer: keep it only if a new one appears. Marcos decides whether to drop it from the roadmap.
 
 ---
 

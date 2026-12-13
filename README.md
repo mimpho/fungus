@@ -71,24 +71,11 @@ cd backend && alembic upgrade head
 
 With a local Docker database, set `RUN_MIGRATIONS_ON_STARTUP=true` to migrate on startup.
 
-### Mobile app — Android (local development)
-
-```bash
-cd mobile
-npm install
-npm start         # Expo Dev Server → http://localhost:8081 · scan QR with Expo Go to run on device
-npm run android   # Android emulator or connected device (requires Android Studio)
-npm run web       # Browser (no Android Studio needed)
-```
-
----
-
 ## Stack
 
 | Layer | Technology | Deploy |
 |---|---|---|
 | Frontend (web) | Vite 6 + React 18 + React Router 6 + Leaflet | Vercel → `main` |
-| Mobile (Android) | React Native + Expo SDK 54 + expo-router v4 + MapLibre | EAS Build → APK |
 | Backend | FastAPI + SQLAlchemy 2 async + Alembic | Render → `main` |
 | Database | PostgreSQL + PostGIS | Supabase (Ireland) |
 | Weather | Open-Meteo (no API key required) | — |
@@ -101,7 +88,6 @@ npm run web       # Browser (no Android Studio needed)
 ```
 fungus/
 ├── src/               ← Vite app — active development (web)
-├── mobile/            ← React Native + Expo SDK 54 (Android app)
 ├── backend/           ← FastAPI + OI algorithm
 ├── system/            ← OpenSpecs — Single Source of Truth
 ├── docs/              ← Architecture, conventions, guides
@@ -157,8 +143,8 @@ POST /api/v1/images/set-order                 ← admin only
 
 | # | Epic | Status | Scope |
 |---|---|---|---|
-| — | `epic/v8-android` (legacy name, v8.x reserved) | ⏸ | Android app, paused 2026-10-10. Scaffold, nav, design system, zones done; species + map pending. Merged into `main` without tag, not distributed |
-| 2 | Shared package | 🗂 | Scoring, constants, types, i18n extracted as monorepo internal packages |
+| — | `epic/v8-android` (legacy name) | 🗄 | Native Expo app, archived 2026-12-13 (tag `archive/v8-android-expo`). Google Play goes through a Trusted Web Activity instead |
+| 2 | Shared package | ⏸ | On hold: it shared code with the Expo app, now archived |
 | 3 | SEO | 🗂 | Static prerendering + Core Web Vitals |
 
 Detailed backlog: `memory/pending.md`

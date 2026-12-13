@@ -76,7 +76,7 @@ chore/* (project-wide)  ──squash──▶  main (directly)
 
 1. `CHANGELOG.md` — add entry under `[Unreleased]` for everything that changed
 2. `memory/pending.md` — remove or update the active block for this branch; mark completed items in the epic's task list
-3. `memory/v8-android-plan.md` (or equivalent plan file) — update phase status if applicable
+3. The epic's plan file (`memory/<epic-slug>-plan.md`) — update phase status if applicable
 4. `memory/decisions.md` — record any new architectural decision
 5. Commit doc changes on the feature branch: `docs: update changelog and pending for feat/…`
 
@@ -226,7 +226,7 @@ Produce two documents in `memory/`:
 | Definition of Done | Measurable criteria to declare the epic complete |
 | Deployment readiness | What must be true to put it in production: licence and attribution of every external source and dataset, new environment variables (name, where they are set, expected value), new buckets or services, the order of the migrations and who applies each one, and the quota plan for any bulk load against an external API |
 
-**`memory/<epic-slug>-plan.md`** — the technical plan. Can be started during kick-off and refined early in development. Sections: stack decisions, folder structure, API endpoints, risks. See `memory/v8-android-plan.md` as reference.
+**`memory/<epic-slug>-plan.md`** — the technical plan. Can be started during kick-off and refined early in development. Sections: stack decisions, folder structure, API endpoints, risks. See `memory/android-twa-plan.md` as reference.
 
 **Gate:** no feature branch is opened until all Open questions in the PRD are answered and the DoD and the Deployment readiness section are written.
 
@@ -450,7 +450,7 @@ This is the expanded reference for the doc checklist summarised in the Integrati
 | 6 | `README.md` — update roadmap or endpoints if changed | If roadmap/stack changed |
 | 7 | Commit all doc changes on the feature branch: `docs: close feat/… — update changelog and pending` | After steps 1–6 |
 
-**Epic plan convention:** when an epic is large enough to warrant its own plan (multiple feature branches, cross-cutting decisions), create `memory/<epic-slug>-plan.md` at epic kickoff. The slug matches the epic branch name — e.g. `epic/v8-android` → `memory/v8-android-plan.md`. Not every epic needs one; simple single-feature epics can rely solely on `pending.md`.
+**Epic plan convention:** when an epic is large enough to warrant its own plan (multiple feature branches, cross-cutting decisions), create `memory/<epic-slug>-plan.md` at epic kickoff. The slug matches the epic branch name — e.g. `epic/observatory-meteo` → `memory/observatory-meteo-plan.md`. Not every epic needs one; simple single-feature epics can rely solely on `pending.md`.
 
 ---
 

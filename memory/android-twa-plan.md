@@ -21,7 +21,7 @@
 | # | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
 | T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | ✅ Done 2026-12-12 |
-| T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
+| T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | ✅ Done 2026-12-13 |
 | T1 | Test app against production | Claude; the device, Marcos's choice | S | — | ➖ Skipped 2026-12-12 |
 | T2 | Installed app with the status bar | Claude | M | — | ✅ Done 2026-12-12, checked on Marcos's phone |
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | ✅ Done 2026-12-12 |
