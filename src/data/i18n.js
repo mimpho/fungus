@@ -86,7 +86,7 @@ export const i18n = {
       sections: [
         { h: 'Quién responde de tus datos',
           p: [
-            'Marcos, la persona que ha creado Fungus. Contacto: hola@fungus.cat.',
+            'Marcos de la Torre, la persona que ha creado Fungus. Contacto: hola@fungus.cat.',
           ],
         },
         { h: 'Qué guardamos si creas una cuenta',
@@ -1366,7 +1366,7 @@ export const i18n = {
       sections: [
         { h: 'Qui respon de les teves dades',
           p: [
-            'En Marcos, la persona que ha creat Fungus. Contacte: hola@fungus.cat.',
+            'Marcos de la Torre, la persona que ha creat Fungus. Contacte: hola@fungus.cat.',
           ],
         },
         { h: 'Què desem si crees un compte',
@@ -2646,7 +2646,7 @@ export const i18n = {
       sections: [
         { h: 'Who is responsible for your data',
           p: [
-            'Marcos, the person who made Fungus. Contact: hola@fungus.cat.',
+            'Marcos de la Torre, the person who made Fungus. Contact: hola@fungus.cat.',
           ],
         },
         { h: 'What we store if you create an account',

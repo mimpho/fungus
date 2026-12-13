@@ -149,7 +149,7 @@ The light `theme-color` is the one that is off: options side by side, Marcos pic
 
 This is a draft from the code, not legal advice: Marcos reviews it before it is published.
 
-**As built (2026-12-13):** `src/pages/Privacy.jsx`, texts under `privacy` in `i18n.js`. Deleting the account already existed (Profile and `DELETE /me/account`), so no back-end change. One fact the table above did not have: the point queried travels in the address of the request, so it can stay in the server's technical logs, and the text says so. **To review:** the name of the person responsible (only «Marcos» now; a surname is normally expected), the rights paragraph, which gives `hola@fungus.cat`, and the Catalan and English.
+**As built (2026-12-13):** `src/pages/Privacy.jsx`, texts under `privacy` in `i18n.js`. Deleting the account already existed (Profile and `DELETE /me/account`), so no back-end change. One fact the table above did not have: the point queried travels in the address of the request, so it can stay in the server's technical logs, and the text says so. **To review:** the rights paragraph, which gives `hola@fungus.cat`, and the Catalan and English.
 
 ## T5 — Android project
 
