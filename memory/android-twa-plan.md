@@ -27,7 +27,7 @@
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | ✅ Done 2026-12-12 |
 | T6 | Offline page | Claude | S | — | ✅ Done 2026-12-13 |
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | 🔍 Built 2026-12-13, Marcos to review the text |
-| T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | To do |
+| T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | ✅ Done 2026-12-13 |
 | T4 | Ownership file (`assetlinks.json`) | Claude, with fingerprints from Marcos | S | T0, T5, Play account | To do |
 | T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | To do |
 | T10 | Closed test and publication | Marcos | 14 days + review | T9, Q6 | To do |
@@ -161,7 +161,7 @@ This is a draft from the code, not legal advice: Marcos reviews it before it is 
 
 **Check:** `bubblewrap build` gives the `.aab` and the `.apk`.
 
-**Started (2026-12-13):** `android/` has `twa-manifest.json`, `.gitignore` and `README.md` (the commands). Not yet run through Bubblewrap: the Mac had no JDK, Android SDK or Bubblewrap. The maskable icon is chosen (Marcos: the drawing at 84 %, on the dark `#2b2a26` instead of olive, and all the web icons with it). Left: Marcos installs the tools, makes the upload key and runs the first build.
+**Done (2026-12-13):** `bubblewrap build` gave the `.apk` and the `.aab` (8.0.0, code 1) on Marcos's Mac, signed with his upload key `~/keys/fungus-upload.keystore` (alias `fungus`, password in his password manager). Built with the icon addresses on `localhost`, as the maskable icon is not in `main` yet. The upload key's SHA-256, for T4: `40:D7:26:53:83:E2:00:29:A1:66:A4:B5:E3:22:EE:D6:09:6E:2D:81:04:F0:E3:7E:CD:DD:4B:F6:53:47:EB:E1`. Not yet installed on a phone.
 
 ## T4 — Ownership file
 

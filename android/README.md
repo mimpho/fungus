@@ -36,7 +36,7 @@ bubblewrap update --skipVersionUpgrade
 bubblewrap build --signingKeyPath="$HOME/keys/fungus-upload.keystore"
 ```
 
-It asks for the key's password and leaves `app-release-bundle.aab` (for Play) and `app-release-signed.apk` (to install by hand).
+It asks for the password twice (store and key, the same one; the message names `./android.keystore`, the manifest's default, but it signs with the path given) and leaves `app-release-bundle.aab` (for Play) and `app-release-signed.apk` (to install by hand).
 
 ## A new version
 
