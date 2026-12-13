@@ -26,7 +26,7 @@
 | T2 | Installed app with the status bar | Claude | M | — | ✅ Done 2026-12-12, checked on Marcos's phone |
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | ✅ Done 2026-12-12 |
 | T6 | Offline page | Claude | S | — | ✅ Done 2026-12-13 |
-| T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | To do |
+| T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | 🔍 Built 2026-12-13, Marcos to review the text |
 | T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | To do |
 | T4 | Ownership file (`assetlinks.json`) | Claude, with fingerprints from Marcos | S | T0, T5, Play account | To do |
 | T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | To do |
@@ -148,6 +148,8 @@ The light `theme-color` is the one that is off: options side by side, Marcos pic
 | Analytics and ads | None |
 
 This is a draft from the code, not legal advice: Marcos reviews it before it is published.
+
+**As built (2026-12-13):** `src/pages/Privacy.jsx`, texts under `privacy` in `i18n.js`. Deleting the account already existed (Profile and `DELETE /me/account`), so no back-end change. One fact the table above did not have: the point queried travels in the address of the request, so it can stay in the server's technical logs, and the text says so. **To review:** the name of the person responsible (only «Marcos» now; a surname is normally expected), the rights paragraph, which gives `hola@fungus.cat`, and the Catalan and English.
 
 ## T5 — Android project
 

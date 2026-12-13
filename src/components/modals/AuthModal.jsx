@@ -369,6 +369,12 @@ export function AuthModal({ initialTab = 'login', onClose }) {
           }
         </p>}
 
+        <p className="text-center text-xs mt-2">
+          <a href="/privacidad" target="_blank" rel="noopener" className="text-cream/50 underline underline-offset-2 hover:text-cream transition-colors">
+            {t.privacy.title}
+          </a>
+        </p>
+
         {/* Cookie notice */}
         <p className="text-center text-cream/25 text-xs mt-2">
           🔒 {t.cookieInfo ?? 'Al iniciar sesión guardamos una cookie segura para mantener tu sesión activa.'}

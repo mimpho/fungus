@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../contexts/AppContext'
 import { IC } from '../lib/helpers'
 import UserMenu, { AccountItems, MENU_ROW } from './UserMenu'
@@ -206,6 +206,10 @@ export default function Layout() {
             className="text-xs text-cream/50 underline underline-offset-2 hover:text-cream transition-colors">
             {t.creditsLink}
           </button>
+          <span className="text-xs text-cream/30 mx-2" aria-hidden="true">·</span>
+          <Link to="/privacidad" className="text-xs text-cream/50 underline underline-offset-2 hover:text-cream transition-colors">
+            {t.privacyLink}
+          </Link>
         </footer>
       )}
       <CreditsModal />

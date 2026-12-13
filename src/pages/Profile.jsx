@@ -415,6 +415,8 @@ export default function Profile() {
               >
                 {t.eliminarCuenta ?? 'Eliminar cuenta'}
               </button>
+              <span className="select-none">|</span>
+              <Link to="/privacidad" className="hover:text-cream/70 transition-colors">{t.privacyLink}</Link>
             </div>
           ) : (
             <div className="space-y-3">

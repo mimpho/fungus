@@ -11,6 +11,7 @@ import Profile     from './pages/Profile'
 import VerifyEmail from './pages/VerifyEmail'
 import ResetPassword from './pages/ResetPassword'
 import NotFound from './pages/NotFound'
+import Privacy from './pages/Privacy'
 import Layout          from './components/Layout'
 import { ModalRenderer } from './components/modals/ModalRenderer'
 import { BackCloseProvider } from './hooks/useBackClose'
@@ -58,6 +59,7 @@ export default function App() {
               <Observatory />
             </Suspense>
           } />
+          <Route path="privacidad"      element={<Privacy />} />
           <Route path="perfil"          element={<Profile />} />
           <Route path="verificar-email" element={<VerifyEmail />} />
           <Route path="restablecer-contrasena" element={<ResetPassword />} />
