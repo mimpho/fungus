@@ -21,15 +21,15 @@
 | # | Task | Who | Size | Needs | State |
 |---|---|---|---|---|---|
 | T0 | Own domain working: [`docs/domain-setup.md`](../docs/domain-setup.md), steps 1–8 | Marcos (1–7), Claude (8) | M, plus hours of waiting | — | ✅ Done 2026-12-12 |
-| T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | To do |
+| T8 | Archive `mobile/` | Claude; the tag, Marcos | S | — | ✅ Done 2026-12-13 |
 | T1 | Test app against production | Claude; the device, Marcos's choice | S | — | ➖ Skipped 2026-12-12 |
 | T2 | Installed app with the status bar | Claude | M | — | ✅ Done 2026-12-12, checked on Marcos's phone |
 | T3 | Colours of the bars | Claude; Marcos chooses | S | T2 | ✅ Done 2026-12-12 |
 | T6 | Offline page | Claude | S | — | ✅ Done 2026-12-13 |
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | 🔍 Built 2026-12-13, Marcos to review the text |
 | T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | ✅ Done 2026-12-13 |
-| T4 | Ownership file (`assetlinks.json`) | Claude, with fingerprints from Marcos | S | T0, T5, Play account | To do |
-| T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | To do |
+| T4 | Ownership file (`assetlinks.json`) | Claude, with fingerprints from Marcos | S | T0, T5, Play account | ✅ Done 2026-12-14 with the upload key; Play's signing fingerprint to add |
+| T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | Drafted in `android/store/`; graphics, screenshots and test account left |
 | T10 | Closed test and publication | Marcos | 14 days + review | T9, Q6 | To do |
 
 S: one short session. M: one or two.

@@ -6,10 +6,6 @@
 
 /* ── Dark theme (default) ─────────────────────────────────────────────────── */
 :root {
-  /* [generated:css-vars:start] */
-
-  /* ── Generated from shared/colors.ts — do not edit manually ── */
-
   /* Fixed tokens — same in both themes */
   --color-positive: #059669;
   --color-green-f: #4a7c59;
@@ -45,10 +41,6 @@
   /* The page's background, flat (a gradient until 2026-12-12): the same colour as the map's bars and the system bars,
      so the strip under the app never differs from what is above it */
   --color-page: var(--stone-800);
-
-  /* [generated:css-vars:end] */
-
-  /* Hand-authored — not generated */
 
   /* ── Palette: three ramps, 50 (lightest) → 900 (darkest) ─────────────────
      Raw colours with no role: components never use them, the semantic tokens below point to them.
@@ -335,7 +327,6 @@
 
 /* ── Light theme overrides ────────────────────────────────────────────────── */
 
-/* [generated:light-theme:start] */
 [data-theme="light"] {
   --color-bg-deep: rgb(224, 215, 190);
   --color-bg: rgb(240, 237, 230);
@@ -366,7 +357,7 @@
   --color-muted-rgb:  107, 96, 69;    /* #6b6045 */
   --color-modal-rgb:  255, 255, 255;  /* white panel */
   /* Light keeps #758847 for --color-bar (decoration and fills without white text: 3.9:1 with white); its text-bearing olives (--nav-active, --color-bar-hover) are olive-500 since T4 */
-  --color-bar:        #758847;        /* light theme variant, more olive-green (barLight in shared/colors.ts) */
+  --color-bar:        #758847;        /* light theme variant, more olive-green */
   --color-bar-rgb:    117, 136, 71;   /* #758847 — was 117, 136, 75, a typo that drew #75884b */
   --color-coffee-rgb: 107, 79, 42;    /* #6b4f2a */
 
@@ -486,4 +477,3 @@
   --label-tag-ground-bg-hover: rgb(0 0 0 / 62%);
   --color-bar-hover:      var(--olive-500);   /* was #667739 */
 }
-/* [generated:light-theme:end] */

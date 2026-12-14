@@ -555,6 +555,8 @@ Answers to the open questions of `memory/observatory-navigation-prd.md`, recorde
 
 ## v8.0 Mobile — Framework and architecture (2026-04-17)
 
+**Archived 2026-12-13** (decided 2026-12-10): keeping two front ends was too much for one person, and Google Play goes through a Trusted Web Activity instead (`memory/android-twa-prd.md`). `mobile/`, `shared/colors.ts`, the stale generator `scripts/generate-css-vars.ts` and the mobile docs are gone from the tree; the tag `archive/v8-android-expo` keeps them. The entries below are history.
+
 **Decision:** React Native + Expo SDK 54 (managed workflow) + expo-router v4. App lives in `mobile/` subdirectory of the existing monorepo.
 
 **Chosen stack:**
@@ -583,7 +585,7 @@ Answers to the open questions of `memory/observatory-navigation-prd.md`, recorde
 - Design system: **`expo-linear-gradient`** + **`@expo-google-fonts`** (Cormorant Garamond + DM Sans). Gradient matches web `linear-gradient(135deg, #2b3529 → #3d4536 → #43421c)`. All screens use `backgroundColor: transparent` to let root gradient bleed through. Tab bar uses `Colors.modal (#30372a)`.
 - Shared tokens: deferred to post-v8.0 — web uses CSS vars + Tailwind, mobile uses JS constants. Scoring algorithm is highest-risk duplication. Tracked in `memory/pending.md`.
 
-See `memory/v8-android-plan.md` and `docs/mobile-architecture.md` for full detail.
+See `memory/archive/v8-android-plan.md` for full detail.
 
 ---
 
