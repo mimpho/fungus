@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The version installed from Play is verified (2026-12-14, `chore/play-signing-fingerprint`)
+
+- **Added:** Play's app signing fingerprint to `public/.well-known/assetlinks.json`, next to the upload key's, so the app installed from Google Play opens without the browser bar.
+- **Changed:** the es-ES name in `android/store/listing.md` is the one the app was created with, «Fungus: Observatorio de setas».
+
 ### Play listing graphics and publishing order (2026-12-14, `docs/play-feature-graphics`)
 
 - **Added:** the 1024 × 500 feature graphics (es-ES, ca, en-US) in `android/store/graphics/`, and `android/store/publishing.md` with the steps that follow the account's identity verification.

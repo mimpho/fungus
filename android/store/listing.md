@@ -7,7 +7,7 @@ Draft of 2026-12-13, for Marcos to review and paste into Play Console. Limits: n
 ### Name
 
 ```
-Fungus: setas en Cataluña
+Fungus: Observatorio de setas
 ```
 
 ### Short description
