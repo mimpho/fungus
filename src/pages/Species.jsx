@@ -68,7 +68,7 @@ export default function Species() {
   // showStickyBar: searchBarInView es la única autoridad. Si el inline bar está a la vista → sticky oculto.
   const showStickyBar = !searchBarInView
 
-  // Fruiting month filter — activated via ?mes=N from Dashboard
+  // Fruiting month filter — activated via ?mes=N in the address
   const monthFilter = parseInt(searchParams.get('mes') || '0', 10)
   const clearMonthFilter = () => setSearchParams(
     prev => { const p = new URLSearchParams(prev); p.delete('mes'); p.delete('pagina'); return p },

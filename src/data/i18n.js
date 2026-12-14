@@ -1,7 +1,7 @@
 export const i18n = {
   es: {
     // ── Navegación ──────────────────────────────────────────────────────────
-    dashboard: 'Inicio', zonas: 'Zonas', especies: 'Catálogo', micologia: 'Micología', profile: 'Perfil',
+    zonas: 'Zonas', especies: 'Catálogo', micologia: 'Micología', profile: 'Perfil',
     buscar: 'Buscar...', filtrar: 'Filtrar', ordenar: 'Ordenar', todos: 'Todos',
     seguir: 'Seguir', siguiendo: 'Siguiendo', favorito: 'Favorito',
     misZonas: 'Mis zonas', todasZonas: 'Todas las zonas',
@@ -11,24 +11,11 @@ export const i18n = {
     cargando: 'cargando…',
     guardado: '✓ Guardado',
 
-    // ── Dashboard ───────────────────────────────────────────────────────────
+    // ── Home, profile and cards ───────────────────────────────────────────────────────────
     bienvenido: 'Bienvenido',
-    condicionesGen: 'Condiciones Generales',
-    promedioZonasTop: 'Promedio zonas top',
-    tempMedia: 'Temperatura media',
-    humMedia: 'Humedad media',
-    lluvia14d: 'Lluvia últimos 14d',
-    mejorZonaHoy: 'Mejor Zona Hoy',
-    porQueEsMejor: '¿Por qué es la mejor?',
-    especiesActivas: 'Especies Activas',
-    fructificandoMes: 'Fructificando este mes',
-    mejoresCondicionesHoy: 'Mejores condiciones hoy',
-    dondeRecolectarAhora: 'Dónde recolectar ahora',
-    articulosRecientes: 'Artículos recientes',
     proximamente: 'Próximamente',
     nuevo: 'Nuevo',
     enTemporada: 'EN TEMPORADA',
-    datosActualizando: '· actualizando datos reales…',
     datosLoading: '· cargando datos…',
 
     // ── Zonas (filtros) ──────────────────────────────────────────────────────
@@ -1281,7 +1268,7 @@ export const i18n = {
 
   ca: {
     // ── Navegació ────────────────────────────────────────────────────────────
-    dashboard: 'Tauler', zonas: 'Zones', especies: 'Espècies', micologia: 'Micologia', profile: 'Perfil',
+    zonas: 'Zones', especies: 'Espècies', micologia: 'Micologia', profile: 'Perfil',
     buscar: 'Cerca...', filtrar: 'Filtrar', ordenar: 'Ordenar', todos: 'Tots',
     seguir: 'Seguir', siguiendo: 'Seguint', favorito: 'Favorit',
     misZonas: 'Les meves zones', todasZonas: 'Totes les zones',
@@ -1293,22 +1280,9 @@ export const i18n = {
 
     // ── Tauler ───────────────────────────────────────────────────────────────
     bienvenido: 'Benvingut',
-    condicionesGen: 'Condicions Generals',
-    promedioZonasTop: 'Promig zones top',
-    tempMedia: 'Temperatura mitjana',
-    humMedia: 'Humitat mitjana',
-    lluvia14d: 'Pluja darrers 14d',
-    mejorZonaHoy: 'Millor Zona Avui',
-    porQueEsMejor: 'Per què és la millor?',
-    especiesActivas: 'Espècies Actives',
-    fructificandoMes: 'Fructificant aquest mes',
-    mejoresCondicionesHoy: 'Millors condicions avui',
-    dondeRecolectarAhora: 'On recol·lectar ara',
-    articulosRecientes: 'Articles recents',
     proximamente: 'Properament',
     nuevo: 'Nou',
     enTemporada: 'EN TEMPORADA',
-    datosActualizando: '· actualitzant dades reals…',
     datosLoading: '· carregant dades…',
 
     // ── Zones (filtres) ──────────────────────────────────────────────────────
@@ -2561,7 +2535,7 @@ export const i18n = {
 
   en: {
     // ── Navigation ───────────────────────────────────────────────────────────
-    dashboard: 'Dashboard', zonas: 'Zones', especies: 'Species', micologia: 'Mycology', profile: 'Profile',
+    zonas: 'Zones', especies: 'Species', micologia: 'Mycology', profile: 'Profile',
     buscar: 'Search...', filtrar: 'Filter', ordenar: 'Sort', todos: 'All',
     seguir: 'Follow', siguiendo: 'Following', favorito: 'Favourite',
     misZonas: 'My zones', todasZonas: 'All zones',
@@ -2571,24 +2545,11 @@ export const i18n = {
     cargando: 'loading…',
     guardado: '✓ Saved',
 
-    // ── Dashboard ────────────────────────────────────────────────────────────
+    // ── Home, profile and cards ────────────────────────────────────────────────────────────
     bienvenido: 'Welcome',
-    condicionesGen: 'General Conditions',
-    promedioZonasTop: 'Top zones average',
-    tempMedia: 'Mean temperature',
-    humMedia: 'Mean humidity',
-    lluvia14d: 'Rainfall last 14d',
-    mejorZonaHoy: 'Best Zone Today',
-    porQueEsMejor: 'Why is it the best?',
-    especiesActivas: 'Active Species',
-    fructificandoMes: 'Fruiting this month',
-    mejoresCondicionesHoy: 'Best conditions today',
-    dondeRecolectarAhora: 'Where to forage now',
-    articulosRecientes: 'Recent articles',
     proximamente: 'Coming soon',
     nuevo: 'New',
     enTemporada: 'IN SEASON',
-    datosActualizando: '· updating real data…',
     datosLoading: '· loading data…',
 
     // ── Zones (filters) ──────────────────────────────────────────────────────

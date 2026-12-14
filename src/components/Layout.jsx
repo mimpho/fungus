@@ -107,9 +107,8 @@ export default function Layout() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [pinnedMenu])
 
-  // Four sections (Zonas is deprecated: its page stays reachable, but it is not in the row). Perfil lives in the avatar menu (UserMenu), not in this row.
+  // Three sections (Zonas is deprecated: its page stays reachable, but it is not in the row). Perfil lives in the avatar menu (UserMenu), not in this row.
   const navItems = [
-    { to: '/',            label: t.dashboard,  icon: IC.chart,       end: true },
     { to: '/observatorio', label: t.obsTitle,  icon: IC.observatory },
     { to: '/especies',    label: t.especies,   icon: IC.mushroom },
     { to: '/micologia',   label: t.micologia,  icon: IC.book },
