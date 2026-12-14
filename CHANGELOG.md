@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Play listing graphics and publishing order (2026-12-14, `docs/play-feature-graphics`)
+
+- **Added:** the 1024 × 500 feature graphics (es-ES, ca, en-US) in `android/store/graphics/`, and `android/store/publishing.md` with the steps that follow the account's identity verification.
+
 ### No home page: the site starts at the Observatory (2026-12-14, `feat/remove-home-dashboard`)
 
 - **Removed:** the «Inicio» dashboard and its menu entry. `/` redirects to `/observatorio` (logged out, its sign-in card); the menu is Observatorio · Catálogo · Micología. Its texts and the two heat-map legend tokens go with it.
