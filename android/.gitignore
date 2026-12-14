@@ -12,3 +12,5 @@
 !twa-manifest.json
 !store/
 !store/*.md
+!store/graphics/
+!store/graphics/*.png
