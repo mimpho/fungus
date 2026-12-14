@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The site vouches for the Android app, `chore/android-assetlinks` (2026-12-14, T4)
+
+- **Added:** `public/.well-known/assetlinks.json` with the upload key's fingerprint, so the installed app opens fungus.cat without the browser bar. Play's signing fingerprint is added once the app exists in Play Console.
+
 ### The Expo app is archived, `chore/archive-mobile` (2026-12-13, T8)
 
 - **Removed:** `mobile/`, `shared/colors.ts`, `scripts/generate-css-vars.ts` with `npm run gen:css-vars`, `docs/mobile-architecture.md` and the mobile diagrams. The tag `archive/v8-android-expo` keeps them.
