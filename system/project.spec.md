@@ -89,7 +89,6 @@ src/
 │   ├── constants.js         ← MODAL, COLORS, MONTHS, FOREST_COLORS
 │   └── visualGlossary.js   ← Visual glossary for the image generator
 ├── pages/
-│   ├── Dashboard.jsx
 │   ├── Zones.jsx            ← useParams → setSelectedZone (URL↔modal sync)
 │   ├── Species.jsx          ← useParams + useSearchParams (?pagina=N)
 │   ├── Family.jsx           ← /familia/:slug, renders <Species /> as background
@@ -188,7 +187,7 @@ backend/
 
 | Route | Component | Description |
 |---|---|---|
-| `/` | `Dashboard` | Main view |
+| `/` | redirect | To `/observatorio`: there is no home page |
 | `/zonas` | `Zones` | Zone listing |
 | `/zonas/:id` | `Zones` | Zone with modal open (name slug) |
 | `/especies` | `Species` | Species catalogue |
@@ -327,7 +326,7 @@ timezone:   Europe/Madrid
 ```
 
 **Hooks**:
-- `useAllZoneConditions(zones)` → `{ conditionsMap, loading, progress, error }` — Dashboard and Zones
+- `useAllZoneConditions(zones)` → `{ conditionsMap, loading, progress, error }` — Zones
 - `useZoneConditions(zone)` → `{ conditions, loading, error }` — ZoneModal
 
 **Double cache**: localStorage (TTL 3h) + in-flight promise cache (`_allZonesPromise`, `_singlePromises`) to prevent double-fetches in React StrictMode.

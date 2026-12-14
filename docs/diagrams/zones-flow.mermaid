@@ -27,7 +27,6 @@ flowchart TD
     %% ── FRONTEND UI ─────────────────────────────────────────────
     subgraph FRONTEND_UI["🖥  Frontend — UI (Vite + React)"]
         direction TB
-        Dashboard["Dashboard.jsx\ntop zones · OI score\nmonth chart"]
         ZonePage["Zones.jsx\nlist + filter\nforest · CCAA · score\nonlyRained filter"]
         ZoneModal["ZoneModal.jsx\nOI breakdown\ntemp range · dry days\nprecipitation 14d"]
         Map["LeafletMap.jsx\nmarkers mode\nheatmap mode\n(buildHeatPoints → scores)"]
@@ -56,7 +55,6 @@ flowchart TD
     Routers -->|"zones[] + score + weather"| ApiSvc
     ApiSvc --> NormZ --> HookZ
     MockZ -.->|"initial render\n(instant, no flash)"| HookZ
-    HookZ -->|"zones + conditionsMap"| Dashboard
     HookZ -->|"zones + conditionsMap"| ZonePage
     HookZ -->|"zones + conditionsMap"| Map
     ZonePage -->|"open modal"| ZoneModal
@@ -75,6 +73,6 @@ flowchart TD
 
     class Scheduler,Ingest,Connector,Routers,ORM,OI backend
     class DB db
-    class MockZ,ApiSvc,NormZ,HookZ,WeatherSvc,Dashboard,ZonePage,ZoneModal,Map frontend
+    class MockZ,ApiSvc,NormZ,HookZ,WeatherSvc,ZonePage,ZoneModal,Map frontend
     class Backfill,SeedZ script
     class OpenMeteo external
