@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The Android app opens in fullscreen (2026-12-14, `feat/android-twa-app`)
+
+- **Changed:** the APK's `display` is `fullscreen-sticky` (status and gesture bars hidden, shown by swiping). The web app installed from Chrome stays `standalone`.
+
+### «Guardar rincón» is earth again in the dark theme (2026-12-14)
+
+- **Fixed:** in dark, the button (and the corner dialog's earth variant) goes back to `--surface-featured` with cream text; the light earth added with the light-theme pass is gone.
+
 ### Icons on the dark ground (`feat/android-twa-app`)
 - **Changed:** the icons (installed app, iPhone home screen, browser tab, and with them the launch screen) go from the olive ground to the page's dark `#2b2a26`; the drawing is the same.
 - **Added:** a maskable icon, so a round Android launcher does not frame ours in a white circle; and the Android project's manifest (`android/`), not yet built.
