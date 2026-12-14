@@ -2,7 +2,6 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEffect, lazy, Suspense } from 'react'
 import AdminGuard from './components/auth/AdminGuard'
 
-import Dashboard   from './pages/Dashboard'
 import Zones       from './pages/Zones'
 import Species     from './pages/Species'
 import Family      from './pages/Family'
@@ -46,7 +45,8 @@ export default function App() {
       <ModalRenderer />
       <Routes>
         <Route element={<Layout />}>
-          <Route index                  element={<Dashboard />} />
+          {/* There is no home page: the Observatory is where the site starts */}
+          <Route index                  element={<Navigate to="/observatorio" replace />} />
           <Route path="zonas"           element={<Zones />} />
           <Route path="zonas/:id"       element={<Zones />} />
           <Route path="especies"        element={<Species />} />

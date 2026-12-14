@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### No home page: the site starts at the Observatory (2026-12-14, `feat/remove-home-dashboard`)
+
+- **Removed:** the «Inicio» dashboard and its menu entry. `/` redirects to `/observatorio` (logged out, its sign-in card); the menu is Observatorio · Catálogo · Micología. Its texts and the two heat-map legend tokens go with it.
+- **Fixed:** «Los recicladores del bosque» was only registered by the dashboard's imports; Micología now imports it.
+
 ### v8.0.0: the Android app (2026-12-14)
 
 - **Version:** `backend/pyproject.toml` goes to 8.0.0: the web ships as an Android app (Trusted Web Activity), verified against fungus.cat. The entries of `feat/android-twa-app` below go into `main` with it.

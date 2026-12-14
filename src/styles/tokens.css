@@ -108,8 +108,6 @@
   --ink-warm-rgb:       244, 235, 225;   /* #f4ebe1, the older warm cream: placeholder text */
   --select-option-bg:   #30372a;         /* the options of the admin gallery's selects */
   --infographic-bg:     #0e1a0a;         /* the article infographic's panel */
-  --heatmap-very-good:  #7a9e3a;         /* the dashboard map's legend: «muy bueno» */
-  --heatmap-best:       #2d6640;         /* … «excelente»; «bueno» is --color-warning */
   --map-control-bg:     rgba(30, 42, 26, 0.88);   /* the expand button over the map */
   --cta-arrow-bg:       rgb(255 255 255 / 15%);   /* the arrow of the big call to action: translucent white in both themes */
 

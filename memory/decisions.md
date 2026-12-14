@@ -4,6 +4,14 @@ Decisions made during active development, with their reasoning. Complements CLAU
 
 ---
 
+## There is no home page: `/` redirects to the Observatory (2026-12-14, Marcos, `feat/remove-home-dashboard`)
+
+**Decision:** the dashboard is deleted and `/` redirects to `/observatorio`, keeping that address for the map. Favourite species and followed zones stay in Perfil → «Siguiendo», where they already were. `/zonas` stays as it is, now linked only from there. **Why:** the map and the observed zone say much more; the dashboard showed scoring v2 over the 190 old zones, not the Observatory's cells, and «general conditions», the zone map, species of the month and articles all have a better place. The redirect leaves the PWA's `start_url`, the Android app's `startUrl`, shared map links and the redirects to `/` unchanged. **Discarded:** keeping the code hidden (git has it); serving the Observatory at `/`; a small public landing page.
+
+**Accepted for now:** logged out, the first screen is a sign-in card. Opening the map without an account is a separate task (`pending.md`).
+
+---
+
 ## The Android app opens in sticky fullscreen; the web app installed from Chrome stays `standalone` (2026-12-14, Marcos, `feat/android-twa-app`)
 
 **Decision:** `android/twa-manifest.json` has `display: fullscreen-sticky`: status and gesture bars hidden, shown for a moment by swiping from an edge. **Why:** in `standalone`, Chrome 158 does not let an installed app draw behind the gesture bar, so a fixed dark strip showed under the olive sheet (checked on a Pixel 9: bottom safe area 0, and the strip followed neither `theme-color` nor the page's background). Marcos tried it on his phone and prefers it to the strip, giving up the clock and battery in view. **Discarded:** an olive navigation bar in the APK (olive on every screen); waiting for Chrome's edge-to-edge for installed apps (no date). Worth revisiting when Chrome ships it.

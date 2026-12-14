@@ -31,7 +31,7 @@ PRD: `memory/corner-field-data-prd.md`; plan: `memory/corner-field-data-plan.md`
 Built, tried by Marcos while building and closed on 2026-11-30 (CHANGELOG; `decisions.md`); front end only, no version bump, no tag. Build passes. **Still to do, Marcos:** push; PR into `main`.
 
 **Loose ends (published as they are):**
-- **Not seen by Claude:** the point's card on the map, the chart's tooltip, the zone card's modal, the Dashboard's top cards and, with the final colours, the zone cards and «Mis rincones». The profile writes only the band's word.
+- **Not seen by Claude:** the point's card on the map, the chart's tooltip, the zone card's modal and, with the final colours, the zone cards and «Mis rincones». The profile writes only the band's word.
 - **Colours** (accepted): the contrast of the calendar's tinted days was not measured, and in dark those of «Buena» and «Muy buena» stay close.
 - **Short landscape (740 × 360):** with the bigger heading the side panel shows no species card without scrolling (it already showed little).
 - **Searching in the sheet:** the date slider stays above the field, so an on-screen keyboard may cover part of the results. Hiding the slider while searching was proposed and not decided.
@@ -96,7 +96,7 @@ Nothing in the docs says these were done (reviewed 2026-11-26).
 PRD: `memory/design-system-prd.md`; plan: `memory/design-system-plan.md`; decisions: `memory/decisions.md` (2026-12-02 and 2026-12-03). Merged into `main` (PR #226, `2c1725a`) and tagged `v7.10.0` (seen in `origin`, 2026-12-03).
 
 **Loose ends (published as they are):**
-- **Not yet seen by eye:** the screens of T5 that use the changed literals (Verify email, Reset password, Dashboard legend, Profile notice, species and zone modals, filter dropdown, admin gallery), in dark and light; the lighter gold on the switch, the count badge and the season strip; the olive buttons in light.
+- **Not yet seen by eye:** the screens of T5 that use the changed literals (Verify email, Reset password, Profile notice, species and zone modals, filter dropdown, admin gallery), in dark and light; the lighter gold on the switch, the count badge and the season strip; the olive buttons in light.
 - **Visual pending of the branch:** the active species' gold outline, light's orange and red, the heat layer on the satellite (saturated red, light yellow; `BAND_OPACITY` and `ALPHA_SCALE_BY_BASEMAP` may need raising on days with good scores), the 42 % tint of the edibility labels in light.
 - **Contrast exceptions listed on the page:** on the ground since it went to ground-600 on 2026-12-09: gold 3.4:1, muted text 4.2:1, cream at 60 % 3.3:1; the edibility texts and the score texts under 4.5:1 in light, white on the hover of `bg-bar`.
 - **Status colours** (positive, warning, rain, star) are tokens but not a ramp; `--count-badge-text` (`#22281d`) and `--ink-dark` (`#2b2a1f`) are two close dark inks; the chart colours are old hex turned into tokens, not a palette.
@@ -203,9 +203,11 @@ Everything else was tried on a real device (Marcos, 2026-11-26). Marcos has no i
 
 - **iPhone** (the manifest's fullscreen is ignored): nothing under the clock; whether the white status icons read over the streets base map and in the light theme; «Mis rincones» and the other Observatory dialogs (not adjusted), the photo viewer's close button, the zone and article dialogs, the observed zone's header.
 
-## 🟡 Home — «Mejor zona hoy»: a long name pushes the score to the card's edge (2026-11-26)
+## 🔶 Open the Observatory without an account (raised 2026-12-14, Marcos)
 
-In `src/pages/Dashboard.jsx` the name's column has no `min-w-0`, so `truncate` cannot cut it. Probable fix: add it, a `gap-3` between the two columns and `shrink-0` on the score. Read from the code, not reproduced in the browser.
+The home page is gone, so a visitor's first screen is the sign-in card. **Proposed, not decided in detail:** open the conditions map to everyone and ask to sign up on tapping a point or saving; corners, photos and favourites stay behind the account. **To solve first:** the API has no per-IP rate limit, and an anonymous request should only get stored answers (computing a date costs seconds on Render); the forest layer is behind login partly because CREAF's licence is unconfirmed; measure what a new visitor downloads for the forest raster (~1 MB or ~13 MB, «Production checks left from v7.2.0»). Anonymous point detail, if ever, must not load new cells (Open-Meteo quota).
+
+**Also raised:** today's best conditions as a top 10 layer on the map (7f, «Zonas» tab), which is what the old home's «Mejores condiciones hoy» was for.
 
 ## 🟡 Sign-up: a rejected password shows «No se ha podido conectar» (found 2026-12-05)
 
@@ -245,7 +247,7 @@ The fix (no retry on a quota 429, process-wide pause, failures remembered per po
 
 1. ✅ Deployed 2026-11-11 (#167): the ingest runs at 00:05 UTC and `cell_refresh` at 00:40 UTC; Render has no `INGEST_CRON_HOUR` nor `WEATHER_MAX_AGE_HOURS` variable, and the start-up log confirms the schedule. Still to check, the first night's logs: `Scheduler started — daily ingest at 00:05 UTC, cell refresh at 00:40 UTC`, `Ingest complete` with no errors and `Cell refresh finished: … refreshed=423 … stopped=no` (or `stopped=budget`, not `rate-limit`).
 1b. ✅ Deployed 2026-11-11 (#167): the zone weather refresh runs once a day (00:30 UTC) and rows last 26 h. Still to check: `Weather refresh finished` once that night, with `'stored': 190`.
-1c. 🟡 Next, with or after `epic/observatory-navigation` (front-end routing, not this branch): the Observatory becomes the home page and the dashboard goes; then switch off the zone ingest (`run_daily_ingest`, ~380 calls), the zone weather job (~200) and the stale-zone / outdated-weather alerts, and decide what to do with `scores_cache`, `climate_history`, `weather_cache` and the `/zones` endpoints. Later, maybe a new dashboard with links to the sections.
+1c. 🟡 The dashboard is gone (2026-12-14, `/` opens the Observatory), but `/zonas`, the followed zones and the species modal's map still read the old zones. When those go or move: switch off the zone ingest (`run_daily_ingest`, ~380 calls), the zone weather job (~200) and the stale-zone / outdated-weather alerts, and decide what to do with `scores_cache`, `climate_history`, `weather_cache` and the `/zones` endpoints. Later, maybe a new dashboard with links to the sections.
 2. Still open: a paid Open-Meteo plan with an API key (Professional, for the historical API), the clean fix and also needed for any commercial use; the weather refreshes from ~06:30 UTC keep failing until then. New branch: setting for the key, `customer-` hosts plus `apikey`.
 3. The tracebacks at 00:25 UTC on 2026-11-11 (`concurrent/futures/_base.py`) are not Open-Meteo's "concurrent requests" 429; they are probably the point endpoints' 500s that this fix removes. Look at the line above each traceback if they come back.
 4. A local backend runs the same scheduler and the start-up weather refresh from Marcos's IP: start it with no jobs, or count it in the quota.

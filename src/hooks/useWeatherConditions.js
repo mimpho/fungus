@@ -16,7 +16,7 @@ import { pickRainOnTheWay } from '../lib/rainOnTheWay'
 // ─────────────────────────────────────────────────────────────────────────────
 // useAllZoneConditions — DEPRECATED
 //
-// ⚠️  Ya no se usa en producción. Dashboard y Zones usan useZones() que
+// ⚠️  Ya no se usa en producción. Zones usa useZones() que
 //     obtiene zonas + scores OI del backend en una sola request.
 //
 // Se mantiene como fallback por si se necesita volver a Open-Meteo directo

@@ -6,6 +6,7 @@ import { useApp } from '../contexts/AppContext'
 import '../articles/Micorrizas'
 import '../articles/Esporas'
 import '../articles/Venenos'
+import '../articles/Recicladores'
 
 function ArticleCard({ article, onSelect, t }) {
   const isPublished = article.status === 'published'
