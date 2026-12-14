@@ -3,7 +3,7 @@
   "host": "fungus.cat",
   "name": "Fungus",
   "launcherName": "Fungus",
-  "display": "standalone",
+  "display": "fullscreen-sticky",
   "orientation": "portrait",
   "themeColor": "#ebe6dd",
   "themeColorDark": "#2b2a26",
