@@ -29,7 +29,7 @@
 | T7 | Privacy policy and account deletion | Claude writes, Marcos reviews | M | Q7 | 🔍 Built 2026-12-13, Marcos to review the text |
 | T5 | Android project and first build | Claude; the key, Marcos | M | T0, T3, Q4 | ✅ Done 2026-12-13 |
 | T4 | Ownership file (`assetlinks.json`) | Claude, with fingerprints from Marcos | S | T0, T5, Play account | ✅ Done 2026-12-14 with the upload key; Play's signing fingerprint to add |
-| T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | Drafted in `android/store/`; graphics, screenshots and test account left |
+| T9 | Play listing | Claude drafts, Marcos fills in | M | T4, T7, Q5, Q11 | Drafted in `android/store/`; feature graphics done; screenshots and test account left |
 | T10 | Closed test and publication | Marcos | 14 days + review | T9, Q6 | To do |
 
 S: one short session. M: one or two.
@@ -184,6 +184,8 @@ Claude drafts in `android/store/`: the texts, the Data safety answers (from T7's
 The age and the safety of the content deserve a look when drafting: Fungus talks about wild mushrooms, and the listing should say it does not certify that one is edible.
 
 **Drafted (2026-12-13):** `android/store/listing.md` (es, ca, en) and `android/store/forms.md` (store settings, app content, access for the review, content rating, Data safety), for Marcos to review. Left: the 1024 × 500 graphic, the screenshots and the test account.
+
+**2026-12-14:** the three feature graphics are in `android/store/graphics/`. The order to follow once the account is verified is in `android/store/publishing.md`.
 
 ## T10 — Closed test and publication
 
