@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppProvider } from './contexts/AppContext'
 import App from './App'
+import { ErrorScreen } from './components/errors/ErrorScreen'
 import './styles.css'
 import 'leaflet/dist/leaflet.css'
 
@@ -13,6 +14,8 @@ import 'leaflet/dist/leaflet.css'
 const router = createBrowserRouter([
   {
     path: '*',
+    // A crash outside a page (the page's own ones are caught in Layout), instead of the router's plain default
+    errorElement: <ErrorScreen />,
     element: (
       <AppProvider>
         <App />
@@ -26,3 +29,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <RouterProvider router={router} />
   </React.StrictMode>
 )
+
+// The offline page (public/sw.js). Only in the built app: in development it would get in the way of the reloads
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}) })
+}

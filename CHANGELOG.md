@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### v8.0.0: the Android app (2026-12-14)
+
+- **Version:** `backend/pyproject.toml` goes to 8.0.0: the web ships as an Android app (Trusted Web Activity), verified against fungus.cat. The entries of `feat/android-twa-app` below go into `main` with it.
+
+### The Android app opens in fullscreen (2026-12-14, `feat/android-twa-app`)
+
+- **Changed:** the APK's `display` is `fullscreen-sticky` (status and gesture bars hidden, shown by swiping). The web app installed from Chrome stays `standalone`.
+
+### «Guardar rincón» is earth again in the dark theme (2026-12-14)
+
+- **Fixed:** in dark, the button (and the corner dialog's earth variant) goes back to `--surface-featured` with cream text; the light earth added with the light-theme pass is gone.
+
+### Icons on the dark ground (`feat/android-twa-app`)
+- **Changed:** the icons (installed app, iPhone home screen, browser tab, and with them the launch screen) go from the olive ground to the page's dark `#2b2a26`; the drawing is the same.
+- **Added:** a maskable icon, so a round Android launcher does not frame ours in a white circle; and the Android project's manifest (`android/`), not yet built.
+
+### Privacy policy (`feat/android-twa-app`)
+- **Added:** a public `/privacidad` page in ES/CA/EN: what is stored, what leaves the phone with «My location», the third-party services, the rights and how to delete the account (`#eliminar-cuenta`, the address Google Play asks for). Linked from the footer, the account menu, the profile and the sign-up dialog.
+
+### Offline page (`feat/android-twa-app`)
+- **Added:** opening the app with no network shows «the mycelium is broken» (a painting in the app's style, with the app's amanitas and boletus among firs and a mountain pine: the threads of two groups reach for each other and never meet), with a retry button, in ES/CA/EN and in the app's theme, instead of the browser's error. A service worker stores only that page; everything else still goes to the network.
+- **Added:** a 404 page («nothing has come up here») instead of silently going to the home page, and an error page («this one has gone bad», with reload and home) instead of a blank screen or the router's default message, over the same painted wood.
+
 ### The site vouches for the Android app, `chore/android-assetlinks` (2026-12-14, T4)
 
 - **Added:** `public/.well-known/assetlinks.json` with the upload key's fingerprint, so the installed app opens fungus.cat without the browser bar. Play's signing fingerprint is added once the app exists in Play Console.

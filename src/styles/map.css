@@ -147,10 +147,6 @@
 @container (min-width: 460px) { .cta-foot__grid[data-n="2"], .cta-foot__grid[data-alone] { grid-template-columns: repeat(2, 1fr); } .cta-foot__grid[data-alone] > * { grid-column: 2; } }
 @container (min-width: 696px) { .cta-foot__grid[data-n="3"] { grid-template-columns: repeat(3, 1fr); } }
 .cta-big--ground { background: var(--surface-featured); color: var(--color-cream); }   /* earth: what is yours (the saved corner's surface) */
-/* Dark: «Guardar rincón» is the light earth, so its text and arrow are dark */
-[data-theme="dark"] :is(.cta-big--card, .cta-big--ground) { background: var(--ground-200); color: var(--stone-900); }
-[data-theme="dark"] :is(.cta-big--card, .cta-big--ground) .cta-big__arrow { background: rgba(0, 0, 0, 0.12); }
-[data-theme="dark"] :is(.cta-big--card, .cta-big--ground) .cta-big__arrow svg { stroke: var(--stone-900); }
 /* A button that does not move: its only scene is there from the start, and the text and the arrow with it */
 .cta-big--still .cta-big__scene, .cta-big--still .cta-big__title, .cta-big--still .cta-big__sub, .cta-big--still .cta-big__arrow { animation: none; }
 .cta-big--still .cta-big__scene--0 { opacity: 1; }

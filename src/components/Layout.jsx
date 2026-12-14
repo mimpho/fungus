@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../contexts/AppContext'
 import { IC } from '../lib/helpers'
 import UserMenu, { AccountItems, MENU_ROW } from './UserMenu'
+import { ErrorBoundary } from './errors/ErrorBoundary'
 import FloatingMenu from './FloatingMenu'
 import { isIosApp, useFullscreen, useImmersive } from '../hooks/useImmersive'
 import { useIsPhone } from '../hooks/useIsPhone'
@@ -208,7 +209,9 @@ export default function Layout() {
 
       {/* A phone's fullscreen: the page starts just below the safe area, never closer than 28px */}
       <main className={fullBleed ? undefined : `max-w-7xl mx-auto px-4 ${underCamera ? 'pb-8 pt-[max(calc(var(--safe-top)+8px),28px)]' : 'py-8'}`}>
-        <Outlet context={{ noHeader, setMapState }} />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet context={{ noHeader, setMapState }} />
+        </ErrorBoundary>
       </main>
 
       {!fullBleed && (
@@ -217,6 +220,10 @@ export default function Layout() {
             className="text-xs text-cream/50 underline underline-offset-2 hover:text-cream transition-colors">
             {t.creditsLink}
           </button>
+          <span className="text-xs text-cream/30 mx-2" aria-hidden="true">·</span>
+          <Link to="/privacidad" className="text-xs text-cream/50 underline underline-offset-2 hover:text-cream transition-colors">
+            {t.privacyLink}
+          </Link>
         </footer>
       )}
       <CreditsModal />

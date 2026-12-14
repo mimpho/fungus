@@ -1,7 +1,7 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../contexts/AppContext'
-import { Palette } from 'lucide-react'
+import { Palette, ShieldCheck } from 'lucide-react'
 import { IC } from '../lib/helpers'
 
 // Avatar button on the right of the header (from md up), with a dropdown. On mobile and in the floating menu the same
@@ -78,6 +78,10 @@ export function AccountItems({ onDone, rows = false }) {
           <Palette className="w-5 h-5" aria-hidden="true" /> {t.designSystem ?? 'Sistema de diseño'}
         </NavLink>
       )}
+
+      <NavLink to="/privacidad" role="menuitem" onClick={onDone} className={linkClass}>
+        <ShieldCheck className="w-5 h-5" aria-hidden="true" /> {t.privacyLink}
+      </NavLink>
 
       {isAuthenticated ? (
         <button type="button" role="menuitem" onClick={handleLogout} disabled={signingOut} className={`${itemClass} disabled:opacity-60`}>
