@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Final Play listing names and short descriptions (2026-12-15, `docs/play-listing-names`)
+
+- **Changed:** `android/store/listing.md` has the names and short descriptions as pasted into Play Console: es-ES «Fungus: Observatorio de setas» / «Setas en Cataluña: seguimiento y pronóstico según el tiempo y el bosque.», ca «Fungus: Observatori de bolets» / «Bolets a Catalunya: seguiment i pronòstic segons el temps i el bosc.», en-US «Fungus: Mushroom Observatory» / «Mushrooms in Catalonia: tracking and forecast from weather and forest.». The full descriptions are unchanged.
+
 ### The version installed from Play is verified (2026-12-14, `chore/play-signing-fingerprint`)
 
 - **Added:** Play's app signing fingerprint to `public/.well-known/assetlinks.json`, next to the upload key's, so the app installed from Google Play opens without the browser bar.
