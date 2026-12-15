@@ -13,7 +13,7 @@ Fungus: Observatorio de setas
 ### Short description
 
 ```
-Mira dónde y cuándo pueden salir las setas según el tiempo y el bosque.
+Setas en Cataluña: seguimiento y pronóstico según el tiempo y el bosque.
 ```
 
 ### Full description
@@ -53,13 +53,13 @@ Contacto: hola@fungus.cat
 ### Name
 
 ```
-Fungus: bolets a Catalunya
+Fungus: Observatori de bolets
 ```
 
 ### Short description
 
 ```
-Mira on i quan poden sortir els bolets segons el temps i el bosc.
+Bolets a Catalunya: seguiment i pronòstic segons el temps i el bosc.
 ```
 
 ### Full description
@@ -99,13 +99,13 @@ Contacte: hola@fungus.cat
 ### Name
 
 ```
-Fungus: mushrooms in Catalonia
+Fungus: Mushroom Observatory
 ```
 
 ### Short description
 
 ```
-See where and when mushrooms may come up, from the weather and the forest.
+Mushrooms in Catalonia: tracking and forecast from weather and forest.
 ```
 
 ### Full description
