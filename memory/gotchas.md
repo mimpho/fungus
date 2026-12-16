@@ -697,3 +697,12 @@ Render does not sleep here (UptimeRobot pings `/health`, `docs/deploy.md` §6). 
 **Why it was hard to see:** local and CI run Python 3.12, Render 3.14.3 (its default: the repo pins none, the version is in the build log); creating clients without connecting does not show it, and calling `gc.collect()` before measuring hides it.
 
 **Rule:** one shared client for repeated requests (`open_meteo._client`, `weather_cache.new_client` per run). To measure memory, use Render's exact Python on Linux and do not force the collector.
+
+## Observatory — a picture built from rasters must wait for all of them (found 2026-12-16, `fix/observatory-and-email-polish`)
+
+### ⚠️ The conditions picture drew twice and spilled past the border on a slow connection
+**Symptom:** on a slow connection the red covered France, Aragón and the sea for about a second, then was redrawn inside Catalonia (and only over forest).
+
+**Cause:** `reliefOverlay` painted as soon as the cells and the elevation raster were in; the forest and soil rasters, which cut what is not forest, arrived later and redrew it. The cells' footprint reaches past the border, so the first picture had no limit.
+
+**Rule:** hold the picture until the rasters it needs are in or have failed (`habitatLoading` in `Observatory.jsx`), and always clip it with `clipToCatalonia`, as the rain, temperature and wind pictures do. Not ours: the stair along the coast is ICGC's satellite tile at low zoom (it is there with every layer off).

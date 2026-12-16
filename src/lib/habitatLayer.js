@@ -11,6 +11,7 @@
 // =====================================================
 import { buildReliefGrid, habitatFactors, matchClasses, MIN_FACTOR, RANGE_MARGIN_M } from './reliefLayer'
 import { scoreRgba } from './layerColors'
+import { clipToCatalonia } from './cataloniaOutline'
 
 // The grid (elevation and raster index of each pixel) depends only on the elevation raster
 let gridCache = { raster: undefined, grid: null }
@@ -68,7 +69,9 @@ export function habitatOverlay(elevation, sp, rasters = {}, { alphaScale = 1 } =
   const canvas = document.createElement('canvas')
   canvas.width = grid.width
   canvas.height = grid.height
-  canvas.getContext('2d').putImageData(new ImageData(rgba, grid.width, grid.height), 0, 0)
+  const ctx = canvas.getContext('2d')
+  ctx.putImageData(new ImageData(rgba, grid.width, grid.height), 0, 0)
+  clipToCatalonia(ctx, grid)
   const b = grid.bounds
   return { url: canvas.toDataURL('image/png'), bounds: [[b.south, b.west], [b.north, b.east]] }
 }

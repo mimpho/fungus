@@ -270,6 +270,8 @@
   --label-tag-ink:        var(--color-white);   /* white on the olive in both themes (the olive is dark in both) */
   --btn-secondary:        rgb(0 0 0 / 25%);   /* the secondary button, the same on every surface (ground, stone, olive): a dark veil */
   --btn-secondary-hover:  rgb(0 0 0 / 35%);
+  --btn-glass-dark:       rgb(0 0 0 / 42%);   /* the «Ver rincón» pill, over a photo or a card: a denser dark veil than the secondary button (a pale photo must not wash it out), the same in both themes */
+  --btn-glass-dark-hover: rgb(0 0 0 / 54%);
   --btn-on-card:          rgb(0 0 0 / 28%);   /* the button on a zone's card («Ver datos en tabla», «Mis rincones»): a lighter dark veil than the secondary button */
   --btn-on-card-hover:    rgb(0 0 0 / 38%);
   --btn-card:             rgb(255 255 255 / 15%);   /* the primary button on a coloured card (point sheet, species sheet): translucent white */

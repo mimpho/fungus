@@ -30,7 +30,7 @@ function EmptySpot({ label, onClick }) {
  * What a saved corner has, read in its dialog: the pin of its kind and its name (the dialog draws them over the header photo when it has one), its notes,
  * its labels, the species it has (a block of mini cards) and its photos. `photos`: the variant of CornerPhotos for the container.
  */
-export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null, badge = null }) {
+export function CornerDetails({ corner, saved, toponym = null, photos, shared, onAdd = null, onLabel = null, badge = null, heroShown = null }) {
   const { t } = useApp()
   const rows = useSpeciesRows()
   const species = useMemo(() => {
@@ -39,7 +39,8 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
   }, [rows, corner.species_ids])
   const place = placeName(corner, toponym)
   // With a header photo the dialog draws the title over it, at the window's top; without one the title is here
-  const { band } = headerState(corner, shared.api)
+  // `heroShown`: the dialog says whether it draws a header (its photo, or the forest's stand-in); alone, the photo decides
+  const band = heroShown ?? headerState(corner, shared.api).band
   // What a corner saved with nothing in it can still be given, the most important first: each opens the form on it
   const prompts = emptySpots(corner, species.map(r => r.scientific))
 
@@ -68,11 +69,11 @@ export function CornerDetails({ corner, saved, toponym = null, photos, shared, o
  * draws the header photo. `cta` = { title, subtitle, onClick, poi }: one more button across the foot (the zone of interest this corner
  * comes from, or, in a zone's view, adding it as a corner or going to the one that was added); `ground` paints it the earth (what is yours).
  */
-export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null, cta = null, badge = null }) {
+export function CornerView({ corner, saved, toponym = null, onOpenList, shared, onObserve = null, onAdd = null, cta = null, badge = null, heroShown = null }) {
   const { t } = useApp()
   return (
     <div data-testid="corner-view" className="space-y-4 min-w-0">
-      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} badge={badge} />
+      <CornerDetails corner={corner} saved={saved} toponym={toponym} photos="dialog" shared={shared} onAdd={onAdd} onLabel={onOpenList} badge={badge} heroShown={heroShown} />
       {/* The foot of the view: «Observar zona» (the one on olive), `cta` when there is one and, always last (at the right), «Ver mis rincones» (still, with the map and its pins). All in one row
           while they fit (see `.cta-foot` in map.css), otherwise one under the other at the full width. «Ver mis rincones» alone keeps the right half. */}
       {(onObserve || onOpenList || cta) && (

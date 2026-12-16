@@ -13,15 +13,19 @@ export const headerPhoto = photos => (photos ?? []).find(p => p.is_header) ?? nu
  * is drawn already, its place held with the title over a pulsing background, so nothing jumps when the photo arrives.
  * With no header photo and not pending nothing is drawn: `CornerDetails` keeps its plain title.
  */
-export function CornerHeader({ corner, photos, place = null, onOpen = null, onImageError = undefined, pending = false, bleed = false, flush = false, action = null, plain = false, square = false, overlay = null, titleTop = false, badge = null }) {
+export function CornerHeader({ corner, photos, place = null, onOpen = null, onImageError = undefined, pending = false, bleed = false, flush = false, action = null, plain = false, square = false, overlay = null, titleTop = false, badge = null, fallback = null }) {
   const { t } = useApp()
   const photo = headerPhoto(photos)
   const url = photo && (photo.large_url || photo.thumb_url)
-  if (!url && !pending) return null
+  if (!url && !pending && !fallback) return null
   const index = url ? photos.findIndex(p => p.id === photo.id) : -1
   const image = url && <img src={url} alt="" decoding="async" onError={onImageError} className="absolute inset-0 h-full w-full object-cover" />
+  // No photo: the header of the old static zones for the forest around the point (public/assets/images/zones/<forest>.webp)
+  const drawing = !url && !pending && fallback && (
+    <img data-testid="corner-header-fallback" src={`/assets/images/zones/${fallback}.webp`} alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+  )
   return (
-    <div data-testid="corner-header" className={`relative flex ${titleTop ? 'items-start' : 'items-end'} overflow-hidden bg-cream/[0.08] hero-on-image ${bleed ? 'min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] rounded-b-2xl sm:rounded-2xl' : flush ? `cb-band w-full min-h-[9rem] aspect-[21/9] ${square ? '' : 'rounded-b-2xl'}` : 'min-h-[9rem] aspect-[21/9] rounded-2xl'} ${url ? '' : 'animate-pulse'}`}>
+    <div data-testid="corner-header" className={`relative flex ${titleTop ? 'items-start' : 'items-end'} overflow-hidden bg-cream/[0.08] hero-on-image ${bleed ? 'min-h-[12rem] aspect-[16/9] sm:aspect-[2/1] rounded-b-2xl sm:rounded-2xl' : flush ? `cb-band w-full min-h-[9rem] aspect-[21/9] ${square ? '' : 'rounded-b-2xl'}` : 'min-h-[9rem] aspect-[21/9] rounded-2xl'} ${url || drawing ? '' : 'animate-pulse'}`}>
       {url && onOpen ? (
         <button
           type="button"
@@ -33,10 +37,11 @@ export function CornerHeader({ corner, photos, place = null, onOpen = null, onIm
           {image}
         </button>
       ) : image}
+      {drawing}
       {overlay && <div className="pointer-events-none absolute bottom-4 right-4">{overlay}</div>}
       {badge && <div className="pointer-events-none absolute left-4 top-4 z-10">{badge}</div>}
       {/* The scrim covers the band from the bottom and is as tall as the text needs: the band is taller with a long name */}
-      <div aria-hidden="true" className={`cb-band-scrim pointer-events-none absolute inset-x-0 ${titleTop ? 'top-0 bottom-[30%]' : 'bottom-0 top-[18%]'}`} style={{ background: `linear-gradient(to ${titleTop ? 'bottom' : 'top'}, rgba(0,0,0,0.72), rgba(0,0,0,0.42) 55%, rgba(0,0,0,0))` }} />
+      <div aria-hidden="true" className={`cb-band-scrim pointer-events-none absolute inset-x-0 ${titleTop ? 'top-0 bottom-[30%]' : 'bottom-0 top-[18%]'}`} style={{ background: `linear-gradient(to ${titleTop ? 'bottom' : 'top'}, rgba(0,0,0,${drawing ? 0.5 : 0.72}), rgba(0,0,0,${drawing ? 0.26 : 0.42}) 55%, rgba(0,0,0,0))` }} />
       <div className={`cb-band-text pointer-events-none relative flex w-full min-w-0 justify-between gap-3 ${titleTop ? 'items-start pb-16 pt-4' : 'items-end pb-3 pt-10'} ${bleed ? 'px-6 pb-4' : 'px-4'}`}>
         <div className="flex min-w-0 items-center gap-3">
         {!plain && <span aria-hidden="true" className="shrink-0 [&>svg]:w-[26px] [&>svg]:h-[33px] [&>svg]:!filter-none" dangerouslySetInnerHTML={{ __html: pinSvg(corner.kind) }} />}

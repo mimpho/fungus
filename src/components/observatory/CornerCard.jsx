@@ -19,7 +19,7 @@ export const CARD = 'rounded-2xl min-w-0 overflow-hidden surface-featured [[data
  * In the dialog each step has its turn for the browser's Back: the window, the form over the view, the
  * confirmation over the form. Every way out (×, Esc, Back) goes one step.
  */
-export function CornerCard({ point, saved, suggestedName, toponym = null, onOpenList }) {
+export function CornerCard({ point, saved, suggestedName, toponym = null, onOpenList, forest = null, forestLoading = false }) {
   const { t, user } = useApp()
   const [mode, setMode] = useState('idle') // 'idle' | 'create' | 'view' | 'edit' | 'remove'
   const actionRef = useRef(null)
@@ -59,7 +59,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
       {/* A point of interest at this spot is a block of its own, apart from the user's corner: the administrator's publication (it opens the zone's dialog). No margin of its own: the column's gap spaces every block alike */}
       {zone && (state === 'new' || state === 'saved') && (
         <div className={CARD}>
-          <CornerBrief corner={zone} openLabel={t.obsZoneSee} toponym={toponym} onOpen={() => setZoneMode('view')} />
+          <CornerBrief corner={zone} openLabel={t.obsZoneSee} toponym={toponym} forest={forest} forestLoading={forestLoading} onOpen={() => setZoneMode('view')} />
         </div>
       )}
       {/* The administrator's own zone leaves nothing to put here (no corner, and no «Guardar rincón» for it): no empty block, no extra gap */}
@@ -91,7 +91,7 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
           />
         )}
         {/* The corner in brief is one call to action: it opens the corner's dialog, where it is read in full and edited */}
-        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} onOpen={() => setMode('view')} buttonRef={actionRef} />}
+        {state === 'saved' && <CornerBrief corner={corner} toponym={toponym} forest={forest} forestLoading={forestLoading} onOpen={() => setMode('view')} buttonRef={actionRef} />}
       </section>}
       <CornerModals
         mode={mode}
@@ -106,12 +106,14 @@ export function CornerCard({ point, saved, suggestedName, toponym = null, onOpen
         // «Observar zona» is also here (Marcos 2026-12-11): the zone is already open under the dialog, so it only closes it
         view={{
           toponym,
+          forest,
+          forestLoading,
           onOpenList: openListFromDialog,
           onObserve: () => setMode('idle'),
           cta: zone ? { ground: true, title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, onClick: () => { setMode('idle'); setZoneMode('view') } } : null,
         }}
       />
-      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={toponym} onObserve={() => setZoneMode('idle')} onOpenList={openListFromDialog} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
+      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={toponym} forest={forest} forestLoading={forestLoading} onObserve={() => setZoneMode('idle')} onOpenList={openListFromDialog} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
     </BackCloseScope.Provider>
   )
 }

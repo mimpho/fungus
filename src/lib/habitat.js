@@ -41,6 +41,13 @@ export const forestIcon = key => {
   return FOREST_ICONS.has(name) ? name : null
 }
 
+/** Name of the forest picture (public/assets/images/forest-type/<name>.webp) of the biggest class around the point that has one, or null. */
+export const forestPicture = forest => Object.entries(forest ?? {})
+  .filter(([, share]) => share >= MIN_SHARE)
+  .sort((a, b) => b[1] - a[1])
+  .map(([key]) => forestIcon(key))
+  .find(Boolean) ?? null
+
 /** Forest classes present around the point, biggest first: [{ key, label, pct }]. */
 export const forestParts = (habitat, t) => parts(habitat?.forest, FOREST_LABEL, t)
 

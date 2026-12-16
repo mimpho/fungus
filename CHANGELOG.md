@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The unverified-email notice reads on the light theme and the mails wear the current colours (2026-12-16, `fix/observatory-and-email-polish`)
+
+- **Fixed:** the «Verifica tu dirección de email» notice in the Profile used pale amber text (`amber-200/300`) that vanished on the light theme's beige; it now uses the theme's text colour, the gold of the theme for the «Reenviar» link and `--color-warning` for the icon.
+- **Changed:** the verification and the password-reset emails (`backend/app/services/email.py`) use the current palette (stone ground and card, cream and gold text, olive button) instead of the old greens and brown. Mail clients cannot read CSS variables, so the hex values are copied from `tokens.css`.
+
+### A point of interest or corner with no photo is not a bare block (2026-12-16, `fix/observatory-and-email-polish`)
+
+- **Added:** on the map's point panel, a zone or corner with no header photo now gets a band like the one a photo gives, with the header of the old static zones (`public/assets/images/zones/`: hayedo, robledal, encinar, pinar) for the biggest forest class around the point that has one (`forestPicture` in `lib/habitat.js`; pine classes count as pinar), under a lighter dark scrim than a photo's. Forests with none (riverside, chestnut…) and corners whose forest is unknown keep the plain title. A photo, or the wait for one, always wins.
+- **Changed:** while the point's data (and with it the forest) is loading, a card with no photo holds its band, pulsing with the title over it, so the card no longer grows when the forest arrives.
+- **Changed:** the «Ver rincón» / «Ver mi rincón» / «Ver punto de interés» pill is dark glass everywhere (new token `--btn-glass-dark`, a 42 % black veil with blur and white text, the same in both themes), instead of white glass that vanished over a pale photo and showed as a light button on the light theme's cards.
+- **Added:** two examples without a photo in the design-system page (`/admin/design-system`).
+- **Added:** the same stand-in on the observed zone's card (`CornerCard`, fed by `ObservedZone` with the habitat it already reads) and at the top of the corner's and the zone's dialogs (`CornerModals` draws the bleed header; `CornerView` takes `heroShown` so its title is not repeated).
+
+### The conditions layer no longer spills past the border while it loads (2026-12-16, `fix/observatory-and-email-polish`)
+
+- **Fixed:** on a slow connection the conditions picture was drawn first without the forest and soil rasters, so the colour covered France, Aragón and the sea, and a moment later it was redrawn and cut. The page now holds the picture until the elevation, forest and soil rasters are in (or have failed), and the picture is always clipped to Catalonia's boundary (`clipToCatalonia`, as the rain, temperature and wind layers already did).
+- **Changed:** `clipToCatalonia` moved from `rainLayer.js` to `cataloniaOutline.js` (rainLayer re-exports it) so `reliefLayer.js` and `habitatLayer.js` can use it without a circular import.
+- **Not ours:** the stair along the coast belongs to ICGC's satellite tiles at low zoom (visible with every layer off).
+
 ### Final Play listing names and short descriptions (2026-12-15, `docs/play-listing-names`)
 
 - **Changed:** `android/store/listing.md` has the names and short descriptions as pasted into Play Console: es-ES «Fungus: Observatorio de setas» / «Setas en Cataluña: seguimiento y pronóstico según el tiempo y el bosque.», ca «Fungus: Observatori de bolets» / «Bolets a Catalunya: seguiment i pronòstic segons el temps i el bosc.», en-US «Fungus: Mushroom Observatory» / «Mushrooms in Catalonia: tracking and forecast from weather and forest.». The full descriptions are unchanged.

@@ -7,7 +7,7 @@ import { CornerModals } from './CornerModals'
  * spot, if any (the view then offers «Ver mi rincón»); `openCorner()` shows it, `startCreate()` opens the form to save the spot as a corner.
  * An administrator who unpublishes the zone from here lands on the corner it became.
  */
-export function ZoneModals({ zone, mode, setMode, corner, point, saved, toponym, onObserve, onOpenList, openCorner, startCreate }) {
+export function ZoneModals({ zone, mode, setMode, corner, point, saved, toponym, forest = null, forestLoading = false, onObserve, onOpenList, openCorner, startCreate }) {
   const { t, user } = useApp()
   if (!zone || mode === 'idle') return null
   const isAdmin = user?.role === 'admin'
@@ -24,6 +24,8 @@ export function ZoneModals({ zone, mode, setMode, corner, point, saved, toponym,
       onRemoved={() => setMode('idle')}
       view={{
         toponym,
+        forest,
+        forestLoading,
         onObserve: () => { setMode('idle'); onObserve() },
         // «Ver mis rincones» only when the user has some (a zone's dialog has none of its own to list)
         onOpenList: onOpenList && saved.points.length > 0 ? (label => { setMode('idle'); onOpenList(label) }) : undefined,
