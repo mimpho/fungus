@@ -374,12 +374,17 @@ function ObservatoryComponents() {
         <div>
           <Label>Rincón guardado · zona observada (.surface-featured + CornerBrief, sin margen propio)</Label>
           <div className={CARD}><CornerBrief corner={SAMPLE_CORNER} onOpen={NOOP} /></div>
+          {/* No photo: the forest's header stands in (the observed zone's card) */}
+          <div className={CARD}><CornerBrief corner={{ ...SAMPLE_CORNER, name: 'Entre Arbúcies y Espinelves' }} forest={{ encinar: 0.58, castanar: 0.13 }} onOpen={NOOP} /></div>
         </div>
       </NoClicks>
 
       <Surface kind="ground" label="Rincón guardado · hoja del punto (.surface-nested + CornerBrief compacto) y BigCta">
         <NoClicks>
           <div className="surface-nested rounded-2xl overflow-hidden"><CornerBrief compact corner={SAMPLE_CORNER} onOpen={NOOP} /></div>
+          {/* No photo: the drawing of the forest around the point stands in for the header */}
+          <div className="surface-nested rounded-2xl overflow-hidden"><CornerBrief compact corner={{ ...SAMPLE_CORNER, name: "Artiga de Lin (Val d'Aran)", notes: '' }} forest={{ hayedo: 0.45, caducifolio_otro: 0.11 }} openLabel="Ver punto de interés" onOpen={NOOP} /></div>
+          <div className="surface-nested rounded-2xl overflow-hidden"><CornerBrief compact corner={{ ...SAMPLE_CORNER, name: 'Pinar de la Tosa', notes: '' }} forest={{ pinar_silvestre: 0.6 }} onOpen={NOOP} /></div>
         </NoClicks>
         <BigCta title="Ver ficha" subtitle="La ficha completa de la seta" onClick={NOOP} scenes={FICHA_SCENES} />
         <BigCta title={t.obsSaveZoneButton} subtitle={t.obsCtaSaveSub} onClick={NOOP} scenes={SAVE_SCENES} />

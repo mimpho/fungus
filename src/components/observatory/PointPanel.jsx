@@ -348,13 +348,13 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         {/* What the administrator published and what the user keeps are two blocks: the point of interest first (it opens the zone's dialog), then the user's own corner */}
         {zone && (
           <section data-testid="point-zone" aria-label={t.obsZoneHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
-            <CornerBrief compact corner={zone} openLabel={t.obsZoneSee} toponym={d?.toponym} onOpen={() => setZoneMode('view')} />
+            <CornerBrief compact corner={zone} openLabel={t.obsZoneSee} toponym={d?.toponym} forest={d?.habitat?.forest} forestLoading={state.status === 'loading'} onOpen={() => setZoneMode('view')} />
           </section>
         )}
         {corner ? (
           <section data-testid="point-corner" aria-label={t.obsCornerSavedHere} className="rounded-2xl min-w-0 overflow-hidden surface-nested [[data-theme=light]_&_.glass]:!bg-white/50 [[data-theme=light]_&_.glass]:hover:!bg-white/70 backdrop-blur-[16px]">
             {/* The same brief as the observed zone's card: all of it opens the corner's dialog, where it is read and edited */}
-            <CornerBrief compact corner={corner} toponym={d?.toponym} onOpen={() => setMode('view')} />
+            <CornerBrief compact corner={corner} toponym={d?.toponym} forest={d?.habitat?.forest} forestLoading={state.status === 'loading'} onOpen={() => setMode('view')} />
           </section>
         ) : !(zone && isAdmin) && (
           // The administrator's zone is his own row: he edits it (a corner beside it is one click away on the map)
@@ -371,8 +371,8 @@ export function PointPanel({ point, saved, onObserve, onClose, layerValue, eleva
         <BigCta title={t.obsPointObserveShort} subtitle={t.obsCtaObserveSub} onClick={() => onObserve(point)} scenes={OBSERVE_SCENES} testId="point-observe" />
       </div>
 
-      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={row => { if (row?.is_public) { setMode('idle'); setZoneMode('view') } else setMode(m => (m === 'edit' ? 'view' : 'idle')) }} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, onObserve: () => { setMode('idle'); onObserve(point) }, onOpenList: onOpenList && (label => { setMode('idle'); onOpenList(label) }), cta: corner && zone ? { title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, ground: true, onClick: () => { setMode('idle'); setZoneMode('view') } } : null }} point={point} saved={saved} sourceId={zone?.id ?? null} suggestedName={zone?.name ?? d?.toponym?.name ?? d?.toponym?.label} />
-      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={d?.toponym} onObserve={() => onObserve(point)} onOpenList={onOpenList} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
+      <CornerModals mode={mode} setMode={setMode} onClose={() => setMode(m => (m === 'remove' ? 'edit' : m === 'edit' ? 'view' : 'idle'))} onSaved={row => { if (row?.is_public) { setMode('idle'); setZoneMode('view') } else setMode(m => (m === 'edit' ? 'view' : 'idle')) }} onRemoved={() => setMode('idle')} view={{ toponym: d?.toponym, forest: d?.habitat?.forest, forestLoading: state.status === 'loading', onObserve: () => { setMode('idle'); onObserve(point) }, onOpenList: onOpenList && (label => { setMode('idle'); onOpenList(label) }), cta: corner && zone ? { title: t.obsZoneSee, subtitle: t.obsZoneSeeSub, ground: true, onClick: () => { setMode('idle'); setZoneMode('view') } } : null }} point={point} saved={saved} sourceId={zone?.id ?? null} suggestedName={zone?.name ?? d?.toponym?.name ?? d?.toponym?.label} />
+      <ZoneModals zone={zone} mode={zoneMode} setMode={setZoneMode} corner={corner} point={point} saved={saved} toponym={d?.toponym} forest={d?.habitat?.forest} forestLoading={state.status === 'loading'} onObserve={() => onObserve(point)} onOpenList={onOpenList} openCorner={() => setMode('view')} startCreate={() => setMode('create')} />
     </>
   )
 

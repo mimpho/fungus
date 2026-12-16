@@ -194,19 +194,19 @@ export default function Profile() {
       {user && !user.email_verified && user.auth_provider !== 'google' && (
         <section className="rounded-2xl p-4 flex items-start gap-3"
           style={{ background: 'rgba(var(--warning-rgb),0.12)', border: '1px solid rgba(var(--warning-rgb),0.25)' }}>
-          <span className="text-amber-400 mt-0.5 flex-shrink-0">⚠</span>
+          <span className="mt-0.5 flex-shrink-0" style={{ color: 'var(--color-warning)' }}>⚠</span>
           <div className="flex-1 min-w-0">
-            <p className="text-amber-200 text-sm font-medium leading-snug">
+            <p className="text-cream text-sm font-medium leading-snug">
               {t.verifyEmailBanner ?? 'Verifica tu dirección de email'}
             </p>
-            <p className="text-amber-200/60 text-xs mt-0.5 leading-relaxed">
+            <p className="text-cream/70 text-xs mt-0.5 leading-relaxed">
               {t.verifyEmailBannerMsg ?? 'Te hemos enviado un email de confirmación. Revisa tu bandeja de entrada.'}
             </p>
             {resendState !== 'sent' && resendState !== 'error' && (
               <button
                 onClick={handleResendVerification}
                 disabled={resendState === 'sending'}
-                className="mt-2 text-xs text-amber-300 hover:text-amber-100 transition-colors disabled:opacity-50"
+                className="mt-2 text-xs font-medium text-coffee-light underline underline-offset-2 hover:text-cream transition-colors disabled:opacity-50"
               >
                 {resendState === 'sending'
                   ? (t.enviando ?? 'Enviando…')

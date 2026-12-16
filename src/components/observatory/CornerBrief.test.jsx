@@ -32,6 +32,37 @@ describe('CornerBrief', () => {
     expect(html()).toContain('p-4 pb-0')
   })
 
+  describe('with no photo', () => {
+    it('draws the forest around the point on a band, instead of a bare title', () => {
+      const out = html({}, {}, { forest: { hayedo: 0.45, caducifolio_otro: 0.11 } })
+      expect(out).toContain('data-testid="corner-header"')
+      expect(out).toContain('/assets/images/zones/hayedo.webp')
+      expect(out).not.toContain('animate-pulse')
+    })
+
+    it('takes the biggest class that has a picture, and a pine class counts as pinar', () => {
+      expect(html({}, {}, { forest: { pinar_silvestre: 0.5, hayedo: 0.2 } })).toContain('zones/pinar.webp')
+    })
+
+    it('keeps the plain title when the forest has no picture (or is unknown)', () => {
+      expect(html({}, {}, { forest: { ribera: 0.8 } })).not.toContain('corner-header')
+      expect(html()).not.toContain('corner-header')
+    })
+
+    it('holds the band, pulsing, while the forest is still loading, so the card does not grow', () => {
+      const out = html({}, {}, { forestLoading: true })
+      expect(out).toContain('data-testid="corner-header"')
+      expect(out).toContain('animate-pulse')
+      expect(out).not.toContain('assets/images/zones')
+    })
+
+    it('never replaces a photo that exists', () => {
+      const out = html({ photo_count: 1, has_header: true }, { photos: [ph(1, { is_header: true })] }, { forest: { hayedo: 0.6 } })
+      expect(out).toContain('https://s/1-l.webp')
+      expect(out).not.toContain('assets/images/zones')
+    })
+  })
+
   it('shows two lines of the description as plain text, with no marks', () => {
     const out = html()
     expect(out).toContain('line-clamp-2')

@@ -157,9 +157,10 @@ function afterPaint(work) {
  * rainLayer.js with plain alpha. `temperatureLayer` = { data (the answer of /layer/temperature), raster
  * (elevation), value ('max' | 'avg' | 'min') } is drawn the same way by temperatureLayer.js, and `windLayer` =
  * { data (the answer of /layer/wind), value ('mean' | 'gust') } by windLayer.js, with its arrows over it. With the habitat rasters (`habitat` = { forest, substrate }) the probability is also lowered where
- * the forest is not one the species fits or the soil pH is not its own. Neither takes clicks, so picking a point works over the layer.
+ * the forest is not one the species fits or the soil pH is not its own. `habitatLoading` holds the conditions picture back
+ * until the elevation, forest and soil rasters are in (or have failed). Neither takes clicks, so picking a point works over the layer.
  */
-export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, zones = [], showZones = false, ownedZoneIds = null, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatMap = null, rainLayer = null, temperatureLayer = null, windLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
+export function ObservatoryMap({ observed, pending, saved = [], showSaved = true, zones = [], showZones = false, ownedZoneIds = null, pinLabel = '{name}', layer = null, elevation = null, habitat = null, habitatLoading = false, habitatMap = null, rainLayer = null, temperatureLayer = null, windLayer = null, forestTypes = null, onPick, label, basemap = 'satellite', flyTo = null, startAt = null, onViewChange = null, centerAbove = null, dataSources = null, leafletZoom = true, onMap = null, onDrawing = null, className = '' }) {
   const { t, setCreditsOpen } = useApp()
   const elRef      = useRef(null)
   const mapRef     = useRef(null)
@@ -357,6 +358,9 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
     }
     // `habitatMap` (Hábitat · De la seta) takes the place of the conditions picture: same pane, blend and opacity
     if (!baseReady || (!habitatMap && !layer?.cells?.length)) { replace(null); setDrawing('layer', false); return undefined }
+    // The elevation, forest and soil rasters are what shape the picture: drawn before they arrive, the colour spills
+    // over the border and the sea and is cut a moment later. The loading bar (their tabs) shows meanwhile.
+    if (habitatLoading && !habitatMap) return undefined
     setDrawing('layer', true)
     const cancel = afterPaint(() => {
       const options = { pane: LAYER_PANE, interactive: false }
@@ -389,7 +393,7 @@ export function ObservatoryMap({ observed, pending, saved = [], showSaved = true
       setDrawing('layer', false)
     })
     return () => { cancel(); setDrawing('layer', false) }
-  }, [layer, elevation, habitat, habitatMap, rainLayer, temperatureLayer, windLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layer, elevation, habitat, habitatMap, habitatLoading, rainLayer, temperatureLayer, windLayer, basemap, baseReady]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The wind's arrows change with the day and the base map (their colour), not with the value painted:
   // they have an effect of their own

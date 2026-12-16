@@ -246,6 +246,8 @@ export default function Observatory() {
   const forest = forestState.raster
   const substrate = substrateState.raster
   const habitat = useMemo(() => ({ forest, substrate }), [forest, substrate])
+  // The conditions picture waits for its rasters: before them it would spill past the border (a failed one does not hold it)
+  const habitatLoading = Boolean(layerId) && [elevationState, forestState, substrateState].some(s => s.status === 'idle' || s.status === 'loading')
   const forestTypes = useMemo(() => (forestOn && !habitatShown && forest ? { raster: forest, active: forestShown } : null), [forestOn, habitatShown, forest, forestShown])
   const temperature = useTemperatureLayer({ date: layerDate ?? undefined, enabled: temperatureShown && isAuthenticated })
   const temperatureData = temperatureShown ? temperature.data : null
@@ -756,6 +758,7 @@ export default function Observatory() {
               windLayer={windMap}
               elevation={elevation}
               habitat={habitat}
+              habitatLoading={habitatLoading}
               forestTypes={forestTypes}
               onPick={compact ? handleMapTap : handlePick}
               leafletZoom={false}

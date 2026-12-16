@@ -147,7 +147,7 @@ export function ObservedZone({ point, saved, until = null, days, onWindow, speci
   )
 
   const cornerEl = (
-    <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} />
+    <CornerCard point={point} saved={saved} onOpenList={onOpenList} suggestedName={d?.toponym?.name ?? d?.toponym?.label} toponym={d?.toponym} forest={habitat?.forest} forestLoading={forest.data == null && forest.status === 'loading'} />
   )
 
   return (

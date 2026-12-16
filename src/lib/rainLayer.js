@@ -13,7 +13,7 @@
 // =====================================================
 import { reliefGrid } from './reliefLayer'
 import { RAIN_SCALES } from './meteoLayers'
-import { CATALONIA_RINGS } from './cataloniaOutline'
+import { CATALONIA_RINGS, clipToCatalonia } from './cataloniaOutline'
 
 // The colour of each mark, light blue (transparent, then 60 %) → blue → violet → garnet → dark garnet.
 // Literal values: the canvas cannot read CSS vars. Keep them equal to --meteo-rain-1…6 in tokens.css (the
@@ -186,19 +186,8 @@ export function rainAtPoint(data, grid, lat, lon) {
   }
 }
 
-/** Erases what of the picture falls outside Catalonia (the cells along the border reach past it). */
-export function clipToCatalonia(ctx, { width: W, height: H, bounds: b }) {
-  const top = mercY(b.north), span = top - mercY(b.south)
-  ctx.globalCompositeOperation = 'destination-in'
-  ctx.beginPath()
-  for (const ring of CATALONIA_RINGS) {
-    ring.forEach(([lon, lat], i) => {
-      ctx[i ? 'lineTo' : 'moveTo'](((lon - b.west) / (b.east - b.west)) * W, ((top - mercY(lat)) / span) * H)
-    })
-    ctx.closePath()
-  }
-  ctx.fill('evenodd')
-}
+// Moved to cataloniaOutline.js so reliefLayer.js can use it too (this file imports reliefLayer.js)
+export { clipToCatalonia }
 
 /**
  * Picture of the layer for Leaflet, or null if there is nothing to draw: { url, bounds }.

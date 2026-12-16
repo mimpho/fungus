@@ -10,6 +10,7 @@
 // of forest the species fits (forestFactor) and by how well its soil pH fits the substrate there. Pure functions: no React, no Leaflet.
 // =====================================================
 import { scoreRgba } from './layerColors'
+import { clipToCatalonia } from './cataloniaOutline'
 
 const mercY = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
 const latOfMercY = y => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI
@@ -508,7 +509,9 @@ export function reliefOverlay(raster, layer, rasters = {}, { alphaScale = 1 } = 
   const canvas = document.createElement('canvas')
   canvas.width = grid.width
   canvas.height = grid.height
-  canvas.getContext('2d').putImageData(new ImageData(rgba, grid.width, grid.height), 0, 0)
+  const ctx = canvas.getContext('2d')
+  ctx.putImageData(new ImageData(rgba, grid.width, grid.height), 0, 0)
+  clipToCatalonia(ctx, grid) // whatever the habitat rasters have or have not yet cut, nothing is left past the border
   const b = grid.bounds
   return { url: canvas.toDataURL('image/png'), bounds: [[b.south, b.west], [b.north, b.east]] }
 }

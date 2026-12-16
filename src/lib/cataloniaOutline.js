@@ -307,3 +307,22 @@ export const CATALONIA_RINGS = [
     [3.2252, 42.0492], [3.2192, 42.0486], [3.2232, 42.0448], [3.2266, 42.0476],
   ],
 ]
+
+const mercY = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
+
+/**
+ * Erases what of a picture (a canvas laid out in Web Mercator over `grid.bounds`) falls outside Catalonia:
+ * the cells along the border and the coast reach past it.
+ */
+export function clipToCatalonia(ctx, { width: W, height: H, bounds: b }) {
+  const top = mercY(b.north), span = top - mercY(b.south)
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.beginPath()
+  for (const ring of CATALONIA_RINGS) {
+    ring.forEach(([lon, lat], i) => {
+      ctx[i ? 'lineTo' : 'moveTo'](((lon - b.west) / (b.east - b.west)) * W, ((top - mercY(lat)) / span) * H)
+    })
+    ctx.closePath()
+  }
+  ctx.fill('evenodd')
+}

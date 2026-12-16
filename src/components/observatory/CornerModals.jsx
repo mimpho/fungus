@@ -10,6 +10,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, RemoveConfirm, SavePointForm } from './Save
 import { ObsModal, dialogsAboveCount, useDialogAboveObsModal } from './ObsModal'
 import { CornerPhotos, useSharedPhotos } from './CornerPhotos'
 import { CornerHeader, headerState, placeName } from './CornerHeader'
+import { forestPicture } from '../../lib/habitat'
 import { CornerView } from './CornerView'
 import { IC } from '../../lib/helpers'
 import { clearDraft, draftKey } from '../../lib/cornerDraft'
@@ -165,8 +166,11 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
       </span>
     )
     : null
-  const hero = mode === 'view' && header.band
-    ? <CornerHeader bleed badge={statusTag} corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
+  // No header photo: the old static zones' header of the forest around the point stands in (held, pulsing, while the forest loads)
+  const fallback = header.band ? null : forestPicture(view?.forest)
+  const waitingForest = !header.band && !fallback && Boolean(view?.forestLoading)
+  const hero = mode === 'view' && (header.band || fallback || waitingForest)
+    ? <CornerHeader bleed badge={statusTag} corner={existing} photos={shared.api.photos} place={placeName(existing, view?.toponym)} pending={header.pending || waitingForest} fallback={fallback} onOpen={shared.setViewing} onImageError={shared.api.refreshUrls} />
     : null
   const actions = mode === 'view' && setMode
     ? [{ key: 'edit', label: t.obsSavedEdit, icon: IC.pencil, onClick: () => setMode('edit'), focus: 'edit' }]
@@ -176,7 +180,7 @@ export function CornerModals({ mode, setMode, onClose, onSaved = onClose, onRemo
     <ObsModal key="corner" title={title} onClose={closeAsking} size={mode === 'remove' && !view ? 'md' : 'xl'} titleNowrap contentKey={mode} actions={actions} hero={hero}>
       <div ref={bodyRef}>
         {mode === 'view' && (
-          <CornerView corner={existing} saved={saved} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} onObserve={view?.onObserve} cta={view?.cta} badge={statusTag} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
+          <CornerView corner={existing} saved={saved} heroShown={Boolean(hero)} toponym={view?.toponym} onOpenList={view?.onOpenList} shared={shared} onObserve={view?.onObserve} cta={view?.cta} badge={statusTag} onAdd={setMode ? what => { setStartWith(what); setMode('edit') } : null} />
         )}
         {mode === 'edit' && (
           <EditForm

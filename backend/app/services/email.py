@@ -38,13 +38,13 @@ def _verification_html(verify_url: str, first_name: str | None) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Confirma tu email — Fungus</title>
 </head>
-<body style="margin:0;padding:0;background:#30372a;
-             font-family:'DM Sans',Arial,sans-serif;color:#f4ebe1;">
+<body style="margin:0;padding:0;background:#2b2a26;
+             font-family:'DM Sans',Arial,sans-serif;color:#f8f2ec;">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;">
     <tr>
       <td align="center">
         <table width="480" cellpadding="0" cellspacing="0"
-               style="background:#1e2419;border-radius:16px;padding:44px 40px;
+               style="background:#201f1b;border-radius:16px;padding:44px 40px;
                       max-width:480px;width:100%;">
 
           <!-- Logo -->
@@ -62,23 +62,23 @@ def _verification_html(verify_url: str, first_name: str | None) -> str:
               <p style="margin:0 0 10px;font-size:22px;font-weight:700;
                         text-align:center;">{greeting}</p>
               <p style="margin:0 0 28px;font-size:15px;line-height:1.7;
-                        color:#d9cda1;text-align:center;">
+                        color:#d4b57c;text-align:center;">
                 Gracias por registrarte en Fungus. Confirma tu dirección de email
                 haciendo clic en el botón de abajo. El enlace caduca en
-                <strong style="color:#f4ebe1;">24 horas</strong>.
+                <strong style="color:#f8f2ec;">24 horas</strong>.
               </p>
               <a href="{verify_url}"
-                 style="display:inline-block;background:#8b6f47;color:#ffffff;
+                 style="display:inline-block;background:#6a7443;color:#ffffff;
                         text-decoration:none;padding:15px 36px;border-radius:10px;
                         font-size:15px;font-weight:600;letter-spacing:0.2px;">
                 Confirmar email
               </a>
-              <p style="margin:32px 0 0;font-size:12px;color:#d9cda1;opacity:0.55;
+              <p style="margin:32px 0 0;font-size:12px;color:#d4b57c;opacity:0.55;
                         line-height:1.7;text-align:center;">
                 Si no creaste esta cuenta puedes ignorar este mensaje.<br/>
                 O copia y pega este enlace en tu navegador:<br/>
                 <a href="{verify_url}"
-                   style="color:#93c5fd;word-break:break-all;
+                   style="color:#d4b57c;word-break:break-all;
                           text-decoration:underline;">{verify_url}</a>
               </p>
             </td>
@@ -87,7 +87,7 @@ def _verification_html(verify_url: str, first_name: str | None) -> str:
         </table>
 
         <!-- Footer -->
-        <p style="margin:20px 0 0;font-size:12px;color:#f4ebe1;opacity:0.3;
+        <p style="margin:20px 0 0;font-size:12px;color:#f8f2ec;opacity:0.3;
                   text-align:center;">
           © {year} Fungus · Predicción micológica para Cataluña y España
         </p>
@@ -174,13 +174,13 @@ def _password_reset_html(reset_url: str, first_name: str | None) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Restablece tu contraseña — Fungus</title>
 </head>
-<body style="margin:0;padding:0;background:#30372a;
-             font-family:'DM Sans',Arial,sans-serif;color:#f4ebe1;">
+<body style="margin:0;padding:0;background:#2b2a26;
+             font-family:'DM Sans',Arial,sans-serif;color:#f8f2ec;">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;">
     <tr>
       <td align="center">
         <table width="480" cellpadding="0" cellspacing="0"
-               style="background:#1e2419;border-radius:16px;padding:44px 40px;
+               style="background:#201f1b;border-radius:16px;padding:44px 40px;
                       max-width:480px;width:100%;">
           <tr>
             <td align="center" style="padding-bottom:32px;">
@@ -194,31 +194,31 @@ def _password_reset_html(reset_url: str, first_name: str | None) -> str:
               <p style="margin:0 0 10px;font-size:22px;font-weight:700;
                         text-align:center;">{greeting}</p>
               <p style="margin:0 0 28px;font-size:15px;line-height:1.7;
-                        color:#d9cda1;text-align:center;">
+                        color:#d4b57c;text-align:center;">
                 Hemos recibido una solicitud para restablecer la contraseña de tu cuenta
                 de Fungus. Haz clic en el botón de abajo para elegir una nueva. El enlace
-                caduca en <strong style="color:#f4ebe1;">1 hora</strong> y solo se
+                caduca en <strong style="color:#f8f2ec;">1 hora</strong> y solo se
                 puede usar una vez.
               </p>
               <a href="{reset_url}"
-                 style="display:inline-block;background:#8b6f47;color:#ffffff;
+                 style="display:inline-block;background:#6a7443;color:#ffffff;
                         text-decoration:none;padding:15px 36px;border-radius:10px;
                         font-size:15px;font-weight:600;letter-spacing:0.2px;">
                 Restablecer contraseña
               </a>
-              <p style="margin:32px 0 0;font-size:12px;color:#d9cda1;opacity:0.55;
+              <p style="margin:32px 0 0;font-size:12px;color:#d4b57c;opacity:0.55;
                         line-height:1.7;text-align:center;">
                 Si no lo has solicitado tú puedes ignorar este mensaje: tu contraseña
                 no cambiará.<br/>
                 O copia y pega este enlace en tu navegador:<br/>
                 <a href="{reset_url}"
-                   style="color:#93c5fd;word-break:break-all;
+                   style="color:#d4b57c;word-break:break-all;
                           text-decoration:underline;">{reset_url}</a>
               </p>
             </td>
           </tr>
         </table>
-        <p style="margin:20px 0 0;font-size:12px;color:#f4ebe1;opacity:0.3;
+        <p style="margin:20px 0 0;font-size:12px;color:#f8f2ec;opacity:0.3;
                   text-align:center;">
           © {year} Fungus · Predicción micológica para Cataluña y España
         </p>
