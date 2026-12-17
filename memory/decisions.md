@@ -1842,3 +1842,11 @@ Closing the point panel on the map (× or Esc outside fullscreen) also clears th
 
 - **Decision:** the unique key `(user_id, lat, lon)` is untouched. «Guardar rincón» is hidden for administrators; for the rest it stays. To have a private corner near a zone, the administrator clicks beside the pin.
 - **Why:** the zone's owner is the administrator, so a copy at the same coordinates would clash with his own row. Discarded: migration 031 (a partial unique index over private rows) with extra 409 rules for unpublishing and for the kind, which made a simple case complicated for a rare need.
+
+## A manual copy of the database lives 30 days at most (2026-12-17, Marcos; `docs/privacy-deletion-retention`)
+
+**Decision:** `/privacidad` says that account deletion is immediate and that any manual copy of the database, taken before a technical change, is deleted within 30 days. So: a dump in `local-data/` is deleted within 30 days of being made.
+
+**Why:** Google Play asks what is kept after an account deletion and for how long. Supabase is on the Free plan (no backups), but a manual dump of 2026-11-04 was still on disk; it was deleted on 2026-12-17.
+
+**Discarded:** stating «we keep no backups», which would stop being true the next time a dump is taken before a migration.
