@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The privacy policy states the retention after deleting an account (2026-12-16, `docs/privacy-deletion-retention`)
+
+- **Changed:** the «Delete your account» section of `/privacidad` (ES, CA, EN) now says that deletion is immediate and that a manual copy of the database, taken before a technical change, is deleted within 30 days; the policy's «last updated» date moves to 17 December 2026. Google Play's account-deletion URL (`https://fungus.cat/privacidad#eliminar-cuenta`) asks for what is kept and for how long.
+
 ### The unverified-email notice reads on the light theme and the mails wear the current colours (2026-12-16, `fix/observatory-and-email-polish`)
 
 - **Fixed:** the «Verifica tu dirección de email» notice in the Profile used pale amber text (`amber-200/300`) that vanished on the light theme's beige; it now uses the theme's text colour, the gold of the theme for the «Reenviar» link and `--color-warning` for the icon.

@@ -68,7 +68,7 @@ export const i18n = {
     privacyLink: 'Privacidad',
     privacy: {
       title: 'Política de privacidad',
-      updated: 'Última actualización: 13 de diciembre de 2026',
+      updated: 'Última actualización: 17 de diciembre de 2026',
       intro: 'Fungus (fungus.cat) es una aplicación gratuita sobre setas en Cataluña. No tiene anuncios ni herramientas de analítica, y no vende ni cede tus datos para publicidad.',
       sections: [
         { h: 'Quién responde de tus datos',
@@ -134,7 +134,7 @@ export const i18n = {
           ],
           after: [
             'Si no recuerdas la contraseña, usa antes «¿Has olvidado tu contraseña?» al iniciar sesión.',
-            'Se borran la cuenta, los rincones, las fotos, los favoritos y las zonas seguidas. Se quedan las celdas meteorológicas, ya sin ninguna relación contigo. Lo guardado en tu navegador lo puedes borrar desde sus ajustes.',
+            'Se borran la cuenta, los rincones, las fotos, los favoritos y las zonas seguidas. Se quedan las celdas meteorológicas, ya sin ninguna relación contigo. El borrado es inmediato. Si hacemos una copia manual de la base de datos antes de un cambio técnico, la eliminamos en un máximo de 30 días. Lo guardado en tu navegador lo puedes borrar desde sus ajustes.',
           ],
         },
         { h: 'Tus derechos',
@@ -1335,7 +1335,7 @@ export const i18n = {
     privacyLink: 'Privacitat',
     privacy: {
       title: 'Política de privacitat',
-      updated: 'Darrera actualització: 13 de desembre de 2026',
+      updated: 'Darrera actualització: 17 de desembre de 2026',
       intro: 'Fungus (fungus.cat) és una aplicació gratuïta sobre bolets a Catalunya. No té anuncis ni eines d’analítica, i no ven ni cedeix les teves dades per a publicitat.',
       sections: [
         { h: 'Qui respon de les teves dades',
@@ -1401,7 +1401,7 @@ export const i18n = {
           ],
           after: [
             'Si no recordes la contrasenya, fes servir abans l’opció de recuperar-la en iniciar sessió.',
-            'S’esborren el compte, els racons, les fotos, els preferits i les zones seguides. Queden les cel·les meteorològiques, ja sense cap relació amb tu. El que hi ha desat al navegador ho pots esborrar des de la seva configuració.',
+            'S’esborren el compte, els racons, les fotos, els preferits i les zones seguides. Queden les cel·les meteorològiques, ja sense cap relació amb tu. L’esborrat és immediat. Si fem una còpia manual de la base de dades abans d’un canvi tècnic, l’eliminem en un màxim de 30 dies. El que hi ha desat al navegador ho pots esborrar des de la seva configuració.',
           ],
         },
         { h: 'Els teus drets',
@@ -2602,7 +2602,7 @@ export const i18n = {
     privacyLink: 'Privacy',
     privacy: {
       title: 'Privacy policy',
-      updated: 'Last updated: 13 December 2026',
+      updated: 'Last updated: 17 December 2026',
       intro: 'Fungus (fungus.cat) is a free app about mushrooms in Catalonia. It has no ads and no analytics, and it does not sell or share your data for advertising.',
       sections: [
         { h: 'Who is responsible for your data',
@@ -2668,7 +2668,7 @@ export const i18n = {
           ],
           after: [
             'If you do not remember your password, recover it first from the sign-in dialog.',
-            'Your account, spots, photos, favourites and followed zones are deleted. The weather cells remain, with no link to you. What is stored in your browser can be cleared from its settings.',
+            'Your account, spots, photos, favourites and followed zones are deleted. The weather cells remain, with no link to you. Deletion is immediate. If we take a manual copy of the database before a technical change, we delete it within 30 days. What is stored in your browser can be cleared from its settings.',
           ],
         },
         { h: 'Your rights',
