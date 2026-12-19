@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The app installed from Play opens without the address bar (2026-12-19, `fix/assetlinks-play-signing-key`)
+
+- **Fixed:** `public/.well-known/assetlinks.json` lacked the fingerprint of the key Play now signs the app with (Play Console → Protected with Play → App signing, «App signing key», classic SHA-256), so the app installed from the internal test showed the browser bar. It is added next to the other two, which stay (the upload key, for the `.apk` tried by hand, and the one added in #272).
+
 ### The privacy policy states the retention after deleting an account (2026-12-16, `docs/privacy-deletion-retention`)
 
 - **Changed:** the «Delete your account» section of `/privacidad` (ES, CA, EN) now says that deletion is immediate and that a manual copy of the database, taken before a technical change, is deleted within 30 days; the policy's «last updated» date moves to 17 December 2026. Google Play's account-deletion URL (`https://fungus.cat/privacidad#eliminar-cuenta`) asks for what is kept and for how long.
