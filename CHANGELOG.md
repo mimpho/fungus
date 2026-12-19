@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### The full-screen editor and the photo viewer respect the camera cut-out (2026-12-19, `fix/fullscreen-safe-areas`)
+
+- **Fixed:** in the Android app (sticky fullscreen) the text editor's full-screen view and the photo viewer were `fixed inset-0` with no margin, so their top bar (the editor's format buttons, the viewer's close button) sat under the camera. Both now pad by `--safe-top` and `--safe-bottom`; `viewport-fit=cover` is already set in the installed app, so those values are real there and `0` in a browser tab.
+- **Not seen on a device:** the cut-out cannot be emulated on a computer; to check on the phone after the deploy (the web updates by itself, no new app build is needed).
+
 ### The app installed from Play opens without the address bar (2026-12-19, `fix/assetlinks-play-signing-key`)
 
 - **Fixed:** `public/.well-known/assetlinks.json` lacked the fingerprint of the key Play now signs the app with (Play Console → Protected with Play → App signing, «App signing key», classic SHA-256), so the app installed from the internal test showed the browser bar. It is added next to the other two, which stay (the upload key, for the `.apk` tried by hand, and the one added in #272).
