@@ -706,3 +706,12 @@ Render does not sleep here (UptimeRobot pings `/health`, `docs/deploy.md` §6). 
 **Cause:** `reliefOverlay` painted as soon as the cells and the elevation raster were in; the forest and soil rasters, which cut what is not forest, arrived later and redrew it. The cells' footprint reaches past the border, so the first picture had no limit.
 
 **Rule:** hold the picture until the rasters it needs are in or have failed (`habitatLoading` in `Observatory.jsx`), and always clip it with `clipToCatalonia`, as the rain, temperature and wind pictures do. Not ours: the stair along the coast is ICGC's satellite tile at low zoom (it is there with every layer off).
+
+## Android — the Play signing fingerprint is read from App signing, and it can change (found 2026-12-19, `fix/assetlinks-play-signing-key`)
+
+### ⚠️ The app installed from Play showed the address bar although `assetlinks.json` served fine
+**Symptom:** the TWA installed from the internal test opened with the Custom Tab toolbar.
+
+**Cause:** the file was served (200, JSON, no redirect, Google's statements API listed both fingerprints) but neither matched the key Play signs with. Play Console → *Protected with Play* → *App signing* lists a key in use and former ones; the fingerprint added in #272 was not the one in use.
+
+**Rule:** copy the fingerprint from the «Digital Asset Links JSON» block at the bottom of that page, not from memory or another screen, and keep the upload key's too. Check with `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://fungus.cat&relation=delegate_permission/common.handle_all_urls`. After the deploy, force-stop Chrome and clear its cache on the phone: it keeps a failed verification.
