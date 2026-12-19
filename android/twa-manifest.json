@@ -21,8 +21,8 @@
     "path": "./android.keystore",
     "alias": "fungus"
   },
-  "appVersion": "8.0.0",
-  "appVersionCode": 1,
+  "appVersion": "8.0.2",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://fungus.cat/manifest.webmanifest",
