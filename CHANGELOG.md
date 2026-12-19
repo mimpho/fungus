@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Android app 8.0.2: same sticky fullscreen, next version code (2026-12-19, `chore/android-8-0-2`)
+
+- **Changed:** `android/twa-manifest.json` goes to `appVersion` 8.0.2, `appVersionCode` 3, still `fullscreen-sticky`. Play already holds code 2 (an 8.0.1 built in `standalone` and tried on internal testing, discarded: the bottom bar follows the phone's day/night mode, not the theme chosen inside Fungus), and it does not accept a repeated code.
+- **To do by Marcos:** build it (`bubblewrap update --skipVersionUpgrade`, then `bubblewrap build`) and upload the `.aab` to internal testing and to the closed test; the 8.0.1 is never taken to the closed test.
+
 ### The full-screen editor and the photo viewer respect the camera cut-out (2026-12-19, `fix/fullscreen-safe-areas`)
 
 - **Fixed:** in the Android app (sticky fullscreen) the text editor's full-screen view and the photo viewer were `fixed inset-0` with no margin, so their top bar (the editor's format buttons, the viewer's close button) sat under the camera. Both now pad by `--safe-top` and `--safe-bottom`; `viewport-fit=cover` is already set in the installed app, so those values are real there and `0` in a browser tab.
