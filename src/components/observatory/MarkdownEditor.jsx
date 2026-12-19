@@ -36,7 +36,7 @@ function Fullscreen({ title, onClose, children }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
   return createPortal(
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-obs-dialog="" className="fixed inset-0 z-[250] flex flex-col outline-none text-cream" style={{ background: 'var(--modal-surface)' }}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-obs-dialog="" className="fixed inset-0 z-[250] flex flex-col outline-none text-cream" style={{ background: 'var(--modal-surface)', paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' /* the camera cut-out and the gesture bar of the installed app */ }}>
       {children}
     </div>,
     document.body,
